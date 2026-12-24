@@ -2,39 +2,71 @@
   'use strict';
 
   const STORAGE_KEY = 'ai453_qbank_state_v1';
+  const DL_STORAGE_KEY = 'dl_qbank_state_v1';
   const THEME_KEY = 'ai453_qbank_theme_v1';
 
-  const lectures = (window.AI453_LECTURES || []).slice().sort((a, b) => a.number - b.number);
+  const SUBJECTS = {
+    cp: {
+      id: 'cp',
+      badge: 'AI453 · CP',
+      titleAr: 'بنك أسئلة الإدراك الحاسوبي',
+      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + مسائل بالحل والشرح',
+      sidebarTitle: 'المحاضرات (1 – 8)',
+      storageKey: STORAGE_KEY,
+      lectures: (window.AI453_LECTURES || []).slice().sort((a, b) => a.number - b.number),
+      hasSummary: false,
+      hasProblems: true,
+      defaultTab: 'mcq'
+    },
+    dl: {
+      id: 'dl',
+      badge: 'DL · ANN',
+      titleAr: 'مادة التعلم العميق — د. بلال أ. حامد',
+      subtitleAr: 'المحاضرات 1 إلى 5 · تلخيص كامل منظم + أسئلة بالإنجليزية بشرح عربي مفصل',
+      sidebarTitle: 'المحاضرات (1 – 5)',
+      storageKey: DL_STORAGE_KEY,
+      lectures: (window.DL_LECTURES || []).slice().sort((a, b) => a.number - b.number),
+      hasSummary: true,
+      hasProblems: false,
+      defaultTab: 'summary'
+    }
+  };
 
   const state = {
-    lectureIndex: 0,
-    activeTab: 'mcq', // 'mcq' | 'problems'
+    subjectId: null, // null = home screen | 'cp' | 'dl'
+    lectureIndex: { cp: 0, dl: 0 },
+    activeTab: 'mcq', // 'summary' | 'mcq' | 'problems'
+    summaryFilter: 'all', // 'all' | 'original' | 'supplement'
     viewMode: 'single', // 'single' | 'all'
     filter: 'all', // 'all' | 'unanswered' | 'wrong' | 'correct'
     currentQuestionIndex: 0,
-    answers: {} // { "1-1": "C", ... }
+    answers: {
+      cp: {}, // { "1-1": "C" }
+      dl: {}  // { "1-1": "B" }
+    }
   };
 
-  // Load saved state
+  // Load saved progress for both subjects (preserving existing CP localStorage key!)
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        if (parsed.answers && typeof parsed.answers === 'object') {
-          state.answers = parsed.answers;
-        }
-        if (typeof parsed.lectureIndex === 'number' && parsed.lectureIndex >= 0 && parsed.lectureIndex < lectures.length) {
-          state.lectureIndex = parsed.lectureIndex;
-        }
-        if (parsed.viewMode === 'single' || parsed.viewMode === 'all') {
-          state.viewMode = parsed.viewMode;
+      const cpRaw = localStorage.getItem(STORAGE_KEY);
+      if (cpRaw) {
+        const parsed = JSON.parse(cpRaw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.answers && typeof parsed.answers === 'object') state.answers.cp = parsed.answers;
+          if (typeof parsed.lectureIndex === 'number') state.lectureIndex.cp = parsed.lectureIndex;
+          if (parsed.viewMode === 'single' || parsed.viewMode === 'all') state.viewMode = parsed.viewMode;
         }
       }
-    } catch (_) {
-      // Ignore storage read errors
-    }
+      const dlRaw = localStorage.getItem(DL_STORAGE_KEY);
+      if (dlRaw) {
+        const parsed = JSON.parse(dlRaw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.answers && typeof parsed.answers === 'object') state.answers.dl = parsed.answers;
+          if (typeof parsed.lectureIndex === 'number') state.lectureIndex.dl = parsed.lectureIndex;
+        }
+      }
+    } catch (_) {}
   }
 
   function saveState() {
@@ -42,21 +74,25 @@
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          answers: state.answers,
-          lectureIndex: state.lectureIndex,
+          answers: state.answers.cp,
+          lectureIndex: state.lectureIndex.cp,
           viewMode: state.viewMode
         })
       );
-    } catch (_) {
-      // Ignore storage write errors
-    }
+      localStorage.setItem(
+        DL_STORAGE_KEY,
+        JSON.stringify({
+          answers: state.answers.dl,
+          lectureIndex: state.lectureIndex.dl
+        })
+      );
+    } catch (_) {}
   }
 
   // Theme handling
   function initTheme() {
     const saved = localStorage.getItem(THEME_KEY);
-    const theme = saved === 'dark' ? 'dark' : 'light';
-    applyTheme(theme);
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
   }
 
   function applyTheme(theme) {
@@ -89,18 +125,16 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Format Arabic explanation text so inline code & math formulas stay cleanly LTR
+  // Format Arabic text so inline code & math formulas stay cleanly LTR
   function formatArabicText(str) {
     const rawLines = String(str ?? '').split('\n');
     return rawLines
       .map((line) => {
         const trimmed = line.trim();
         if (!trimmed) return '';
-        // Pure non-Arabic equation / formula line -> LTR block pill
         if (!/[\u0600-\u06FF]/.test(trimmed) && /[0-9A-Za-z]/.test(trimmed)) {
           return `<span class="math-line" dir="ltr">${escapeHtml(trimmed)}</span>`;
         }
-        // Protect backticked code spans first
         const placeholders = [];
         let work = escapeHtml(line).replace(/`([^`]+)`/g, (_, code) => {
           const idx = placeholders.length;
@@ -108,9 +142,8 @@
           return `\u0000CODE${idx}\u0000`;
         });
 
-        // Wrap inline math expressions and signed values (e.g. "0.98 × 0.93 = 0.697", "1 − 0.70 = 0.30", "−40 dB", "±3°", "√(9 + 16) = 5")
         const mathRegex =
-          /(?:[A-Za-z_][A-Za-z0-9_₀₁₂₃]*\s*\([^()\u0600-\u06FF]*\)\s*(?:[=≈<>≤≥]|&lt;|&gt;)\s*)?(?:√\([^()\u0600-\u06FF]+\)|\|[^|\u0600-\u06FF]+\||[+−±]?\d+(?:[.,]\d+)?(?:\s*[%°]|(?:\s+(?:px|mm|cm|m|s|ms|Hz|dB|fps|g|steps\/min|kB|MB|GB)))?|\([^()\u0600-\u06FF]*[×÷+−\-=≈<>≤≥][^()\u0600-\u06FF]*\))(?:\s*(?:×|÷|\+|−|≈|=|≤|≥|&lt;|&gt;|\/|→)\s*(?:√\([^()\u0600-\u06FF]+\)|\|[^|\u0600-\u06FF]+\||\([^()\u0600-\u06FF]+\)|[A-Za-z_][A-Za-z0-9_₀₁₂₃]*|[+−±]?\d+(?:[.,]\d+)?(?:\s*[%°]|(?:\s+(?:px|mm|cm|m|s|ms|Hz|dB|fps|g|steps\/min)))?))+/g;
+          /(?:[A-Za-z_∇∂φσ][A-Za-z0-9_₀₁₂₃]*\s*\([^()\u0600-\u06FF]*\)\s*(?:[=≈<>≤≥]|&lt;|&gt;)\s*)?(?:√\([^()\u0600-\u06FF]+\)|\|[^|\u0600-\u06FF]+\||[+−±]?\d+(?:[.,]\d+)?(?:\s*[%°]|(?:\s+(?:px|mm|cm|m|s|ms|Hz|dB|fps|g|steps\/min|kB|MB|GB|M|k)))?|\([^()\u0600-\u06FF]*[×÷+−\-=≈<>≤≥][^()\u0600-\u06FF]*\))(?:\s*(?:×|÷|\+|−|≈|=|≤|≥|&lt;|&gt;|\/|→|·)\s*(?:√\([^()\u0600-\u06FF]+\)|\|[^|\u0600-\u06FF]+\||\([^()\u0600-\u06FF]+\)|[A-Za-z_][A-Za-z0-9_₀₁₂₃]*|[+−±]?\d+(?:[.,]\d+)?(?:\s*[%°]|(?:\s+(?:px|mm|cm|m|s|ms|Hz|dB|fps|g|steps\/min|M|k)))?))+/g;
 
         work = work.replace(mathRegex, (match) => {
           const idx = placeholders.length;
@@ -118,7 +151,6 @@
           return `\u0000CODE${idx}\u0000`;
         });
 
-        // Also isolate standalone signed numbers like "−40 dB", "+20 dB", "±3°", "−9"
         work = work.replace(
           /(^|[\s(:،])([+−±]\d+(?:[.,]\d+)?(?:\s*(?:%|°|dB|px|mm|cm|Hz|ms|s|g))?)/g,
           (_, lead, val) => {
@@ -128,33 +160,46 @@
           }
         );
 
-        // Restore placeholders
         return work.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]);
       })
       .join('\n');
   }
 
-  function getLectureStats(lec) {
+  function currentSubject() {
+    return state.subjectId ? SUBJECTS[state.subjectId] : null;
+  }
+
+  function currentLecture() {
+    const subj = currentSubject();
+    if (!subj || !subj.lectures.length) return null;
+    const idx = Math.max(0, Math.min(state.lectureIndex[subj.id] || 0, subj.lectures.length - 1));
+    state.lectureIndex[subj.id] = idx;
+    return subj.lectures[idx];
+  }
+
+  function getLectureStats(subjectId, lec) {
+    const ansMap = state.answers[subjectId] || {};
     let answered = 0;
     let correct = 0;
     let wrong = 0;
-    for (const q of lec.mcqs) {
-      const chosen = state.answers[qKey(lec.number, q.num)];
+    for (const q of lec.mcqs || []) {
+      const chosen = ansMap[qKey(lec.number, q.num)];
       if (chosen) {
         answered++;
         if (chosen === q.answer) correct++;
         else wrong++;
       }
     }
-    return { total: lec.mcqs.length, answered, correct, wrong };
+    return { total: (lec.mcqs || []).length, answered, correct, wrong };
   }
 
-  function getGlobalStats() {
+  function getSubjectStats(subjectId) {
+    const subj = SUBJECTS[subjectId];
     let total = 0;
     let answered = 0;
     let correct = 0;
-    for (const lec of lectures) {
-      const s = getLectureStats(lec);
+    for (const lec of subj.lectures) {
+      const s = getLectureStats(subjectId, lec);
       total += s.total;
       answered += s.answered;
       correct += s.correct;
@@ -165,12 +210,30 @@
   // DOM Elements
   const el = {
     menuToggle: document.getElementById('menuToggle'),
-    sidebar: document.getElementById('sidebar'),
-    sidebarOverlay: document.getElementById('sidebarOverlay'),
-    lectureNav: document.getElementById('lectureNav'),
+    homeBrandBtn: document.getElementById('homeBrandBtn'),
+    brandBadge: document.getElementById('brandBadge'),
+    brandTitle: document.getElementById('brandTitle'),
+    brandSubtitle: document.getElementById('brandSubtitle'),
+    switchSubjectBtn: document.getElementById('switchSubjectBtn'),
+    globalStatsWrap: document.getElementById('globalStatsWrap'),
     globalAnswered: document.getElementById('globalAnswered'),
     globalCorrect: document.getElementById('globalCorrect'),
     themeToggle: document.getElementById('themeToggle'),
+
+    homeScreen: document.getElementById('homeScreen'),
+    homeCpProgress: document.getElementById('homeCpProgress'),
+    homeCpBar: document.getElementById('homeCpBar'),
+    homeDlProgress: document.getElementById('homeDlProgress'),
+    homeDlBar: document.getElementById('homeDlBar'),
+    homeDlMcqCount: document.getElementById('homeDlMcqCount'),
+
+    workspaceLayout: document.getElementById('workspaceLayout'),
+    sidebar: document.getElementById('sidebar'),
+    sidebarOverlay: document.getElementById('sidebarOverlay'),
+    sidebarTitle: document.getElementById('sidebarTitle'),
+    sidebarSub: document.getElementById('sidebarSub'),
+    lectureNav: document.getElementById('lectureNav'),
+    sidebarSwitchBtn: document.getElementById('sidebarSwitchBtn'),
     resetAllBtn: document.getElementById('resetAllBtn'),
 
     lectureKicker: document.getElementById('lectureKicker'),
@@ -180,10 +243,24 @@
     lectureAnsweredSub: document.getElementById('lectureAnsweredSub'),
     lectureProgressFill: document.getElementById('lectureProgressFill'),
 
+    tabSummary: document.getElementById('tabSummary'),
+    tabSummaryLabel: document.getElementById('tabSummaryLabel'),
     tabMcq: document.getElementById('tabMcq'),
+    tabMcqNum: document.getElementById('tabMcqNum'),
+    tabMcqLabel: document.getElementById('tabMcqLabel'),
     tabProblems: document.getElementById('tabProblems'),
     retryWrongBtn: document.getElementById('retryWrongBtn'),
     resetLectureBtn: document.getElementById('resetLectureBtn'),
+
+    summarySection: document.getElementById('summarySection'),
+    summaryFilterGroup: document.getElementById('summaryFilterGroup'),
+    summaryJumpQuizTop: document.getElementById('summaryJumpQuizTop'),
+    summaryContainer: document.getElementById('summaryContainer'),
+    summaryCtaTitle: document.getElementById('summaryCtaTitle'),
+    summaryCtaDesc: document.getElementById('summaryCtaDesc'),
+    summaryGoQuizBtn: document.getElementById('summaryGoQuizBtn'),
+    sumPrevLectureBtn: document.getElementById('sumPrevLectureBtn'),
+    sumNextLectureBtn: document.getElementById('sumNextLectureBtn'),
 
     mcqSection: document.getElementById('mcqSection'),
     problemsSection: document.getElementById('problemsSection'),
@@ -194,7 +271,7 @@
     lectureDoneBanner: document.getElementById('lectureDoneBanner'),
     completionTitle: document.getElementById('completionTitle'),
     completionDesc: document.getElementById('completionDesc'),
-    goToProblemsFromBanner: document.getElementById('goToProblemsFromBanner'),
+    goToNextAfterQuiz: document.getElementById('goToNextAfterQuiz'),
     mcqContainer: document.getElementById('mcqContainer'),
     singleNavBar: document.getElementById('singleNavBar'),
     prevQBtn: document.getElementById('prevQBtn'),
@@ -218,18 +295,47 @@
     el.sidebarOverlay.classList.add('hidden');
   }
 
-  // Render Sidebar + Global Stats
+  // Render Home Screen
+  function renderHome() {
+    el.homeScreen.classList.remove('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.menuToggle.classList.add('hidden');
+    el.switchSubjectBtn.classList.add('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+
+    el.brandBadge.textContent = 'MNU · AI';
+    el.brandTitle.textContent = 'منصة المراجعة والأسئلة التفاعلية';
+    el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + بنوك أسئلة بشرح عربي مفصل';
+
+    const cpStats = getSubjectStats('cp');
+    el.homeCpProgress.textContent = `${cpStats.answered} / ${cpStats.total}`;
+    el.homeCpBar.style.width = `${cpStats.total ? Math.round((cpStats.answered / cpStats.total) * 100) : 0}%`;
+
+    const dlStats = getSubjectStats('dl');
+    el.homeDlProgress.textContent = `${dlStats.answered} / ${dlStats.total}`;
+    el.homeDlBar.style.width = `${dlStats.total ? Math.round((dlStats.answered / dlStats.total) * 100) : 0}%`;
+    el.homeDlMcqCount.textContent = `${dlStats.total} سؤال MCQ`;
+  }
+
+  // Render Sidebar
   function renderSidebar() {
-    const g = getGlobalStats();
+    const subj = currentSubject();
+    const g = getSubjectStats(subj.id);
     el.globalAnswered.textContent = `${g.answered} / ${g.total}`;
     el.globalCorrect.textContent = String(g.correct);
 
-    el.lectureNav.innerHTML = lectures
+    el.sidebarTitle.textContent = subj.sidebarTitle;
+    el.sidebarSub.textContent = subj.hasProblems
+      ? `${g.total} سؤال · 24 مسألة`
+      : `تلخيص كامل · ${g.total} سؤال`;
+
+    const activeIdx = state.lectureIndex[subj.id];
+    el.lectureNav.innerHTML = subj.lectures
       .map((lec, idx) => {
-        const s = getLectureStats(lec);
+        const s = getLectureStats(subj.id, lec);
         const pct = s.total ? Math.round((s.answered / s.total) * 100) : 0;
         const complete = s.answered === s.total && s.total > 0;
-        const active = idx === state.lectureIndex ? 'active' : '';
+        const active = idx === activeIdx ? 'active' : '';
         return `
           <button class="lec-item ${active}" data-lec-idx="${idx}" type="button">
             <div class="lec-item-top">
@@ -249,17 +355,35 @@
 
   // Render Lecture Header
   function renderLectureHeader() {
-    const lec = lectures[state.lectureIndex];
-    const s = getLectureStats(lec);
+    const subj = currentSubject();
+    const lec = currentLecture();
+    const s = getLectureStats(subj.id, lec);
     const pct = s.total ? Math.round((s.answered / s.total) * 100) : 0;
 
-    el.lectureKicker.textContent = `المحاضرة ${lec.number} من ${lectures.length} · ${lec.subtitleAr || ''}`;
+    el.lectureKicker.textContent = `المحاضرة ${lec.number} من ${subj.lectures.length} · ${lec.subtitleAr || ''}`;
     el.lectureTitleEn.textContent = `Lecture ${lec.number}: ${lec.titleEn}`;
     el.lectureTitleAr.textContent = lec.titleAr;
     el.lectureScoreText.textContent = `${s.correct} / ${s.total}`;
     el.lectureAnsweredSub.textContent = `تم حل ${s.answered} من ${s.total} · خطأ: ${s.wrong}`;
     el.lectureProgressFill.style.width = `${pct}%`;
 
+    // Configure tabs based on subject
+    el.tabSummary.classList.toggle('hidden', !subj.hasSummary);
+    el.tabProblems.classList.toggle('hidden', !subj.hasProblems);
+
+    if (subj.hasSummary) {
+      el.tabSummaryLabel.textContent = lec.number === 5
+        ? 'تلخيص المحاضرة الخامسة كامل'
+        : 'ملخص المحاضرة المنظّم + المستكمل';
+      el.tabMcqNum.textContent = '2';
+      el.tabMcqLabel.textContent = `أسئلة المحاضرة (${s.total} سؤال)`;
+    } else {
+      el.tabMcqNum.textContent = '1';
+      el.tabMcqLabel.textContent = `أسئلة الاختيار من متعدد (${s.total} سؤال)`;
+    }
+
+    el.tabSummary.classList.toggle('active', state.activeTab === 'summary');
+    el.tabSummary.setAttribute('aria-selected', String(state.activeTab === 'summary'));
     el.tabMcq.classList.toggle('active', state.activeTab === 'mcq');
     el.tabMcq.setAttribute('aria-selected', String(state.activeTab === 'mcq'));
     el.tabProblems.classList.toggle('active', state.activeTab === 'problems');
@@ -267,13 +391,226 @@
 
     el.retryWrongBtn.classList.toggle('hidden', s.wrong === 0);
 
+    el.summarySection.classList.toggle('hidden', state.activeTab !== 'summary');
     el.mcqSection.classList.toggle('hidden', state.activeTab !== 'mcq');
     el.problemsSection.classList.toggle('hidden', state.activeTab !== 'problems');
   }
 
+  // Build Data Table / Code Block
+  function buildDataBlockHtml(block) {
+    if (!block) return '';
+    if (block.type === 'code') {
+      return `<pre class="data-code-block">${escapeHtml(block.content)}</pre>`;
+    }
+    if (block.type === 'table') {
+      const thead = block.headers && block.headers.length
+        ? `<thead><tr>${block.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`
+        : '';
+      const tbody = `<tbody>${block.rows
+        .map(
+          (row) =>
+            `<tr>${row
+              .map((cell, ci) => {
+                const isAr = /[\u0600-\u06FF]/.test(String(cell));
+                return `<td ${isAr ? 'dir="rtl" style="font-family:var(--font-ar);text-align:right;white-space:normal;"' : ''}>${escapeHtml(cell)}</td>`;
+              })
+              .join('')}</tr>`
+        )
+        .join('')}</tbody>`;
+      return `<div class="data-table-wrap"><table class="data-table">${thead}${tbody}</table></div>`;
+    }
+    return '';
+  }
+
+  // Build Deep Learning Summary Block
+  function buildSummaryBlockHtml(b) {
+    if (b.type === 'definition') {
+      const prefix = b.arabicPrefix || 'الشرح:';
+      return `
+        <div class="sum-def-block">
+          ${b.titleEn ? `<div class="sum-def-title">${escapeHtml(b.titleEn)}</div>` : ''}
+          ${b.textEn ? `<p class="sum-en-text">${escapeHtml(b.textEn)}</p>` : ''}
+          ${b.arabicNote ? `<p class="sum-ar-note"><span class="sum-ar-prefix">${escapeHtml(prefix)}</span> ${formatArabicText(b.arabicNote)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    if (b.type === 'text') {
+      return `
+        <div>
+          ${b.textEn ? `<p class="sum-en-text">${escapeHtml(b.textEn)}</p>` : ''}
+          ${b.arabicNote ? `<p class="sum-ar-note">${b.arabicPrefix ? `<span class="sum-ar-prefix">${escapeHtml(b.arabicPrefix)}</span> ` : ''}${formatArabicText(b.arabicNote)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    if (b.type === 'list') {
+      const itemsHtml = (b.items || [])
+        .map((it, idx) => {
+          if (typeof it === 'string') {
+            const isAr = /[\u0600-\u06FF]/.test(it);
+            return `<li class="sum-list-item">${isAr ? `<p class="sum-ar-note" style="margin:0;padding:0;border:none;">${b.ordered ? `${idx + 1}. ` : '• '}${formatArabicText(it)}</p>` : `<div class="sum-list-en">${b.ordered ? `${idx + 1}. ` : '• '}${escapeHtml(it)}</div>`}</li>`;
+          }
+          const numPrefix = b.ordered ? `${idx + 1}. ` : '• ';
+          return `
+            <li class="sum-list-item">
+              ${(it.leadEn || it.textEn) ? `<div class="sum-list-en">${numPrefix}${it.leadEn ? `<span class="sum-list-lead">${escapeHtml(it.leadEn)}</span> ` : ''}${escapeHtml(it.textEn || '')}</div>` : ''}
+              ${it.arabicNote ? `<p class="sum-ar-note">${it.arabicPrefix ? `<span class="sum-ar-prefix">${escapeHtml(it.arabicPrefix)}</span> ` : ''}${formatArabicText(it.arabicNote)}</p>` : ''}
+            </li>
+          `;
+        })
+        .join('');
+      return `
+        <div class="sum-list-wrap">
+          ${b.titleEn ? `<div class="sum-list-title">${escapeHtml(b.titleEn)}</div>` : ''}
+          ${b.titleAr ? `<div class="sum-ar-note" style="margin:0;padding:0;border:none;font-weight:700;">${escapeHtml(b.titleAr)}</div>` : ''}
+          <ul class="sum-list">${itemsHtml}</ul>
+          ${b.footerAr ? `<p class="sum-ar-note">${b.footerPrefix ? `<span class="sum-ar-prefix">${escapeHtml(b.footerPrefix)}</span> ` : ''}${formatArabicText(b.footerAr)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    if (b.type === 'formula') {
+      return `
+        <div class="sum-formula-box">
+          ${b.titleEn ? `<div class="sum-formula-title">${escapeHtml(b.titleEn)}</div>` : ''}
+          <div class="sum-formula-math">${escapeHtml(b.formula)}</div>
+          ${b.noteAr ? `<p class="sum-ar-note">${formatArabicText(b.noteAr)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    if (b.type === 'table') {
+      return `
+        <div>
+          ${b.titleEn ? `<div class="sum-list-title" style="margin-bottom:6px;">${escapeHtml(b.titleEn)}</div>` : ''}
+          ${b.titleAr ? `<div class="sum-ar-note" style="margin:0 0 6px;padding:0;border:none;font-weight:700;">${escapeHtml(b.titleAr)}</div>` : ''}
+          ${buildDataBlockHtml(b)}
+          ${b.captionAr ? `<p class="sum-ar-note">${b.captionPrefix ? `<span class="sum-ar-prefix">${escapeHtml(b.captionPrefix)}</span> ` : ''}${formatArabicText(b.captionAr)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    if (b.type === 'callout') {
+      const kind = b.kind || 'note';
+      return `
+        <div class="sum-callout kind-${escapeHtml(kind)}">
+          ${(b.titleAr || b.titleEn) ? `<div class="sum-callout-title">${escapeHtml(b.titleAr || b.titleEn)}</div>` : ''}
+          ${b.textEn ? `<p class="sum-en-text">${escapeHtml(b.textEn)}</p>` : ''}
+          ${b.textAr ? `<p class="sum-ar-note" style="${b.textEn ? '' : 'margin:0;padding:0;border:none;'}">${formatArabicText(b.textAr)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    if (b.type === 'example') {
+      const givenHtml = Array.isArray(b.given) && b.given.length
+        ? `<div><div class="sum-ex-subhead">Given:</div><div class="sum-en-text">${b.given.map((g) => `• ${escapeHtml(g)}`).join('\n')}</div></div>`
+        : '';
+      const reqHtml = Array.isArray(b.required) && b.required.length
+        ? `<div><div class="sum-ex-subhead">Required:</div><div class="sum-en-text">${b.required.map((r, i) => `${i + 1}. ${escapeHtml(r)}`).join('\n')}</div></div>`
+        : '';
+      const stepsHtml = (b.steps || [])
+        .map(
+          (st) => `
+            <div class="sum-ex-step">
+              ${st.titleEn ? `<div class="sum-ex-subhead">${escapeHtml(st.titleEn)}</div>` : ''}
+              ${st.math ? `<div class="sum-formula-math" style="text-align:left;padding:3px 0;">${escapeHtml(st.math)}</div>` : ''}
+              ${st.noteAr ? `<p class="sum-ar-note" style="${st.math ? '' : 'margin:0;padding:0;border:none;'}">${formatArabicText(st.noteAr)}</p>` : ''}
+            </div>
+          `
+        )
+        .join('');
+      return `
+        <div class="sum-example-box">
+          <div class="sum-example-head">
+            <span class="sum-example-title">${escapeHtml(b.titleEn)}</span>
+            <span class="sum-example-badge">${escapeHtml(b.badgeAr || 'Model Answer')}</span>
+          </div>
+          <div class="sum-example-body">
+            ${b.introAr ? `<p class="sum-ar-note" style="margin:0;padding:0;border:none;">${formatArabicText(b.introAr)}</p>` : ''}
+            ${givenHtml}
+            ${reqHtml}
+            ${stepsHtml}
+            ${b.finalAnswer ? `<div class="sum-ex-final">${escapeHtml(b.finalAnswer)}</div>` : ''}
+            ${b.noteAr ? `<p class="sum-ar-note">${formatArabicText(b.noteAr)}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    if (b.type === 'diagram') {
+      return `
+        <div class="sum-diagram-box">
+          ${b.titleEn ? `<div class="sum-diagram-title" dir="ltr">${escapeHtml(b.titleEn)}</div>` : ''}
+          <div class="sum-diagram-svg">${b.svg}</div>
+          ${b.captionAr ? `<div class="sum-diagram-caption">${formatArabicText(b.captionAr)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    return '';
+  }
+
+  // Render Deep Learning Summary Section
+  function renderSummarySection() {
+    const subj = currentSubject();
+    const lec = currentLecture();
+    const sections = lec.summarySections || [];
+
+    // Hide filter chips on Lecture 5 (all freshly written in user's style)
+    const hasBoth = sections.some((s) => s.isSupplement) && sections.some((s) => !s.isSupplement);
+    el.summaryFilterGroup.classList.toggle('hidden', !hasBoth);
+    if (!hasBoth) state.summaryFilter = 'all';
+
+    el.summaryFilterGroup.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.sfilter === state.summaryFilter);
+    });
+
+    const filtered = sections.filter((sec) => {
+      if (state.summaryFilter === 'original') return !sec.isSupplement;
+      if (state.summaryFilter === 'supplement') return Boolean(sec.isSupplement);
+      return true;
+    });
+
+    el.summaryContainer.innerHTML = filtered
+      .map((sec) => {
+        const badgeHtml = sec.isSupplement
+          ? `<span class="sum-badge-supp">مستكمل من السلايدز</span>`
+          : lec.number === 5
+            ? `<span class="sum-badge-orig">تلخيص شامل للسلايدز</span>`
+            : `<span class="sum-badge-orig">تلخيصك الأصلي</span>`;
+        const refHtml = sec.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(sec.slideRef)}</span>` : '';
+        const blocksHtml = (sec.blocks || []).map(buildSummaryBlockHtml).join('');
+        return `
+          <article class="sum-card ${sec.isSupplement ? 'is-supplement' : ''}">
+            <div class="sum-card-head">
+              <h3 class="sum-head-en">${escapeHtml(sec.titleEn)}</h3>
+              <div class="sum-head-meta">${badgeHtml}${refHtml}</div>
+            </div>
+            <div class="sum-card-body">${blocksHtml}</div>
+          </article>
+        `;
+      })
+      .join('');
+
+    const qCount = (lec.mcqs || []).length;
+    el.summaryCtaTitle.textContent = `خلصت مذاكرة المحاضرة ${lec.number}؟ اختبر نفسك دلوقتي!`;
+    el.summaryCtaDesc.textContent = `جاهز تحل ${qCount} سؤال اختيار من متعدد بالإنجليزية لامين المحاضرة كلها مع تصحيح فوري وشرح مفصل بالعربي؟`;
+    el.summaryGoQuizBtn.textContent = `ابدأ أسئلة المحاضرة ${lec.number} (${qCount} سؤال) ←`;
+
+    const idx = state.lectureIndex[subj.id];
+    el.sumPrevLectureBtn.disabled = idx === 0;
+    el.sumNextLectureBtn.disabled = idx === subj.lectures.length - 1;
+    el.sumPrevLectureBtn.textContent = idx > 0 ? `→ المحاضرة ${subj.lectures[idx - 1].number}` : '→ المحاضرة السابقة';
+    el.sumNextLectureBtn.textContent =
+      idx < subj.lectures.length - 1
+        ? `المحاضرة ${subj.lectures[idx + 1].number}: ${subj.lectures[idx + 1].titleAr} ←`
+        : 'نهاية المحاضرات الخمس ✓';
+  }
+
   // Render single MCQ card HTML
-  function buildMcqCardHtml(lec, q, idx) {
-    const chosen = state.answers[qKey(lec.number, q.num)] || null;
+  function buildMcqCardHtml(subjectId, lec, q, idx) {
+    const chosen = (state.answers[subjectId] || {})[qKey(lec.number, q.num)] || null;
     const isAnswered = Boolean(chosen);
     const isCorrect = chosen === q.answer;
 
@@ -334,7 +671,7 @@
         : '';
 
       const whyEnHtml = q.whyEn
-        ? `<div class="why-en-ref"><strong>Official Answer Note:</strong> ${escapeHtml(q.whyEn)}</div>`
+        ? `<div class="why-en-ref"><strong>Reference Note:</strong> ${escapeHtml(q.whyEn)}</div>`
         : '';
 
       explanationHtml = `
@@ -370,24 +707,26 @@
 
   // Render MCQ Section
   function renderMcqSection() {
-    const lec = lectures[state.lectureIndex];
-    const s = getLectureStats(lec);
+    const subj = currentSubject();
+    const lec = currentLecture();
+    const s = getLectureStats(subj.id, lec);
+    const ansMap = state.answers[subj.id] || {};
+    const lecIdx = state.lectureIndex[subj.id];
 
-    // Mode buttons
     el.modeSingleBtn.classList.toggle('active', state.viewMode === 'single');
     el.modeAllBtn.classList.toggle('active', state.viewMode === 'all');
     el.filterGroup.classList.toggle('hidden', state.viewMode !== 'all');
     el.singleNavBar.classList.toggle('hidden', state.viewMode !== 'single');
 
-    // Update active filter chip
     el.filterGroup.querySelectorAll('.chip-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.filter === state.filter);
     });
 
-    // Question map (1..20)
+    // Dynamic grid columns for question map
+    el.questionMap.style.gridTemplateColumns = '';
     el.questionMap.innerHTML = lec.mcqs
       .map((q, idx) => {
-        const chosen = state.answers[qKey(lec.number, q.num)];
+        const chosen = ansMap[qKey(lec.number, q.num)];
         let cls = '';
         if (chosen) cls = chosen === q.answer ? 'correct' : 'wrong';
         if (state.viewMode === 'single' && idx === state.currentQuestionIndex) {
@@ -397,37 +736,60 @@
       })
       .join('');
 
-    // Completion Banner
     const allDone = s.answered === s.total && s.total > 0;
     el.lectureDoneBanner.classList.toggle('hidden', !allDone);
     if (allDone) {
       const pct = Math.round((s.correct / s.total) * 100);
       el.completionTitle.textContent = `ممتاز! أنهيت أسئلة المحاضرة ${lec.number} بنسبة ${pct}% (${s.correct} من ${s.total})`;
-      el.completionDesc.textContent =
-        s.wrong === 0
-          ? 'درجة نهائية! دلوقتي تقدر تراجع مسائل المحاضرة بالحل المباشر والشرح المفصل بالعربي.'
-          : `عندك ${s.wrong} أسئلة غلط تقدر تراجعها أو تعيدها، ودلوقتي جاهز تشوف مسائل المحاضرة بالحل المباشر والشرح المفصل.`;
+      if (subj.hasProblems) {
+        el.completionDesc.textContent =
+          s.wrong === 0
+            ? 'درجة نهائية! دلوقتي تقدر تراجع مسائل المحاضرة بالحل المباشر والشرح المفصل بالعربي.'
+            : `عندك ${s.wrong} أسئلة غلط تقدر تراجعها أو تعيدها، ودلوقتي جاهز تشوف مسائل المحاضرة بالحل المباشر والشرح المفصل.`;
+        el.goToNextAfterQuiz.textContent = 'عرض مسائل المحاضرة بالحل والشرح ←';
+        el.goToNextAfterQuiz.classList.remove('hidden');
+      } else if (lecIdx < subj.lectures.length - 1) {
+        el.completionDesc.textContent =
+          s.wrong === 0
+            ? 'درجة نهائية! جاهز تكمل للمحاضرة اللي بعدها.'
+            : `عندك ${s.wrong} أسئلة غلط تقدر تراجعها أو تعيدها، أو تنتقل للمحاضرة التالية.`;
+        el.goToNextAfterQuiz.textContent = `انتقل للمحاضرة ${subj.lectures[lecIdx + 1].number} ←`;
+        el.goToNextAfterQuiz.classList.remove('hidden');
+      } else {
+        el.completionDesc.textContent = 'مبروك! أنهيت كل أسئلة المحاضرات الخمس في مادة التعلم العميق!';
+        el.goToNextAfterQuiz.textContent = 'العودة لاختيار المادة ←';
+        el.goToNextAfterQuiz.classList.remove('hidden');
+      }
     }
 
-    // Cards
     if (state.viewMode === 'single') {
       const idx = Math.max(0, Math.min(state.currentQuestionIndex, lec.mcqs.length - 1));
       state.currentQuestionIndex = idx;
       const q = lec.mcqs[idx];
-      el.mcqContainer.innerHTML = buildMcqCardHtml(lec, q, idx);
+      el.mcqContainer.innerHTML = buildMcqCardHtml(subj.id, lec, q, idx);
 
       el.prevQBtn.disabled = idx === 0;
       el.singleCounter.textContent = `سؤال ${q.num} من ${lec.mcqs.length}`;
       if (idx === lec.mcqs.length - 1) {
-        el.nextQBtn.textContent = 'انتقل لمسائل المحاضرة بالحل والشرح ←';
+        if (subj.hasProblems) {
+          el.nextQBtn.textContent = 'انتقل لمسائل المحاضرة بالحل والشرح ←';
+          el.nextQBtn.disabled = false;
+        } else if (lecIdx < subj.lectures.length - 1) {
+          el.nextQBtn.textContent = `المحاضرة التالية (${subj.lectures[lecIdx + 1].number}) ←`;
+          el.nextQBtn.disabled = false;
+        } else {
+          el.nextQBtn.textContent = 'العودة لاختيار المادة ←';
+          el.nextQBtn.disabled = false;
+        }
       } else {
         el.nextQBtn.textContent = 'السؤال التالي ←';
+        el.nextQBtn.disabled = false;
       }
     } else {
       const filtered = lec.mcqs
         .map((q, idx) => ({ q, idx }))
         .filter(({ q }) => {
-          const chosen = state.answers[qKey(lec.number, q.num)];
+          const chosen = ansMap[qKey(lec.number, q.num)];
           if (state.filter === 'unanswered') return !chosen;
           if (state.filter === 'correct') return chosen && chosen === q.answer;
           if (state.filter === 'wrong') return chosen && chosen !== q.answer;
@@ -437,37 +799,26 @@
       if (filtered.length === 0) {
         el.mcqContainer.innerHTML = `<div class="empty-state">لا توجد أسئلة مطابقة لهذا الفلتر حالياً.</div>`;
       } else {
+        const footerBtnLabel = subj.hasProblems
+          ? `انتقل إلى مسائل المحاضرة ${lec.number} بالحل المباشر والشرح المفصل ←`
+          : lecIdx < subj.lectures.length - 1
+            ? `انتقل إلى المحاضرة ${subj.lectures[lecIdx + 1].number}: ${subj.lectures[lecIdx + 1].titleAr} ←`
+            : 'العودة لاختيار المادة ←';
         el.mcqContainer.innerHTML =
-          filtered.map(({ q, idx }) => buildMcqCardHtml(lec, q, idx)).join('') +
+          filtered.map(({ q, idx }) => buildMcqCardHtml(subj.id, lec, q, idx)).join('') +
           `<div class="single-nav-bar" style="justify-content:center;">
-            <button id="allModeGoProblemsBtn" class="btn-primary" type="button">انتقل إلى مسائل المحاضرة ${lec.number} بالحل المباشر والشرح المفصل ←</button>
+            <button id="allModeGoNextBtn" class="btn-primary" type="button">${escapeHtml(footerBtnLabel)}</button>
           </div>`;
       }
     }
   }
 
-  // Render Data Block inside a Problem
-  function buildDataBlockHtml(block) {
-    if (!block) return '';
-    if (block.type === 'code') {
-      return `<pre class="data-code-block">${escapeHtml(block.content)}</pre>`;
-    }
-    if (block.type === 'table') {
-      const thead = block.headers && block.headers.length
-        ? `<thead><tr>${block.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`
-        : '';
-      const tbody = `<tbody>${block.rows
-        .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
-        .join('')}</tbody>`;
-      return `<div class="data-table-wrap"><table class="data-table">${thead}${tbody}</table></div>`;
-    }
-    return '';
-  }
-
-  // Render Problems Section (Direct Solution immediately shown + Detailed Arabic Explanation right underneath!)
+  // Render CP Problems Section
   function renderProblemsSection() {
-    const lec = lectures[state.lectureIndex];
-    const s = getLectureStats(lec);
+    const subj = currentSubject();
+    const lec = currentLecture();
+    const s = getLectureStats(subj.id, lec);
+    const lecIdx = state.lectureIndex[subj.id];
 
     if (s.answered === s.total && s.total > 0) {
       el.problemsIntroDesc.textContent = `أنهيت أسئلة الاختيار في المحاضرة ${lec.number} بنتيجة ${s.correct} / ${s.total} — إليك الـ 3 مسائل بالحل النموذجي المباشر، وتحته الشرح المفصل بالعربي لكل نقطة.`;
@@ -475,25 +826,14 @@
       el.problemsIntroDesc.textContent = `مسائل المحاضرة ${lec.number} (3 مسائل): كل مسألة بنصها الكامل، وتحتها الحل المباشر على طول، ووراه الشرح بالعربي بالتفصيل.`;
     }
 
-    el.problemsContainer.innerHTML = lec.problems
+    el.problemsContainer.innerHTML = (lec.problems || [])
       .map((prob) => {
         const statementPartsHtml = prob.parts
-          .map(
-            (p) =>
-              `<li><span class="part-letter">${escapeHtml(p.label)}.</span>${escapeHtml(p.questionEn)}</li>`
-          )
+          .map((p) => `<li><span class="part-letter">${escapeHtml(p.label)}.</span>${escapeHtml(p.questionEn)}</li>`)
           .join('');
-
         const directSolutionsHtml = prob.parts
-          .map(
-            (p) => `
-              <div class="direct-sol-item">
-                <span class="sol-label">${escapeHtml(p.label)}.</span>${escapeHtml(p.directSolutionEn)}
-              </div>
-            `
-          )
+          .map((p) => `<div class="direct-sol-item"><span class="sol-label">${escapeHtml(p.label)}.</span>${escapeHtml(p.directSolutionEn)}</div>`)
           .join('');
-
         const arabicExplainPartsHtml = prob.parts
           .map(
             (p) => `
@@ -517,9 +857,7 @@
                 <h4 class="problem-title-en">${escapeHtml(prob.titleEn)}</h4>
               </div>
             </div>
-
             <div class="problem-body">
-              <!-- 1. Problem Statement -->
               <div class="problem-statement">
                 <span class="block-tag-ar tag-problem">نص المسألة</span>
                 <p>${escapeHtml(prob.introEn)}</p>
@@ -527,29 +865,15 @@
                 ${prob.postIntroEn ? `<p>${escapeHtml(prob.postIntroEn)}</p>` : ''}
                 <ol class="problem-parts-list">${statementPartsHtml}</ol>
               </div>
-
-              <!-- 2. Direct Solution (Immediately Visible!) -->
               <div class="direct-solution-box">
-                <div class="direct-solution-title">
-                  <span>✓ الحل النموذجي مباشرة</span>
-                </div>
+                <div class="direct-solution-title"><span>✓ الحل النموذجي مباشرة</span></div>
                 <div class="direct-sol-list">${directSolutionsHtml}</div>
-                ${
-                  prob.quickSummaryEn
-                    ? `<div class="quick-summary-bar">Summary: ${escapeHtml(prob.quickSummaryEn)}</div>`
-                    : ''
-                }
+                ${prob.quickSummaryEn ? `<div class="quick-summary-bar">Summary: ${escapeHtml(prob.quickSummaryEn)}</div>` : ''}
               </div>
-
-              <!-- 3. Detailed Arabic Explanation right behind the solution -->
               <div class="ar-explain-problem-box">
                 <h5 class="ar-explain-problem-title">الشرح المفصل بالعربي (خطوة بخطوة وراء الحل)</h5>
                 <div class="ar-part-list">${arabicExplainPartsHtml}</div>
-                ${
-                  prob.overallTakeawayAr
-                    ? `<div class="ar-takeaway"><span>الخلاصة المهمة للامتحان</span>${formatArabicText(prob.overallTakeawayAr)}</div>`
-                    : ''
-                }
+                ${prob.overallTakeawayAr ? `<div class="ar-takeaway"><span>الخلاصة المهمة للامتحان</span>${formatArabicText(prob.overallTakeawayAr)}</div>` : ''}
               </div>
             </div>
           </article>
@@ -557,42 +881,81 @@
       })
       .join('');
 
-    // Prev/Next lecture buttons
-    el.prevLectureBtn.disabled = state.lectureIndex === 0;
-    el.nextLectureBtn.disabled = state.lectureIndex === lectures.length - 1;
-    if (state.lectureIndex > 0) {
-      el.prevLectureBtn.textContent = `→ المحاضرة ${lectures[state.lectureIndex - 1].number}`;
-    } else {
-      el.prevLectureBtn.textContent = '→ المحاضرة السابقة';
-    }
-    if (state.lectureIndex < lectures.length - 1) {
-      el.nextLectureBtn.textContent = `المحاضرة ${lectures[state.lectureIndex + 1].number}: ${lectures[state.lectureIndex + 1].titleAr} ←`;
-    } else {
-      el.nextLectureBtn.textContent = 'نهاية المحاضرات الثمانية ✓';
-    }
+    el.prevLectureBtn.disabled = lecIdx === 0;
+    el.nextLectureBtn.disabled = lecIdx === subj.lectures.length - 1;
+    el.prevLectureBtn.textContent = lecIdx > 0 ? `→ المحاضرة ${subj.lectures[lecIdx - 1].number}` : '→ المحاضرة السابقة';
+    el.nextLectureBtn.textContent =
+      lecIdx < subj.lectures.length - 1
+        ? `المحاضرة ${subj.lectures[lecIdx + 1].number}: ${subj.lectures[lecIdx + 1].titleAr} ←`
+        : 'نهاية المحاضرات الثمانية ✓';
   }
 
   function renderAll() {
-    if (!lectures.length) {
+    if (!state.subjectId) {
+      renderHome();
+      return;
+    }
+    const subj = currentSubject();
+    el.homeScreen.classList.add('hidden');
+    el.workspaceLayout.classList.remove('hidden');
+    el.menuToggle.classList.remove('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.remove('hidden');
+
+    el.brandBadge.textContent = subj.badge;
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = subj.subtitleAr;
+
+    if (!subj.lectures.length) {
       el.mcqContainer.innerHTML = '<div class="empty-state">لم يتم تحميل بيانات المحاضرات.</div>';
       return;
     }
+
     renderSidebar();
     renderLectureHeader();
-    if (state.activeTab === 'mcq') {
-      renderMcqSection();
-    } else {
+    if (state.activeTab === 'summary' && subj.hasSummary) {
+      renderSummarySection();
+    } else if (state.activeTab === 'problems' && subj.hasProblems) {
       renderProblemsSection();
+    } else {
+      state.activeTab = 'mcq';
+      renderMcqSection();
     }
   }
 
-  function selectLecture(idx, tab = 'mcq') {
-    state.lectureIndex = idx;
-    state.activeTab = tab;
+  function enterSubject(subjectId) {
+    state.subjectId = subjectId;
+    const subj = SUBJECTS[subjectId];
+    state.activeTab = subj.defaultTab;
+    state.summaryFilter = 'all';
     state.filter = 'all';
-    // Jump to first unanswered question, or 0 if all answered
-    const lec = lectures[idx];
-    const firstUnanswered = lec.mcqs.findIndex((q) => !state.answers[qKey(lec.number, q.num)]);
+    const lec = currentLecture();
+    if (lec) {
+      const ansMap = state.answers[subjectId] || {};
+      const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
+      state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+    }
+    closeSidebar();
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goHome() {
+    state.subjectId = null;
+    closeSidebar();
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectLecture(idx, tab) {
+    const subj = currentSubject();
+    state.lectureIndex[subj.id] = idx;
+    state.activeTab = tab || subj.defaultTab;
+    state.summaryFilter = 'all';
+    state.filter = 'all';
+    const lec = currentLecture();
+    const ansMap = state.answers[subj.id] || {};
+    const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
     state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
     saveState();
     closeSidebar();
@@ -606,11 +969,24 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleAfterQuizAction() {
+    const subj = currentSubject();
+    const lecIdx = state.lectureIndex[subj.id];
+    if (subj.hasProblems) {
+      switchTab('problems');
+    } else if (lecIdx < subj.lectures.length - 1) {
+      selectLecture(lecIdx + 1, subj.defaultTab);
+    } else {
+      goHome();
+    }
+  }
+
   function handleOptionClick(qNum, optionLetter) {
-    const lec = lectures[state.lectureIndex];
+    const subj = currentSubject();
+    const lec = currentLecture();
     const key = qKey(lec.number, qNum);
-    if (state.answers[key]) return; // already answered
-    state.answers[key] = optionLetter;
+    if (state.answers[subj.id][key]) return;
+    state.answers[subj.id][key] = optionLetter;
     saveState();
     renderSidebar();
     renderLectureHeader();
@@ -618,6 +994,17 @@
   }
 
   // Event Listeners
+  el.homeBrandBtn.addEventListener('click', goHome);
+  el.switchSubjectBtn.addEventListener('click', goHome);
+  el.sidebarSwitchBtn.addEventListener('click', goHome);
+
+  document.getElementById('subjectGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-enter-subject]') || e.target.closest('[data-subject]');
+    if (!btn) return;
+    const sid = btn.dataset.enterSubject || btn.dataset.subject;
+    if (sid && SUBJECTS[sid]) enterSubject(sid);
+  });
+
   el.menuToggle.addEventListener('click', openSidebar);
   el.sidebarOverlay.addEventListener('click', closeSidebar);
 
@@ -629,13 +1016,36 @@
   el.lectureNav.addEventListener('click', (e) => {
     const btn = e.target.closest('.lec-item');
     if (!btn) return;
-    selectLecture(Number(btn.dataset.lecIdx), 'mcq');
+    const subj = currentSubject();
+    selectLecture(Number(btn.dataset.lecIdx), subj.defaultTab);
   });
 
+  el.tabSummary.addEventListener('click', () => switchTab('summary'));
   el.tabMcq.addEventListener('click', () => switchTab('mcq'));
   el.tabProblems.addEventListener('click', () => switchTab('problems'));
-  el.goToProblemsFromBanner.addEventListener('click', () => switchTab('problems'));
+  el.summaryJumpQuizTop.addEventListener('click', () => switchTab('mcq'));
+  el.summaryGoQuizBtn.addEventListener('click', () => switchTab('mcq'));
+  el.goToNextAfterQuiz.addEventListener('click', handleAfterQuizAction);
   el.backToMcqBtn.addEventListener('click', () => switchTab('mcq'));
+
+  el.summaryFilterGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    state.summaryFilter = btn.dataset.sfilter;
+    renderSummarySection();
+  });
+
+  el.sumPrevLectureBtn.addEventListener('click', () => {
+    const subj = currentSubject();
+    const idx = state.lectureIndex[subj.id];
+    if (idx > 0) selectLecture(idx - 1, 'summary');
+  });
+
+  el.sumNextLectureBtn.addEventListener('click', () => {
+    const subj = currentSubject();
+    const idx = state.lectureIndex[subj.id];
+    if (idx < subj.lectures.length - 1) selectLecture(idx + 1, 'summary');
+  });
 
   el.modeSingleBtn.addEventListener('click', () => {
     state.viewMode = 'single';
@@ -666,15 +1076,15 @@
     } else {
       state.filter = 'all';
       renderMcqSection();
-      const qNum = lectures[state.lectureIndex].mcqs[idx].num;
+      const qNum = currentLecture().mcqs[idx].num;
       const target = document.getElementById(`mcq-card-${qNum}`);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   });
 
   el.mcqContainer.addEventListener('click', (e) => {
-    if (e.target.closest('#allModeGoProblemsBtn')) {
-      switchTab('problems');
+    if (e.target.closest('#allModeGoNextBtn')) {
+      handleAfterQuizAction();
       return;
     }
     const btn = e.target.closest('.option-btn');
@@ -691,24 +1101,24 @@
   });
 
   el.nextQBtn.addEventListener('click', () => {
-    const lec = lectures[state.lectureIndex];
+    const lec = currentLecture();
     if (state.currentQuestionIndex < lec.mcqs.length - 1) {
       state.currentQuestionIndex++;
       renderMcqSection();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      // Finished Q20 -> smoothly jump straight to this lecture's Problems!
-      switchTab('problems');
+      handleAfterQuizAction();
     }
   });
 
   el.retryWrongBtn.addEventListener('click', () => {
-    const lec = lectures[state.lectureIndex];
+    const subj = currentSubject();
+    const lec = currentLecture();
     let firstWrongIdx = -1;
     lec.mcqs.forEach((q, idx) => {
       const k = qKey(lec.number, q.num);
-      if (state.answers[k] && state.answers[k] !== q.answer) {
-        delete state.answers[k];
+      if (state.answers[subj.id][k] && state.answers[subj.id][k] !== q.answer) {
+        delete state.answers[subj.id][k];
         if (firstWrongIdx === -1) firstWrongIdx = idx;
       }
     });
@@ -719,10 +1129,11 @@
   });
 
   el.resetLectureBtn.addEventListener('click', () => {
-    const lec = lectures[state.lectureIndex];
+    const subj = currentSubject();
+    const lec = currentLecture();
     if (!confirm(`هل تريد مسح إجابات المحاضرة ${lec.number} وإعادتها من البداية؟`)) return;
     lec.mcqs.forEach((q) => {
-      delete state.answers[qKey(lec.number, q.num)];
+      delete state.answers[subj.id][qKey(lec.number, q.num)];
     });
     state.currentQuestionIndex = 0;
     state.activeTab = 'mcq';
@@ -731,28 +1142,33 @@
   });
 
   el.resetAllBtn.addEventListener('click', () => {
-    if (!confirm('هل تريد مسح كل الإجابات في الـ 8 محاضرات والبدء من جديد؟')) return;
-    state.answers = {};
+    const subj = currentSubject();
+    if (!confirm('هل تريد مسح كل إجاباتك في هذه المادة والبدء من جديد؟')) return;
+    state.answers[subj.id] = {};
     state.currentQuestionIndex = 0;
-    state.activeTab = 'mcq';
+    state.activeTab = subj.defaultTab;
     saveState();
     renderAll();
   });
 
   el.prevLectureBtn.addEventListener('click', () => {
-    if (state.lectureIndex > 0) selectLecture(state.lectureIndex - 1, 'mcq');
+    const subj = currentSubject();
+    const idx = state.lectureIndex[subj.id];
+    if (idx > 0) selectLecture(idx - 1, 'mcq');
   });
 
   el.nextLectureBtn.addEventListener('click', () => {
-    if (state.lectureIndex < lectures.length - 1) selectLecture(state.lectureIndex + 1, 'mcq');
+    const subj = currentSubject();
+    const idx = state.lectureIndex[subj.id];
+    if (idx < subj.lectures.length - 1) selectLecture(idx + 1, 'mcq');
   });
 
   // Keyboard shortcuts for Single-Question mode
   document.addEventListener('keydown', (e) => {
-    if (state.activeTab !== 'mcq' || state.viewMode !== 'single') return;
+    if (!state.subjectId || state.activeTab !== 'mcq' || state.viewMode !== 'single') return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
-    const lec = lectures[state.lectureIndex];
+    const lec = currentLecture();
     if (!lec) return;
     const q = lec.mcqs[state.currentQuestionIndex];
     const key = e.key.toUpperCase();
@@ -760,23 +1176,16 @@
     if (['A', 'B', 'C', 'D'].includes(key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       handleOptionClick(q.num, key);
     } else if (e.key === 'ArrowLeft') {
-      // RTL: ArrowLeft goes to Next
       e.preventDefault();
       el.nextQBtn.click();
     } else if (e.key === 'ArrowRight') {
-      // RTL: ArrowRight goes to Previous
       e.preventDefault();
       el.prevQBtn.click();
     }
   });
 
-  // Init
+  // Init (starts on Subject Picker Home Screen!)
   initTheme();
   loadState();
-  if (lectures.length) {
-    const lec = lectures[state.lectureIndex];
-    const firstUnanswered = lec.mcqs.findIndex((q) => !state.answers[qKey(lec.number, q.num)]);
-    state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
-  }
   renderAll();
 })();

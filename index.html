@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI453 · بنك أسئلة الإدراك الحاسوبي (المحاضرات 1 – 8)</title>
+  <title>منصة المراجعة والأسئلة · Computational Perception & Deep Learning</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -14,20 +14,23 @@
     <!-- Top Header -->
     <header class="topbar">
       <div class="topbar-right">
-        <button id="menuToggle" class="icon-btn mobile-only" aria-label="قائمة المحاضرات" title="قائمة المحاضرات">
+        <button id="menuToggle" class="icon-btn mobile-only hidden" aria-label="قائمة المحاضرات" title="قائمة المحاضرات">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <div class="brand">
-          <span class="brand-badge" dir="ltr">AI453</span>
+        <button id="homeBrandBtn" class="brand-btn" type="button" title="العودة لاختيار المادة">
+          <span class="brand-badge" id="brandBadge" dir="ltr">MNU · AI</span>
           <div class="brand-text">
-            <h1>بنك أسئلة الإدراك الحاسوبي</h1>
-            <p>المحاضرات 1 إلى 8 · اختيار من متعدد + مسائل بالحل والشرح</p>
+            <h1 id="brandTitle">منصة المراجعة والأسئلة التفاعلية</h1>
+            <p id="brandSubtitle">اختر المادة للبدء · تلخيصات منظمة + بنوك أسئلة بشرح عربي مفصل</p>
           </div>
-        </div>
+        </button>
       </div>
 
       <div class="topbar-left">
-        <div class="global-stats" title="إجمالي تقدمك في الـ 8 محاضرات">
+        <button id="switchSubjectBtn" class="btn-sm btn-outline hidden" type="button">
+          ⇄ تغيير المادة
+        </button>
+        <div id="globalStatsWrap" class="global-stats hidden" title="إجمالي تقدمك في المادة الحالية">
           <div class="stat-pill">
             <span class="stat-label">التقدم الكلي</span>
             <strong id="globalAnswered">0 / 160</strong>
@@ -44,20 +47,79 @@
       </div>
     </header>
 
-    <div class="layout">
+    <!-- Subject Picker Home Screen -->
+    <section id="homeScreen" class="home-screen">
+      <div class="home-hero">
+        <div class="home-kicker">منصة مذاكرة تفاعلية للدفعة</div>
+        <h2>اختر المادة التي تريد مذاكرتها</h2>
+        <p>كل مادة منظمة بالمحاضرات مع تصحيح فوري وشرح مفصل بالعربي لكل سؤال، وحفظ تلقائي لتقدمك.</p>
+      </div>
+
+      <div class="subject-grid" id="subjectGrid">
+        <!-- Computational Perception Card -->
+        <article class="subject-card subject-card-cp" data-subject="cp">
+          <div class="subject-card-top">
+            <span class="subject-code" dir="ltr">AI453 · CP</span>
+            <span class="subject-progress-pill" id="homeCpProgress">0 / 160</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">Computational Perception</h3>
+          <p class="subject-title-ar">مادة الإدراك الحاسوبي (المحاضرات 1 – 8)</p>
+          <p class="subject-desc">
+            بنك الأسئلة الكامل لأول 8 محاضرات: أسئلة اختيار من متعدد بتصحيح فوري وشرح عربي مفصل، وورا كل محاضرة الـ 3 مسائل بتاعتها بالحل المباشر والشرح خطوة بخطوة.
+          </p>
+          <div class="subject-meta-row">
+            <span>8 محاضرات</span>
+            <span>160 سؤال MCQ</span>
+            <span>24 مسألة محلولة</span>
+          </div>
+          <div class="subject-bar"><div class="subject-bar-fill" id="homeCpBar" style="width:0%"></div></div>
+          <button class="btn-primary subject-enter-btn" data-enter-subject="cp" type="button">
+            ادخل مادة الإدراك الحاسوبي ←
+          </button>
+        </article>
+
+        <!-- Deep Learning Card -->
+        <article class="subject-card subject-card-dl" data-subject="dl">
+          <div class="subject-card-top">
+            <span class="subject-code subject-code-dl" dir="ltr">DL · ANN</span>
+            <span class="subject-progress-pill" id="homeDlProgress">0 / 103</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">Deep Learning</h3>
+          <p class="subject-title-ar">مادة التعلم العميق — د. بلال أ. حامد (المحاضرات 1 – 5)</p>
+          <p class="subject-desc">
+            تلخيصك المنظم لأول 4 محاضرات بدون تغيير كلام نهائياً مع استكمال النقاط الناقصة من السلايدز، بالإضافة لتلخيص المحاضرة الخامسة كاملة بدون تفويت سلايد مع رسومات توضيحية، وبنك أسئلة شامل بالإنجليزية ورا كل محاضرة بشرح عربي مفصل.
+          </p>
+          <div class="subject-meta-row">
+            <span>5 محاضرات</span>
+            <span>تلخيص كامل + رسومات</span>
+            <span id="homeDlMcqCount">103 سؤال MCQ</span>
+          </div>
+          <div class="subject-bar"><div class="subject-bar-fill subject-bar-fill-dl" id="homeDlBar" style="width:0%"></div></div>
+          <button class="btn-primary btn-dl subject-enter-btn" data-enter-subject="dl" type="button">
+            ادخل مادة التعلم العميق ←
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Subject Study Workspace (shared shell for CP & DL) -->
+    <div id="workspaceLayout" class="layout hidden">
       <!-- Sidebar Overlay for Mobile -->
       <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
 
       <!-- Lectures Sidebar -->
       <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
-          <h2>المحاضرات (1 – 8)</h2>
-          <span class="sidebar-sub">160 سؤال · 24 مسألة</span>
+          <h2 id="sidebarTitle">المحاضرات</h2>
+          <span class="sidebar-sub" id="sidebarSub"></span>
         </div>
         <nav id="lectureNav" class="lecture-nav" aria-label="قائمة المحاضرات"></nav>
         <div class="sidebar-footer">
+          <button id="sidebarSwitchBtn" class="btn-secondary btn-full" type="button" style="margin-bottom:8px;">
+            ⇄ العودة لاختيار المادة
+          </button>
           <button id="resetAllBtn" class="btn-ghost-danger" type="button">
-            إعادة ضبط كل الإجابات
+            إعادة ضبط إجابات هذه المادة
           </button>
         </div>
       </aside>
@@ -68,12 +130,12 @@
         <section class="lecture-hero">
           <div class="lecture-hero-top">
             <div>
-              <div class="lecture-kicker" id="lectureKicker">المحاضرة 1 من 8</div>
+              <div class="lecture-kicker" id="lectureKicker">المحاضرة 1</div>
               <h2 class="lecture-title-en" id="lectureTitleEn" dir="ltr">Loading...</h2>
               <p class="lecture-title-ar" id="lectureTitleAr"></p>
             </div>
             <div class="lecture-score-box">
-              <div class="score-ring-label">نتيجة المحاضرة</div>
+              <div class="score-ring-label">نتيجة أسئلة المحاضرة</div>
               <div class="score-big" id="lectureScoreText">0 / 20</div>
               <div class="score-sub" id="lectureAnsweredSub">تم حل 0 من 20</div>
             </div>
@@ -87,10 +149,17 @@
           <!-- Section Tabs & Actions -->
           <div class="lecture-controls">
             <div class="section-tabs" role="tablist">
-              <button id="tabMcq" class="tab-btn active" role="tab" aria-selected="true" type="button">
+              <!-- DL Summary Tab (only shown in DL) -->
+              <button id="tabSummary" class="tab-btn hidden" role="tab" aria-selected="false" type="button">
                 <span class="tab-num">1</span>
-                <span>أسئلة الاختيار من متعدد (20 سؤال)</span>
+                <span id="tabSummaryLabel">ملخص المحاضرة المنظّم</span>
               </button>
+              <!-- MCQ Tab (shown in both CP and DL) -->
+              <button id="tabMcq" class="tab-btn active" role="tab" aria-selected="true" type="button">
+                <span class="tab-num" id="tabMcqNum">1</span>
+                <span id="tabMcqLabel">أسئلة الاختيار من متعدد</span>
+              </button>
+              <!-- CP Problems Tab (only shown in CP) -->
               <button id="tabProblems" class="tab-btn" role="tab" aria-selected="false" type="button">
                 <span class="tab-num">2</span>
                 <span>مسائل المحاضرة بالحل والشرح (3 مسائل)</span>
@@ -102,15 +171,45 @@
                 إعادة الأسئلة الغلط فقط
               </button>
               <button id="resetLectureBtn" class="btn-sm btn-outline" type="button">
-                إعادة المحاضرة
+                إعادة أسئلة المحاضرة
               </button>
             </div>
           </div>
         </section>
 
-        <!-- MCQ Section -->
+        <!-- Deep Learning Summary Section -->
+        <section id="summarySection" class="content-section hidden">
+          <div class="summary-toolbar">
+            <div class="summary-filter-group" id="summaryFilterGroup">
+              <button class="chip-btn active" data-sfilter="all" type="button">عرض الكل (التلخيص كامل)</button>
+              <button class="chip-btn" data-sfilter="original" type="button">تلخيصك الأصلي فقط</button>
+              <button class="chip-btn" data-sfilter="supplement" type="button">النقاط المستكملة من السلايدز</button>
+            </div>
+            <button id="summaryJumpQuizTop" class="btn-sm btn-primary" type="button">
+              انتقل لأسئلة المحاضرة ←
+            </button>
+          </div>
+
+          <div id="summaryContainer" class="summary-container"></div>
+
+          <div class="summary-bottom-cta">
+            <div>
+              <h3 id="summaryCtaTitle">خلصت مذاكرة المحاضرة؟ اختبر فهمك دلوقتي!</h3>
+              <p id="summaryCtaDesc">حل أسئلة الاختيار من متعدد بالإنجليزية على كل جزئية في المحاضرة مع شرح عربي مفصل لكل سؤال.</p>
+            </div>
+            <button id="summaryGoQuizBtn" class="btn-primary" type="button">
+              ابدأ أسئلة المحاضرة ←
+            </button>
+          </div>
+
+          <div class="lecture-bottom-nav">
+            <button id="sumPrevLectureBtn" class="btn-secondary" type="button">→ المحاضرة السابقة</button>
+            <button id="sumNextLectureBtn" class="btn-primary" type="button">المحاضرة التالية ←</button>
+          </div>
+        </section>
+
+        <!-- MCQ Section (shared by both CP and DL) -->
         <section id="mcqSection" class="content-section">
-          <!-- View Controls Bar -->
           <div class="mcq-toolbar">
             <div class="view-switcher">
               <button id="modeSingleBtn" class="chip-btn active" type="button">سؤال بسؤال</button>
@@ -127,26 +226,22 @@
             </div>
           </div>
 
-          <!-- 1..20 Question Map -->
           <div id="questionMap" class="question-map" aria-label="خريطة أسئلة المحاضرة"></div>
 
-          <!-- Completion Banner (appears once all 20 answered) -->
           <div id="lectureDoneBanner" class="completion-banner hidden">
             <div class="completion-text">
               <h3 id="completionTitle">أحسنت! أنهيت أسئلة المحاضرة</h3>
               <p id="completionDesc"></p>
             </div>
             <div class="completion-actions">
-              <button id="goToProblemsFromBanner" class="btn-primary" type="button">
+              <button id="goToNextAfterQuiz" class="btn-primary" type="button">
                 عرض مسائل المحاضرة بالحل والشرح ←
               </button>
             </div>
           </div>
 
-          <!-- MCQ Cards Container -->
           <div id="mcqContainer" class="mcq-container"></div>
 
-          <!-- Single-mode Bottom Navigation -->
           <div id="singleNavBar" class="single-nav-bar">
             <button id="prevQBtn" class="btn-secondary" type="button">→ السؤال السابق</button>
             <span id="singleCounter" class="single-counter">سؤال 1 من 20</span>
@@ -154,12 +249,12 @@
           </div>
         </section>
 
-        <!-- Problems Section -->
+        <!-- CP Problems Section -->
         <section id="problemsSection" class="content-section hidden">
           <div class="problems-intro-banner">
             <div>
               <h3>مسائل المحاضرة — الحل المباشر والشرح المفصل بالعربي</h3>
-              <p id="problemsIntroDesc">كل مسألة معروضة بنصها الكامل، وتحتها الحل النموذجي على طول، ووراه الشرح بالتفصيل بالعربي خطوة بخطوة.</p>
+              <p id="problemsIntroDesc">كل مسألة معروضة بنصها الكامل، وتحتها الحل النموذجي على طول، ووراه الشرح بالعربي بالتفصيل.</p>
             </div>
             <button id="backToMcqBtn" class="btn-secondary" type="button">→ العودة لأسئلة الاختيار</button>
           </div>
@@ -175,8 +270,12 @@
     </div>
   </div>
 
-  <!-- Lecture Data Files (Works directly via file:// or http://) -->
-  <script>window.AI453_LECTURES = [];</script>
+  <!-- Data Registries -->
+  <script>
+    window.AI453_LECTURES = [];
+    window.DL_LECTURES = [];
+  </script>
+  <!-- Computational Perception (AI453) Lectures 1–8 -->
   <script src="data/lecture1.js"></script>
   <script src="data/lecture2.js"></script>
   <script src="data/lecture3.js"></script>
@@ -185,6 +284,12 @@
   <script src="data/lecture6.js"></script>
   <script src="data/lecture7.js"></script>
   <script src="data/lecture8.js"></script>
+  <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–5 -->
+  <script src="data/dl_lecture1.js"></script>
+  <script src="data/dl_lecture2.js"></script>
+  <script src="data/dl_lecture3.js"></script>
+  <script src="data/dl_lecture4.js"></script>
+  <script src="data/dl_lecture5.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
