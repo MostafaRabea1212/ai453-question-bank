@@ -119,7 +119,8 @@ window.DL_LECTURES.push({
               <text x="86" y="50" fill="#b91c1c" font-size="10.5" font-weight="700" text-anchor="end">+1</text>
               <text x="86" y="126" fill="#b91c1c" font-size="10.5" font-weight="700" text-anchor="end">−1</text>
             </g>
-          </svg>`
+          </svg>`,
+          captionAr: "الرسوم البيانية لأول 3 دوال تنشيط: 1) الخطية (`y = v`) خط مستقيم، 2) العتبة (`Step`) تقفز من `0` إلى `+1`، 3) الإشارة (`Signum`) تقفز من `−1` إلى `+1`."
         }
       ]
     },
@@ -197,7 +198,8 @@ window.DL_LECTURES.push({
               <text x="52" y="131" fill="#64748b" font-size="9" text-anchor="middle">−0.5</text>
               <text x="96" y="131" fill="#64748b" font-size="9" text-anchor="middle">+0.5</text>
             </g>
-          </svg>`
+          </svg>`,
+          captionAr: "الرسوم البيانية لدوال التنشيط من 4 إلى 7: منحنى `Sigmoid` على شكل S من `0` إلى `1`، منحنى `Tanh` من `−1` إلى `+1`، دالة `ReLU` تصفر السالب وتبقي الموجب، و `Piecewise-Linear` خط مائل بين `−0.5` و `+0.5`."
         },
         {
           type: "definition",
@@ -209,7 +211,8 @@ window.DL_LECTURES.push({
         {
           type: "formula",
           titleEn: "Softmax Formula (Slide 18):",
-          formula: "σ(z)ⱼ = e^(zⱼ) / Σ (k=1 to K) e^(zₖ)    for j = 1, ..., K"
+          formula: "σ(z)ⱼ = e^(zⱼ) / Σ (k=1 to K) e^(zₖ)    for j = 1, ..., K",
+          noteAr: "القانون: بنرفع `e` لأس كل رقم في المدخلات ثم نقسم كل قيمة على مجموعهم، فبتطلع كلها احتمالات موجبة مجموعها يساوي `1`."
         }
       ]
     },
@@ -281,7 +284,9 @@ window.DL_LECTURES.push({
             ["Uncertain factors", "External to the model", "Built into the model (uses random variables)"],
             ["Decision to fire", "Fixed mathematical formula; only one answer", "Probabilistic switch between states +1 ('on') and −1 ('off')"],
             ["Examples", "All previous neuron models (Step, Sigmoid, ReLU...)", "Predicting future company balance sheets; stock profitability ratio over next 6 months"]
-          ]
+          ],
+          captionPrefix: "الترجمة والشرح:",
+          captionAr: "المقارنة بين النموذج الحتمي (`Deterministic`) والاحتمالي (`Stochastic`):\n• سلوك الخرج: الحتمي معروف بدقة ويطلع نفس النتيجة كل مرة لنفس المدخلات؛ الاحتمالي فيه عشوائية بطبيعته وممكن يطلع نواتج مختلفة.\n• عوامل عدم اليقين: في الحتمي بتكون خارج النموذج؛ في الاحتمالي بتكون جزء مدمج جوه النموذج بمتغيرات عشوائية.\n• قرار الإطلاق: الحتمي معادلة ثابتة لها إجابة واحدة؛ الاحتمالي مفتاح احتمالي بيتبدّل بين حالتين `+1` (يعمل) و `−1` (لا يعمل).\n• أمثلة: كل دوال التنشيط السابقة حتمية؛ أما الاحتمالي فزي توقع الميزانيات المستقبلية للشركات أو نسب ربحية الأسهم."
         },
         {
           type: "formula",
@@ -346,7 +351,9 @@ window.DL_LECTURES.push({
             { textEn: "Can have neurons with self-feedback links (output of a neuron fed back into itself as input)." },
             { textEn: "More biologically realistic; very natural way to model sequential data (e.g., predicting stock prices)." },
             { textEn: "Feedback connection takes output of previous data in a series as next input; remembers information in hidden state for a long time." }
-          ]
+          ],
+          footerPrefix: "الترجمة والشرح:",
+          footerAr: "الشبكات المتكررة (`Recurrent`) فيها على الأقل حلقة تغذية راجعة واحدة (وممكن يكون فيها خلايا مخفية أو حلقات راجعة لنفس الخلية `self-feedback`). هي أقرب للواقع البيولوجي ومثالية للبيانات المتسلسلة زي توقع أسعار الأسهم، لأن مخرج الخطوة السابقة بيرجع كمدخل للخطوة التالية وتقدر تحتفظ بذاكرة في الحالة المخفية (`hidden state`) لفترة طويلة."
         },
         {
           type: "table",
@@ -383,7 +390,8 @@ window.DL_LECTURES.push({
             <text x="345" y="36" fill="#b45309" font-size="14" font-weight="800" text-anchor="middle">A</text>
             <path d="M432 54 C405 112 285 112 258 56" fill="none" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arrFB)"/>
             <text x="345" y="118" fill="#0284c7" font-size="14" font-weight="800" text-anchor="middle">B</text>
-          </svg>`
+          </svg>`,
+          captionAr: "مخطط تدفق الإشارة لنظام تغذية راجعة بحلقة واحدة: المدخل `xⱼ(n)` بيتجمع مع المخرج الراجع عبر معامل التغذية الراجعة `B` عشان يدينا `x'ⱼ(n)`، واللي بيدخل على الكتلة `A` لإنتاج المخرج `yₖ(n)`."
         },
         {
           type: "formula",
@@ -437,7 +445,8 @@ window.DL_LECTURES.push({
             <text x="508" y="72" fill="currentColor" font-size="11.5" font-weight="700">Desired (d)</text>
             <text x="415" y="119" fill="#0284c7" font-size="11.5" font-weight="700" text-anchor="middle">Actual (y)</text>
             <text x="398" y="168" fill="#0284c7" font-size="12" font-weight="700" text-anchor="middle">Error signal (e = d − y)</text>
-          </svg>`
+          </svg>`,
+          captionAr: "نظام الحلقة المغلقة للتعلم بإشراف المعلم: البيئة بتغذي المعلم والشبكة العصبية بنفس المدخل، المعلم يطلع الإجابة الصحيحة (`Desired d`) والشبكة تطلع خرجها الفعلي (`Actual y`)، ونطرحهم للحصول على إشارة الخطأ (`e = d − y`) اللي بترجع تعدّل أوزان الشبكة."
         },
         {
           type: "table",
@@ -446,7 +455,9 @@ window.DL_LECTURES.push({
           rows: [
             ["Regression", "A real number or a whole vector of real numbers", "Often one scalar output value. Examples: stock price in 6 months; temperature at 12 tomorrow."],
             ["Classification", "A class label", "Binary (0 or 1) or one output value per class (e.g., [0.1, 0.6, 0.3] for multiple classes)."]
-          ]
+          ],
+          captionPrefix: "الترجمة والشرح:",
+          captionAr: "الفرق بين الشبكة كـ `Regressor` (انحدار) وكـ `Classifier` (تصنيف):\n• الانحدار (`Regression`): الهدف رقم حقيقي مستمر (أو متجه أرقام) وغالباً طبقة الخرج فيها قيمة واحدة — أمثلة: توقع سعر سهم بعد 6 شهور أو درجة الحرارة بكره الساعة 12.\n• التصنيف (`Classification`): الهدف فئة (`Class label`)، وطبقة الخرج إما ثنائية (`0` أو `1`) أو قيمة احتمال لكل فئة (زي `[0.1, 0.6, 0.3]` للتصنيف متعدد الفئات)."
         }
       ]
     },
@@ -496,7 +507,9 @@ window.DL_LECTURES.push({
             ["Data", "Labeled examples (input, desired output)", "Unlabeled examples"],
             ["Tasks", "Pattern classification, Object recognition, Regression", "Clustering, Dimensionality reduction"],
             ["NN Models", "Perceptron, Adaline, Multilayer feed-forward NN, Radial basis function (RBF)", "Self-organizing maps (SOM), Hopfield networks, Principal Component Analysis (PCA)"]
-          ]
+          ],
+          captionPrefix: "الترجمة والشرح:",
+          captionAr: "مقارنة مهام التعلم بإشراف (`Supervised`) وبدون إشراف (`Unsupervised`):\n• الهدف: بإشراف نتعلم التنبؤ بالخرج من الدخل؛ وبدون إشراف نكتشف تمثيل داخلي جيد وأوجه التشابه والاختلاف في البيانات.\n• البيانات: بإشراف أمثلة موسومة (`Labeled`)؛ وبدون إشراف أمثلة غير موسومة (`Unlabeled`).\n• المهام: بإشراف التصنيف والتعرف على الأجسام والانحدار؛ وبدون إشراف التجميع (`Clustering`) وتقليل الأبعاد.\n• أشهر الشبكات: بإشراف `Perceptron` و `Adaline` و `MLP` و `RBF`؛ وبدون إشراف `SOM` و `Hopfield` و `PCA`."
         }
       ]
     },
@@ -511,10 +524,10 @@ window.DL_LECTURES.push({
           titleEn: "Four Basic Types of Learning Rules (Slides 48–49):",
           ordered: true,
           items: [
-            { leadEn: "Hebbian", textEn: "(Unsupervised branch in Slide 48 tree)" },
-            { leadEn: "Error correction / Gradient descent", textEn: "(Supervised branch → Least Mean Square [LMS] & Backpropagation Algorithm)" },
-            { leadEn: "Competitive", textEn: "(Unsupervised branch in Slide 48 tree)" },
-            { leadEn: "Stochastic learning", textEn: "(ex.: Boltzmann Machine — under Supervised branch in Slide 48 tree)" }
+            { leadEn: "Hebbian", textEn: "(Unsupervised branch in Slide 48 tree)", arabicNote: "التعلم الهيبي — ضمن فرع التعلم بدون معلم في شجرة Slide 48." },
+            { leadEn: "Error correction / Gradient descent", textEn: "(Supervised branch → Least Mean Square [LMS] & Backpropagation Algorithm)", arabicNote: "تصحيح الخطأ / انحدار التدرج — ضمن فرع التعلم بإشراف (يشمل `LMS` وخوارزمية `Backpropagation`)." },
+            { leadEn: "Competitive", textEn: "(Unsupervised branch in Slide 48 tree)", arabicNote: "التعلم التنافسي — ضمن فرع التعلم بدون معلم في شجرة Slide 48." },
+            { leadEn: "Stochastic learning", textEn: "(ex.: Boltzmann Machine — under Supervised branch in Slide 48 tree)", arabicNote: "التعلم الاحتمالي (مثل `Boltzmann Machine`) — ضمن فرع التعلم بإشراف في شجرة Slide 48." }
           ],
           footerPrefix: "ملحوظة Slide 49:",
           footerAr: "كل قاعدة من الأربعة يمكن تدريبها بـ معلم أو بدون معلم، ولها معمارية وخوارزمية تعلم خاصة بها."
@@ -557,7 +570,8 @@ window.DL_LECTURES.push({
             <text x="556" y="148" fill="#be185d" font-size="12" font-weight="800" text-anchor="middle">Supervised</text>
             <text x="556" y="168" fill="#064e3b" font-size="11.5" font-weight="700" text-anchor="middle">Elman, Jordan,</text>
             <text x="556" y="185" fill="#064e3b" font-size="11.5" font-weight="700" text-anchor="middle">Boltzmann Machine</text>
-          </svg>`
+          </svg>`,
+          captionAr: "التصنيف الكامل للشبكات العصبية حسب المعمارية وطريقة التعلم:\n• أمامية (`Feedforward`) بدون إشراف: `PCA` و `LAM` — وبإشراف: `Perceptron` و `LMS` و `MLP (BP)`.\n• متكررة (`Recurrent`) بدون إشراف: `SOFM` و `ART` و `Hopfield` و `BAM` — وبإشراف: `Elman` و `Jordan` و `Boltzmann Machine`."
         }
       ]
     }

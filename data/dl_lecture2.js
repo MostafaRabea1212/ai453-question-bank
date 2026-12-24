@@ -14,18 +14,20 @@ window.DL_LECTURES.push({
         {
           type: "definition",
           titleEn: "What Is a Learning Algorithm?",
-          textEn: "Definition:\nA learning algorithm uses data to improve a model's performance on a task through experience, without being explicitly programmed for every case."
+          textEn: "Definition:\nA learning algorithm uses data to improve a model's performance on a task through experience, without being explicitly programmed for every case.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "خوارزمية التعلم هي طريقة بتستخدم البيانات عشان تحسّن أداء نموذج في مهمة معينة عن طريق الخبرة، من غير ما نبرمجلها قواعد صريحة لكل حالة."
         },
         {
           type: "list",
           titleEn: "2. Five Core Components of Supervised Learning — Every supervised learning system has five main components:",
           ordered: true,
           items: [
-            { leadEn: "Dataset:", textEn: "Data used to train the model." },
-            { leadEn: "Model:", textEn: "A system with adjustable parameters." },
-            { leadEn: "Loss Function:", textEn: "Measures the model's errors." },
-            { leadEn: "Optimizer:", textEn: "Adjusts parameters to reduce errors." },
-            { leadEn: "Evaluation:", textEn: "Measures how well the model performs on new data." }
+            { leadEn: "Dataset:", textEn: "Data used to train the model.", arabicNote: "مجموعة البيانات المستخدمة لتدريب النموذج." },
+            { leadEn: "Model:", textEn: "A system with adjustable parameters.", arabicNote: "نظام يحتوي على معاملات وأوزان قابلة للتعديل والتعلم." },
+            { leadEn: "Loss Function:", textEn: "Measures the model's errors.", arabicNote: "دالة الخسارة: بتقيس مقدار أخطاء النموذج." },
+            { leadEn: "Optimizer:", textEn: "Adjusts parameters to reduce errors.", arabicNote: "المُحسّن: بيعدّل المعاملات والأوزان عشان يقلل الأخطاء." },
+            { leadEn: "Evaluation:", textEn: "Measures how well the model performs on new data.", arabicNote: "التقييم: بيقيس مدى جودة أداء النموذج على بيانات جديدة لم يرها من قبل." }
           ]
         },
         {
@@ -48,7 +50,7 @@ window.DL_LECTURES.push({
             <path d="M563 92 L563 130 L89 130 L89 96" fill="none" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrDL2)"/>
             <text x="326" y="148" fill="#64748b" font-size="12" font-style="italic" text-anchor="middle">Updated Model → feeds back into next iteration</text>
           </svg>`,
-          captionAr: "Data → Model → Loss → Optimizer → Updated Model, in a labeled loop."
+          captionAr: "Data → Model → Loss → Optimizer → Updated Model, in a labeled loop.\nالترجمة: حلقة التدريب الأساسية: البيانات تدخل للنموذج ← نحسب دالة الخسارة ← المُحسّن يعدّل الأوزان ← يطلع نموذج محدّث يدخل في التكرار اللي بعده."
         }
       ]
     },
@@ -75,17 +77,23 @@ window.DL_LECTURES.push({
         {
           type: "definition",
           titleEn: "Dataset",
-          textEn: "> A collection of examples, each described by a set of features."
+          textEn: "> A collection of examples, each described by a set of features.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "مجموعة البيانات: مجموعة من الأمثلة، وكل مثال بيتوصف بمجموعة من الخصائص (`Features`)."
         },
         {
           type: "definition",
           titleEn: "Features",
-          textEn: "> The measurable input attributes of each example."
+          textEn: "> The measurable input attributes of each example.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "الخصائص: الصفات أو القيم المدخلة القابلة للقياس اللي بتوصف كل مثال."
         },
         {
           type: "definition",
           titleEn: "Label",
-          textEn: "> In supervised learning, the target the model should predict."
+          textEn: "> In supervised learning, the target the model should predict.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "الوسم أو الهدف: في التعلم بإشراف، هي القيمة الصحيحة أو النتيجة المستهدفة اللي المفروض النموذج يتنبأ بيها."
         }
       ]
     },
@@ -111,7 +119,7 @@ window.DL_LECTURES.push({
             ["#2", "2,100", "4", "5", "412,000"],
             ["#3", "980", "2", "30", "198,000"]
           ],
-          captionAr: "Size, bedrooms, and age are features (inputs); price is the label (target)."
+          captionAr: "Size, bedrooms, and age are features (inputs); price is the label (target).\nالترجمة: المساحة وعدد غرف النوم وعمر البيت هي الخصائص المدخلة (`Features`)، أما السعر فهو الهدف المطلوب التنبؤ به (`Label`)."
         }
       ]
     },
@@ -138,7 +146,9 @@ window.DL_LECTURES.push({
             ["Formula", "(1/n) Σ (y − ŷ)²", "− Σ y · log(ŷ)"],
             ["Best for", "Regression", "Classification"],
             ["Output range", "[ 0, ∞ )", "[ 0, ∞ ) (0 = perfect)"]
-          ]
+          ],
+          captionPrefix: "الترجمة والشرح:",
+          captionAr: "مقارنة سريعة: دالة `MSE` أنسب لمسائل الانحدار (`Regression` — توقع أرقام مستمرة)، ودالة `Cross-Entropy` أنسب لمسائل التصنيف (`Classification`)، وكلاهما يخرج قيماً من `0` إلى ما لا نهاية حيث `0` يعني توقّع مثالي بدون خطأ."
         }
       ]
     },
@@ -166,7 +176,8 @@ window.DL_LECTURES.push({
             { titleEn: "Step 2: Square the Errors", math: "• 20² = 400\n• (−10)² = 100\nSquared Errors = [400M, 100M]" },
             { titleEn: "Step 3: Calculate MSE", math: "MSE = (400 + 100) / 2" }
           ],
-          finalAnswer: "MSE = 250M"
+          finalAnswer: "MSE = 250M",
+          noteAr: "الترجمة والشرح: المطلوب حساب الأخطاء ثم مربعات الأخطاء ثم متوسط مربع الخطأ (`MSE`). طرحنا كل سعر متوقع من السعر الحقيقي (`20k` و `−10k`)، بعدين ربّعنا الأخطاء (`400M` و `100M` لأن تربيع الألف `k` بيساوي مليون `M`)، وفي الآخر جبنا المتوسط بقسمة المجموع على `2` فطلع الناتج `250M`."
         },
         {
           type: "example",
@@ -185,7 +196,8 @@ window.DL_LECTURES.push({
             { titleEn: "Step 2: Substitute the values", math: "CE = −1 × log(0.8)" },
             { titleEn: "Step 3: Calculate", math: "CE ≈ 0.223" }
           ],
-          finalAnswer: "CE ≈ 0.223"
+          finalAnswer: "CE ≈ 0.223",
+          noteAr: "الترجمة والشرح: الفئة الحقيقية قطة (`y = 1`) والنموذج توقّع احتمال القطة `0.8`. عوضنا مباشرة في قانون الخسارة `CE = −y × ln(ŷ)` فطلع الناتج تقريباً `0.223` (خسارة صغيرة لأن توقّع النموذج قريب من `1`)."
         }
       ]
     },
@@ -227,9 +239,9 @@ window.DL_LECTURES.push({
         {
           type: "list",
           items: [
-            { leadEn: "Classification metrics:", textEn: "Accuracy, Precision, Recall, F1-score, and the Confusion Matrix." },
-            { leadEn: "Regression metrics:", textEn: "MAE, MSE, and R²." },
-            { leadEn: "Special case — class imbalance:", textEn: "When one class is rare, accuracy is misleading (a model predicting 'no disease' 100% of the time can be 99% accurate on a rare disease). Precision and recall become essential here." }
+            { leadEn: "Classification metrics:", textEn: "Accuracy, Precision, Recall, F1-score, and the Confusion Matrix.", arabicNote: "مقاييس التصنيف: الدقة الكلية (`Accuracy`)، دقة التوقع الموجب (`Precision`)، الاستدعاء (`Recall`)، مقياس `F1`، ومصفوفة الارتباك (`Confusion Matrix`)." },
+            { leadEn: "Regression metrics:", textEn: "MAE, MSE, and R².", arabicNote: "مقاييس الانحدار: متوسط الخطأ المطلق (`MAE`)، متوسط مربع الخطأ (`MSE`)، ومعامل التحديد (`R²`)." },
+            { leadEn: "Special case — class imbalance:", textEn: "When one class is rare, accuracy is misleading (a model predicting 'no disease' 100% of the time can be 99% accurate on a rare disease). Precision and recall become essential here.", arabicNote: "حالة خاصة — عدم توازن الفئات: لما تكون فئة معينة نادرة جداً، الدقة (`Accuracy`) بتكون مضللة (نموذج يقول «مفيش مرض» 100% من الوقت هيحقق دقة 99% في مرض نادر مع إنه فشل يكتشف أي مريض!). هنا بتظهر أهمية `Precision` و `Recall`." }
           ]
         },
         {
@@ -276,7 +288,9 @@ window.DL_LECTURES.push({
             ["Examples", "Network weights, biases", "Learning rate, batch size, number of layers"],
             ["Set by", "Learned automatically from data", "Chosen by the practitioner before training"],
             ["When fixed", "Updated every training step", "Fixed before training begins (or scheduled)"]
-          ]
+          ],
+          captionPrefix: "الترجمة والشرح:",
+          captionAr: "الفرق بين المعاملات (`Parameters`) والمعاملات الفائقة (`Hyperparameters`):\n• الأمثلة: المعاملات هي أوزان الشبكة والـ `Biases`؛ أما المعاملات الفائقة فهي معدل التعلم (`Learning rate`) وحجم الدفعة (`Batch size`) وعدد الطبقات.\n• مين بيحددها: المعاملات بيتعلمها النموذج تلقائياً من البيانات؛ أما المعاملات الفائقة فبيختارها المهندس قبل بدء التدريب.\n• إمتى بتتغير: المعاملات بتتحدث في كل خطوة تدريب؛ أما المعاملات الفائقة فبتتثبت قبل بداية التدريب (أو تتغير وفق جدول مسبق)."
         }
       ]
     },
@@ -290,10 +304,10 @@ window.DL_LECTURES.push({
           type: "list",
           titleEn: "Why Split the Data?",
           items: [
-            { leadEn: "Training set:", textEn: "Used to fit the model's parameters." },
-            { leadEn: "Validation set:", textEn: "Used to tune hyperparameters and make model decisions without contaminating the final evaluation." },
-            { leadEn: "Test set:", textEn: "Used exactly once, at the end, to obtain an honest estimate of generalization performance." },
-            { textEn: "A common split is 70/15/15 or 80/10/10, though this varies by dataset size and task." }
+            { leadEn: "Training set:", textEn: "Used to fit the model's parameters.", arabicNote: "مجموعة التدريب: تُستخدم لتدريب وضبط معاملات وأوزان النموذج." },
+            { leadEn: "Validation set:", textEn: "Used to tune hyperparameters and make model decisions without contaminating the final evaluation.", arabicNote: "مجموعة التحقق: تُستخدم لضبط المعاملات الفائقة (`Hyperparameters`) والمقارنة بين النماذج واتخاذ القرارات من غير ما نلوّث التقييم النهائي." },
+            { leadEn: "Test set:", textEn: "Used exactly once, at the end, to obtain an honest estimate of generalization performance.", arabicNote: "مجموعة الاختبار: تُستخدم مرة واحدة فقط في النهاية خالص عشان ناخد تقييم صادق لأداء النموذج على بيانات جديدة (التعميم)." },
+            { textEn: "A common split is 70/15/15 or 80/10/10, though this varies by dataset size and task.", arabicNote: "التقسيم الشائع هو `70/15/15` أو `80/10/10` (تدريب / تحقق / اختبار)، وبيختلف حسب حجم البيانات وطبيعة المهمة." }
           ]
         },
         {
@@ -325,7 +339,7 @@ window.DL_LECTURES.push({
               <line x1="468" y1="141" x2="490" y2="141"/>
             </g>
           </svg>`,
-          captionAr: "Problem definition → data → model → training → validation & tuning → testing → deployment → monitoring."
+          captionAr: "Problem definition → data → model → training → validation & tuning → testing → deployment → monitoring.\nالترجمة: دورة حياة مشروع التعلم العميق في 8 خطوات: 1) تحديد المشكلة ← 2) جمع البيانات ← 3) تنظيف واستكشاف البيانات ← 4) تقسيم البيانات ← 5) اختيار وبناء النموذج ← 6) التدريب والتحقق ← 7) التقييم والضبط ← 8) النشر والمراقبة."
         }
       ]
     }

@@ -29,7 +29,9 @@ window.DL_LECTURES.push({
             ["Practical", "10"],
             ["Quiz", "10"],
             ["Final Exam", "60"]
-          ]
+          ],
+          captionPrefix: "الترجمة:",
+          captionAr: "توزيع درجات المادة (المجموع 100 درجة): الميدتيرم 10، الشفوي 10، العملي 10، الكويز 10، والامتحان النهائي 60 درجة."
         }
       ]
     },
@@ -42,22 +44,30 @@ window.DL_LECTURES.push({
         {
           type: "definition",
           titleEn: "1. Artificial Intelligence (AI)",
-          textEn: "Definition:\nAI is the ability of machines to think, learn, and act like humans to solve problems and perform tasks."
+          textEn: "Definition:\nAI is the ability of machines to think, learn, and act like humans to solve problems and perform tasks.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "الذكاء الاصطناعي هو قدرة الآلات على التفكير والتعلم والتصرف مثل البشر لحل المشكلات وأداء المهام."
         },
         {
           type: "definition",
           titleEn: "2. Machine Learning (ML)",
-          textEn: "Definition:\nML uses algorithms to help computers learn from data and make predictions."
+          textEn: "Definition:\nML uses algorithms to help computers learn from data and make predictions.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "تعلم الآلة بيستخدم خوارزميات بتساعد الكمبيوتر يتعلم من البيانات ويطلع تنبؤات (Predictions) من غير برمجة صريحة لكل حالة."
         },
         {
           type: "definition",
           titleEn: "3. Artificial Neural Networks (ANN)",
-          textEn: "Definition:\nANN is a part of Machine Learning inspired by the structure and function of the human brain."
+          textEn: "Definition:\nANN is a part of Machine Learning inspired by the structure and function of the human brain.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "الشبكات العصبية الاصطناعية هي جزء من تعلم الآلة، مستوحاة من تركيب وطريقة عمل المخ البشري."
         },
         {
           type: "definition",
           titleEn: "4. Deep Learning (DL)",
-          textEn: "Definition:\nDeep Learning is a part of Machine Learning that uses neural networks to learn from large amounts of data and make decisions."
+          textEn: "Definition:\nDeep Learning is a part of Machine Learning that uses neural networks to learn from large amounts of data and make decisions.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "التعلم العميق هو جزء من تعلم الآلة بيستخدم شبكات عصبية عميقة عشان يتعلم من كميات ضخمة من البيانات وياخد قرارات."
         }
       ]
     },
@@ -135,22 +145,30 @@ window.DL_LECTURES.push({
       blocks: [
         {
           type: "text",
-          textEn: "Three Converging Factors"
+          textEn: "Three Converging Factors",
+          arabicPrefix: "الترجمة:",
+          arabicNote: "ثلاثة عوامل متقاربة اجتمعت سوا وكانت السبب الرئيسي في نجاح التعلم العميق:"
         },
         {
           type: "definition",
           titleEn: "1. Data",
-          textEn: "Definition:\nThe internet provided huge amounts of data for training models."
+          textEn: "Definition:\nThe internet provided huge amounts of data for training models.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "البيانات: الإنترنت وفّر كميات ضخمة جداً من البيانات لتدريب النماذج."
         },
         {
           type: "definition",
           titleEn: "2. Compute",
-          textEn: "Definition:\nGPUs and TPUs made training neural networks faster by performing many calculations at the same time."
+          textEn: "Definition:\nGPUs and TPUs made training neural networks faster by performing many calculations at the same time.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "القدرة الحسابية: كروت الشاشة (`GPUs`) ومعالجات (`TPUs`) خلّت تدريب الشبكات العصبية أسرع بكتير لأنها بتنفّذ عمليات حسابية كتير في نفس الوقت بالتوازي."
         },
         {
           type: "definition",
           titleEn: "3. Algorithms",
-          textEn: "Definition:\nNew techniques like ReLU, Dropout, and Batch Normalization made training deep networks easier and more reliable."
+          textEn: "Definition:\nNew techniques like ReLU, Dropout, and Batch Normalization made training deep networks easier and more reliable.",
+          arabicPrefix: "الترجمة والشرح:",
+          arabicNote: "الخوارزميات: تقنيات جديدة زي `ReLU` و `Dropout` و `Batch Normalization` خلّت تدريب الشبكات العميقة أسهل وأكثر استقراراً وموثوقية."
         },
         {
           type: "callout",
@@ -215,24 +233,24 @@ window.DL_LECTURES.push({
           type: "list",
           titleEn: "The Twelve-Week Journey:",
           items: [
-            { leadEn: "Weeks 1–3:", textEn: "Foundations and the mathematics required to understand learning algorithms." },
-            { leadEn: "Weeks 4–5:", textEn: "Building and training neural networks from first principles." },
-            { leadEn: "Week 6:", textEn: "Professional tooling with PyTorch." },
-            { leadEn: "Week 7:", textEn: "Depth and regularization techniques." },
-            { leadEn: "Weeks 8–9:", textEn: "Computer vision: CNNs and transfer learning." },
-            { leadEn: "Weeks 10–11:", textEn: "Sequence modeling (RNN/LSTM/GRU) and the Transformer revolution." },
-            { leadEn: "Week 12:", textEn: "Current frontiers and the final project." }
+            { leadEn: "Weeks 1–3:", textEn: "Foundations and the mathematics required to understand learning algorithms.", arabicNote: "الأساسيات والرياضيات المطلوبة لفهم خوارزميات التعلم." },
+            { leadEn: "Weeks 4–5:", textEn: "Building and training neural networks from first principles.", arabicNote: "بناء وتدريب الشبكات العصبية من المبادئ الأولى." },
+            { leadEn: "Week 6:", textEn: "Professional tooling with PyTorch.", arabicNote: "الأدوات الاحترافية باستخدام مكتبة `PyTorch`." },
+            { leadEn: "Week 7:", textEn: "Depth and regularization techniques.", arabicNote: "بناء الشبكات العميقة وتقنيات التنظيم ومنع الحفظ الزائد (`Regularization`)." },
+            { leadEn: "Weeks 8–9:", textEn: "Computer vision: CNNs and transfer learning.", arabicNote: "الرؤية الحاسوبية: الشبكات التلافيفية (`CNNs`) والتعلم بالنقل (`Transfer Learning`)." },
+            { leadEn: "Weeks 10–11:", textEn: "Sequence modeling (RNN/LSTM/GRU) and the Transformer revolution.", arabicNote: "نمذجة البيانات المتسلسلة (`RNN/LSTM/GRU`) وثورة الـ `Transformer`." },
+            { leadEn: "Week 12:", textEn: "Current frontiers and the final project.", arabicNote: "أحدث التطورات الحالية والمشروع النهائي." }
           ]
         },
         {
           type: "list",
           titleEn: "AI Career Pathways:",
           items: [
-            "Machine Learning Engineer",
-            "Applied Scientist / Research Scientist",
-            "Data Scientist",
-            "MLOps / ML Infrastructure Engineer",
-            "AI Product Roles"
+            { textEn: "Machine Learning Engineer", arabicNote: "مهندس تعلم آلة — يبني وينشر نماذج التعلم في أنظمة الإنتاج." },
+            { textEn: "Applied Scientist / Research Scientist", arabicNote: "عالم تطبيقي أو باحث — يبتكر ويطوّر خوارزميات ونماذج جديدة." },
+            { textEn: "Data Scientist", arabicNote: "عالم بيانات — يحلل البيانات ويستخرج منها رؤى ونماذج تنبؤية." },
+            { textEn: "MLOps / ML Infrastructure Engineer", arabicNote: "مهندس بنية وتشغيل تعلم الآلة — يدير خطوط التدريب والنشر والمراقبة." },
+            { textEn: "AI Product Roles", arabicNote: "أدوار إدارة منتجات الذكاء الاصطناعي — يربط قدرات الذكاء الاصطناعي باحتياجات المستخدمين." }
           ],
           footerAr: "كل مسار وظيفي بيحتاج مزيج مختلف من المهارات: الأساس الرياضي، هندسة النشر (MLOps)، أو التفكير في المنتج."
         }

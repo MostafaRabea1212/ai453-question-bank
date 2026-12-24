@@ -36,9 +36,9 @@ window.DL_LECTURES.push({
           type: "list",
           titleEn: "Important:",
           items: [
-            { leadEn: "Input:", textEn: "The information given to the system." },
-            { leadEn: "Output:", textEn: "The response produced by the system." },
-            { leadEn: "Training Samples:", textEn: "Examples used to train the system." }
+            { leadEn: "Input:", textEn: "The information given to the system.", arabicNote: "المدخلات: المعلومات أو البيانات اللي بندخّلها للنظام." },
+            { leadEn: "Output:", textEn: "The response produced by the system.", arabicNote: "المخرجات: الاستجابة أو النتيجة اللي بيطلعها النظام." },
+            { leadEn: "Training Samples:", textEn: "Examples used to train the system.", arabicNote: "عينات التدريب: الأمثلة المستخدمة لتدريب النظام." }
           ],
           footerPrefix: "الشرح:",
           footerAr: "بنستخدم أمثلة تدريب علشان النظام يتعلم يطلع الاستجابة الصحيحة لكل Input."
@@ -183,7 +183,8 @@ window.DL_LECTURES.push({
             <text x="546" y="34" fill="#0d9488" font-size="12" font-weight="700" text-anchor="middle">Synapse</text>
             <text x="585" y="104" fill="#16a34a" font-size="11.5" font-weight="700">Next</text>
             <text x="585" y="118" fill="#16a34a" font-size="11.5" font-weight="700">Dendrite</text>
-          </svg>`
+          </svg>`,
+          captionAr: "رسم توضيحي لأجزاء الخلية العصبية البيولوجية: الزوائد الشجرية (`Dendrites`) تستقبل الإشارات ← جسم الخلية (`Soma`) يعالجها ← المحور (`Axon`) ينقل الإشارة للأمام ← منطقة التشابك العصبي (`Synapse`) تصلها بالخلية التالية."
         },
         {
           type: "list",
@@ -351,7 +352,8 @@ window.DL_LECTURES.push({
             </g>
             <text x="380" y="102" fill="currentColor" font-size="12.5" font-weight="700" text-anchor="middle">vₖ = uₖ + bₖ</text>
             <text x="580" y="117" fill="currentColor" font-size="13.5" font-weight="800">yₖ</text>
-          </svg>`
+          </svg>`,
+          captionAr: "النموذج غير الخطي للخلية العصبية الاصطناعية: المدخلات (`x₁..xₙ`) تُضرب في الأوزان (`wₖ₁..wₖₙ`) وتُجمع في وحدة الجمع (`Σ`) مع قيمة الانحياز (`Bias bₖ`) لإنتاج `vₖ = uₖ + bₖ` ثم تمر على دالة التنشيط (`φ`) لإنتاج الخرج `yₖ`."
         },
         {
           type: "formula",

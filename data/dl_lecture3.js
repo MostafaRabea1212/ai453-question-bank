@@ -59,7 +59,9 @@ window.DL_LECTURES.push({
             ["Derivative Power Rule", "d/dx (xⁿ) = n · xⁿ⁻¹"],
             ["Partial Derivative", "∂f / ∂x"],
             ["Chain Rule", "dy/dx = (dy/du) × (du/dx)"]
-          ]
+          ],
+          captionPrefix: "الترجمة:",
+          captionAr: "ملخص أهم قوانين المحاضرة الثالثة بالترتيب: طول المتجه (`Vector Magnitude`)، الضرب النقطي (`Dot Product`)، ضرب المصفوفات (`Matrix Multiplication`)، قاعدة القوى للتفاضل (`Power Rule`)، المشتقة الجزئية (`Partial Derivative`)، وقاعدة السلسلة (`Chain Rule`)."
         }
       ]
     },
@@ -78,7 +80,8 @@ window.DL_LECTURES.push({
             { titleEn: "القانون:", math: "‖v‖ = √(v₁² + v₂²)" },
             { titleEn: "نعوض:", math: "= √(4² + 3²) = √(16 + 9)" }
           ],
-          finalAnswer: "‖v‖ = 5"
+          finalAnswer: "‖v‖ = 5",
+          noteAr: "الترجمة والشرح: المطلوب حساب طول (مقدار) المتجه `v = (4, 3)` بتطبيق قانون الجذر التربيعي لمجموع مربعات المركّبات."
         },
         {
           type: "example",
@@ -89,7 +92,8 @@ window.DL_LECTURES.push({
             { titleEn: "القانون:", math: "a · b = a₁b₁ + a₂b₂" },
             { titleEn: "نعوض:", math: "= (2 × 4) + (3 × 1) = 8 + 3" }
           ],
-          finalAnswer: "a · b = 11"
+          finalAnswer: "a · b = 11",
+          noteAr: "الترجمة والشرح: المطلوب حساب الضرب النقطي بضرب كل عنصر في نظيره من المتجه الثاني ثم جمع النواتج."
         },
         {
           type: "example",
@@ -102,7 +106,8 @@ window.DL_LECTURES.push({
             { titleEn: "Step 3: Calculate C₂₁", math: "C₂₁ = (1 × 1) + (3 × 2) = 7" },
             { titleEn: "Step 4: Calculate C₂₂", math: "C₂₂ = (1 × 4) + (3 × 1) = 7" }
           ],
-          finalAnswer: "C = [[2, 8], [7, 7]]"
+          finalAnswer: "C = [[2, 8], [7, 7]]",
+          noteAr: "الترجمة والشرح: المطلوب حساب حاصل ضرب المصفوفتين `A × B`. كل عنصر `Cᵢⱼ` هو الضرب النقطي للصف `i` من المصفوفة `A` في العمود `j` من المصفوفة `B`."
         },
         {
           type: "example",
@@ -127,7 +132,8 @@ window.DL_LECTURES.push({
             { titleEn: "القاعدة:", math: "(m × n) × (n × p)  →  الناتج: (m × p)" },
             { titleEn: "بالتعويض:", math: "(2 × 3) × (3 × 2)" }
           ],
-          finalAnswer: "Result = (2 × 2)"
+          finalAnswer: "Result = (2 × 2)",
+          noteAr: "الترجمة والشرح: المطلوب تحديد أبعاد مصفوفة الناتج — بما إن عدد أعمدة الأولى (`3`) بيساوي عدد صفوف التانية (`3`)، فالضرب ممكن وأبعاد الناتج هي الرقمين الخارجيين `(2 × 2)`."
         },
         {
           type: "example",
@@ -165,7 +171,8 @@ window.DL_LECTURES.push({
             { titleEn: "Step 3: Apply Chain Rule (نعوض عن u)", math: "dy/dx = (dy/du) × (du/dx) = 2u × 3 = 6u = 6(3x + 1)" },
             { titleEn: "Step 4: At x = 1", math: "dy/dx = 6(3(1) + 1) = 6(4)" }
           ],
-          finalAnswer: "dy/dx = 24"
+          finalAnswer: "dy/dx = 24",
+          noteAr: "الترجمة والشرح: المطلوب إيجاد المشتقة باستخدام قاعدة السلسلة ثم التعويض عند `x = 1`. سمّينا الدالة الداخلية `u = 3x + 1` والخارجية `y = u²`، فاضلنا كل واحدة لوحدها وضربناهم في بعض ثم عوضنا بـ `x = 1`."
         },
         {
           type: "example",
@@ -177,7 +184,8 @@ window.DL_LECTURES.push({
             { titleEn: "Step 2: Identify outer function", math: "y = sin(u)  →  dy/du = cos(u)" },
             { titleEn: "Step 3: Apply Chain Rule (نعوض عن u = x²)", math: "dy/dx = (dy/du) × (du/dx) = cos(u) × 2x" }
           ],
-          finalAnswer: "dy/dx = 2x cos(x²)"
+          finalAnswer: "dy/dx = 2x cos(x²)",
+          noteAr: "الترجمة والشرح: المطلوب إيجاد المشتقة بالنسبة لـ `x` بقاعدة السلسلة: مشتقة الدالة الخارجية `sin(u)` هي `cos(u)` مضروبة في مشتقة الدالة الداخلية `x²` وهي `2x`."
         },
         {
           type: "example",
@@ -243,7 +251,8 @@ window.DL_LECTURES.push({
             { titleEn: "Step 2: Evaluate at (3, 4)", math: "∇f(3, 4) = (6, 8)  [steepest increase]" },
             { titleEn: "Step 3: Opposite direction (−∇f)", math: "−∇f(3, 4) = (−6, −8)  [decreases f fastest]" }
           ],
-          finalAnswer: "∇f = (6, 8)  |  Descent direction = (−6, −8)"
+          finalAnswer: "∇f = (6, 8)  |  Descent direction = (−6, −8)",
+          noteAr: "الترجمة والشرح: المطلوب إيجاد متجه التدرج `∇f` واتجاه أسرع نزول عند النقطة `(3, 4)`. حسبنا المشتقتين الجزئيتين `(2x, 2y)` وعوضنا فطلع `(6, 8)` (اتجاه أسرع زيادة)، وبعكس الإشارات `−∇f = (−6, −8)` نحصل على اتجاه أسرع نقصان للدالة."
         },
         {
           type: "definition",
@@ -286,11 +295,11 @@ window.DL_LECTURES.push({
           titleEn: "Synthesis — How Today's Ideas Fit Together (Slide 24):",
           ordered: true,
           items: [
-            { leadEn: "A neuron computes a dot product", textEn: "of its inputs and weights (linear algebra)." },
-            { leadEn: "A layer computes a matrix multiplication", textEn: "— many dot products at once (linear algebra)." },
-            { leadEn: "The loss function measures error", textEn: "as a function of the weights (calculus begins here)." },
-            { leadEn: "The chain rule lets us differentiate", textEn: "the loss with respect to every weight, however deep the network." },
-            { leadEn: "The gradient tells the optimizer", textEn: "which direction to adjust each weight (gradient descent)." }
+            { leadEn: "A neuron computes a dot product", textEn: "of its inputs and weights (linear algebra).", arabicNote: "الخلية العصبية بتحسب ضرب نقطي (`Dot product`) بين مدخلاتها وأوزانها (جبر خطي)." },
+            { leadEn: "A layer computes a matrix multiplication", textEn: "— many dot products at once (linear algebra).", arabicNote: "الطبقة الكاملة بتحسب ضرب مصفوفات — يعني عدة عمليات ضرب نقطي دفعة واحدة (جبر خطي)." },
+            { leadEn: "The loss function measures error", textEn: "as a function of the weights (calculus begins here).", arabicNote: "دالة الخسارة بتقيس الخطأ كدالة في الأوزان (وهنا بيبدأ دور التفاضل)." },
+            { leadEn: "The chain rule lets us differentiate", textEn: "the loss with respect to every weight, however deep the network.", arabicNote: "قاعدة السلسلة بتسمحلنا نفاضل الخسارة بالنسبة لكل وزن مهما كان عمق الشبكة." },
+            { leadEn: "The gradient tells the optimizer", textEn: "which direction to adjust each weight (gradient descent).", arabicNote: "متجه التدرج (`Gradient`) بيقول للمُحسّن في أي اتجاه يعدّل كل وزن (انحدار التدرج `Gradient Descent`)." }
           ]
         },
         {
@@ -304,7 +313,8 @@ window.DL_LECTURES.push({
             { titleEn: "Step 2: Multiply", math: "f'(x) = 3u² × 2 = 6(2x + 3)²" },
             { titleEn: "Step 3: At x = 0", math: "f'(0) = 6(0 + 3)² = 6 × 9 = 54" }
           ],
-          finalAnswer: "f'(x) = 6(2x + 3)²,   f'(0) = 54"
+          finalAnswer: "f'(x) = 6(2x + 3)²,   f'(0) = 54",
+          noteAr: "الترجمة والشرح: المطلوب إيجاد المشتقة `f'(x)` بقاعدة السلسلة ثم حسابها عند `x = 0`. فاضلنا القوس الخارجي `3(2x + 3)²` وضربنا في مشتقة ما بداخل القوس (`2`) ثم عوضنا بصفر فطلع `54`."
         }
       ]
     }
