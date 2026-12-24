@@ -616,22 +616,57 @@
     const isCorrect = chosen === q.answer;
     const hintKey = `${subjectId}-${lec.number}-${q.num}`;
     const isHintOpen = Boolean(state.openHints[hintKey]);
-    const hintText = q.hintAr || 'اقرأ السؤال بتركيز وحدّد المصطلح أو القانون الأساسي المطلوب قبل اختيار الإجابة.';
+    const rawHint = q.hintAr;
 
     const bulbSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isHintOpen ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>`;
+
+    let hintInnerHtml = '';
+    if (rawHint && typeof rawHint === 'object') {
+      hintInnerHtml = `
+        <div class="hint-sections">
+          ${
+            rawHint.questionExplain
+              ? `<div class="hint-subblock hint-sub-q">
+                  <div class="hint-sub-title">معنى وفهم السؤال</div>
+                  <p class="hint-panel-text">${formatArabicText(rawHint.questionExplain)}</p>
+                </div>`
+              : ''
+          }
+          ${
+            rawHint.conceptClue
+              ? `<div class="hint-subblock hint-sub-clue">
+                  <div class="hint-sub-title">مفتاح الحل وطريقة التفكير</div>
+                  <p class="hint-panel-text">${formatArabicText(rawHint.conceptClue)}</p>
+                </div>`
+              : ''
+          }
+          ${
+            rawHint.watchOut
+              ? `<div class="hint-subblock hint-sub-warn">
+                  <div class="hint-sub-title">انتبه للفخ ده</div>
+                  <p class="hint-panel-text">${formatArabicText(rawHint.watchOut)}</p>
+                </div>`
+              : ''
+          }
+        </div>
+      `;
+    } else {
+      const hintText = rawHint || 'اقرأ السؤال بتركيز وحدّد المصطلح أو القانون الأساسي المطلوب قبل اختيار الإجابة.';
+      hintInnerHtml = `<p class="hint-panel-text">${formatArabicText(hintText)}</p>`;
+    }
 
     const hintHtml = `
       <div class="hint-row">
         <button class="hint-btn ${isHintOpen ? 'open' : ''}" data-hint-key="${hintKey}" type="button" aria-expanded="${isHintOpen}">
           ${bulbSvg}
-          <span>${isHintOpen ? 'إخفاء التلميح' : 'تلميح وشرح السؤال'}</span>
+          <span>${isHintOpen ? 'إخفاء التلميح وشرح السؤال' : 'تلميح وشرح السؤال'}</span>
         </button>
       </div>
       ${
         isHintOpen
           ? `<div class="hint-panel">
-              <div class="hint-panel-head">${bulbSvg}<span>تلميح لفهم السؤال (بدون حرق الإجابة)</span></div>
-              <p class="hint-panel-text">${formatArabicText(hintText)}</p>
+              <div class="hint-panel-head">${bulbSvg}<span>تلميح مفصل لفهم السؤال ومفتاح الحل (بدون حرق الإجابة)</span></div>
+              ${hintInnerHtml}
             </div>`
           : ''
       }
@@ -685,13 +720,42 @@
         : `✗ إجابتك (${chosen}) غير صحيحة — الإجابة الصحيحة هي (${q.answer}).`;
 
       const exp = q.explanationAr || {};
+      const qExplainText = exp.questionExplain || (rawHint && typeof rawHint === 'object' ? rawHint.questionExplain : '');
+      const qExplainHtml = qExplainText
+        ? `<div class="explain-q-card">
+            <div class="explain-step-head explain-step-q">
+              <span class="explain-step-badge">1</span>
+              <span>أولاً: شرح وفهم السؤال</span>
+            </div>
+            <p class="explain-q-text">${formatArabicText(qExplainText)}</p>
+          </div>`
+        : '';
+
       const detailsHtml = Array.isArray(exp.details) && exp.details.length
         ? `<ul class="explain-points">${exp.details.map((d) => `<li>${formatArabicText(d)}</li>`).join('')}</ul>`
         : '';
 
-      const othersHtml = exp.whyOthersWrong
-        ? `<div class="explain-others"><strong>ليه باقي الاختيارات غلط؟</strong>${formatArabicText(exp.whyOthersWrong)}</div>`
-        : '';
+      let othersHtml = '';
+      if (exp.whyOthersWrong) {
+        const lines = String(exp.whyOthersWrong)
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const othersBody = lines.length > 1
+          ? `<ul class="explain-others-list">${lines
+              .map((l) => `<li>${formatArabicText(l.replace(/^[•\-–]\s*/, ''))}</li>`)
+              .join('')}</ul>`
+          : `<p class="explain-others-text">${formatArabicText(exp.whyOthersWrong)}</p>`;
+        othersHtml = `
+          <div class="explain-others">
+            <div class="explain-step-head explain-step-wrong">
+              <span class="explain-step-badge">${qExplainText ? '3' : '2'}</span>
+              <span>${qExplainText ? 'ثالثاً: ليه باقي الاختيارات غلط؟' : 'ليه باقي الاختيارات غلط؟'}</span>
+            </div>
+            ${othersBody}
+          </div>
+        `;
+      }
 
       const whyEnHtml = q.whyEn
         ? `<div class="why-en-ref"><strong>Reference Note:</strong> ${escapeHtml(q.whyEn)}</div>`
@@ -703,11 +767,15 @@
             <span>${verdictMsg}</span>
           </div>
           <div class="explain-body">
-            <div>
-              <div class="explain-heading">الشرح المفصل بالعربي</div>
+            ${qExplainHtml}
+            <div class="explain-ans-card">
+              <div class="explain-step-head explain-step-ans">
+                <span class="explain-step-badge">${qExplainText ? '2' : '1'}</span>
+                <span>${qExplainText ? 'ثانياً: الشرح المفصل للإجابة الصحيحة' : 'الشرح المفصل بالعربي'}</span>
+              </div>
               <p class="explain-summary">${formatArabicText(exp.summary || '')}</p>
+              ${detailsHtml}
             </div>
-            ${detailsHtml}
             ${othersHtml}
             ${whyEnHtml}
           </div>

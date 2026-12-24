@@ -823,8 +823,8 @@ kbd {
 
 .hint-panel {
   margin: -4px 0 16px;
-  padding: 13px 16px;
-  border-radius: 11px;
+  padding: 14px 16px;
+  border-radius: 12px;
   background: var(--explain-bg);
   border: 1.5px dashed var(--explain-border);
   border-right: 4px solid #d97706;
@@ -834,17 +834,60 @@ kbd {
 .hint-panel-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.86rem;
+  gap: 7px;
+  font-size: 0.9rem;
   font-weight: 800;
   color: var(--explain-accent);
-  margin-bottom: 5px;
+  margin-bottom: 10px;
+}
+
+.hint-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hint-subblock {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 13px;
+}
+
+.hint-sub-q {
+  border-right: 3px solid var(--primary);
+}
+
+.hint-sub-clue {
+  border-right: 3px solid #d97706;
+}
+
+.hint-sub-warn {
+  border-right: 3px solid var(--danger);
+}
+
+.hint-sub-title {
+  font-size: 0.83rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.hint-sub-q .hint-sub-title {
+  color: var(--primary);
+}
+
+.hint-sub-clue .hint-sub-title {
+  color: var(--explain-accent);
+}
+
+.hint-sub-warn .hint-sub-title {
+  color: var(--danger);
 }
 
 .hint-panel-text {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.82;
+  font-size: 0.93rem;
+  line-height: 1.85;
   color: var(--text);
   white-space: pre-line;
 }
@@ -1000,7 +1043,74 @@ kbd {
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
+}
+
+.explain-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.explain-step-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.explain-q-card {
+  background: var(--primary-soft);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  border-right: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 12px 15px;
+}
+
+.explain-step-q {
+  color: var(--primary);
+}
+
+.explain-step-q .explain-step-badge {
+  background: var(--primary);
+}
+
+.explain-q-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.88;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.explain-ans-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--success);
+  border-radius: 10px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.explain-step-ans {
+  color: var(--success);
+  margin-bottom: 2px;
+}
+
+.explain-step-ans .explain-step-badge {
+  background: var(--success);
 }
 
 .explain-heading {
@@ -1013,34 +1123,71 @@ kbd {
 .explain-summary {
   margin: 0;
   font-size: 0.98rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
-  line-height: 1.85;
+  line-height: 1.88;
+  white-space: pre-line;
 }
 
 .explain-points {
   margin: 0;
-  padding-right: 20px;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 0.93rem;
+  gap: 8px;
+  font-size: 0.94rem;
   color: var(--text);
+}
+
+.explain-points li {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 13px;
+  line-height: 1.85;
+  white-space: pre-line;
 }
 
 .explain-others {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 10px 14px;
-  font-size: 0.91rem;
+  border: 1px solid var(--danger-border);
+  border-right: 4px solid var(--danger);
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 0.92rem;
   color: var(--text);
 }
 
-.explain-others strong {
+.explain-step-wrong {
   color: var(--danger);
-  display: block;
-  margin-bottom: 3px;
+}
+
+.explain-step-wrong .explain-step-badge {
+  background: var(--danger);
+}
+
+.explain-others-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.explain-others-list li {
+  padding: 7px 11px;
+  background: var(--surface-alt);
+  border-radius: 7px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.explain-others-text {
+  margin: 0;
+  line-height: 1.82;
+  white-space: pre-line;
 }
 
 .why-en-ref {
