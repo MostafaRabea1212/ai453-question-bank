@@ -1215,8 +1215,102 @@
     }
   });
 
+  // Live Auto-Update Checker (detects new deployments even on already-open tabs)
+  let lastUpdateCheckAt = 0;
+
+  function showUpdateToast(msg) {
+    const existing = document.getElementById('updateToast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.id = 'updateToast';
+    toast.className = 'update-toast';
+    toast.setAttribute('role', 'status');
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('is-hiding');
+      setTimeout(() => toast.remove(), 350);
+    }, 3600);
+  }
+
+  function cleanCacheBustParam() {
+    try {
+      const url = new URL(window.location.href);
+      const hadAutoRefresh = url.searchParams.has('r');
+      if (url.searchParams.has('r') || url.searchParams.has('v')) {
+        url.searchParams.delete('r');
+        url.searchParams.delete('v');
+        const qs = url.searchParams.toString();
+        const clean = url.pathname + (qs ? `?${qs}` : '') + url.hash;
+        window.history.replaceState(null, '', clean);
+        if (hadAutoRefresh) {
+          showUpdateToast('✓ تم تحديث المنصة تلقائياً لأحدث نسخة');
+        }
+      }
+    } catch (_) {}
+  }
+
+  function forceFreshReload(verTag) {
+    try {
+      saveState();
+      const url = new URL(window.location.href);
+      url.searchParams.set('r', verTag || String(Date.now()));
+      window.location.replace(url.toString());
+    } catch (_) {
+      window.location.reload();
+    }
+  }
+
+  async function checkForUpdates(forceNow) {
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    const now = Date.now();
+    if (!forceNow && now - lastUpdateCheckAt < 20000) return;
+    lastUpdateCheckAt = now;
+
+    try {
+      const res = await fetch(`./version.json?t=${now}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const latest = data && data.version ? String(data.version) : '';
+      const current = window.APP_VERSION ? String(window.APP_VERSION) : '';
+      if (!latest || !current || latest === current) return;
+
+      let alreadyTried = false;
+      try {
+        alreadyTried = sessionStorage.getItem('ai453_auto_reloaded_ver') === latest;
+      } catch (_) {}
+
+      if (!alreadyTried) {
+        try {
+          sessionStorage.setItem('ai453_auto_reloaded_ver', latest);
+        } catch (_) {}
+        forceFreshReload(latest);
+        return;
+      }
+
+      const banner = document.getElementById('updateBanner');
+      if (banner) banner.classList.remove('hidden');
+    } catch (_) {}
+  }
+
+  const updateNowBtn = document.getElementById('updateNowBtn');
+  if (updateNowBtn) {
+    updateNowBtn.addEventListener('click', () => forceFreshReload(String(Date.now())));
+  }
+
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) checkForUpdates(true);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForUpdates(false);
+  });
+
   // Init (starts on Subject Picker Home Screen!)
+  cleanCacheBustParam();
   initTheme();
   loadState();
   renderAll();
+  setTimeout(() => checkForUpdates(true), 2500);
+  setInterval(() => checkForUpdates(false), 120000);
 })();

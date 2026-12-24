@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>منصة المراجعة والأسئلة · Computational Perception & Deep Learning</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261224-3" />
 </head>
 <body>
   <div class="app-shell">
@@ -46,6 +49,12 @@
         </button>
       </div>
     </header>
+
+    <!-- Live Update Banner (auto-shown if a newer version is deployed) -->
+    <div id="updateBanner" class="update-banner hidden" role="status" aria-live="polite">
+      <span id="updateBannerText">يتوفر تحديث جديد للمنصة بأحدث الأسئلة والميزات</span>
+      <button id="updateNowBtn" class="btn-sm btn-primary" type="button">تحديث الآن ↻</button>
+    </div>
 
     <!-- Subject Picker Home Screen -->
     <section id="homeScreen" class="home-screen">
@@ -270,26 +279,27 @@
     </div>
   </div>
 
-  <!-- Data Registries -->
+  <!-- Data Registries & App Version -->
   <script>
+    window.APP_VERSION = '20261224-3';
     window.AI453_LECTURES = [];
     window.DL_LECTURES = [];
   </script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js"></script>
-  <script src="data/lecture2.js"></script>
-  <script src="data/lecture3.js"></script>
-  <script src="data/lecture4.js"></script>
-  <script src="data/lecture5.js"></script>
-  <script src="data/lecture6.js"></script>
-  <script src="data/lecture7.js"></script>
-  <script src="data/lecture8.js"></script>
+  <script src="data/lecture1.js?v=20261224-3"></script>
+  <script src="data/lecture2.js?v=20261224-3"></script>
+  <script src="data/lecture3.js?v=20261224-3"></script>
+  <script src="data/lecture4.js?v=20261224-3"></script>
+  <script src="data/lecture5.js?v=20261224-3"></script>
+  <script src="data/lecture6.js?v=20261224-3"></script>
+  <script src="data/lecture7.js?v=20261224-3"></script>
+  <script src="data/lecture8.js?v=20261224-3"></script>
   <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–5 -->
-  <script src="data/dl_lecture1.js"></script>
-  <script src="data/dl_lecture2.js"></script>
-  <script src="data/dl_lecture3.js"></script>
-  <script src="data/dl_lecture4.js"></script>
-  <script src="data/dl_lecture5.js"></script>
-  <script src="app.js"></script>
+  <script src="data/dl_lecture1.js?v=20261224-3"></script>
+  <script src="data/dl_lecture2.js?v=20261224-3"></script>
+  <script src="data/dl_lecture3.js?v=20261224-3"></script>
+  <script src="data/dl_lecture4.js?v=20261224-3"></script>
+  <script src="data/dl_lecture5.js?v=20261224-3"></script>
+  <script src="app.js?v=20261224-3"></script>
 </body>
 </html>
