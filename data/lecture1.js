@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "Capture, compress and store pictures of people"
       },
       answer: "C",
+      hintAr: "السؤال بيسألك إيه التلات أفعال الأساسية اللي بتعرّف مجال الإدراك الحاسوبي في الكورس. فكّر في التدرج المنطقي: الأول تاخد إشارة من الحساس، وبعدين تميّز وتصنّف إيه اللي بيحصل، وفي الآخر تفهم المعنى الأعمق ورا نشاط الشخص — واستبعد أي اختيار بيقف عند مجرد التسجيل أو العرض أو الرسم.",
       whyEn: "The definition is to sense, recognize and interpret the activities of people with statistical and algorithmic methods.",
       explanationAr: {
         summary: "التعريف الأساسي لمادة الإدراك الحاسوبي (Computational Perception) مبني على 3 أفعال بالترتيب: الاستشعار (Sense)، ثم التعرّف (Recognize)، ثم التفسير (Interpret) لأنشطة الناس باستخدام طرق إحصائية وخوارزميات.",
@@ -36,6 +37,7 @@ window.AI453_LECTURES.push({
         D: "Recognizing"
       },
       answer: "C",
+      hintAr: "السؤال بيقارن بين تلات عمليات: الاستشعار والتعرّف والتفسير، وعايز يعرف مين فيهم اللي بيعتبر قياس مباشر من الواقع. اسأل نفسك: أنهي عملية اللي بتحوّل كمية فيزيائية زي الضوء أو الصوت لأرقام مباشرة من غير تصنيف ولا تخمين؟",
       whyEn: "Only sensing turns a physical quantity into numbers. Recognizing maps numbers to a category; interpreting states something that was not measured.",
       explanationAr: {
         summary: "عملية الاستشعار (Sensing) هي الوحيدة اللي بتعتبر قياس مباشر (Direct Measurement) لأن الحساس بيحوّل كمية فيزيائية حقيقية (زي الضوء أو الصوت أو التسارع) إلى أرقام مباشرة.",
@@ -57,6 +59,7 @@ window.AI453_LECTURES.push({
         D: "Infer, sense, represent, act"
       },
       answer: "C",
+      hintAr: "السؤال عايز الترتيب الصح لأربع مراحل في حلقة أي نظام إدراكي. ابدأ من لحظة دخول الإشارة من الحساس، وبعدها تحويل البيانات الخام لوصف مضغوط ومفيد، ثم اتخاذ القرار أو الاستنتاج، وأخيراً تنفيذ رد فعل على الواجهة.",
       whyEn: "The loop runs sense → represent → infer → act, and the user closes it by reacting.",
       explanationAr: {
         summary: "أي نظام إدراك حاسوبي بيمشي في حلقة (Loop) ثابتة من 4 مراحل بالترتيب: Sense ← Represent ← Infer ← Act، والمستخدم بيقفل الحلقة برد فعله.",
@@ -79,6 +82,7 @@ window.AI453_LECTURES.push({
         D: "Act"
       },
       answer: "C",
+      hintAr: "النظام أخد صورة الكاميرا الخام وحوّلها لوصف مضغوط عبارة عن 21 نقطة على الإيد في كل فريم، ولسه ما قررش الإيماءة دي معناها إيه ولا نفّذ أمر. دي مخرجات أنهي مرحلة من المراحل الأربعة؟",
       whyEn: "The frame (sense) is turned into a compact description of the hand: that is representing.",
       explanationAr: {
         summary: "تحويل صورة الكاميرا الكاملة إلى 21 نقطة بتوصف مفاصل اليد في كل إطار هو بالظبط ناتج مرحلة التمثيل (Represent).",
@@ -100,6 +104,7 @@ window.AI453_LECTURES.push({
         D: "What"
       },
       answer: "D",
+      hintAr: "النظام بيختار فئة واحدة من مجموعة أنشطة محددة عشان يقولك إيه النشاط اللي بيحصل دلوقتي (مش مكانه ولا وقته ولا مين الشخص). راجع الأسئلة الأربعة في المحاضرة (`Who / What / Where / When`) وشوف ده يجاوب على أنهي سؤال.",
       whyEn: "A label from a fixed set answers what. Who gives identity or a count, where gives coordinates, when gives start and end times.",
       explanationAr: {
         summary: "اختيار تصنيف (Label) من مجموعة أنشطة محددة مسبقاً {waving, typing, drinking} بيجاوب على سؤال What (ماذا يفعل المستخدم؟).",
@@ -122,6 +127,7 @@ window.AI453_LECTURES.push({
         D: "Temporal overlap (IoU) and detection delay"
       },
       answer: "D",
+      hintAr: "النظام هنا لازم يحدد إمتى الإيماءة بدأت وإمتى انتهت، يعني فترات زمنية مش مجرد تصنيف لقطة واحدة. فكّر في المقياس اللي بيقيس دقة حدود البداية والنهاية أو التداخل بين الفترة المتوقّعة والفترة الحقيقية.",
       whyEn: "A when task outputs start and end times, so it is judged by how well the intervals overlap and how late they are reported.",
       explanationAr: {
         summary: "لما المهمة تكون من نوع When (تحديد بداية ونهاية الإيماءة في الزمن)، لازم نقيسها بمقياس زمني يقيس مدى تطابق الفترة الزمنية المتوقعة مع الحقيقية (Temporal IoU) ومقدار التأخير (Detection Delay).",
@@ -143,6 +149,7 @@ window.AI453_LECTURES.push({
         D: "Accuracy cannot be computed for labels"
       },
       answer: "B",
+      hintAr: "السؤال بيسأل ليه بنفضّل مقياسي `Precision` و `Recall` بدل `Accuracy` في مهام تحديد الحدث؟ فكّر لما يكون الحدث نفسه نادر ومعظم الوقت مفيش حاجة بتحصل: نموذج كسول بيقول «مفيش حدث» طول الوقت ممكن يجيب دقة عالية جداً مع إنه فاشل!",
       whyEn: "When one class is rare, a system that never predicts it still has high accuracy. Precision and recall expose this.",
       explanationAr: {
         summary: "بنفضّل الـ Precision والـ Recall على الـ Accuracy في مهام التصنيف (What) لأن الفئات في الواقع نادراً ما تكون متوازنة (Classes are rarely balanced).",
@@ -164,6 +171,7 @@ window.AI453_LECTURES.push({
         D: "A higher camera resolution"
       },
       answer: "B",
+      hintAr: "مكالمة فيديو شغالة وبتبث حتى بعد ما آخر شخص ساب الأوضة. يعني النظام مش عارف أصلاً هل في حد موجود قدامه ولا الأوضة فاضية — فكّر أنهي قدرة إدراكية أساسية ناقصة هنا.",
       whyEn: "The system does not know whether anyone is there. Presence is the simplest who question and needs very little sensing.",
       explanationAr: {
         summary: "النظام هنا مش عارف أصلاً هل في حد في الأوضة ولا لأ، فالحل الناقص هو كاشف وجود (Presence Detector) وده أبسط صور سؤال Who ويكفي له حساس أشعة تحت حمراء رخيص (IR sensor).",
@@ -184,6 +192,7 @@ window.AI453_LECTURES.push({
         D: "removes the need for any feedback on the screen"
       },
       answer: "A",
+      hintAr: "السؤال بيتكلم عن طيف التفاعل لما تتحرك من الأوامر الصريحة (زي الضغط على زرار) ناحية الاستشعار الضمني التلقائي (النظام يفهمك لوحده من سلوكك). فكّر في الميزة والمقايضة: الجهد المطلوب من المستخدم بيقل، لكن إيه اللي بيحصل لاحتمال سوء الفهم والغموض؟",
       whyEn: "The less the user has to do, the more the system acts on its own guesses, so a wrong guess costs more.",
       explanationAr: {
         summary: "كل ما نتحرك من الأوامر الصريحة (Explicit Commands زي الضغط على زرار) نحو الاستشعار الضمني (Implicit Sensing زي إن النظام يتصرف من نفسه لما يحس بحركتك)، مجهود المستخدم بيقل لكن تكلفة الخطأ الإيجابي الكاذب (False Positive) بتزيد!",
@@ -204,6 +213,7 @@ window.AI453_LECTURES.push({
         D: "State"
       },
       answer: "A",
+      hintAr: "الجملة بتوصف رقم فيزيائي مقاس مباشرة بالدرجات ومعاه هامش خطأ (`±3°`) بدون ما تستنتج هل الشخص منتبه ولا متشتت. افتكر درجات سلم الاستنتاج في المحاضرة: دي أنهي درجة من تحت لفوق؟",
       whyEn: "A quantity with a unit and an error, computed from the raw pixels, is a cue.",
       explanationAr: {
         summary: "درجة السلم (Rung of the ladder) المناسبة هنا هي Cue (مؤشر مُستخرج)، لأنها كمية لها وحدة قياس (25 درجة) وهامش خطأ (±3 درجات) محسوبة من البكسلات الخام.",
@@ -226,6 +236,7 @@ window.AI453_LECTURES.push({
         D: "Cue"
       },
       answer: "C",
+      hintAr: "الجملة بتقول إن الطالب «مرتبك أو متلخبط» — ودي حالة ذهنية داخلية ما بتتقاسش مباشرة بالحساس ولا بتتلاحظ بالعين كحركة جسدية صريحة. افتكر سلم الاستنتاج وشوف الحالات الداخلية بتكون في أنهي درجة.",
       whyEn: "Confusion is a temporary internal condition: a state. It cannot be observed, only inferred.",
       explanationAr: {
         summary: "عبارة 'الطالب مرتبك / مشتت (confused)' تصف حالة داخلية مؤقتة، وبالتالي فهي على درجة State في سلم الاستنتاج.",
@@ -247,6 +258,7 @@ window.AI453_LECTURES.push({
         D: "Cue, behaviour and state"
       },
       answer: "A",
+      hintAr: "سلم الاستنتاج فيه درجات يمكن ملاحظتها أو قياسها من بره، ودرجات تانية داخلية جوه دماغ الشخص (زي حالته النفسية أو قصده) ما نقدرش نلاحظها مباشرة. اختار التلات درجات اللي تحت اللي نقدر نشوفهم أو نقيسهم.",
       whyEn: "State, trait and intent are inferred. Report at the highest rung that your evidence supports.",
       explanationAr: {
         summary: "سلم الاستنتاج فيه 6 درجات: أول 3 درجات قابلة للملاحظة (Observable) وهي Measurement و Cue و Behaviour، وآخر 3 درجات هي استنتاجات (Inferred) وهي State و Trait و Intent.",
@@ -268,6 +280,7 @@ window.AI453_LECTURES.push({
         D: "By convention, for example a wake word or a button"
       },
       answer: "D",
+      hintAr: "السؤال بيسأل إزاي الواجهات العادية بتعرف نية المستخدم وقصده. بما إن النية حالة داخلية ما بتتقاسش مباشرة، فكّر هل الواجهة بتقرأ أفكاره ولا بتستنتجها بفرضيات من سلوكه أو بتسأله بأمر صريح وتأكيد؟",
       whyEn: "Intent is the hardest rung to infer, so most interfaces let the user state it with an agreed action.",
       explanationAr: {
         summary: "النية أو القصد (Intent) هي أصعب درجة ممكن النظام يخمنها، عشان كده معظم الواجهات بتحصل عليها بالاتفاق الصريح (By convention)، زي كلمة تنبيه (Wake word مثل 'يا سيري') أو ضغطة زرار أو إيماءة متفق عليها.",
@@ -288,6 +301,7 @@ window.AI453_LECTURES.push({
         D: "Nothing; attention is measured directly"
       },
       answer: "A",
+      hintAr: "النظام بيقيس اتجاه الراس بس، وبناءً عليه بيحكم هل المستخدم منتبه ولا لأ. إيه الافتراض غير المضمون اللي النظام بانيه هنا؟ (هل دايماً الشخص اللي راسه ناحية الشاشة بيبقى فعلاً مركز ومنتبه، أو العكس؟)",
       whyEn: "Head orientation is measured; attention is inferred from it. The step from one to the other is an assumption with its own error.",
       explanationAr: {
         summary: "لما النظام يقيس اتجاه الرأس ليقرر هل المستخدم منتبه (Paying attention) أم لا، فهو بيفترض افتراضاً إضافياً وهو أن النظر نحو الشاشة يعني الانتباه لها فعلاً!",
@@ -309,6 +323,7 @@ window.AI453_LECTURES.push({
         D: "0.90"
       },
       answer: "B",
+      hintAr: "مسألة حسابية: عندك 3 مراحل ورا بعض، كل مرحلة دقتها `0.90` وبتفشل بشكل مستقل. عشان النظام كله ينجح لازم التلات مراحل ينجحوا سوا — طبّق قانون حاصل الضرب `p1 × p2 × p3` وحوّل الناتج لنسبة مئوية.",
       whyEn: "0.9 × 0.9 × 0.9 = 0.729. Errors multiply along a chain.",
       explanationAr: {
         summary: "لما يكون النظام عبارة عن سلسلة خطوات مستقلة، الدقة الكلية (End-to-end accuracy) بتساوي حاصل ضرب دقة كل خطوة في التانية: 0.9 × 0.9 × 0.9 = 0.729، أي بالتقريب 0.73 (73%).",
@@ -330,6 +345,7 @@ window.AI453_LECTURES.push({
         D: "Raise the third step from 0.80 to 0.85"
       },
       answer: "A",
+      hintAr: "مسألة مقارنة في سلسلة مراحل دقتها `0.95` و `0.90` و `0.80`. الدقة الكلية هي حاصل ضربهم؛ فكّر رياضياً أو جرّب تحسب: لو زوّدت نفس المقدار على مرحلة واحدة، تحسين أنهي مرحلة (الأقوى ولا الأضعف) هيدي أكبر قفزة في حاصل الضرب؟",
       whyEn: "0.95 × 0.90 × 0.99 = 0.85, against 0.71, 0.72 and 0.73 for the other changes. Removing the weakest step helps most.",
       explanationAr: {
         summary: "استبدال أضعف خطوة في السلسلة (0.80) بزرار دقته 0.99 بيرفع الدقة الكلية إلى 0.85 (85%)، وده أكبر تحسّن بفارق ضخم عن أي خيار تاني.",
@@ -354,6 +370,7 @@ window.AI453_LECTURES.push({
         D: "15 s"
       },
       answer: "B",
+      hintAr: "النظام محتاج يستنى `15` فريم متتاليين قبل ما يغيّر قراره، والكاميرا شغالة بمعدل `30` فريم في الثانية. عشان تحسب أقل زمن تأخير بالثانية، اقسم عدد الفريمات المطلوبة على معدل الفريمات في الثانية (`frames ÷ fps`).",
       whyEn: "15 frames ÷ 30 frames per second = 0.5 s. The hold buys stability with delay.",
       explanationAr: {
         summary: "بما أن الكاميرا بتصوّر 30 إطار في الثانية، والنظام مستني 15 إطار متتالي بنفس القرار قبل ما يغيّر حالته، يبقى أقل تأخير زمني = 15 ÷ 30 = 0.5 ثانية (نصف ثانية).",
@@ -375,6 +392,7 @@ window.AI453_LECTURES.push({
         D: "Nowhere: a tilted face is not a person"
       },
       answer: "B",
+      hintAr: "الكاميرا صوّرت الشخص عادي (يعني الإشارة دخلت)، لكن عشان وشه مايل، النظام ما عرفش يطلع وجود وجه واعتبر إن مفيش حد. فكّر الغلط حصل في مرحلة الاستشعار ولا التمثيل ولا الاستنتاج ولا التنفيذ؟",
       whyEn: "The pixels are correct. The detector that turns them into face boxes was trained on upright faces only.",
       explanationAr: {
         summary: "الخطأ هنا في مرحلة التمثيل (Represent stage)، لأن الكاميرا صوّرت البكسلات صح عادي، لكن نموذج اكتشاف الوجه (Face detector) اللي بيحوّل الصورة لمربعات وجوه متدرّب فقط على الوجوه المستقيمة المواجهة للكاميرا (Upright frontal faces).",
@@ -396,6 +414,7 @@ window.AI453_LECTURES.push({
         D: "Record less"
       },
       answer: "D",
+      hintAr: "القواعد الأخلاقية الأربعة للتسجيل في الكورس بتغطي الاستئذان، وحماية الموجودين، وحذف البيانات، وتقليل حجم وحساسية البيانات المسجلة. الاحتفاظ بـ 21 نقطة بس بدل الفيديو الكامل بيطبّق أنهي قاعدة منهم؟",
       whyEn: "Keep the smallest data that answers the question.",
       explanationAr: {
         summary: "الاحتفاظ بـ 21 نقطة لليد بدل حفظ الفيديو الكامل هو تطبيق مباشر لقاعدة التسجيل Record less (سجّل أقل قدر ممكن من البيانات).",
@@ -419,6 +438,7 @@ window.AI453_LECTURES.push({
         D: "Lecture 6"
       },
       answer: "D",
+      hintAr: "السؤال عن الجدول الزمني لمشروع الكورس في المحاضرة الأولى: إمتى المفروض يكون عندك أول نموذج مبدئي (`prototype`) شغال من أول مرحلة لآخر مرحلة؟ افتكر ترتيب مواعيد المشروع (اختيار المهمة ← أول نموذج شغال ← التقييم ← العرض النهائي).",
       whyEn: "Task chosen by lecture 3, first prototype by lecture 6, evaluation in lectures 9–11, presentation in lecture 12.",
       explanationAr: {
         summary: "حسب الجدول الزمني لمشروع المادة، لازم يكون عندك أول نموذج أولي شغال من البداية للنهاية (First end-to-end prototype) بحلول المحاضرة 6 (Lecture 6).",

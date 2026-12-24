@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "A name for the person in the box"
       },
       answer: "C",
+      hintAr: "الكاشف (`detector`) بيديك بس مستطيل (`bounding box`) حوالين الإيد أو الوش. نموذج المعالم (`landmark model`) بيدخل جوه المستطيل ده ويطلع إيه زيادة؟",
       whyEn: "A detector gives a box; a landmark model gives named points; a rule written by you turns the points into a decision.",
       explanationAr: {
         summary: "الكاشف (Detector) بيدّيلك مربع (Bounding box) حوالين الوجه أو اليد، ونموذج النقاط المرجعية (Landmark model) بيضيف جوه المربع ده نقاط مُسمّاة محددة (Named points) زي المعصم أو زوايا العين أو الكتف.",
@@ -34,6 +35,7 @@ window.AI453_LECTURES.push({
         D: "It keeps one box per object"
       },
       answer: "D",
+      hintAr: "الكاشف طلع 46 مربع متداخلين حوالين وش واحد. خوارزمية `Non-Maximum Suppression` بتعمل إيه في المربعات المتداخلة دي عشان في الآخر يتبقى ناتج نضيف للوش؟",
       whyEn: "NMS sorts by score, keeps the best box, removes boxes that overlap it too much, and repeats.",
       explanationAr: {
         summary: "خوارزمية Non-Maximum Suppression (NMS) وظيفتها تنظيف المربعات المتداخلة حوالين نفس الجسم بحيث تحتفظ بمربع واحد بس (الأعلى ثقة) لكل وجه أو جسم.",
@@ -53,6 +55,7 @@ window.AI453_LECTURES.push({
         D: "0.67"
       },
       answer: "B",
+      hintAr: "مسألة `IoU = Intersection ÷ Union`. احسب مساحة مربع `A` ومساحة مربع `B`، وبعدين احسب مساحة منطقة التقاطع (من `x = 5` لـ `10` و `y = 0` لـ `10`)، ومساحة الاتحاد هي `Area(A) + Area(B) − Intersection`، واقسم التقاطع على الاتحاد.",
       whyEn: "Overlap 5 × 10 = 50. Union 100 + 100 − 50 = 150. IoU = 50 ÷ 150 = 0.33.",
       explanationAr: {
         summary: "مساحة كل مربع 10 × 10 = 100. منطقة التقاطع بينهما في x من 5 إلى 10 (عرض 5) وفي y من 0 إلى 10 (ارتفاع 10) ← مساحة التقاطع = 5 × 10 = 50. مساحة الاتحاد = 100 + 100 − 50 = 150. إذن IoU = 50 ÷ 150 = 1/3 ≈ 0.33.",
@@ -74,6 +77,7 @@ window.AI453_LECTURES.push({
         D: "The boxes become larger"
       },
       answer: "A",
+      hintAr: "في `NMS` بنحذف المربع المتداخل بس لما يكون الـ `IoU` بتاعه «أكبر» من العتبة. لو رفعت العتبة جداً (مثلاً `0.95`)، يبقى مربعات كتير متداخلة حوالين نفس الجسم مش هتتخطى العتبة ومش هتتحذف — فإيه اللي هيفضل في الناتج؟",
       whyEn: "A high threshold removes only boxes that overlap almost completely, so a second box on the same face survives.",
       explanationAr: {
         summary: "لما عتبة الـ IoU في NMS تكون عالية جداً (مثلاً 0.9)، الخوارزمية مش بتمسح المربع التاني غير لو كان منطبق تقريباً بالكامل على الأول! وبالتالي مربعين على نفس الوجه تداخلهم 0.6 هيفضلوا الاتنين والوجه الواحد يتعدّ مرتين!",
@@ -94,6 +98,7 @@ window.AI453_LECTURES.push({
         D: "A higher frame rate"
       },
       answer: "B",
+      hintAr: "الكشف (`Detection`) بيقولك بس «فيه وش هنا». لكن التعرّف على الهوية (`Identification`) عايز يقولك «ده فلان بالاسم». فكّر إيه الزيادة المطلوبة عشان تربط الوش بشخص معين.",
       whyEn: "Identification says whose face it is, which needs enrolled people. It handles personal data and is rarely needed for an interface.",
       explanationAr: {
         summary: "التعرف على الهوية (Identification — مين الشخص ده بالاسم؟) محتاج قاعدة بيانات فيها صور/أمثلة مخزنة لكل شخص مسجل بموافقته (Consent)، وده عكس مجرد الكشف (Detection — هل هنا وجه؟) اللي مش محتاج يعرف مين الشخص.",
@@ -114,6 +119,7 @@ window.AI453_LECTURES.push({
         D: "To remove the size of the face and the distance to the camera"
       },
       answer: "D",
+      hintAr: "نسبة فتحة العين (`EAR`) بتقسم المسافة الرأسية بين الجفنين على عرض العين. فكّر لو الشخص قرب من الكاميرا أو بعد عنها: البسط والمقام بيكبروا ويصغروا بنفس النسبة — فالقسمة دي بتلغي تأثير إيه؟",
       whyEn: "All lengths shrink together when the person moves away, so their ratio stays the same.",
       explanationAr: {
         summary: "بنقسم فتحة الجفن الرأسية على عرض العين الأفقي في حساب الـ Eye Aspect Ratio (EAR) عشان نلغي تأثير حجم الوجه والمسافة عن الكاميرا (Scale invariance).",
@@ -134,6 +140,7 @@ window.AI453_LECTURES.push({
         D: "0.50"
       },
       answer: "B",
+      hintAr: "السؤال مديك القانون جاهز: هات متوسط المسافتين الرأسيتين بين الجفنين `(9 + 7) ÷ 2`، وبعدين اقسم المتوسط ده على عرض العين (`32`).",
       whyEn: "(9 + 7) ÷ (2 × 32) = 16 ÷ 64 = 0.25.",
       explanationAr: {
         summary: "متوسط فتحتي الجفن = (9 + 7) ÷ 2 = 16 ÷ 2 = 8 بكسل. نقسم المتوسط على عرض العين (32): 8 ÷ 32 = 1/4 = 0.25.",
@@ -154,6 +161,7 @@ window.AI453_LECTURES.push({
         D: "Still closed"
       },
       answer: "D",
+      hintAr: "دي فكرة العتبتين (`hysteresis`). العين حالياً في حالة «مقفولة»، وعشان تتقلب «مفتوحة» لازم النسبة تعدّي `0.25`. اسأل نفسك: هل `0.22` عدّت `0.25`؟",
       whyEn: "Between the two thresholds the state does not change. This stops a ratio near one threshold from switching many times.",
       explanationAr: {
         summary: "العين حالتها الحالية 'مغلقة' (Closed)، وقاعدة الفتح بتشترط النسبة تطلع فوق 0.25. بما إن 0.22 لسه بين العتبتين (أكبر من 0.20 بس أقل من 0.25)، فالحالة مش بتتغير وبتفضل 'لسه مغلقة' (Still closed).",
@@ -174,6 +182,7 @@ window.AI453_LECTURES.push({
         D: "Because the model returns points only every second frame"
       },
       answer: "A",
+      hintAr: "لو اكتفينا بفريم واحد بس تحت العتبة عشان نعدّه رمشة، إيه اللي ممكن يحصل لو حصل خطأ لحظي أو هزة في نقطة عين واحدة؟ اشتراط فريمين ورا بعض بيحمينا من إيه؟",
       whyEn: "A real blink lasts about 4–5 frames at 30 fps; one bad frame is rejected by the duration rule.",
       explanationAr: {
         summary: "شرط استمرار الإغلاق لإطارين على الأقل (Duration rule) هدفه تجاهل أي إطار واحد شاذ هبطت فيه النسبة بالغلط بسبب ضوضاء في نقاط العين!",
@@ -194,6 +203,7 @@ window.AI453_LECTURES.push({
         D: "An error message"
       },
       answer: "C",
+      hintAr: "لما يكون المعصم بره كادر الكاميرا، نموذج الـ `Pose` ما بيحذفش العنصر من المصفوفة، لكنه بيطلع إحداثيات مخمّنة ومعاها رقم تاني بيحذرك إن النقطة مش شايفاها الكاميرا كويس — إيه هو الرقم ده وقيمته بتبقى إيه؟",
       whyEn: "The model always returns all 33 points. Check the visibility before you use a point.",
       explanationAr: {
         summary: "نموذج وضعية الجسم (Pose model مثل MediaPipe) دايماً بيرجّع كل الـ 33 نقطة حتى لو المعصم بره الكادر! لكنه بيرجّع للنقطة المختفية مكان مُخمّن (Guessed position) ومعاه درجة رؤية (Visibility score) منخفضة.",
@@ -213,6 +223,7 @@ window.AI453_LECTURES.push({
         D: "wrist.y < shoulder.y"
       },
       answer: "D",
+      hintAr: "انتبه لإحداثيات الصور! في الصور نقطة الأصل `(0, 0)` بتكون في الزاوية اللي «فوق» شمال، ومحور `y` بيزيد كل ما تنزل «لتحت». يعني النقطة اللي «أعلى» في الصورة بيكون الـ `y` بتاعها أكبر ولا أصغر؟",
       whyEn: "y grows downward in an image, so a higher point has a smaller y.",
       explanationAr: {
         summary: "في إحداثيات الصور الرقمية (Image coordinates)، نقطة الأصل (0, 0) موجودة في أعلى اليسار، ومحور y بيزيد كل ما ننزل لتحت! لذلك النقطة الأعلى في الصورة بيكون لها قيمة y أصغر، يعني `wrist.y < shoulder.y`.",
@@ -234,6 +245,7 @@ window.AI453_LECTURES.push({
         D: "About 3 s"
       },
       answer: "A",
+      hintAr: "محتاجين `10` فريمات متتالية والكاميرا شغالة بـ `30` فريم في الثانية. احسب زمن التأخير بقسمة عدد الفريمات على معدل الفريمات (`10 ÷ 30`) بالثانية.",
       whyEn: "10 ÷ 30 = 0.33 s. This is the price of ignoring short movements such as scratching the head.",
       explanationAr: {
         summary: "التأخير الزمني = عدد الإطارات المطلوبة ÷ معدل الإطارات = 10 ÷ 30 = 1/3 ≈ 0.33 ثانية.",
@@ -254,6 +266,7 @@ window.AI453_LECTURES.push({
         D: "Every real command was missed"
       },
       answer: "A",
+      hintAr: "في `Activity 4`، عتبة الرؤية (`visibility threshold`) بتفلتر النقاط اللي النموذج مش واثق إنها ظاهرة فعلاً. لما تقلل العتبة من `0.8` لـ `0.5`، إنت بتقبل نقاط ثقتها أقل (أو متغطية/بره الكادر) — فكّر ده عمل إيه في الاستقرار والنتائج الغلط.",
       whyEn: "With a low threshold the guessed position of a hidden wrist is accepted as a measurement.",
       explanationAr: {
         summary: "لما خفّضنا عتبة الوضوح (Visibility threshold) من 0.8 إلى 0.5 في Activity 4، قبلنا النقاط المُخمّنة اللي درجة ثقتها متوسطة (مثلاً 0.6) لليد المستخبية ورا الرأس، فاتبلّغ عن اليد المخفية كأنها مرفوعة مرتين زيادة بالغلط!",
@@ -274,6 +287,7 @@ window.AI453_LECTURES.push({
         D: "The noise of the points"
       },
       answer: "A",
+      hintAr: "لما تقسم إحداثيات كل نقاط الإيد على طول مرجعي جوه الإيد نفسها (المسافة من المعصم لمفصل الصباع الأوسط)، الإيد القريبة الكبيرة والإيد البعيدة الصغيرة بيطلعوا نفس الأرقام. فكّر ده بيشيل تأثير إيه من الاختيارات.",
       whyEn: "Subtracting the wrist removes position; dividing by a length removes size.",
       explanationAr: {
         summary: "القسمة على المسافة من المعصم لمفصل الإصبع الأوسط (Middle knuckle — طول مرجعي ثابت في اليد) بتشيل تأثير حجم اليد في الصورة (وبالتالي بتشيل تأثير القرب أو البعد عن الكاميرا).",
@@ -295,6 +309,7 @@ window.AI453_LECTURES.push({
         D: "Do not rotate when a gesture depends on its orientation"
       },
       answer: "D",
+      hintAr: "إيماءة «صباع لفوق» و«صباع لتحت» الفرق الوحيد بينهم هو الاتجاه/الدوران. لما لغيت الدوران بالتطبيع، بقوا الاتنين متطابقين! إيه الدرس المستفاد عن إزالة خاصية مفيدة للمهمة؟",
       whyEn: "Every normalization throws information away. Keep the information that your gestures need.",
       explanationAr: {
         summary: "بما إن الفرق الوحيد بين 'إبهام لأعلى' (Thumb up) و'إبهام لأسفل' (Thumb down) هو الاتجاه/الدوران (Orientation)، فلو طبّعت الدوران ولفّيت كل يد لنفس الاتجاه القياسي هتخليهم متطابقين! الاستنتاج: متعملش تطبيع للدوران لو إيماءاتك بتعتمد على الاتجاه.",
@@ -314,6 +329,7 @@ window.AI453_LECTURES.push({
         D: "A wrong visibility threshold; raising it removes the tremor"
       },
       answer: "B",
+      hintAr: "المؤشر بيتهز وإيدك ثابتة بسبب ذبذبة صغيرة في تقدير نقطة طرف الصباع من فريم للتاني (`jitter`). الحل المعتاد هو التنعيم الزمني، بس افتكر التنعيم دايماً تمنه إيه في سرعة الاستجابة؟",
       whyEn: "Landmark points move by a pixel or two from frame to frame. Smoothing over time trades tremor for delay.",
       explanationAr: {
         summary: "اهتزاز المؤشر واليد ثابتة اسمه Jitter (رعشة)، وسببه إن نموذج النقاط بيخمّن مكان طرف الإصبع في كل إطار لوحده فبيتغير بكسل أو اتنين كل إطار. الحل المعتاد هو التنعيم عبر الزمن (Smoothing)، وتكلفته دايماً إضافة تأخير (Delay).",
@@ -333,6 +349,7 @@ window.AI453_LECTURES.push({
         D: "It reports that the face is occluded"
       },
       answer: "C",
+      hintAr: "لما الإيد تغطي البق، نموذج معالم الوش (اللي متعود دايماً يرجع عدد ثابت من النقاط) ما بيوقفش ولا بيرجع فاضي — بيعمل إيه في نقاط البق المتغطية؟ وهل نقدر نعتمد عليها؟",
       whyEn: "Occlusion is a silent failure. Add your own check, for example on the eye distance compared with its recent median.",
       explanationAr: {
         summary: "الـ Occlusion (الحجب — زي يد مغطية الفم) بيعمل فشل صامت (Silent failure): نموذج نقاط الوجه بيرجّع نقاط الوجه كاملة وكأن مفيش أي مشكلة، لكن النقاط المستخبية بتكون محطوطة في أماكن غلط وبدون أي تحذير!",
@@ -352,6 +369,7 @@ window.AI453_LECTURES.push({
         D: "The frame rate is too high; lower it"
       },
       answer: "C",
+      hintAr: "شباك منوّر ورا الشخص (إضاءة خلفية قوية) بيخلي الكاميرا تظبط التعريض على الشباك فيطلع وش وجسم الشخص خيال أسود. فكّر في سبب الفشل وأبسط حل عملي للمكان أو الإضاءة.",
       whyEn: "In front of a bright window the face is dark, so detection and landmarks get worse.",
       explanationAr: {
         summary: "وجود شباك منوّر ورا المحاضر بيعمل إضاءة خلفية قوية (Backlight)، فالكاميرا بتقلل التعريض بسبب نور الشباك فيطلع الوجه أسود ومظلم تماماً وتنهار النقاط! الحل: وجّه الكاميرا بعيد عن الشباك أو اقفِل التعريض (Lock exposure) على الوجه.",
@@ -372,6 +390,7 @@ window.AI453_LECTURES.push({
         D: "Upgrade to MediaPipe 1.0, where the interface was restored"
       },
       answer: "C",
+      hintAr: "الإصدارات الحديثة من `MediaPipe` شالت الواجهة القديمة `mp.solutions` اللي لسه موجودة في شروحات قديمة على النت. افتكر إيه الواجهة البديلة الجديدة اللي استخدمناها في الكورس مع ملف الموديل.",
       whyEn: "The old mp.solutions interface is absent from MediaPipe 0.10.30 and later; most tutorials still use it.",
       explanationAr: {
         summary: "في إصدارات MediaPipe الحديثة (من 0.10.30 وما بعدها) اتشالت الواجهة القديمة `mp.solutions` اللي لسه موجودة في أغلب الشروحات القديمة على الإنترنت. الحل الصحيح هو استخدام واجهة Tasks الجديدة مع ملف نموذج `.task` زي اللي في نشاط الكورس.",
@@ -391,6 +410,7 @@ window.AI453_LECTURES.push({
         D: "It replaces the need for a duration rule"
       },
       answer: "B",
+      hintAr: "البوابة (`gate`) هي شرط مسبق لازم يتحقق قبل ما النظام يبدأ يستمع للأوامر أو ينفذ الإيماءة. فكّر إيه اللي هيحصل لو المقدم بيحرك إيده وهو بيتكلم مع الجمهور أو إيده تحت — البوابة بتحمي النظام من إيه؟",
       whyEn: "Most false commands come from ordinary activity. The gate does the work before the classifier sees it.",
       explanationAr: {
         summary: "وظيفة البوابة (Gate — زي شرط إن اليد فوق الوسط والمحاضر باصص للشاشة) إنها تمنع إرسال الحركات العادية للمصنّف أصلاً! وبالتالي معظم الحركات اليومية بتترفض بدري وبتقل الأوامر الكاذبة (False commands) بشكل ضخم.",

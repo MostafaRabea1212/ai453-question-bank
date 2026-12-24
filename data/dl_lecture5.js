@@ -573,6 +573,7 @@ window.DL_LECTURES.push({
         D: "To prevent weights from ever changing"
       },
       answer: "B",
+      hintAr: "عشان ندرب الشبكة بخوارزمية `Gradient Descent` و `Backpropagation`، محتاجين نحسب المشتقة (`derivative`) لدالة التفعيل. إيه المشكلة اللي بتحصل لو الدالة فيها قفزات حادة ومش متصلة؟",
       whyEn: "Slide 7: Activation (squashing) functions provide non-linearity, limit the domain, and a continuous function is needed to make the neuron learnable.",
       explanationAr: {
         summary: "بنحتاج دوال التنشيط المتصلة لـ 3 أسباب رئيسية: إضافة اللاخطية (Non-linearity)، وتحديد مدى الخرج (Squashing)، ولأن الاستمرارية (Continuity) ضرورية لجعل الخلية قابلة للتعلم!",
@@ -592,6 +593,7 @@ window.DL_LECTURES.push({
         D: "Softmax function"
       },
       answer: "B",
+      hintAr: "المعادلة `yₖ = f(netₖ) = netₖ` معناها الخرج بيساوي الدخل زي ما هو بالظبط بدون أي تغيير (`y = x`). أنهي اسم دالة تفعيل بيوصف العلاقة دي؟",
       whyEn: "Slide 8: In a linear unit, yₖ = f(netₖ) = netₖ, which is called the identity mapping.",
       explanationAr: {
         summary: "دالة التطابق أو الدالة الخطية (Identity / Linear function) بتطلع المدخل الصافي زي ما هو بالظبط: yₖ = netₖ.",
@@ -611,6 +613,7 @@ window.DL_LECTURES.push({
         D: "It normalizes K outputs into probabilities summing to 1"
       },
       answer: "A",
+      hintAr: "افتكر خصائص دالة العتبة (`Threshold / Step`): بتقفز فجأة من `0` إلى `1` عند `v = 0`. فكّر هل هي متصلة وقابلة للتفاضل عند الصفر، وهل مداها أحادي القطب ولا ثنائي القطب؟",
       whyEn: "Slide 9: Proposed by McCulloch & Pitts (1943), outputs 1 if vₖ ≥ 0 and 0 if vₖ < 0 (all-or-none), and is discontinuous at v = 0.",
       explanationAr: {
         summary: "دالة العتبة (Step) اقترحها McCulloch و Pitts سنة 1943، مداها {0, 1}، تتميز بخاصية الكل أو لا شيء (all-or-none)، وهي غير متصلة (Not continuous) بسبب القفزة عند الصفر!",
@@ -630,6 +633,7 @@ window.DL_LECTURES.push({
         D: "−1"
       },
       answer: "B",
+      hintAr: "احسب الأول `net = Σ wᵢxᵢ` من المدخلات والأوزان المعطاة، وبعدين قارن الناتج بعتبة السؤال (`threshold = 3`): هل `net ≥ 3` (فيطلع `1`) ولا أقل من `3` (فيطلع `0`)؟",
       whyEn: "Slide 10: uₖ = 3(0.3) + 1(−0.1) + 0(2.1) + (−2)(−1.1) = 0.9 − 0.1 + 2.2 = 3; since 3 ≥ threshold 3, f(3) = 1.",
       explanationAr: {
         summary: "أولاً نحسب uₖ = 3(0.3) + 1(−0.1) + 0(2.1) + (−2)(−1.1) = 0.9 − 0.1 + 0 + 2.2 = 3. وبما إن uₖ = 3 ≥ العتبة 3، إذن دالة Step بتطلع f(3) = 1!",
@@ -649,6 +653,7 @@ window.DL_LECTURES.push({
         D: "Softmax function"
       },
       answer: "B",
+      hintAr: "الدالة دي بتطلع `+1` لو الدخل موجب أو صفر، و `−1` لو الدخل سالب — يعني بتطلع «إشارة» الرقم بس! إيه الاسم الرياضي الشهير للدالة دي؟",
       whyEn: "Slide 11: The symmetric threshold function (+1 / −1) is commonly referred to as the signum function.",
       explanationAr: {
         summary: "دالة العتبة المتماثلة ذات الخرج ثنائي القطب (+1 و −1) اسمها الشائع هو دالة الإشارة (Signum function).",
@@ -668,6 +673,7 @@ window.DL_LECTURES.push({
         D: "Slope = 0; becomes a constant 0.5 as a → ∞"
       },
       answer: "B",
+      hintAr: "للدالة اللوجستية `y = 1 / (1 + e^(−a v))`، مشتقتها هي `a · y · (1 − y)`؛ عوّض عند نقطة الأصل (`v = 0` حيث `y = 0.5`) عشان تجيب الميل! وكمان تخيّل المنحنى لما الميل `a` يكبر لما لا نهاية هيتحول لشكل أنهي دالة؟",
       whyEn: "Slide 13: Slope at the origin equals a/4, and as the slope parameter a approaches infinity, the sigmoid becomes a threshold function.",
       explanationAr: {
         summary: "سؤال امتحان مشهور جداً من Slide 13: ميل دالة Sigmoid عند نقطة الأصل بيساوي a/4، وكل ما معامل الميل a يكبر ويقرب من ∞، المنحنى بيبقى حاد جداً ويتحول لدالة العتبة (Threshold/Step function)!",
@@ -687,6 +693,7 @@ window.DL_LECTURES.push({
         D: "3.000"
       },
       answer: "B",
+      hintAr: "قيمة `e^(−6)` صغيرة جداً جداً (حوالي `0.0025`)، فالمقام `1 + e^(−6)` أكبر من `1` بحاجة بسيطة جداً. ده يخلي ناتج الكسر قريب جداً من أنهي رقم؟",
       whyEn: "Slide 19: yₖ = 1 / (1 + e⁻⁶) ≈ 1 / (1 + 0.00248) ≈ 0.998.",
       explanationAr: {
         summary: "بالتعويض في قانون السيجمايد مع a = 2 و uₖ = 3: yₖ = 1 ÷ (1 + e⁻⁶) ≈ 1 ÷ 1.00248 ≈ 0.998.",
@@ -706,6 +713,7 @@ window.DL_LECTURES.push({
         D: "−∞ to +∞"
       },
       answer: "B",
+      hintAr: "قارن بين دالة `tanh` ودالة `Sigmoid` اللوجستية: الـ `Sigmoid` مداها من `0` إلى `+1`، أما `tanh` فمتماثلة حوالين الصفر (ثنائية القطب) — يبقى مداها من كام لكام؟",
       whyEn: "Slide 14 & 21: Hyperbolic tangent sigmoid is an antisymmetric bi-polar activation function with range from −1 to +1.",
       explanationAr: {
         summary: "دالة الظل الزائدي (Hyperbolic tangent / tanh) هي دالة ثنائية القطب (Bi-polar) متماثلة عكسياً حول نقطة الأصل ومداها من −1 إلى +1.",
@@ -725,6 +733,7 @@ window.DL_LECTURES.push({
         D: "y = 1 / (1 + e⁻ᵛ)"
       },
       answer: "B",
+      hintAr: "افتكر تعريف `ReLU` (أو دالة المنحدر `Ramp`): لو الدخل سالب بتصفّره (`0`)، ولو الدخل موجب بتسيبه زي ما هو (`v`). اختار الصيغة الرياضية المطابقة.",
       whyEn: "Slide 15: '0 for negative inputs, output equals input for non-negative inputs' (y = v if v ≥ 0, else 0).",
       explanationAr: {
         summary: "دالة ReLU (ويُطلق عليها أيضاً Ramp function أو linear threshold neurons) بتطلع 0 لأي مدخل سالب، وبتطلع المدخل نفسه v لأي مدخل غير سالب (v ≥ 0).",
@@ -744,6 +753,7 @@ window.DL_LECTURES.push({
         D: "1"
       },
       answer: "C",
+      hintAr: "بص على الفروع التلاتة في السؤال وشوف `v = 0.2` بتقع في أنهي فترة (`−0.5 < v < 0.5`)، وبعدين عوّض بيها في المعادلة المقابلة (`v + 0.5`).",
       whyEn: "Since −0.5 < 0.2 < 0.5, φ(0.2) = 0.2 + 0.5 = 0.7.",
       explanationAr: {
         summary: "بما إن v = 0.2 تقع في الفترة الوسطى (−0.5 < v < 0.5)، بنعوض في الفرع الأوسط: φ(v) = v + 0.5 = 0.2 + 0.5 = 0.7!",
@@ -763,6 +773,7 @@ window.DL_LECTURES.push({
         D: "Removes hidden layers from deep networks"
       },
       answer: "A",
+      hintAr: "دالة `Softmax` بتاخد متجه أرقام خام (`logits`) وتحوله لتوزيع احتمالات كلها موجبة ومجموعها بيساوي `1`. فكّر بنحطها في أنهي طبقة ولأنهي نوع من مسائل التصنيف؟",
       whyEn: "Slides 17–18: Softmax (normalized exponential function) generalizes logistic sigmoid to K classes, producing probabilities in (0, 1) that sum to 1 for multiclass classification.",
       explanationAr: {
         summary: "دالة Softmax (الدالة الأسية المطبّعة) بتاخد متجه من K رقم حقيقي وتحوّله لتوزيع احتمالي من K احتمال، كل واحد بين 0 و 1 ومجموعهم = 1، وتُستخدم في الطبقة الأخيرة لمسائل التصنيف متعدد الفئات (Multiclass classification)!",
@@ -782,6 +793,7 @@ window.DL_LECTURES.push({
         D: "net = −1.8; Symmetrical Threshold output = 0"
       },
       answer: "A",
+      hintAr: "احسب الأول `net = (3 × −5) + (2 × 6) + 1.2` بدقة. بعدين شوف إشارة الناتج، وانتبه إن دالة «العتبة المتماثلة» (`Symmetrical Threshold`) بتطلع `+1` أو `−1` مش `0`!",
       whyEn: "Slide 20: net = 3(−5) + 2(6) + 1.2 = −15 + 12 + 1.2 = −1.8; since −1.8 < 0, symmetrical threshold (signum) outputs −1.",
       explanationAr: {
         summary: "نحسب net = 3(−5) + 2(6) + 1.2 = −15 + 12 + 1.2 = −1.8. ولأن −1.8 < 0، دالة Symmetrical Threshold (Signum) بتطلع −1!",
@@ -801,6 +813,7 @@ window.DL_LECTURES.push({
         D: "Only Stochastic neurons"
       },
       answer: "A",
+      hintAr: "معنى `Uni-polar` (أحادي القطب) إن الخرج كله في نطاق غير سالب من `0` إلى `+1` (عكس `Bi-polar` من `−1` إلى `+1`). استبعد أي اختيار فيه `Signum` أو `tanh` أو دوال غير محدودة.",
       whyEn: "Slide 21 explicitly states: the range of threshold, piecewise-linear, and sigmoid activation functions is from 0 to +1 (uni-polar).",
       explanationAr: {
         summary: "حسب Slide 21: دوال Threshold و Piecewise-Linear و Sigmoid مداها من 0 إلى +1 وتنتج إشارات أحادية القطب (Uni-polar).",
@@ -820,6 +833,7 @@ window.DL_LECTURES.push({
         D: "T controls the batch size; when T → 0 the neuron outputs 0"
       },
       answer: "B",
+      hintAr: "في النموذج الاحتمالي للخلية `P(v) = 1 / (1 + e^(−v/T))`، المعامل `T` بيتحكم في درجة العشوائية/الحرارة. تخيّل لما `T → 0`: الأس `−v/T` بيروح لـ `±∞`، فالدالة بتفقد عشوائيتها وتتحول لأي دالة حتمية؟",
       whyEn: "Slide 24: T controls the noise level / uncertainty in firing; as T → 0, P(v) becomes a sharp step and the model reduces to the deterministic model.",
       explanationAr: {
         summary: "في النموذج الاحتمالي للخلية (Stochastic neuron)، المعامل T (يشبه درجة الحرارة) بيتحكم في مستوى الضوضاء وعدم اليقين في الإطلاق. وعندما T → 0، تختفي العشوائية تماماً ويتحول النموذج إلى النموذج الحتمي (Deterministic model)!",
@@ -839,6 +853,7 @@ window.DL_LECTURES.push({
         D: "Connections are always bidirectional and symmetrical"
       },
       answer: "B",
+      hintAr: "في الشبكات الأمامية (`Feedforward Networks`)، اتجاه تدفق الإشارة بيبقى إزاي؟ هل فيها حلقات راجعة للخلف ولا الإشارة بتمشي في اتجاه واحد بس من الدخل للخرج؟",
       whyEn: "Slide 26: Feedforward networks are hierarchical (separate layers), have no connections within the same layer, no loops, and unidirectional connections.",
       explanationAr: {
         summary: "خصائص شبكات Feedforward من Slide 26: هرمية في طبقات منفصلة، مفيش اتصالات بين خلايا نفس الطبقة، مفيش حلقات (No loops)، والاتصالات أحادية الاتجاه للأمام فقط (Unidirectional).",
@@ -858,6 +873,7 @@ window.DL_LECTURES.push({
         D: "Because it has one hidden layer and zero output layers"
       },
       answer: "B",
+      hintAr: "افتكر قاعدة عدّ الطبقات في المحاضرة الخامسة: طبقة الدخل (`input source nodes`) ما بتعملش أي عمليات حسابية (لا أوزان ولا تفعيل)، عشان كده بنعدّ إيه بس لما نسمّي الشبكة؟",
       whyEn: "Slide 27: We do not count the input layer of source nodes because no computation is performed there — 'single-layer' refers to the output layer.",
       explanationAr: {
         summary: "تُسمى 'طبقة واحدة' (Single-layer) لأننا لا نعد طبقة الإدخال (Input layer) بسبب إنه لا يتم فيها أي عمليات حسابية — والطبقة الوحيدة المحسوبة هي طبقة الإخراج (Output layer)!",
@@ -877,6 +893,7 @@ window.DL_LECTURES.push({
         D: "Row i represents hidden layers; column j represents activation functions"
       },
       answer: "A",
+      hintAr: "اكتب ناتج العنصر رقم `i` في ضرب المصفوفة `W X`: هو `Σⱼ wᵢⱼ xⱼ`. لاحظ مين اللي بيمثله الصف `i` (أنهي خلية خرج) ومين اللي بيمثله العمود `j` (أنهي مدخل).",
       whyEn: "Slide 28: Row i (Wᵢ₁..Wᵢₙ) holds weights for output node Oᵢ; Column j (W₁ⱼ..Wₘⱼ) holds weights for input node Xⱼ.",
       explanationAr: {
         summary: "حسب معادلة Slide 28: الصف رقم i (Wᵢ₁, ..., Wᵢₙ) يمثل الأوزان المرتبطة بعقدة الخرج Oᵢ، والعمود رقم j (W₁ⱼ, ..., Wₘⱼ) يمثل الأوزان المرتبطة بعقدة الدخل Xⱼ!",
@@ -896,6 +913,7 @@ window.DL_LECTURES.push({
         D: "10 output nodes, 4 hidden layers, 2 inputs; partially connected means unidirectional"
       },
       answer: "B",
+      hintAr: "اقرأ الأرقام `10-4-2` من الشمال لليمين (دخل ← مخفية ← خرج). وكمان فرّق بين «متصلة كلياً» (كل خلية متصلة بكل خلايا الطبقة اللي بعدها) وبين «متصلة جزئياً» (`partially connected`).",
       whyEn: "Slide 29: A 10-4-2 network has 10 source nodes, 4 hidden neurons, and 2 output neurons; it is partially connected if some connections between adjacent layers are missing.",
       explanationAr: {
         summary: "شبكة 10-4-2 معناها 10 عقد إدخال (Source nodes) ← 4 خلايا مخفية (Hidden) ← 2 خلية إخراج (Output). وتسمى Partially connected لو بعض وصلات الأوزان بين الطبقات المتجاورة ناقصة (مفقودة)، وإلا فهي Fully connected.",
@@ -915,6 +933,7 @@ window.DL_LECTURES.push({
         D: "Symmetrically connected network WITH hidden units"
       },
       answer: "B",
+      hintAr: "شبكة `Hopfield` نوع خاص من الشبكات الراجعة لها وصلات متماثلة ثنائية الاتجاه — افتكر تفاصيلها المميزة في السلايد: هل فيها طبقة مخفية ولا طبقة واحدة؟ وهل فيها حلقات راجعة لنفس الخلية (`self-feedback`) ولا لأ؟",
       whyEn: "Slide 32: Hopfield is a special recurrent network with symmetrical bidirectional weights, no hierarchy, single layer, no hidden layer, and no self-feedback loops.",
       explanationAr: {
         summary: "شبكة Hopfield نوع خاص من الشبكات المتكررة تتميز بـ: وصلات متماثلة وثنائية الاتجاه (نفس الوزن في الاتجاهين)، بدون ترتيب هرمي، طبقة واحدة (دخل وخرج معاً)، بدون طبقة مخفية، وبدون حلقات ذاتية (No self-feedback loops)!",
@@ -934,6 +953,7 @@ window.DL_LECTURES.push({
         D: "Boltzmann machines are more powerful than all general RNNs"
       },
       answer: "A",
+      hintAr: "قارن بين قوة `Boltzmann Machines` وبين شبكات `Hopfield` (بسبب إضافة الوحدات المخفية) وبين الشبكات الراجعة العامة (`general RNNs`) — هل هي أقوى من الاتنين ولا مكانها في النص بينهم؟",
       whyEn: "Slide 34: Boltzmann machines are symmetrically connected networks with hidden units — more powerful than Hopfield nets, less powerful than RNNs, with a simple learning algorithm.",
       explanationAr: {
         summary: "آلات بولتزمان (Boltzmann Machines) هي شبكات متصلة بشكل متماثل ومعاها وحدات مخفية (Visible + Hidden)، فبقت أقوى بكتير من Hopfield، لكنها أقل قوة من الشبكات المتكررة العامة (RNNs)، وميزتها إن لها خوارزمية تعلم بسيطة جداً!",
@@ -953,6 +973,7 @@ window.DL_LECTURES.push({
         D: "yₖ(n) = (A + B) [xⱼ(n)]"
       },
       answer: "B",
+      hintAr: "عوّض بالمعادلة التانية جوه الأولى: `yₖ = A xⱼ + A B yₖ`. بعدين انقل حد `A B yₖ` للطرف الشمال بإشارة سالبة، وخد `yₖ` عامل مشترك، واقسم عشان تجيب `yₖ` لوحدها!",
       whyEn: "Slide 35: Substituting x'ⱼ(n) gives yₖ = A xⱼ + AB yₖ → yₖ(1 − AB) = A xⱼ → yₖ(n) = (A / (1 − AB))[xⱼ(n)].",
       explanationAr: {
         summary: "بالتعويض: yₖ = A(xⱼ + B yₖ) = A xⱼ + AB yₖ ← ننقل AB yₖ للطرف التاني: yₖ(1 − AB) = A xⱼ ← نقسم على (1 − AB): إذن yₖ(n) = (A / (1 − AB))[xⱼ(n)]!",
@@ -972,6 +993,7 @@ window.DL_LECTURES.push({
         D: "Only random noise T"
       },
       answer: "B",
+      hintAr: "في التعلم بإشراف المعلم، الشبكة بتقارن اللي طلعته فعلياً باللي كان المفروض تطلعه عشان تحسب الخطأ، ومعاهم الإشارة اللي دخلت للخلية عشان تعرف تعدّل أنهي أوزان. دوّر على الاختيار اللي يجمع التلات كميات دول.",
       whyEn: "Slide 41: Weights are modified depending on (1) input signal received, (2) actual output value, and (3) desired response — forming a closed-loop feedback system.",
       explanationAr: {
         summary: "في التعلم بوجود معلم (Supervised Learning)، تعديل الأوزان يعتمد على 3 حاجات: (1) إشارة الإدخال، (2) المخرج الفعلي للشبكة، (3) الاستجابة المطلوبة من المعلم — وده بيشكّل Closed-loop feedback system!",
@@ -991,6 +1013,7 @@ window.DL_LECTURES.push({
         D: "Softmax and Cross-Entropy"
       },
       answer: "B",
+      hintAr: "استبعد خوارزميات التعلم بإشراف ودوال الخسارة عشان تحصر اختيارك في خوارزميتين من التعلم «غير الخاضع للإشراف» (`unsupervised`): واحدة لتقليل الأبعاد شبه `PCA` والتانية للتجميع زي `SOFM`.",
       whyEn: "Slide 45: Hebbian learning is used for dimensionality reduction (similar to PCA), and Competitive learning is used for clustering (e.g., Self-Organizing Feature Maps, SOFM).",
       explanationAr: {
         summary: "في Unsupervised Learning (Slide 45): تعلم هيب (Hebbian Learning) يُستخدم لتقليل الأبعاد ويشبه PCA، والتعلم التنافسي (Competitive Learning) يُستخدم للـ Clustering وأشهر نماذجه خرائط التنظيم الذاتي SOFM!",
@@ -1010,6 +1033,7 @@ window.DL_LECTURES.push({
         D: "Accuracy, Precision, Recall, and F1"
       },
       answer: "B",
+      hintAr: "السؤال عايز الأربعة أنواع الأساسية لـ «قواعد التعلم» (`learning rules`) اللي بتحدد إزاي الأوزان بتتحدث — استبعد الاختيارات اللي بتعدّ دوال تفعيل أو أسماء طبقات أو مقاييس تقييم!",
       whyEn: "Slide 49 lists the four basic types of learning rules: (1) Hebbian, (2) Error correction / Gradient descent, (3) Competitive, and (4) Stochastic learning (e.g., Boltzmann Machine).",
       explanationAr: {
         summary: "الأنواع الأربعة الأساسية لقواعد التعلم (Slide 49) هي: 1) Hebbian، 2) Error correction / Gradient descent (تشمل LMS و Backpropagation)، 3) Competitive، 4) Stochastic learning (مثال: Boltzmann Machine).",
@@ -1029,6 +1053,7 @@ window.DL_LECTURES.push({
         D: "PCA, LAM; BAM = Binary Adaptive Model"
       },
       answer: "B",
+      hintAr: "اقسم السؤال لجزئين: الأول استبعد الشبكات الأمامية (`Perceptron`, `MLP`) والشبكات غير الخاضعة للإشراف (`SOFM`, `ART`, `PCA`) عشان تلاقي المجموعة الراجعة الخاضعة للإشراف؛ والتاني طابق اختصارات الذاكرة الترابطية `LAM` و `BAM`.",
       whyEn: "Slide 50 Taxonomy: Recurrent + Supervised = (Elman, Jordan, Boltzmann Machine); Recurrent + Unsupervised = (SOFM, ART, Hopfield, BAM); Feedforward + Supervised = (Perceptron, LMS, MLP(BP)); Feedforward + Unsupervised = (PCA, LAM). LAM = Linear Associative Memory, BAM = Bidirectional Associative Memory.",
       explanationAr: {
         summary: "من شجرة التصنيف الكاملة في Slide 50:\n• Recurrent + Supervised = Elman, Jordan, Boltzmann Machine.\n• والاختصارات: LAM = Linear Associative Memory، و BAM = Bidirectional Associative Memory، و BP = Backpropagation algorithm.",

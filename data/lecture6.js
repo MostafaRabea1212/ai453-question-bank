@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "The hand moves too fast for one frame"
       },
       answer: "A",
+      hintAr: "لقطة واحدة (`single frame`) بتوريك إيد مفتوحة في النص بس، من غير ما تعرف كانت فين قبلها ورايحة فين بعدها! إيه المعلومة الأساسية الناقصة في الفريم الواحد اللي بتميز السحب يمين من السحب شمال؟",
       whyEn: "Order is a property of a sequence. A single frame has no order.",
       explanationAr: {
         summary: "التلويح يميناً والتلويح يساراً فيهم نفس صور اليد بالظبط (يسار، وسط، يمين) لكن بترتيب زمني معكوس! المصنّف اللي بيبص على إطار واحد بس مش شايف أي ترتيب زمني، فمستحيل يفرّق بينهم.",
@@ -34,6 +35,7 @@ window.AI453_LECTURES.push({
         D: "Output the label that occurs most often among the last N frame labels"
       },
       answer: "D",
+      hintAr: "تصويت الأغلبية (`majority vote`) على آخر `N` فريم بيجمع التوقعات بتاعة آخر `N` فريمات ويخرج أنهي فئة؟",
       whyEn: "One wrong frame among correct ones is outvoted. N is odd so that two classes cannot tie.",
       explanationAr: {
         summary: "قاعدة التصويت بالأغلبية (Majority vote) على آخر N إطار ببساطة هي: نعدّ تكرار كل تصنيف في آخر N إطار ونطلّع التصنيف اللي اتكرر أكتر عدد من المرات.",
@@ -54,6 +56,7 @@ window.AI453_LECTURES.push({
         D: "15 s"
       },
       answer: "B",
+      hintAr: "عشان الفئة الجديدة تغلب الأغلبية في نافذة طولها `N = 15` فريم، لازم على الأقل نص النافذة (حوالي `7` إلى `8` فريمات) يقلبوا للفئة الجديدة. اقسم نص عدد الفريمات على `30 fps` عشان تجيب التأخير التقريبي بالثانية.",
       whyEn: "About half the window: 7.5 frames ÷ 30 = 0.25 s.",
       explanationAr: {
         summary: "التأخير اللي بيضيفه التصويت بالأغلبية بيكون حوالي نص طول النافذة (N ÷ 2) لأن المخرج بيتغير أول ما أكتر من نص النافذة يتغير! هنا نص الـ 15 = 7.5 إطار، وعند 30 fps يبقى التأخير = 7.5 ÷ 30 = 0.25 ثانية.",
@@ -75,6 +78,7 @@ window.AI453_LECTURES.push({
         D: "It is reported twice"
       },
       answer: "A",
+      hintAr: "الحدث مدته `3` فريمات بس، بينما الأغلبية في نافذة `9` فريمات محتاجة على الأقل `5` فريمات! هل الـ 3 فريمات دول هيقدروا يكسبوا التصويت ولا الحدث هيتمسح تماماً؟",
       whyEn: "The output changes only after more than half of the window has changed.",
       explanationAr: {
         summary: "عشان حدث يفوز بأغلبية جوه نافذة طولها 9 إطارات، لازم يظهر في 5 إطارات على الأقل (أكتر من نص الـ 9). فحدث حقيقي طوله 3 إطارات بس عمره ما هيوصل لأغلبية (3 قصاد 6) وهيتصوّت ضده ويتمسح تماماً!",
@@ -94,6 +98,7 @@ window.AI453_LECTURES.push({
         D: "The label of the next frame"
       },
       answer: "C",
+      hintAr: "عدّ تكرار كل رمز في آخر 3 فريمات (`S, N, S`) وشوف مين الرمز اللي اتكرر أكتر.",
       whyEn: "S occurs twice and N once.",
       explanationAr: {
         summary: "في آخر 3 إطارات (S, N, S): التصنيف S اتكرر مرتين، والتصنيف N اتكرر مرة واحدة. إذن الأغلبية لـ S والمخرج هو S.",
@@ -113,6 +118,7 @@ window.AI453_LECTURES.push({
         D: "Slide, classify, describe, buffer"
       },
       answer: "C",
+      hintAr: "مُعرّف النافذة المنزلقة (`sliding-window recognizer`) بيشتغل إزاي بالترتيب؟ يقطع نافذة زمنية من التسلسل، يحسب خصائص تلخّص النافذة، يصنّف النافذة، وبعدين يحرّك النافذة لقدام بمقدار الخطوة (`step`) ويكرر.",
       whyEn: "Keep the last N frames, turn them into one description, classify it, then move the window by the step.",
       explanationAr: {
         summary: "الخطوات الأربع لمصنّف النافذة المنزلقة (Sliding-window recognizer) بالترتيب هي: Buffer (جمّع آخر N إطار) ← Describe (حوّلهم لوصف/خصائص واحدة) ← Classify (صنّف النافذة) ← Slide (حرّك النافذة بمقدار الخطوة Step).",
@@ -135,6 +141,7 @@ window.AI453_LECTURES.push({
         D: "About as long as the slowest movement to be recognized"
       },
       answer: "D",
+      hintAr: "لازم طول النافذة يكون مناسب للمدة الطبيعية للحركة أو الإيماءة اللي عايز تتعرف عليها — لا قصيرة أوي فتقطع الحركة ولا طويلة أوي فتخلط حركتين مع بعض وتزود التأخير.",
       whyEn: "A shorter window sees only part of a slow movement; a much longer one adds delay and mixes movements.",
       explanationAr: {
         summary: "طول النافذة المثالي لازم يكون تقريباً قد مدة أبطأ حركة عايز تتعرف عليها (About as long as the slowest movement).",
@@ -155,6 +162,7 @@ window.AI453_LECTURES.push({
         D: "The system stops answering"
       },
       answer: "A",
+      hintAr: "لو النافذة أقصر بكتير من مدة الحركة، في أي لحظة النافذة بتشوف حتة صغيرة بس من الحركة مش الحركة كلها — فكّر ده هيعمل إيه في قدرة المصنف على التمييز بين الحركات.",
       whyEn: "A short window answers fast but cannot see the whole movement.",
       explanationAr: {
         summary: "استخدام نافذة أقصر بكتير من طول الحركات بيزوّد الأوامر الكاذبة (False commands) بشكل كبير، لأن مجرد جزء صغير من حركة تلويح بيشبه أجزاء من حركات تانية كتير عادية!",
@@ -174,6 +182,7 @@ window.AI453_LECTURES.push({
         D: "24 frames"
       },
       answer: "B",
+      hintAr: "السؤال مديك النصيحة جاهزة: الخطوة (`step`) بتكون ربع طول النافذة. اقسم طول النافذة (`24`) على `4`.",
       whyEn: "24 ÷ 4 = 6. Use a larger step if the processor cannot keep up.",
       explanationAr: {
         summary: "نصيحة المحاضرة لمقدار الخطوة (Step / Stride) هي رُبع طول النافذة (يعني تداخل 75% بين كل نافذتين متتاليتين). هنا 24 ÷ 4 = 6 إطارات.",
@@ -194,6 +203,7 @@ window.AI453_LECTURES.push({
         D: "The whole movement plus the processing time"
       },
       answer: "C",
+      hintAr: "النظام مش بيقدر يتعرف على الحركة غير بعد ما الحركة تدخل وتكتمل جوه النافذة! فكّر التأخير المعتاد مرتبط بطول إيه؟",
       whyEn: "Waiting for the end of the movement is slower; an early decision is faster but wrong more often.",
       explanationAr: {
         summary: "التأخير المعتاد لمصنّف النافذة المنزلقة بيكون حوالي نص طول النافذة زائد وقت المعالجة (About half the window + processing time) — وممكن يضاف عليه لحد خطوة واحدة (Step).",
@@ -213,6 +223,7 @@ window.AI453_LECTURES.push({
         D: "Always, because it is the fastest"
       },
       answer: "A",
+      hintAr: "القرار المبكر فيه مخاطرة غلط أكبر لأن الحركة لسه ما خلصتش. فإمتى يكون مقبول؟ لما تكون تكلفة التأخير عالية وتكلفة الغلط قليلة أو سهل التراجع عنه، وبداية الحركة لوحدها واضحة ومميزة.",
       whyEn: "It answers fastest and is wrong more often.",
       explanationAr: {
         summary: "القرار المبكر (Early decision قبل انتهاء الحركة) بيكون أسرع لكنه بيغلط أكتر — لذلك مقبول فقط لما تكون تكلفة الخطأ رخيصة (مثلاً تأثير مرئي بسيط أو سهل التراجع عنه)، ومش مقبول في الأوامر المكلفة!",
@@ -232,6 +243,7 @@ window.AI453_LECTURES.push({
         D: "It compares two movements frame by frame without any shift"
       },
       answer: "B",
+      hintAr: "خوارزمية `DTW` بتقارن بين سلسلتين زمنيتين حتى لو واحدة اتعملت بسرعة والتانية ببطء! إزاي؟ عن طريق مطّ أو ضغط المحور الزمني عشان تلاقي أحسن محاذاة بأقل تكلفة.",
       whyEn: "It lets one sequence wait while the other advances, and reports the cost of the best matching.",
       explanationAr: {
         summary: "خوارزمية مطابقة الزمن الديناميكي Dynamic Time Warping (DTW) بتقارن بين حركتين اتعملوا بسرعتين مختلفتين (واحدة سريعة وواحدة بطيئة) عن طريق مطّ الزمن بس مع الحفاظ الصارم على الترتيب الزمني (Order)!",
@@ -252,6 +264,7 @@ window.AI453_LECTURES.push({
         D: "The distance of this pair plus the smallest of the three neighbours: above, left and diagonal"
       },
       answer: "D",
+      hintAr: "في جدول `DTW`، تكلفة الخلية `(i, j)` بتساوي المسافة المحلية بين العنصرين مضاف ليها إيه من الخلايا المجاورة السابقة `(i−1, j)` و `(i, j−1)` و `(i−1, j−1)`؟ (أصغر قيمة ولا أكبر قيمة ولا المتوسط؟)",
       whyEn: "The first row and the first column are running sums of distances.",
       explanationAr: {
         summary: "قانون حساب أي خلية داخلية في جدول DTW هو: مسافة الزوج الحالي `d(i, j)` + أصغر قيمة بين الثلاث خلايا المجاورة السابقة: اللي فوق (Above)، واللي على الشمال (Left)، والقطرية (Diagonal).",
@@ -272,6 +285,7 @@ window.AI453_LECTURES.push({
         D: "3"
       },
       answer: "A",
+      hintAr: "بص على السلسلتين `a = (1, 2)` و `b = (1, 1, 2)`: تقدر تمطّ أول عنصر (`1`) في `a` عشان يقابل أول عنصرين (`1, 1`) في `b`، والعنصر التاني (`2`) يقابل (`2`)! احسب مجموع الفروق `|a − b|` على المسار الأمثل ده.",
       whyEn: "The first value of a is matched to both 1s of b (a waits), then 2 to 2. Every matched pair is equal, so the cost is 0.",
       explanationAr: {
         summary: "ببساطة في DTW: القيمة الأولى من a (وهي 1) بتطابق الـ 1 الأولى والـ 1 التانية في b (يعني a استنّت شوية)، وبعدين الـ 2 في a بتطابق الـ 2 في b. كل زوج متطابق بالظبط (|1−1|=0, |1−1|=0, |2−2|=0)، إذن التكلفة الكلية = 0!",
@@ -293,6 +307,7 @@ window.AI453_LECTURES.push({
         D: "Otherwise long sequences always look worse than short ones"
       },
       answer: "D",
+      hintAr: "كل ما السلسلتين يكونوا أطول، عدد خطوات المسار بيزيد فمجموع التكلفة بيكبر تلقائياً حتى لو التطابق ممتاز. القسمة على `n + m` بتعمل تطبيع عشان تقدر تقارن بين إشارات أطوالها مختلفة بعدل.",
       whyEn: "A longer path adds more distances. Dividing by the lengths makes costs comparable.",
       explanationAr: {
         summary: "بنقسم تكلفة DTW النهائية على مجموع طولي التسلسلين (n + m) عشان نطبّعها؛ لأن التسلسل الطويل بيجمع مسافات خطوات أكتر بطبيعته، فبدون القسمة الحركات الطويلة هتبان دايماً تكلفتها أعلى (أسوأ) من الحركات القصيرة حتى لو كانت متطابقة كويس!",
@@ -312,6 +327,7 @@ window.AI453_LECTURES.push({
         D: "It makes every cost exactly zero"
       },
       answer: "B",
+      hintAr: "القيد حول القطر (`band`) بيمنع إن نقطة في أول الحركة تتطابق مع نقطة في آخر الحركة خالص، وكمان بيقلل عدد الخلايا اللي بنحسبها! فكّر في الفايدتين: السرعة ومنع التشويه الزمني غير المنطقي.",
       whyEn: "Without a limit the path may stretch a tiny part of one sequence over most of the other.",
       explanationAr: {
         summary: "تقييد مسار المطابقة جوه حزام (Band زي Sakoe-Chiba band) حوالين القطر الرئيسي ليه فايدتين مهمين: 1) أسرع في الحساب لأننا مش بنحسب كل خلايا الجدول، 2) بيمنع المطّ غير الواقعي اللي يمط جزء صغير جداً من حركة على معظم الحركة التانية.",
@@ -331,6 +347,7 @@ window.AI453_LECTURES.push({
         D: "A single-frame classifier with no vote"
       },
       answer: "C",
+      hintAr: "عندك 5 أمثلة بس لكل إيماءة (بيانات قليلة جداً ما تكفيش تدريب شبكة عميقة) والسرعة ممكن تختلف من مرة للتانية. اختار أبسط طريقة في المحاضرة تقدر تقارن الإيماءة الجديدة بالأمثلة القليلة دي مع مرونة في السرعة.",
       whyEn: "With fewer than about 20 examples per class, templates with time warping are hard to beat.",
       explanationAr: {
         summary: "مع عدد قليل جداً من الأمثلة (5 أمثلة فقط لكل إيماءة — أقل من ~20 مثال للفئة)، أفضل وأقوى طريقة تبدأ بيها هي القوالب مع مطابقة الزمن الديناميكي (Templates + DTW)!",
@@ -350,6 +367,7 @@ window.AI453_LECTURES.push({
         D: "There is no \"nothing\" class; accept a match only below a cost threshold and add a gate"
       },
       answer: "D",
+      hintAr: "المصنف دايماً بيختار «أقرب» أمر من الأوامر المسجلة حتى لو الحركة مش أمر أصلاً! إيه اللي ناقص عشان يرفض الحركات العادية أثناء الكلام؟",
       whyEn: "When the nearest template always wins, every movement becomes a command.",
       explanationAr: {
         summary: "لما يكون مفيش فئة 'لا شيء' (Nothing class) ودايماً بنختار أقرب قالب مهما كانت المسافة، فأي حركة يد عادية أثناء الكلام هتطلع أقرب لقالب ما وتتقلب لأمر! الحل: متقبلش التطابق غير لما التكلفة تكون تحت عتبة محددة (Cost threshold) + أضف بوابة (Gate).",
@@ -369,6 +387,7 @@ window.AI453_LECTURES.push({
         D: "The camera frame rate is too high"
       },
       answer: "B",
+      hintAr: "الحركة البطيئة بتاخد وقت أطول من الحركة السريعة. فكّر لو النافذة الزمنية قصيرة أو القوالب متسجلة بسرعة بس أو حزام التشويه ضيق جداً، ليه الأداء البطيء بيفشل؟",
       whyEn: "Lengthen the window to the slowest movement and compare with time warping.",
       explanationAr: {
         summary: "فشل التعرف على الأشخاص البطيئين ونجاحه مع السريعين له سببين كلاسيكيين: إما إن النافذة أقصر من مدة الحركة البطيئة (فمش بتشوفها كاملة)، أو إننا بنقارن إطار قصاد إطار بدون DTW!",
@@ -388,6 +407,7 @@ window.AI453_LECTURES.push({
         D: "Time warping always gives high costs to slow movements"
       },
       answer: "C",
+      hintAr: "`DTW` تقدر تمطّ وتضغط «الزمن» (يعني تظبّط السرعة)، لكنها ما تقدرش تعكس «اتجاه» الحركة أو تقلب الترتيب! قارن بين حركة بطيئة في نفس الاتجاه وبين حركة في الاتجاه المعاكس.",
       whyEn: "Warping may stretch time but never reverse it.",
       explanationAr: {
         summary: "DTW يقدر يمطّ الزمن (عشان كده التلويحة البطيئة لليمين جابت تكلفة صغيرة جداً 0.04)، لكنه ممنوع يعكس الزمن! والتلويحة لليسار فيها نفس المواقع بترتيب معكوس تماماً، فكل مطابقة بتضطر تدفع مسافات كبيرة وطلعت تكلفتها 0.35.",

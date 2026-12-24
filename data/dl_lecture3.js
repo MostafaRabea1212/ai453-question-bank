@@ -320,6 +320,7 @@ window.DL_LECTURES.push({
         D: "Databases storing fixed if-else rules"
       },
       answer: "A",
+      hintAr: "تحت الكود والطبقات، كل حسابات الشبكات العصبية وتدريبها بتتلخّص في فرعين أساسيين من الرياضيات هم عنوان ومحتوى المحاضرة التالتة: واحد لتنظيم وضرب الأرقام، والتاني لحساب التدرج والتحديث.",
       whyEn: "Slide 3 defines neural networks as chains of matrix multiplications interleaved with non-linear functions.",
       explanationAr: {
         summary: "في جوهرها الحسابي، الشبكات العصبية عبارة عن سلسلة متتابعة من عمليات ضرب المصفوفات تتخللها دوال غير خطية (Non-linear functions).",
@@ -339,6 +340,7 @@ window.DL_LECTURES.push({
         D: "25"
       },
       answer: "B",
+      hintAr: "قانون طول أو مقدار المتجه (`Magnitude`) لمتجه ثنائي `(x, y)` هو `‖v‖ = √(x² + y²)`. ربّع الـ `4` والـ `3` واجمعهم وخد الجذر (مثلث فيثاغورس الشهير!).",
       whyEn: "‖v‖ = √(4² + 3²) = √(16 + 9) = √25 = 5.",
       explanationAr: {
         summary: "مقدار المتجه v = (4, 3) هو √(4² + 3²) = √(16 + 9) = √25 = 5.",
@@ -358,6 +360,7 @@ window.DL_LECTURES.push({
         D: "24"
       },
       answer: "B",
+      hintAr: "قانون الضرب القياسي (`Dot Product`) لمتجهين: اضرب كل عنصر في نظيره واجمع النواتج: `a1·b1 + a2·b2`.",
       whyEn: "a · b = (2 × 4) + (3 × 1) = 8 + 3 = 11.",
       explanationAr: {
         summary: "الضرب النقطي = (2 × 4) + (3 × 1) = 8 + 3 = 11.",
@@ -377,6 +380,7 @@ window.DL_LECTURES.push({
         D: "They cannot be multiplied in a neural network"
       },
       answer: "B",
+      hintAr: "افتكر العلاقة الهندسية للضرب القياسي: `a · b = ‖a‖ ‖b‖ cos(θ)`. بما إن المتجهين مش صفريين وناتج ضربهم صفر، يبقى `cos(θ) = 0` — ده معناه الزاوية `θ` بينهم كام درجة؟",
       whyEn: "Since a · b = ‖a‖ ‖b‖ cos(θ), a · b = 0 implies cos(θ) = 0 (θ = 90°), so the vectors are orthogonal.",
       explanationAr: {
         summary: "لما يكون الضرب النقطي بيساوي صفر (a · b = 0)، ده معناه إن cos(θ) = 0 يعني الزاوية 90° والمتجهين متعامدين (Orthogonal / Perpendicular).",
@@ -396,6 +400,7 @@ window.DL_LECTURES.push({
         D: "A matrix transpose only"
       },
       answer: "A",
+      hintAr: "المجموع المرجّح `Σ wᵢxᵢ` بياخد متجه الأوزان `w` ومتجه المدخلات `x`، ويضرب كل عنصر في مقابله ويجمعهم في رقم واحد! دي بالظبط أنهي عملية في الجبر الخطي؟",
       whyEn: "Every neuron's weighted sum Σ wᵢxᵢ is literally the dot product w · x, and a full layer computes many dot products at once via matrix multiplication.",
       explanationAr: {
         summary: "المجموع الموزون Σ wᵢxᵢ اللي بتحسبه كل خلية عصبية هو بالظبط الضرب النقطي (Dot Product) بين متجه الأوزان ومتجه المدخلات!",
@@ -415,6 +420,7 @@ window.DL_LECTURES.push({
         D: "Undefined"
       },
       answer: "C",
+      hintAr: "عند ضرب مصفوفة أبعادها `(m × n)` في مصفوفة أبعادها `(n × p)`، البُعد الداخلي (`n`) بيروح وبتطلع المصفوفة الناتجة بالأبعاد الخارجية `(m × p)`. طبّق ده على `(2 × 3)` في `(3 × 2)`.",
       whyEn: "An (m × n) matrix times an (n × p) matrix produces an (m × p) matrix: (2 × 3) × (3 × 2) → (2 × 2).",
       explanationAr: {
         summary: "القاعدة: (m × n) × (n × p) = (m × p). هنا الرقمين الداخليين متساويين (3 = 3) فالضرب معرف، وأبعاد الناتج هي الرقمين الخارجيين (2 × 2).",
@@ -434,6 +440,7 @@ window.DL_LECTURES.push({
         D: "A and B must have identical dimensions"
       },
       answer: "B",
+      hintAr: "عشان ضرب المصفوفات `A · B` يكون معرف رياضياً، لازم البعدين «الداخليين» يتساووا: عدد أعمدة الأولى (`A`) لازم يساوي إيه في التانية (`B`)؟",
       whyEn: "Columns of A must equal rows of B so each row of A has the same length as each column of B for the dot product.",
       explanationAr: {
         summary: "شرط تعريف ضرب المصفوفتين A · B هو إن عدد أعمدة الأولى (A) لازم يساوي عدد صفوف التانية (B).",
@@ -453,6 +460,7 @@ window.DL_LECTURES.push({
         D: "Matrix multiplication is always commutative for 2×2 matrices"
       },
       answer: "B",
+      hintAr: "هل ضرب المصفوفات إبدالي (`A · B = B · A`)؟ اختبرها بسرعة بحساب أول عنصر فوق شمال `[0, 0]` في `A · B` وقارنه بأول عنصر `[0, 0]` في `B · A`!",
       whyEn: "A × B = [[2, 8], [7, 7]] and B × A = [[6, 12], [5, 3]], demonstrating that A × B ≠ B × A.",
       explanationAr: {
         summary: "بحساب الصف × العمود: A × B = [[2, 8], [7, 7]]، بينما B × A = [[6, 12], [5, 3]] — وده يثبت إن ضرب المصفوفات غير إبدالي (A × B ≠ B × A)!",
@@ -473,6 +481,7 @@ window.DL_LECTURES.push({
         D: "154"
       },
       answer: "A",
+      hintAr: "عشان تحسب العنصر `C[0, 0]` في حاصل الضرب `A × B`، خد الصف الأول (`0`) من `A` (`[1, 2, 3]`) واضربه ضرب قياسي في العمود الأول (`0`) من `B` (`[7, 9, 11]`).",
       whyEn: "C[0,0] = 1×7 + 2×9 + 3×11 = 7 + 18 + 33 = 58.",
       explanationAr: {
         summary: "نضرب الصف الأول من A (1, 2, 3) في العمود الأول من B (7, 9, 11): 1×7 + 2×9 + 3×11 = 7 + 18 + 33 = 58.",
@@ -492,6 +501,7 @@ window.DL_LECTURES.push({
         D: "Geometric: distance between two matrices; Algebraic: average error"
       },
       answer: "B",
+      hintAr: "المشتقة (`Derivative`) ليها وجهين متكافئين: وجه هندسي على الرسم البياني (ميل المماس عند النقطة)، ووجه جبري (معدل التغيّر اللحظي للخرج بالنسبة للدخل).",
       whyEn: "Geometrically, the derivative is the slope of the tangent line; algebraically, it is the instantaneous rate of change.",
       explanationAr: {
         summary: "للمشتقة نظرتان متكاملتان: هندسياً (Geometric) هي ميل خط المماس للدالة عند نقطة، وجبرياً (Algebraic) هي معدل التغير اللحظي للدالة.",
@@ -511,6 +521,7 @@ window.DL_LECTURES.push({
         D: "7"
       },
       answer: "B",
+      hintAr: "فاضل الدالة `f(x) = x² − 2x + 1` حد بحد باستخدام قاعدة القوى (`d/dx(xⁿ) = n·xⁿ⁻¹`) عشان تجيب `f'(x)`، وبعدين عوّض بـ `x = 2.5`.",
       whyEn: "f'(x) = 2x − 2; at x = 2.5, f'(2.5) = 2(2.5) − 2 = 5 − 2 = 3.",
       explanationAr: {
         summary: "بقاعدة القوى (Power rule): f'(x) = 2x − 2. نعوض بـ x = 2.5 ← f'(2.5) = 2(2.5) − 2 = 5 − 2 = 3.",
@@ -530,6 +541,7 @@ window.DL_LECTURES.push({
         D: "∂f/∂x = 4, ∂f/∂y = 4"
       },
       answer: "B",
+      hintAr: "للمشتقة الجزئية `∂f/∂x` اعتبر `y` رقم ثابت وفاضل بالنسبة لـ `x` بس؛ ولـ `∂f/∂y` اعتبر `x` ثابت وفاضل بالنسبة لـ `y` بس؛ وبعدين عوّض بالنقطة `(x = 2, y = 1)`.",
       whyEn: "∂f/∂x = 2xy → 2(2)(1) = 4; ∂f/∂y = x² + 3 → 2² + 3 = 7. So f is more sensitive to changes in y at (2, 1).",
       explanationAr: {
         summary: "نشتق بالنسبة لـ x مع تثبيت y: ∂f/∂x = 2xy، عند (2,1) = 2×2×1 = 4. ونشتق بالنسبة لـ y مع تثبيت x: ∂f/∂y = x² + 3، عند (2,1) = 4 + 3 = 7.",
@@ -549,6 +561,7 @@ window.DL_LECTURES.push({
         D: "It converts classification into regression"
       },
       answer: "B",
+      hintAr: "الشبكة العصبية العميقة عبارة عن دوال متداخلة جوه بعضها طبقة ورا طبقة (`f(g(h(x)))`). قاعدة السلسلة (`Chain Rule`) هي الأساس الرياضي لأي خوارزمية محورية بتحسب التدرجات لكل طبقة في التدريب؟",
       whyEn: "A neural network composes layers (input → layer 1 → layer 2 → ... → loss), and the chain rule multiplies local derivatives to compute gradients via backpropagation.",
       explanationAr: {
         summary: "الشبكة العصبية نفسها عبارة عن دالة مركبة طويلة (Input → Layer 1 → Layer 2 → ... → Loss)، وقاعدة السلسلة (Chain Rule) هي الفكرة الرياضية اللي بتخلّي خوارزمية Backpropagation ممكنة!",
@@ -568,6 +581,7 @@ window.DL_LECTURES.push({
         D: "16"
       },
       answer: "C",
+      hintAr: "طبّق قاعدة السلسلة على `y = (3x + 1)²`: اشتق القوس الخارجي `2(3x + 1)` واضرب في مشتقة ما بداخل القوس (`3`)، وبعدين عوّض بـ `x = 1`.",
       whyEn: "u = 3x + 1 (du/dx = 3), y = u² (dy/du = 2u) → dy/dx = 6(3x + 1). At x = 1: 6(4) = 24.",
       explanationAr: {
         summary: "الدالة الداخلية u = 3x + 1 مشتقتها 3، والدالة الخارجية y = u² مشتقتها 2u. إذن dy/dx = 2u × 3 = 6(3x + 1). عند x = 1: 6 × (3 + 1) = 6 × 4 = 24.",
@@ -587,6 +601,7 @@ window.DL_LECTURES.push({
         D: "cos(2x)"
       },
       answer: "B",
+      hintAr: "طبّق قاعدة السلسلة على `y = sin(x²)`: مشتقة الدالة الخارجية `sin(u)` هي `cos(u)`، واضربها في مشتقة الدالة الداخلية `u = x²`.",
       whyEn: "Inner u = x² (du/dx = 2x), outer y = sin(u) (dy/du = cos(u)) → dy/dx = 2x · cos(x²).",
       explanationAr: {
         summary: "مشتقة sin(u) هي cos(u)، ومشتقة الداخل u = x² هي 2x. نضربهم بقاعدة السلسلة: dy/dx = 2x · cos(x²).",
@@ -606,6 +621,7 @@ window.DL_LECTURES.push({
         D: "6"
       },
       answer: "B",
+      hintAr: "طبّق قاعدة السلسلة على `f(x) = (2x + 3)³`: مشتقة الخارج `3(2x + 3)²` مضروبة في مشتقة الداخل (`2`)، وبعدين عوّض بـ `x = 0`.",
       whyEn: "f'(x) = 3(2x + 3)² × 2 = 6(2x + 3)². At x = 0: 6(3²) = 6 × 9 = 54.",
       explanationAr: {
         summary: "مشتقة الخارج 3u² ومشتقة الداخل (2x + 3) هي 2، إذن f'(x) = 6(2x + 3)². عند x = 0: 6 × 3² = 6 × 9 = 54.",
@@ -625,6 +641,7 @@ window.DL_LECTURES.push({
         D: "∇f only applies to single-variable functions"
       },
       answer: "B",
+      hintAr: "متجه التدرج `∇f` بيشير دايماً لاتجاه أسرع «زيادة» للدالة (طلوع الجبل). وبما إن هدفنا في التدريب هو «تصغير» الخسارة، يبقى `Gradient Descent` بيمشي في نفس اتجاه `∇f` ولا عكسه؟",
       whyEn: "The gradient ∇f points in the direction of steepest ascent (increase), so gradient descent steps along −∇f to minimize loss fastest.",
       explanationAr: {
         summary: "متجه التدرج ∇f بيشير دايماً لاتجاه أسرع زيادة (Steepest increase)، وعشان إحنا عايزين نقلل الخسارة فـ Gradient Descent بتمشي في الاتجاه العكسي تماماً (−∇f)!",
@@ -644,6 +661,7 @@ window.DL_LECTURES.push({
         D: "∇f = (−6, −8); steepest descent direction is (6, 8)"
       },
       answer: "A",
+      hintAr: "احسب المشتقتين الجزئيتين `(∂f/∂x, ∂f/∂y)` للدالة `f(x, y) = x² + y²` وعوّض بـ `(3, 4)` عشان تجيب `∇f`، وبعدين اعكس الإشارات (`−∇f`) عشان تجيب اتجاه أسرع نزول.",
       whyEn: "∇f = (2x, 2y) = (6, 8) at (3, 4), so moving in (−6, −8) decreases f fastest.",
       explanationAr: {
         summary: "∂f/∂x = 2x و ∂f/∂y = 2y، فعند النقطة (3, 4) يكون ∇f = (6, 8)، والاتجاه المعاكس لأسرع نزول هو −∇f = (−6, −8).",
@@ -663,6 +681,7 @@ window.DL_LECTURES.push({
         D: "Both passes only compute dot products"
       },
       answer: "B",
+      hintAr: "الرسم البياني الحسابي (`Computational Graph`) بيمر بمشوارين: المشوار الأمامي (`Forward`) بيحسب قيم العمليات لحد الناتج النهائي، طب المشوار العكسي (`Backward`) بيحسب إيه باستخدام قاعدة السلسلة؟",
       whyEn: "Forward pass evaluates node values left-to-right; backward pass propagates local gradients right-to-left via the chain rule (like PyTorch Autograd).",
       explanationAr: {
         summary: "في الرسم الحسابي (Computational Graph): الـ Forward pass بتحسب قيم العقد من الشمال لليمين، والـ Backward pass بتحسب المشتقات/التدرجات من اليمين للشمال باستخدام قاعدة السلسلة — وده بالظبط أساس PyTorch Autograd.",
@@ -682,6 +701,7 @@ window.DL_LECTURES.push({
         D: "f = −4, ∂f/∂q = −1, ∂f/∂z = 4"
       },
       answer: "A",
+      hintAr: "احسب الأول القيم الأمامية: `q = x + y` ثم `f = q × z` عند `x = 2, y = −3, z = 4`. وللرجوع الخلفي في عملية الضرب `f = q × z`، افتكر إن `∂f/∂q = z` و `∂f/∂z = q`!",
       whyEn: "Forward: q = 2 + (−3) = −1, f = (−1) × 4 = −4. Backward: ∂f/∂q = z = 4 and ∂f/∂z = q = −1.",
       explanationAr: {
         summary: "في الـ Forward: q = 2 + (−3) = −1، و f = q × z = (−1) × 4 = −4. وفي الـ Backward لبوابة الضرب (q × z)، مشتقة كل طرف هي قيمة الطرف التاني: ∂f/∂q = z = 4، و ∂f/∂z = q = −1!",

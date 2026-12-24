@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "The light on the scene, the surface, and the camera"
       },
       answer: "D",
+      hintAr: "الرقم الواحد اللي الكاميرا بتسجله لكل بكسل ما بيعبّرش عن لون الجسم لوحده، لكنه خليط من تلات حاجات فيزيائية: الضوء اللي نازل على المشهد، وخاصية سطح الجسم نفسه، ووضع وزاوية الجسم والكاميرا. دوّر على الاختيار اللي يجمع التلاتة دول.",
       whyEn: "Light, surface (skin, cloth, wall) and camera (exposure, gain, noise) all change the number. Only the surface is the content.",
       explanationAr: {
         summary: "أي رقم بكسل في الصورة هو خليط من 3 حاجات مع بعض: الإضاءة الواقعة على المشهد (Light)، وخصائص السطح نفسه (Surface زي الجلد أو اللبس أو الحيط)، وإعدادات وضوضاء الكاميرا (Camera زي التعريض والـ Gain).",
@@ -35,6 +36,7 @@ window.AI453_LECTURES.push({
         D: "It has as many numbers as the image has pixels"
       },
       answer: "B",
+      hintAr: "إيه مواصفات الخاصية البصرية الكويسة؟ لازم تفضل «ثابتة» لما ظروف التصوير المزعجة تتغير (زي الإضاءة أو المكان)، وفي نفس الوقت «تتغير بوضوح» لما الحاجة اللي بنحاول نميزها فعلاً تتغير.",
       whyEn: "A feature should follow the content (the gesture) and ignore nuisance changes.",
       explanationAr: {
         summary: "الخاصية البصرية الجيدة لازم تتحقق فيها صفتان معاً: ثبات أمام عوامل الإزعاج (تتغير قليل جداً لما الإضاءة أو الكاميرا تتغير)، وحساسية عالية للمحتوى (تتغير كتير لما الإيماءة أو الجسم نفسه يتغير).",
@@ -55,6 +57,7 @@ window.AI453_LECTURES.push({
         D: "A fixed brightness threshold"
       },
       answer: "B",
+      hintAr: "المشهد كله نوره زاد بشكل موحد (يعني كل البكسلات زادت بنفس المقدار تقريباً). فكّر في نوع الخصائص اللي بيعتمد على «الفرق» بين البكسلات المتجاورة بدل قيم السطوع المطلقة، عشان الزيادة الثابتة تطير مع الطرح.",
       whyEn: "A uniform change of light shifts or scales all values; differences, and better still ratios and directions, are much less affected.",
       explanationAr: {
         summary: "لما البروجكتور يتفتح والمشهد كله ينوّر بشكل متساوي، كل البكسلات بتزيد مع بعض. الفروق بين البكسلات المتجاورة (Differences) بتلغي الزيادة الثابتة دي، والأفضل منها كمان النسب والاتجاهات!",
@@ -75,6 +78,7 @@ window.AI453_LECTURES.push({
         D: "Add a median filter"
       },
       answer: "A",
+      hintAr: "الإيد قربت من الكاميرا فحجمها في الصورة بقى الضعف. إيه العملية الحسابية اللي تخلي القياسات ما تتأثرش بالتكبير والتصغير (زي استخدام النسب أو القسمة على بُعد مرجعي جوه الإيد نفسها)؟",
       whyEn: "Size changes are removed by normalizing with a length (as in lecture 2) or by searching at several scales.",
       explanationAr: {
         summary: "لحل مشكلة تغير الحجم (Scale change) لما المحاضر يقرب من الكاميرا، عندنا حلّين أساسيين: القسمة على طول مرجعي (زي المسافة بين المعصم ومفصل الإصبع)، أو البحث عند عدة أحجام ومقاييس مختلفة (Multi-scale search).",
@@ -95,6 +99,7 @@ window.AI453_LECTURES.push({
         D: "255"
       },
       answer: "B",
+      hintAr: "فلتر المتوسط (`mean filter`) بيجمع كل القيم التسعة في المربع `3 × 3` ويقسمهم على `9`. اجمع `8 × 30 + 255` واقسم الناتج على `9`.",
       whyEn: "(8 × 30 + 255) ÷ 9 = 495 ÷ 9 = 55. The median would give 30.",
       explanationAr: {
         summary: "فلتر المتوسط (Mean filter) بيجمع التسع بكسلات ويقسمهم على 9: (8 × 30 + 255) ÷ 9 = (240 + 255) ÷ 9 = 495 ÷ 9 = 55.",
@@ -115,6 +120,7 @@ window.AI453_LECTURES.push({
         D: "The median filter"
       },
       answer: "D",
+      hintAr: "النقاط السوداء أو البيضاء المعزولة دي اسمها تشويش الملح والفلفل (`salt-and-pepper noise`). المتوسط الحسابي بيتسحب ناحية القيمة الشاذة، لكن في فلتر غير خطي بيرتّب قيم الجوار وياخد القيمة اللي في النص فالقيمة الشاذة بتختفي تماماً.",
       whyEn: "The median ignores a few extreme values and keeps edges sharp. A blur spreads each bad pixel over its neighbours.",
       explanationAr: {
         summary: "ضوضاء البكسلات السوداء أو البيضاء المعزولة (Salt-and-pepper noise) أفضل فلتر لها هو فلتر الوسيط (Median filter) لأنه بيرتب القيم وياخد القيمة اللي في النص، فيتجاهل القيم الشاذة تماماً بدون ما يطمس الحواف!",
@@ -135,6 +141,7 @@ window.AI453_LECTURES.push({
         D: "It always blurs strong edges"
       },
       answer: "C",
+      hintAr: "فلتر الوسيط (`median filter`) ممتاز ضد النقاط الشاذة وبيحافظ على الحواف المستقيمة، لكن إيه العيب المعروف بتاعه على التفاصيل الدقيقة جداً (زي الزوايا الحادة أو الخطوط الرفيعة) أو سرعة حسابه؟",
       whyEn: "A thin structure covers fewer than half of the window, so the median replaces it with the background.",
       explanationAr: {
         summary: "أشهر نقطة ضعف في فلتر الوسيط (Median filter) إنه بيمسح التفاصيل الرفيعة اللي سمكها أقل من نص نافذة الفلتر (زي أصابع اليد البعيدة أو الخطوط الرفيعة)، لأنه بيعتبرها قيم أقلية ويستبدلها بلون الخلفية!",
@@ -155,6 +162,7 @@ window.AI453_LECTURES.push({
         D: "Each weight is multiplied by the pixel under it and the nine products are added"
       },
       answer: "D",
+      hintAr: "السؤال بيسأل إزاي بنحسب قيمة بكسل واحد في الصورة الخارجة من فلتر خطي `3 × 3`. افتكر عملية الـ `convolution`: بتضرب كل بكسل في الجوار `3 × 3` في الوزن المقابل له في الفلتر وبعدين تعمل إيه في النواتج؟",
       whyEn: "Then the window moves by one pixel and the computation is repeated everywhere.",
       explanationAr: {
         summary: "لحساب بكسل ناتج واحد في الفلتر الخطي 3×3 (Convolution / Filtering)، بنضرب كل وزن (Weight) في مصفوفة الفلتر في قيمة البكسل اللي تحته مباشرة، وبعدين نجمع التسع نواتج مع بعض.",
@@ -175,6 +183,7 @@ window.AI453_LECTURES.push({
         D: "180"
       },
       answer: "C",
+      hintAr: "احسب ناتج كل صف لوحده الأول: `(−1 × 10) + (0 × 20) + (+1 × 30)`، وبما إن التلات صفوف متطابقين، اضرب ناتج الصف الواحد في `3` (أو اجمع نواتج التلات صفوف).",
       whyEn: "Each row gives −10 + 0 + 30 = 20; three rows give 60. The positive sign says the brightness grows from left to right.",
       explanationAr: {
         summary: "نضرب كل عنصر في وزنه ونجمع: في كل صف (-1 × 10) + (0 × 20) + (+1 × 30) = -10 + 0 + 30 = +20. وبما إن عندنا 3 صفوف متطابقة، المجموع الكلي = 20 + 20 + 20 = +60.",
@@ -196,6 +205,7 @@ window.AI453_LECTURES.push({
         D: "Link, thin, gradient, smooth"
       },
       answer: "A",
+      hintAr: "السؤال عن المراحل الأربعة لكاشف الحواف بالترتيب: نبدأ بتقليل التشويش، ثم حساب شدة واتجاه التغير، ثم تنحيف الحواف لسمك بكسل واحد، وأخيراً تطبيق العتبتين.",
       whyEn: "Blur first, measure the change, keep one pixel across each edge, then link with two thresholds.",
       explanationAr: {
         summary: "خطوات كاشف الحواف (Canny Edge Detector) الأربع بالترتيب هي: Smooth (تنعيم) ← Gradient (حساب التدرج/التغيّر) ← Thin (ترفيع الحافة لبكسل واحد) ← Link (ربط الحواف بعتبتين).",
@@ -218,6 +228,7 @@ window.AI453_LECTURES.push({
         D: "Only the outlines remain; fine wrinkles disappear"
       },
       answer: "D",
+      hintAr: "لما تكبّر قيمة التنعيم (`σ`) جداً قبل كشف الحواف، التفاصيل الصغيرة والضوضاء بتتمسح، ومكان الحواف الكبيرة نفسها ممكن ينعم أو يتزحزح. اختار النتيجة المطابقة لزيادة التنعيم.",
       whyEn: "σ sets the scale of the edges: small σ keeps fine detail, large σ keeps only large structures.",
       explanationAr: {
         summary: "معامل التنعيم σ (Sigma) بيحدد 'مقياس' الحواف اللي بنشوفها: لما نكبّر σ كتير، التنعيم بيمسح التجاعيد والتفاصيل الدقيقة وبيسيب بس الخطوط العريضة والحدود الرئيسية الكبيرة (Outlines).",
@@ -238,6 +249,7 @@ window.AI453_LECTURES.push({
         D: "Pixels between the two thresholds are always removed"
       },
       answer: "C",
+      hintAr: "كاشف الحواف بيستخدم عتبة عليا وعتبة سفلى. اللي فوق العليا أكيد حافة قوية، واللي تحت السفلى بيترفض فوراً — طب البكسلات اللي «بين» العتبتين بتتقبل إمتى؟",
       whyEn: "This is hysteresis. The high threshold is usually 2 to 3 times the low one.",
       explanationAr: {
         summary: "آلية العتبتين (Hysteresis) شغالة كالتالي: أي بكسل فوق العتبة العالية هو حافة أكيدة (Strong edge)، أي بكسل تحت العتبة المنخفضة بيترمي، وأي بكسل بين العتبتين (Weak) بنحتفظ بيه فقط لو كان متصل بحافة قوية!",
@@ -258,6 +270,7 @@ window.AI453_LECTURES.push({
         D: "The direction of every edge changes"
       },
       answer: "A",
+      hintAr: "لما ترفع العتبات من `80/160` لـ `200/400`، إنت بقيت متشدد أكتر وبقيت محتاج فرق سطوع أقوى بكتير عشان البكسل يتعتبر حافة. فكّر ده هيزوّد الحواف ولا هيقللها ويشيل الحواف الضعيفة؟",
       whyEn: "Only the strongest changes pass high thresholds. In the lecture the share fell from 5.6% to 1.3%.",
       explanationAr: {
         summary: "رفع العتبات من 80/160 إلى 200/400 معناه إننا بقينا متشددين جداً، ومش هينجح يعدي غير أقوى الفروق في السطوع بس، وبالتالي عدد بكسلات الحواف المكتشفة هيقل بشكل كبير جداً!",
@@ -278,6 +291,7 @@ window.AI453_LECTURES.push({
         D: "Its strength and its direction both halve"
       },
       answer: "A",
+      hintAr: "إضاءة المشهد كله قلت للنص (يعني كل قيم البكسلات اتضربت في `0.5`). طب الفرق بين البكسل اللي على يمين الحافة واللي على شمالها (شدة التدرج) هيحصله إيه؟",
       whyEn: "Every pixel value and every difference halve; which way the brightness grows does not change.",
       explanationAr: {
         summary: "لما الإضاءة تقل للنص، كل قيم البكسلات بتتضرب في 0.5، وبالتالي الفرق بين أي بكسلين (شدة الحافة Strength) بيقل هو كمان للنص، لكن اتجاه الزيادة في السطوع (Direction) بيفضل ثابت تماماً مش بيتغير!",
@@ -298,6 +312,7 @@ window.AI453_LECTURES.push({
         D: "The difference becomes 240 and the edge is found"
       },
       answer: "B",
+      hintAr: "قبل تقليل الضوء، الفرق بين `180` و `60` كان `120` (أكبر من عتبة `100` فالحافة ظهرت). دلوقتي اقسم كل القيم على `2` واحسب الفرق الجديد، وقارنه بعتبة `100` عشان تعرف الحافة هتفضل موجودة ولا هتختفي.",
       whyEn: "Halved: 30, 30, 90; 90 − 30 = 60 < 100. A fixed threshold on a raw difference fits one light level.",
       explanationAr: {
         summary: "قبل تقليل الضوء كانت البكسلات (60, 60, 180) والفرق = 180 − 60 = 120 ≥ 100 فكانت الحافة بتظهر. لما الضوء قل للنص، البكسلات بقت (30, 30, 90) والفرق بقى 90 − 30 = 60، وده أقل من العتبة الثابتة 100 فتضيع الحافة!",
@@ -319,6 +334,7 @@ window.AI453_LECTURES.push({
         D: "It keeps the colour of every cell; it loses the edges"
       },
       answer: "C",
+      hintAr: "وصف `HOG` بيقسم الصورة لخلايا ويحسب توزيع اتجاهات الحواف في كل خلية. فكّر: إيه المعلومات اللي بيحتفظ بيها (اتجاهات الشكل والتدرج)، وإيه اللي بيرميه (زي الألوان والسطوع المطلق والمكان الدقيق لكل بكسل جوه الخلية)؟",
       whyEn: "That is why the outline of a head survives in HOG while small shifts and colour changes do not matter.",
       explanationAr: {
         summary: "خاصية HOG (Histogram of Oriented Gradients) بتقسّم الصورة لخلايا صغيرة وتحسب جوه كل خلية توزيع/أعداد اتجاهات الحواف (Counts of edge directions)، وفي المقابل بترمي اللون (Colour) والمكان الدقيق لكل بكسل جوه الخلية.",
@@ -339,6 +355,7 @@ window.AI453_LECTURES.push({
         D: "The face was too bright for the detector"
       },
       answer: "B",
+      hintAr: "كاشف الزوايا العام بيدوّر على أقوى مناطق فيها تباين حاد في اتجاهين. قارن نعومة جلد الوجه مع تفاصيل الخلفية أو الشعر أو الملابس أو النظارة عشان تعرف ليه معظم النقط وقعت بره الوش.",
       whyEn: "General features prefer textured objects such as flags and lettering. Lecture 4 uses trained face and hand models.",
       explanationAr: {
         summary: "الجلد البشري ناعم ومتجانس (Smooth) ومفهوش زوايا حادة كتير، بعكس الخلفية أو اللبس أو الكتابات اللي مليانة زوايا ونقوش (Texture). عشان كده كاشف الزوايا العام بيسيب الوجه ويروح للخلفية، والوجوه محتاجة كواشف متدربة مخصوص لها!",
@@ -360,6 +377,7 @@ window.AI453_LECTURES.push({
         D: "Repeatability"
       },
       answer: "D",
+      hintAr: "هنا بتسجّل «نفس» الإيماءة مرتين بس تحت إضاءة مختلفة عشان تتأكد هل قيم الخصائص هتفضل ثابتة قدام التغيّر المزعج ولا لأ. فرّق بين اختبار الثبات ضد التغيرات غير المرغوبة واختبار التمييز بين فئتين مختلفتين.",
       whyEn: "Repeatability: the same content under a nuisance change should give nearly the same value.",
       explanationAr: {
         summary: "تسجيل نفس الإيماءة مرتين تحت إضاءتين مختلفتين ومقارنة قيمة الخاصية هو اختبار التكرارية/الثبات (Repeatability): هل الخاصية بتدّي تقريباً نفس الرقم لنفس المحتوى رغم تغير عامل التشويش (الإضاءة)؟",
@@ -382,6 +400,7 @@ window.AI453_LECTURES.push({
         D: "Raw pixel values with no features"
       },
       answer: "A",
+      hintAr: "بص على القيود التلاتة: بيانات قليلة جداً (`30` مثال بس لكل فئة)، مفيش كارت شاشة `GPU`، ومحتاجين تفسير واضح لسبب كل قرار. قارن أنواع الخصائص المختلفة في المحاضرة وشوف أنهي نوع مناسب للقيود دي.",
       whyEn: "Small data, tight computing limits and the need for an explanation all favour designed features.",
       explanationAr: {
         summary: "بما إن البيانات قليلة (30 مثال بس لكل فئة)، ومفيش كارت شاشة GPU، وكمان مطلوب تفسير سبب كل قرار (Explainability)، فالاختيار المثالي هو الخصائص المصممة يدوياً (Hand-built features) زي HOG مع مصنّف بسيط.",
@@ -402,6 +421,7 @@ window.AI453_LECTURES.push({
         D: "The thresholds are too high; raise them further"
       },
       answer: "C",
+      hintAr: "الحيطة السادة المفروض مفيهاش حواف، بس لو ظهر عليها حواف في كل حتة يبقى الكاشف لقط تشويش الكاميرا على إنه حواف. فكّر إيه اللي كان قليل زيادة عن اللزوم (التنعيم أو العتبات) وإزاي تصلّحه.",
       whyEn: "Noise produces many small differences. A blur before the edge detector removes most of them.",
       explanationAr: {
         summary: "ظهور حواف مزيفة في كل مكان حتى على حائط سادة سببه غالباً إننا حسبنا الفروق بدون تنعيم الأول (Smoothing) فكل نقطة ضوضاء صغيرة اتسجلت كحافة! والحل إضافة Gaussian blur قبل كشف الحواف (وإضاءة أكتر لو الغرفة ضلمة).",

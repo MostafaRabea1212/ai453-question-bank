@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "Only the movement of the device, without gravity"
       },
       answer: "A",
+      hintAr: "حساس التسارع (`accelerometer`) بيقيس التسارع الخطي على التلات محاور — بس افتكر حاجة مهمة جداً: حتى والجهاز ثابت تماماً، في قوة دايماً بيقيسها الحساس! إيه هما الحاجتين اللي بيقيس مجموعهم؟",
       whyEn: "That is why a phone lying still reads about 1 g: it measures gravity.",
       explanationAr: {
         summary: "مقياس التسارع (Accelerometer) بيقيس حاجتين مجموعين مع بعض: الجاذبية الأرضية (Gravity) + التسارع الخطي لحركة الجهاز (Linear acceleration).",
@@ -34,6 +35,7 @@ window.AI453_LECTURES.push({
         D: "About 9.81 g"
       },
       answer: "B",
+      hintAr: "الموبايل ثابت تماماً على الترابيزة يعني مفيش تسارع حركة، لكن الجاذبية الأرضية شغالة عليه دايماً! مقدار قراءة حساس التسارع وهو ثابت بيساوي كام بوحدة `g`؟",
       whyEn: "At rest the sensor measures only gravity, and the length of that vector does not depend on how the phone lies.",
       explanationAr: {
         summary: "لما الموبايل يكون ساكن على الترابيزة، الحساس بيقيس الجاذبية فقط. ومقدار متجه الجاذبية (طول المتجه √(x² + y² + z²)) بيساوي دايماً حوالي 1 g مهما كان اتجاه الموبايل (مقلوب، مايل، على جنبه)!",
@@ -54,6 +56,7 @@ window.AI453_LECTURES.push({
         D: "It is disturbed by steel and cables"
       },
       answer: "B",
+      hintAr: "الجيروسكوب (`gyroscope`) بيقيس «معدل» الدوران، وعشان تجيب الزاوية لازم تجمع القراءات مع الوقت. أي خطأ بسيط بيتراكم تدريجياً مع الزمن — الظاهرة دي اسمها إيه؟",
       whyEn: "The gyroscope measures the rate of turning; adding up a small constant error over time gives drift.",
       explanationAr: {
         summary: "الجيروسكوب (Gyroscope) بيقيس سرعة/معدل الدوران مش الزاوية مباشرة. فعشان نحسب الزاوية بنعمل تكامل (تجميع) للسرعة عبر الزمن — ونقطة ضعفه الأساسية هي الانجراف (Drift): أي خطأ ثابت صغير جداً (Bias) بيتراكم مع التجميع فيخلي الزاوية تنحرف وتبعد عن الحقيقة مع الوقت!",
@@ -76,6 +79,7 @@ window.AI453_LECTURES.push({
         D: "It only works when the device moves"
       },
       answer: "B",
+      hintAr: "المغناطيسومتر بيقيس المجال المغناطيسي للأرض عشان يحدد الشمال، بس جوه المباني بيكون فيه حديد تسليح وهياكل معدنية وأسلاك وأجهزة كهربائية بتعمل إيه في المجال المغناطيسي؟",
       whyEn: "Outdoors it gives a heading; indoors the local field is distorted.",
       explanationAr: {
         summary: "البوصلة المغناطيسية (Magnetometer) بتشتغل كويس في الأماكن المفتوحة بره، لكن جوه المباني الحديد المسلح والمواتير (زي الأسانسير والتكييف) وكابلات الكهرباء بيشوّهوا المجال المغناطيسي المحلي فالبوصلة بتشاور غلط!",
@@ -95,6 +99,7 @@ window.AI453_LECTURES.push({
         D: "1.4 g"
       },
       answer: "C",
+      hintAr: "طبّق قانون المقدار (المعيار الإقليدي): `√(0.6² + 0.0² + 0.8²)`. احسب مربعات القيم واجمعها وخد الجذر التربيعي.",
       whyEn: "√(0.36 + 0 + 0.64) = √1.00 = 1.0 g.",
       explanationAr: {
         summary: "المقدار = √(x² + y² + z²) = √(0.6² + 0.0² + 0.8²) = √(0.36 + 0 + 0.64) = √1.00 = 1.0 g.",
@@ -115,6 +120,7 @@ window.AI453_LECTURES.push({
         D: "They survive a phone turned in the pocket, but cannot tell which way the device points"
       },
       answer: "D",
+      hintAr: "لما تحسب المقدار الكلي `√(x² + y² + z²)` بدل ما تتعامل مع `x` و `y` و `z` منفصلين، القيمة ما بتتأثرش بلفّة الموبايل — بس في المقابل بتخسر معلومة إيه؟",
       whyEn: "The magnitude is the length of the vector; its direction is gone.",
       explanationAr: {
         summary: "خصائص المقدار الكلي (Magnitude) بتكسب ميزة إنها بتنجو لو الموبايل لفّ أو اتقلب في الجيب (Orientation invariant)، لكنها بتخسر معلومة الاتجاه فمش بتعرف الجهاز باصص فين (مثلاً صعب تفرّق بيها بين القعود والنوم أو الوقوف لوحدها)!",
@@ -135,6 +141,7 @@ window.AI453_LECTURES.push({
         D: "By trying values until the test score was 100%"
       },
       answer: "C",
+      hintAr: "انتبه لنقطتين: أولاً لازم العتبة تتحسب من بيانات «التدريب» بس (مش الاختبار عشان منع التسريب)، وثانياً افتكر إزاي بنحدد نقطة الفصل بين فئة الوقوف وفئة المشي بناءً على حدود تشتت كل فئة.",
       whyEn: "Choosing it from the test people would be tuning on the test set.",
       explanationAr: {
         summary: "عتبة التفرقة بين الوقوف والمشي (0.084 g) في النشاط الثامن اتحددت بأنها نقطة المنتصف بين أكبر تشتت (Spread) لنافذة وقوف وأصغر تشتت لنافذة مشي في أشخاص التدريب فقط (Training people)!",
@@ -155,6 +162,7 @@ window.AI453_LECTURES.push({
         D: "Always give it the label \"walking\""
       },
       answer: "C",
+      hintAr: "دي نافذة انتقالية مختلطة فيها نشاطين مختلفين سوا (وقوف ومشي). افتكر توصية المحاضرة بخصوص النوافذ المختلطة دي في التدريب والتقييم.",
       whyEn: "Either rule is acceptable if it is written down.",
       explanationAr: {
         summary: "لما نافذة زمنية تقع على الحد بين نشاطين (Mixed/boundary window — هنا 1.5 ثانية وقوف و1 ثانية مشي)، المحاضرة بتوصي بأحد حلين: إما تديها تسمية الأغلبية (Majority label = standing) أو تحذفها (Drop it) من التدريب، والأهم إنك تكتب بوضوح في تقريرك أي قاعدة استخدمت!",
@@ -174,6 +182,7 @@ window.AI453_LECTURES.push({
         D: "About 18 steps per minute"
       },
       answer: "C",
+      hintAr: "التردد `1.76 Hz` معناه `1.76` دورة أو خطوة في الثانية الواحدة. حوّله لعدد خطوات في الدقيقة (`× 60`) أو فكّر ده بيمثل إيقاع إيه في المشي الطبيعي للإنسان.",
       whyEn: "1.76 steps per second × 60 = 105.6 steps per minute.",
       explanationAr: {
         summary: "تردد 1.76 Hz معناه 1.76 خطوة في الثانية الواحدة. عشان نحولها لخطوات في الدقيقة نضرب في 60: 1.76 × 60 = 105.6 ≈ 106 خطوة في الدقيقة!",
@@ -194,6 +203,7 @@ window.AI453_LECTURES.push({
         D: "108 steps per minute"
       },
       answer: "D",
+      hintAr: "عندك `9` خطوات في `5` ثواني. اقسم عدد الخطوات على الزمن بالثانية (`9 ÷ 5`) عشان تجيب معدل الخطوات بالهرتز (`steps/s`).",
       whyEn: "9 ÷ 5 = 1.8 Hz; 1.8 × 60 = 108 steps per minute.",
       explanationAr: {
         summary: "9 قمم (خطوات) في 5 ثواني ← التردد = 9 ÷ 5 = 1.8 خطوة في الثانية (1.8 Hz). نضرب في 60 للتحويل للدقيقة: 1.8 × 60 = 108 خطوة في الدقيقة!",
@@ -213,6 +223,7 @@ window.AI453_LECTURES.push({
         D: "The held-out persons were recorded badly; report 96%"
       },
       answer: "A",
+      hintAr: "في التقسيم العشوائي نوافذ متجاورة لنفس الشخص بتدخل في التدريب والاختبار فالنموذج بيغشّ من أسلوب الشخص وتداخل النوافذ، أما حجز أشخاص كاملين للاختبار فبيقيس الأداء الحقيقي على شخص جديد. أنهي رقم هو اللي لازم يتبلغ؟",
       whyEn: "A new user was never seen in training, as in the split by person.",
       explanationAr: {
         summary: "في التقسيم العشوائي للنوافذ (Random split)، نوافذ متداخلة ومتجاورة لنفس الشخص بتدخل في التدريب وفي الاختبار معاً، فالموديل بيحفظ 'طريقة مشي الشخص' ويجيب 96% وهمية. الرقم الصادق اللي لازم نبلّغه هو 86% (فصل أشخاص كاملين — Split by person) لأنه بيمثّل الأداء مع مستخدم جديد!",
@@ -232,6 +243,7 @@ window.AI453_LECTURES.push({
         D: "The per-axis features no longer mean the same thing"
       },
       answer: "D",
+      hintAr: "لما الموبايل لف `90°`، الجاذبية والحركة اتبدلوا بين المحاور `x` و `y` و `z`! لو الدقة انهارت بالشكل ده، يبقى الخصائص اللي النموذج اتدرب عليها كانت معتمدة على إيه؟",
       whyEn: "The axes belong to the device. Turning it moves the movement onto other axes.",
       explanationAr: {
         summary: "محاور الحساس (x, y, z) مرتبطة بجسم الموبايل مش بجسم الإنسان! فلما الموبايل لف 90°، حركة المشي اللي كانت بتظهر على محور y اتنقلت لمحور x، وبالتالي خصائص كل محور (Per-axis features) فقدت معناها اللي الموديل اتدرّب عليه وانهارت الدقة من 86% إلى 22%!",
@@ -251,6 +263,7 @@ window.AI453_LECTURES.push({
         D: "A small loss that a majority vote removes"
       },
       answer: "B",
+      hintAr: "حركة المعصم مختلفة تماماً عن حركة الجيب أثناء نفس النشاط! فتوقّع إيه يحصل للدقة لما تغيّر مكان الحساس، وإيه الحل عشان النموذج يشتغل في المكان الجديد؟",
       whyEn: "The wrist sees the arm, the pocket sees the thigh: different signals for the same activity.",
       explanationAr: {
         summary: "المعصم بيقيس حركة الذراع، والجيب بيقيس حركة الفخذ — إشارتين مختلفتين تماماً لنفس النشاط! فنتوقع هبوط حاد في الدقة. والحل إما إنك تدرّب الموديل على كل الأماكن المحتملة لحمل الموبايل، أو تشترط مكان واحد ثابت وتصرح بده كقيد (Limit) للنظام.",
@@ -270,6 +283,7 @@ window.AI453_LECTURES.push({
         D: "A wristband on every student"
       },
       answer: "B",
+      hintAr: "مبدأ تقليل البيانات والخصوصية: إنت بس عايز تعرف الأوضة فيها حد ولا لأ (مش عايز تعرف مين أو بيقول إيه). قارن بين الكاميرا والميكروفون والحساسات البسيطة واختار أقل حساس يكشف معلومات شخصية.",
       whyEn: "Choose the sensor that reveals the least and still supports the decision. For presence in a fixed space this is rarely the camera.",
       explanationAr: {
         summary: "مبدأ تقليل كشف الخصوصية: اختار الحساس اللي يكشف أقل معلومات ممكنة عن الناس ولسه يأدي المهمة! لمعرفة هل غرفة مذاكرة مشغولة أم لا، حساس باب (Door contact) أو حساس حركة بسيط يكفي تماماً ومش بيكشف وجوه ولا كلام ولا هوية حد!",
@@ -289,6 +303,7 @@ window.AI453_LECTURES.push({
         D: "It does not work in the dark"
       },
       answer: "A",
+      hintAr: "حساس الأشعة تحت الحمراء السلبي (`PIR`) بيلقط «التغير» في الإشعاع الحراري يعني «الحركة». طب لو شخص قاعد في الأوضة بس ساكن تماماً بيقرأ أو بيشتغل على اللابتوب من غير ما يتحرك؟",
       whyEn: "It detects a warm body that moves.",
       explanationAr: {
         summary: "حساس الأشعة تحت الحمراء السلبي (PIR — Passive Infrared) بيلقط تغير الحرارة الناتج عن 'جسم دافئ بيتحرك'. أشهر نقطة ضعف فيه إن الشخص اللي قاعد ساكن بدون حركة (زي طالب بيقرأ أو بيشتغل على اللابتوب) 'بيختفي' بالنسبة للحساس والأنوار بتطفي عليه!",
@@ -309,6 +324,7 @@ window.AI453_LECTURES.push({
         D: "How fast it samples, how many bits it has, and how much power it uses"
       },
       answer: "C",
+      hintAr: "قبل ما تختار أي حساس لنظام إدراكي، المحاضرة بتركّز على تلات جوانب أساسية: قدرته الفيزيائية، ونقاط ضعفه العملية، وأثره على خصوصية الناس — استبعد الاختيارات اللي بتركز بس على السعر أو البطارية أو المواصفات التقنية الصرفة.",
       whyEn: "Then prefer the sensor that reveals the least about people.",
       explanationAr: {
         summary: "الثلاث أسئلة الذهبية اللي بتسألها المحاضرة لأي حساس قبل اختياره هي: 1) ماذا يقيس؟ (What it measures)، 2) متى يفشل؟ (When it fails)، 3) ماذا يكشف عن الناس؟ (What it reveals) — وبعدها نفضّل اللي يكشف أقل!",
@@ -330,6 +346,7 @@ window.AI453_LECTURES.push({
         D: "Breathing rate"
       },
       answer: "A",
+      hintAr: "السؤال بيدوّر على إشارة حيوية سريعة جداً (أجزاء من الثانية) بتلقط النشاط الكهربائي المباشر للعضلات حتى لو الحركة صغيرة ومش باينة بالعين — فرّق بين إشارات العضلات والقلب وتوصيل الجلد.",
       whyEn: "EMG responds within milliseconds. Skin conductance takes 1–4 s, and heart rate variability needs at least 30 s of data.",
       explanationAr: {
         summary: "إشارة النشاط الكهربائي للعضلات EMG (Electromyography) هي الإشارة الوحيدة من دول اللي بتستجيب في أجزاء من الألف من الثانية (Milliseconds) وتقدر تلقط انقباض عضلي بسيط جداً حتى لو مش باين بالعين!",
@@ -353,6 +370,7 @@ window.AI453_LECTURES.push({
         D: "Arousal has risen compared with this student at rest; not which emotion it is"
       },
       answer: "D",
+      hintAr: "ارتفاع توصيل الجلد (`skin conductance`) بيعكس زيادة التعرّق وتنشيط الاستثارة العصبية العامة — بس خلي بالك! هل ده يثبت بالضرورة «توتر وخوف» ولا ممكن يكون حماس أو مجهود أو حر أو أي استثارة عامة؟",
       whyEn: "The body activates in the same way for fear, anger, joy, exercise, caffeine and a warm room, and raw values cannot be compared between people.",
       explanationAr: {
         summary: "ارتفاع توصيل الجلد (Skin conductance / EDA) أثناء الامتحان بيسمح لنا نستنتج حاجة واحدة بس بصدق: مستوى الاستثارة/التنشيط الفسيولوجي (Arousal) زاد مقارنة بنفس الطالب في حالة الراحة — لكن مستحيل نعرف نوع المشاعر (خوف ولا فرحة ولا حماس ولا حتى القاعة حارة أو شرب قهوة)!",
@@ -372,6 +390,7 @@ window.AI453_LECTURES.push({
         D: "Body signals change through any session; change the order of the tasks between participants"
       },
       answer: "D",
+      hintAr: "لو المقياس بيزيد بنفس الشكل مع كل المشاركين من أول مهمة لآخر مهمة، ممكن السبب يكون «الترتيب الزمني» نفسه (تعب أو تراكم أو انحراف الحساس) مش صعوبة المهمة الأخيرة! إزاي بنلغي تأثير الترتيب في تصميم التجارب؟",
       whyEn: "When every participant does the tasks in the same order, the order and the task cannot be separated.",
       explanationAr: {
         summary: "إشارات الجسم بطبيعتها بتتغير وتتصاعد تدريجياً على مدار أي جلسة (بسبب الوقت أو الحرارة أو التعرق أو الإرهاق). فلما كل المشاركين يعملوا المهام بنفس الترتيب، مستحيل تفصل تأثير 'المهمة' عن تأثير 'الترتيب الزمني'! والحل: موازنة وتبديل ترتيب المهام بين المشاركين (Counterbalancing / Changing order).",
@@ -391,6 +410,7 @@ window.AI453_LECTURES.push({
         D: "To diagnose the rhythm from the recording"
       },
       answer: "A",
+      hintAr: "ده موضوع أخلاقيات جمع البيانات الحيوية والاكتشافات العرضية (`incidental findings`): إنت مش طبيب وجهاز المشروع مش جهاز تشخيص طبي، فلازم يكون متحدد مسبقاً في خطة الأخلاقيات والموافقة إزاي الفريق يتصرف في حالة زي دي.",
       whyEn: "Signals from the body can concern health. Plan this before the first recording.",
       explanationAr: {
         summary: "إشارات الجسم ممكن تكشف مؤشرات صحية خطيرة (Incidental findings)، وعشان كده لازم يكون متفق ومخطط قبل أول تسجيل على البروتوكول الأخلاقي: الفريق يصرح إنه غير مؤهل طبياً للتشخيص، ويُعلم المشارك وينصحه يراجع طبيب مختص!",

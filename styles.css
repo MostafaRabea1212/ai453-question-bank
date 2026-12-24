@@ -769,11 +769,84 @@ kbd {
   color: var(--text);
   direction: ltr;
   text-align: left;
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   padding: 12px 15px;
   background: var(--surface-alt);
   border-radius: 10px;
   border-left: 4px solid var(--primary);
+}
+
+/* Lightbulb Hint Button & Card */
+.hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+
+.hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--explain-border);
+  background: var(--explain-bg);
+  color: var(--explain-accent);
+  font-family: var(--font-ar);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.hint-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.18);
+  border-color: #d97706;
+}
+
+.hint-btn.open {
+  background: #d97706;
+  border-color: #d97706;
+  color: #fff;
+}
+
+.hint-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.hint-btn.open svg {
+  transform: scale(1.1);
+}
+
+.hint-panel {
+  margin: -4px 0 16px;
+  padding: 13px 16px;
+  border-radius: 11px;
+  background: var(--explain-bg);
+  border: 1.5px dashed var(--explain-border);
+  border-right: 4px solid #d97706;
+  animation: fadeSlideIn 0.18s ease;
+}
+
+.hint-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--explain-accent);
+  margin-bottom: 5px;
+}
+
+.hint-panel-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.82;
+  color: var(--text);
+  white-space: pre-line;
 }
 
 /* Options Grid */

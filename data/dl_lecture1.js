@@ -250,6 +250,7 @@ window.DL_LECTURES.push({
         D: "AI ⊃ DL ⊃ ML ⊃ ANN"
       },
       answer: "B",
+      hintAr: "الرمز `⊃` معناه «أوسع ويحتوي على». رتّب المجالات الأربعة من المظلة الأكبر والأعم لحد التخصص الأدق والأضيق جوه كل مجال.",
       whyEn: "Each inner ring is a strict subset of the one containing it: DL ⊂ ANN ⊂ ML ⊂ AI.",
       explanationAr: {
         summary: "الترتيب الصحيح من الأوسع للأضيق هو: AI ⊃ ML ⊃ ANN ⊃ DL (يعني التعلم العميق جزء من الشبكات العصبية، اللي هي جزء من تعلم الآلة، اللي هو جزء من الذكاء الاصطناعي).",
@@ -272,6 +273,7 @@ window.DL_LECTURES.push({
         D: "A method restricted exclusively to tabular business datasets"
       },
       answer: "B",
+      hintAr: "السؤال بيدوّر على التعريف الأوسع والأدق للذكاء الاصطناعي (`AI`) في المحاضرة الأولى — استبعد أي اختيار بيحصَره في الشبكات العميقة فقط أو في نوع واحد من البيانات أو في مكتبة برمجية.",
       whyEn: "AI is the broadest field: enabling machines to think, learn, and act like humans to solve complex problems.",
       explanationAr: {
         summary: "الذكاء الاصطناعي (AI) هو قدرة الآلات على التفكير والتعلم والتصرف مثل البشر لحل المشكلات وأداء المهام.",
@@ -291,6 +293,7 @@ window.DL_LECTURES.push({
         D: "It can only be run on CPUs without matrix operations"
       },
       answer: "B",
+      hintAr: "فكّر إيه اللي يفرّق التعلم العميق (`DL`) عن باقي تعلم الآلة: هل بيعتمد على قواعد يدوية ولا بيستخدم طبقات عميقة عشان يتعلم تمثيلات وخصائص متدرجة تلقائياً من البيانات الضخمة؟",
       whyEn: "Deep learning uses many-layered neural networks to automatically build a hierarchy of representations from large structured and unstructured datasets.",
       explanationAr: {
         summary: "التعلم العميق بيستخدم شبكات عصبية عميقة متعددة الطبقات عشان يتعلم تسلسل هرمي للتمثيلات (Hierarchy of representations) تلقائياً من كميات ضخمة من البيانات المنظمة وغير المنظمة.",
@@ -310,6 +313,7 @@ window.DL_LECTURES.push({
         D: "Rumelhart, Hinton, and Williams"
       },
       answer: "C",
+      hintAr: "سؤال تاريخي عن سنة `1943` (بداية الموجة الأولى): مين العالِمين اللي قدموا أول نموذج رياضي للخلية العصبية قبل ظهور الـ `Perceptron` في الخمسينات؟",
       whyEn: "1943 marks McCulloch & Pitts' formal mathematical neuron model.",
       explanationAr: {
         summary: "في عام 1943، قدّم عالما الأعصاب والرياضيات McCulloch & Pitts أول نموذج رياضي للخلية العصبية.",
@@ -329,6 +333,7 @@ window.DL_LECTURES.push({
         D: "Yann LeCun's LeNet for handwritten digit recognition"
       },
       answer: "B",
+      hintAr: "في سنة `1969` نُشر كتاب ونقد شهير أثبت إن الـ `Perceptron` أحادي الطبقة مش بيقدر يحل مسائل غير خطية بسيطة زي بوابة `XOR`، وده أدى لأول «شتاء للذكاء الاصطناعي». دوّر على الحدث ده.",
       whyEn: "Minsky & Papert (1969) exposed limitations of the single-layer perceptron, causing funding and interest to collapse into the first AI winter.",
       explanationAr: {
         summary: "كتاب Minsky & Papert سنة 1969 اللي انتقد حدود البيرسبترون ذي الطبقة الواحدة (مثل عجزه عن حل XOR) أدى لفقدان الثقة والتمويل وبدء أول AI Winter.",
@@ -348,6 +353,7 @@ window.DL_LECTURES.push({
         D: "Rosenblatt's single-layer perceptron"
       },
       answer: "A",
+      hintAr: "في سنة `1986` (الموجة التانية)، ظهرت خوارزمية خلتنا أخيراً نقدر ندرب شبكات عصبية متعددة الطبقات عن طريق إرجاع الخطأ للخلف وتحديث الأوزان. افتكر اسمها.",
       whyEn: "In 1986, Rumelhart, Hinton & Williams popularized backpropagation, enabling effective training of multilayer neural networks.",
       explanationAr: {
         summary: "في عام 1986، نشر Rumelhart و Hinton و Williams خوارزمية الانتشار العكسي (Backpropagation)، وده سمح بتدريب الشبكات متعددة الطبقات وأطلق الموجة التانية.",
@@ -367,6 +373,7 @@ window.DL_LECTURES.push({
         D: "2012 — AlexNet winning the ImageNet competition by a dramatic margin"
       },
       answer: "D",
+      hintAr: "السؤال عن نقطة التحول الشهيرة في سنة `2012` اللي أطلقت عصر التعلم العميق الحالي لما شبكة عصبية عميقة سحقت كل الطرق التقليدية في مسابقة تصنيف الصور.",
       whyEn: "AlexNet's dramatic 2012 ImageNet victory sparked the rapid modern resurgence across vision, speech, and language.",
       explanationAr: {
         summary: "فوز شبكة AlexNet بمسابقة ImageNet سنة 2012 بفارق ضخم هو اللحظة المتفق عليها كبداية عصر التعلم العميق الحديث!",
@@ -386,6 +393,7 @@ window.DL_LECTURES.push({
         D: "Web browsers, databases, and SQL"
       },
       answer: "B",
+      hintAr: "افتكر مثلث نجاح التعلم العميق في المحاضرة الأولى: تلات عوامل اجتمعوا سوا في نفس الوقت عشان يخلوه ينفجر — البيانات، والهاردوير، وتطوير طرق التدريب.",
       whyEn: "Massive internet-era Data, parallel Compute (GPUs/TPUs), and better Algorithms (ReLU, Dropout, BatchNorm, initialization) jointly drove deep learning's success.",
       explanationAr: {
         summary: "الثلاث عوامل اللي اجتمعت معاً ونجّحت التعلم العميق هي: Data (بيانات ضخمة)، Compute (قوة حسابية متوازية GPUs/TPUs)، و Algorithms (ابتكارات خوارزمية زي ReLU و Dropout و Batch Normalization).",
@@ -405,6 +413,7 @@ window.DL_LECTURES.push({
         D: "They automatically write Python and PyTorch code"
       },
       answer: "B",
+      hintAr: "كروت الشاشة (`GPUs`) اتصممت أصلاً للرسوميات، لكن إيه العملية الرياضية الأساسية في تدريب الشبكات العصبية اللي بتخلي المعالجة المتوازية على آلاف الأنوية في الـ `GPU` مثالية ليها؟",
       whyEn: "Neural networks rely heavily on matrix multiplications, and GPUs perform many parallel matrix calculations simultaneously.",
       explanationAr: {
         summary: "كروت الشاشة (GPUs) اتصممت أصلاً لحساب آلاف البكسلات بالتوازي في الجرافيكس، وطلع إن تدريب الشبكات العصبية عبارة عن عمليات ضرب مصفوفات متوازية ضخمة — فبقت مثالية لها، وتبعتها شرائح TPUs المخصصة!",
@@ -424,6 +433,7 @@ window.DL_LECTURES.push({
         D: "Manual spreadsheets"
       },
       answer: "A",
+      hintAr: "السؤال عايز مثال بينتمي لعامل «الخوارزميات» (`Algorithms`) اللي سهّلت تدريب الشبكات العميقة (زي دوال التفعيل الحديثة أو خوارزميات التحسين أو التطبيع)، مش الهاردوير ولا حجم البيانات.",
       whyEn: "ReLU, Dropout, Batch Normalization, and better weight initialization are the key algorithmic innovations highlighted in Lecture 1.",
       explanationAr: {
         summary: "من أهم الابتكارات الخوارزمية اللي سهّلت تدريب الشبكات العميقة وجعلتها موثوقة: دالة ReLU، تقنية Dropout، التطبيع الدفعي Batch Normalization، وطرق تهيئة الأوزان الأفضل (Initialization).",
@@ -443,6 +453,7 @@ window.DL_LECTURES.push({
         D: "Transformers for tabular tables only; CNNs for spreadsheets"
       },
       answer: "B",
+      hintAr: "بعد `2012`، أنهي عائلة معمارية سيطرت على الرؤية الحاسوبية (الصور)، وأنهي عائلات سيطرت على معالجة اللغة الطبيعية (النصوص) على الترتيب؟",
       whyEn: "From 2012 onward, CNNs dominated computer vision, while RNNs and later Transformers dominated language.",
       explanationAr: {
         summary: "من بعد 2012، الشبكات الالتفافية (CNNs) سيطرت على الرؤية الحاسوبية (Vision)، بينما الشبكات المتكررة (RNNs) وبعدها الـ Transformers سيطرت على معالجة اللغة (Language).",
@@ -462,6 +473,7 @@ window.DL_LECTURES.push({
         D: "Replacing basic arithmetic calculators for 2-digit addition"
       },
       answer: "D",
+      hintAr: "السؤال بصيغة النفي (`NOT`): تلات اختيارات فيها تطبيقات حقيقية متقدمة للتعلم العميق اتذكرت في المحاضرة، واختيار واحد لمهمة حسابية بدائية مش محتاجة ذكاء اصطناعي أصلاً!",
       whyEn: "Deep learning shines on vision, NLP, speech, recommendation, games, protein folding, and generative media — not trivial exact arithmetic.",
       explanationAr: {
         summary: "مجالات تفوق التعلم العميق هي الرؤية الحاسوبية، اللغات الطبيعية، الصوتيات، أنظمة التوصية، الألعاب، التنبؤ ببنية البروتين، والوسائط التوليدية — أما العمليات الحسابية البسيطة فالكود التقليدي يحسبها بدقة 100% ومش محتاجة شبكة عميقة!",
@@ -481,6 +493,7 @@ window.DL_LECTURES.push({
         D: "Only when interpretability is the single highest priority on 50 rows of data"
       },
       answer: "B",
+      hintAr: "ارجع لقائمة القرار (`Decision Checklist`) في المحاضرة الأولى: إمتى التعلم العميق بيتفوّق بوضوح على تعلم الآلة الكلاسيكي من حيث حجم البيانات ونوعها (منظمة في جداول ولا غير منظمة زي الصور والنصوص)؟",
       whyEn: "DL excels with abundant, unstructured data and highly non-linear input-output relationships.",
       explanationAr: {
         summary: "التعلم العميق بيتفوق على طرق تعلم الآلة التقليدية لما تتوفر 3 شروط: بيانات وفيرة/ضخمة (Abundant)، غير منظمة (Unstructured مثل الصور والصوت والنص)، والعلاقة بين المدخل والمخرج غير خطية بدرجة عالية (Highly non-linear).",
@@ -500,6 +513,7 @@ window.DL_LECTURES.push({
         D: "Using unsupervised clustering without any target"
       },
       answer: "A",
+      hintAr: "اقرأ معطيات الحالة كويس: بيانات «صغيرة» (`500` صف بس)، «منظمة في جدول»، ومحتاجين تدريب سريع وسهولة في التفسير. حسب الـ `Decision Checklist`، أنهي مدرسة أنسب هنا؟",
       whyEn: "For small, structured/tabular datasets, classical ML methods often perform as well or better, train faster, and are easier to interpret.",
       explanationAr: {
         summary: "للبيانات الصغيرة المنظمة في جداول (Small structured/tabular)، طرق تعلم الآلة التقليدية (زي Gradient-Boosted Trees والنماذج الخطية) غالباً بتدّي أداء مساوي أو أفضل، وبتدرب أسرع، وأسهل في التفسير!",
@@ -519,6 +533,7 @@ window.DL_LECTURES.push({
         D: "A replacement for Python programming"
       },
       answer: "A",
+      hintAr: "سؤال عن إنجاز يان ليكون (`LeNet` بين `1989` و `1998`): ده كان أول تطبيق عملي ناجح للشبكات التلافيفية (`CNNs`) في التعرف على إيه في البنوك والبريد؟",
       whyEn: "LeCun's LeNet applied convolutional neural networks (CNNs) successfully to handwritten digit recognition.",
       explanationAr: {
         summary: "شبكة LeNet اللي طوّرها Yann LeCun بين 1989 و 1998 كانت تطبيقاً رائداً للشبكات الالتفافية (CNNs) في التعرف على الأرقام المكتوبة بخط اليد.",
@@ -538,6 +553,7 @@ window.DL_LECTURES.push({
         D: "HTML, CSS, and Photoshop"
       },
       answer: "B",
+      hintAr: "افتكر الأدوات البرمجية الأساسية اللي الدكتور أعلن إنها هتُستخدم طول الكورس (لغة البرمجة ومكتبات الحساب والشبكات وبيئة التشغيل السحابية).",
       whyEn: "Slide 3 specifies Python, NumPy, PyTorch, and Google Colab as the core course tools.",
       explanationAr: {
         summary: "الأدوات الأساسية المستخدمة على مدار الكورس هي: Python و NumPy و PyTorch و Google Colab.",
@@ -557,6 +573,7 @@ window.DL_LECTURES.push({
         D: "Focus exclusively on hardware manufacturing"
       },
       answer: "B",
+      hintAr: "السؤال عن فلسفة التدريس في الكورس ده: هل الاعتماد على حفظ المعادلات بس ولا تجاهل الرياضيات تماماً ولا بناء الفهم والحدس الأول ثم الصياغة الرياضية والتطبيق العملي؟",
       whyEn: "Every idea is first motivated with a concrete example or diagram, then expressed precisely — deep learning is learned by building, not only reading equations.",
       explanationAr: {
         summary: "فلسفة الكورس هي بناء الحدس والفهم قبل الصياغة الرياضية الرسمية (Build intuition before formalism)، مع توازن بين النظرية والتطبيق العملي لأن التعلم العميق يُكتسب بالبناء وليس بقراءة المعادلات فقط.",
@@ -576,6 +593,7 @@ window.DL_LECTURES.push({
         D: "Radio Frequency Hardware Welder"
       },
       answer: "A",
+      hintAr: "راجع المسارات الوظيفية في مجال الذكاء الاصطناعي في آخر سلايد من المحاضرة الأولى، واستبعد الوظائف الهندسية التقليدية اللي ملهاش علاقة بالـ `AI`.",
       whyEn: "Slide 15 lists ML Engineer, Applied/Research Scientist, Data Scientist, MLOps / ML Infrastructure Engineer, and AI Product Roles.",
       explanationAr: {
         summary: "مسارات العمل في الذكاء الاصطناعي المذكورة في المحاضرة تشمل: ML Engineer، و Applied/Research Scientist، و Data Scientist، و MLOps / ML Infrastructure Engineer، و AI Product Roles.",

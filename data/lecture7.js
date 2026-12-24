@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "32 000 Hz"
       },
       answer: "B",
+      hintAr: "ارجع لنظرية نيكويست (`Nyquist theorem`): أعلى تردد تقدر تمثله من غير تداخل هو «نص» معدل أخذ العينات (`f_s ÷ 2`). اقسم `16000` على `2`.",
       whyEn: "By the sampling rule, f_s = 16 000 keeps everything below f_s ÷ 2 = 8000 Hz.",
       explanationAr: {
         summary: "حسب قاعدة أخذ العينات (Nyquist)، معدل العينات f_s بيقدر يحفظ الترددات لحد نص قيمته بس (f_s ÷ 2). هنا 16,000 ÷ 2 = 8000 Hz.",
@@ -34,6 +35,7 @@ window.AI453_LECTURES.push({
         D: "Frequency across, time up, loudness as brightness"
       },
       answer: "C",
+      hintAr: "الـ `Spectrogram` رسمة بتجمع تلات معلومات سوا: محور أفقي، ومحور رأسي، ولون أو سطوع كل نقطة. اربط التلاتة دول بالزمن، والتردد، وشدة/طاقة الصوت.",
       whyEn: "A spectrogram is a picture of the energy at each frequency over time.",
       explanationAr: {
         summary: "المخطط الطيفي (Spectrogram) هو صورة بتعرض طاقة الصوت في كل تردد عبر الزمن: المحور الأفقي هو الزمن (Time across)، المحور الرأسي هو التردد (Frequency up)، والسطوع أو اللون يمثّل الطاقة (Energy as brightness).",
@@ -55,6 +57,7 @@ window.AI453_LECTURES.push({
         D: "Long frames show exactly when each sound begins"
       },
       answer: "A",
+      hintAr: "قاعدة المقايضة بين الزمن والتردد: الفريم القصير (`5 ms`) بيديك دقة «زمنية» ممتازة لكن دقة «ترددية» ضعيفة، والفريم الطويل (`40 ms`) العكس تماماً.",
       whyEn: "The 40 ms picture shows the pitch lines of the voice; the 5 ms picture shows exactly when sounds begin.",
       explanationAr: {
         summary: "في مبدأ عدم اليقين بين الزمن والتردد (Time-Frequency trade-off): الإطارات القصيرة (5 ms) دقيقة وحادة جداً في الزمن (بتبيّن إمتى كل صوت بدأ بالظبط) لكنها مشوشة في التردد، والإطارات الطويلة (40 ms) حادة جداً في التردد (بتبيّن خطوط الـ Pitch والنغمات) لكنها مشوشة في الزمن — ومستحيل صورة واحدة تبقى حادة في الاتنين معاً!",
@@ -75,6 +78,7 @@ window.AI453_LECTURES.push({
         D: "Twenty times the amplitude"
       },
       answer: "A",
+      hintAr: "مقياس الديسيبل (`dB`) لوغاريتمي! افتكر العلاقة بين الديسيبل ونسبة السعة/الضغط (`20 × log10`) ونسبة القدرة/الطاقة (`10 × log10`): زيادة `+20 dB` بتساوي كام ضعف في السعة وكام ضعف في القدرة؟",
       whyEn: "+6 dB is about twice the amplitude, +20 dB is ten times.",
       explanationAr: {
         summary: "مقياس الديسيبل (dB) مقياس لوغاريتمي للسعة: كل +6 dB معناها ضعف السعة (×2 تقريباً)، وكل +20 dB معناها 10 أضعاف السعة (×10)!",
@@ -97,6 +101,7 @@ window.AI453_LECTURES.push({
         D: "20 dB"
       },
       answer: "B",
+      hintAr: "كل ما المسافة تتضاعف (`× 2`)، شدة الصوت بتقل بمقدار `6 dB`. من `1 m` إلى `4 m` المسافة اتضاعفت مرتين (`1 → 2 → 4`)، فاحسب شدة الكلام عند `4 m` الأول، وبعدين اطرح منها ضوضاء الأوضة (`40 dB`) عشان تجيب الـ `SNR`.",
       whyEn: "The voice falls 6 dB per doubling: 54 dB at 2 m, 48 dB at 4 m. 48 − 40 = 8 dB.",
       explanationAr: {
         summary: "مستوى الصوت بينزل 6 dB كل ما المسافة تتضاعف! من 1 م إلى 4 م في مضاعفتين (1→2 ثم 2→4)، إذن الصوت ينزل 6 × 2 = 12 dB، يعني يصبح 60 − 12 = 48 dB. والضوضاء ثابتة 40 dB، إذن SNR = 48 − 40 = 8 dB.",
@@ -118,6 +123,7 @@ window.AI453_LECTURES.push({
         D: "Train a much larger recognizer"
       },
       answer: "B",
+      hintAr: "المشكلة إن الميكروفون بعيد فالصوت وصل ضعيف قصاد الضوضاء والصدى (`low SNR`). قبل ما تلجأ لخوارزميات معقدة، إيه أرخص وأقوى حل فيزيائي لمكان الميكروفون؟",
       whyEn: "Distance lowers the voice, not the noise. Closing the distance raises the signal-to-noise ratio for free.",
       explanationAr: {
         summary: "المسافة بتضعف صوت المتكلم لكن الضوضاء ثابتة في الأوضة كلها! فأرخص وأقوى حل على الإطلاق هو تقريب الميكروفون من الفم (زي سماعة رأس Headset أو مايك لافالير)، وده بيرفع الـ SNR مجاناً بشكل هائل!",
@@ -137,6 +143,7 @@ window.AI453_LECTURES.push({
         D: "Echo is always louder than speech"
       },
       answer: "C",
+      hintAr: "الضوضاء الثابتة (زي المروحة) خصائصها ثابتة ومنفصلة عن صوتك فسهل تطرحها، لكن الصدى عبارة عن نسخ متأخرة من «صوتك إنت نفسه» متداخلة مع الكلام اللي بعده وبتتغير مع كل كلمة!",
       whyEn: "Echo is the speech itself, delayed and mixed in; it cannot simply be subtracted.",
       explanationAr: {
         summary: "الصدى (Echo / Reverberation) في قاعة فاضية أصعب بكتير من الضوضاء الثابتة لأنه عبارة عن صوت المتكلم نفسه بيرتد عن الحيطان ويوصل متأخر من مسارات كتير، فبيسيّح ويلخبط كل حرف على الحروف اللي بعده — ومينفعش ببساطة 'نطرحه' زي ضوضاء المروحة الثابتة!",
@@ -157,6 +164,7 @@ window.AI453_LECTURES.push({
         D: "On −40 dB, off −44 dB"
       },
       answer: "D",
+      hintAr: "انتبه للإشارة السالبة! مستوى الضوضاء هو `−50 dB`. «أعلى بـ 10 dB» معناها اجمع `+10` على `−50`، و«أعلى بـ 6 dB» معناها اجمع `+6` على `−50`.",
       whyEn: "−50 + 10 = −40 and −50 + 6 = −44. The gap between them stops the detector from switching on every small change.",
       explanationAr: {
         summary: "أرضية الضوضاء (Noise floor) هي −50 dB. لما نطلع فوقها بـ 10 dB بنجمع: −50 + 10 = −40 dB (عتبة التشغيل On). ولما نطلع فوقها بـ 6 dB: −50 + 6 = −44 dB (عتبة الإيقاف Off).",
@@ -177,6 +185,7 @@ window.AI453_LECTURES.push({
         D: "To remove background noise from the recording"
       },
       answer: "C",
+      hintAr: "الـ `hangover` بيخلّي كاشف الكلام يفضل شغال فترة قصيرة جداً بعد ما الصوت ينزل تحت العتبة. فكّر ليه: إيه اللي بيحصل بين المقاطع أو في آخر الكلمة (حروف هامسة زي `s` و `t` أو وقفات قصيرة)؟",
       whyEn: "The detector stays on for a few frames after the level falls, so short quiet parts inside speech are kept.",
       explanationAr: {
         summary: "فترة الـ Hangover بتخلّي كاشف الكلام يفضل شغال شوية إطارات زيادة بعد ما مستوى الصوت ينزل تحت عتبة الإيقاف؛ وده بيحافظ على نهايات الكلمات الهادئة وبيمنع تقطيع الجملة الواحدة لحتت صغيرة بسبب الوقفات القصيرة جوه الكلام!",
@@ -196,6 +205,7 @@ window.AI453_LECTURES.push({
         D: "Decide, compare, describe, detect"
       },
       answer: "A",
+      hintAr: "تتبّع رحلة الأمر الصوتي من الميكروفون لحد القرار: تقطيع الصوت لفريمات وحساب خصائصها، ثم مقارنتها بالقوالب المسجلة، ثم تطبيق عتبة الرفض واختيار الأمر.",
       whyEn: "Find the speech, turn each frame into about 13 numbers, compare with stored examples by time warping, accept the nearest word only if it is near enough.",
       explanationAr: {
         summary: "خطوات نظام التعرف على أوامر صوتية محدودة بالترتيب هي: Detect (اكتشف وجود كلام) ← Describe (حوّل كل إطار لخصائص صوتية مثل ~13 معامل MFCC) ← Compare (قارن بالقوالب المخزنة بـ DTW) ← Decide (اقبل أقرب كلمة لو تحت عتبة التكلفة وإلا قل 'لا شيء').",
@@ -218,6 +228,7 @@ window.AI453_LECTURES.push({
         D: "\"Nothing\""
       },
       answer: "D",
+      hintAr: "أقرب كلمة في القاموس برضه مسافتها وتكلفتها طلعت «أكبر» من العتبة المسموحة (`threshold`). يعني الصوت ده مش شبه أي أمر محفوظ — النظام المفروض يرد بإيه؟",
       whyEn: "The threshold turns a doubtful match into \"nothing\", which is the cheaper error for a presenter.",
       explanationAr: {
         summary: "لما تكون حتى أقرب كلمة مخزنة تكلفتها أعلى من عتبة القبول (Threshold)، فالمصنّف بيرفضها ويرد بـ \"Nothing\" (لا شيء) عشان ما ينفّذش أمر غلط وسط الكلام العادي.",
@@ -237,6 +248,7 @@ window.AI453_LECTURES.push({
         D: "So that the keywords are recognized faster"
       },
       answer: "A",
+      hintAr: "ملتقِط الأوامر (`command spotter`) بيسمع صوت الأوضة والكلام العادي طول الوقت. لو مفيش فئة خلفية («مش أمر»)، هيضطر يصنّف أي كحة أو كلام عادي على إنه واحد من الأوامر!",
       whyEn: "Without it, every sound is the nearest keyword.",
       explanationAr: {
         summary: "ملتقط الكلمات المفتاحية (Command/Keyword spotter) محتاج فئة خلفية (Background / Filler class) عشان الكلام العادي والصمت والضوضاء يروحوا للفئة دي وما يتجبروش يتصنفوا كواحدة من الكلمات الأوامر!",
@@ -256,6 +268,7 @@ window.AI453_LECTURES.push({
         D: "The spotter becomes faster"
       },
       answer: "A",
+      hintAr: "هنا في شرطين: (1) ثبات النتيجة العالية لعدة نوافذ متتالية عشان يمنع الإنذارات الكاذبة العابرة، و(2) فترة تهدئة/تجاهل بعدها (`cooldown`) عشان نفس الكلمة الواحدة ما تتنفذش مرتين ورا بعض!",
       whyEn: "This is persistence: the same idea as the duration rule of lecture 4.",
       explanationAr: {
         summary: "الدمج بين شرطين: (1) ثبات النتيجة العالية في عدة نوافذ متتالية (Persistence) ده بيمنع نافذة واحدة مزعجة إنها تطلق أمر غلط، و (2) تجاهل الإدخال لفترة قصيرة بعدها (Cooldown) ده بيضمن إن الكلمة الواحدة تطلق أمر واحد بس مش مرتين!",
@@ -275,6 +288,7 @@ window.AI453_LECTURES.push({
         D: "360"
       },
       answer: "B",
+      hintAr: "احسب الأول إجمالي عدد القرارات في الساعة الواحدة (`10` قرارات/ثانية × `3600` ثانية/ساعة)، وبعدين اضرب الناتج في نسبة القبول الخاطئ (`0.01% = 0.0001`).",
       whyEn: "10 × 3600 = 36 000 decisions per hour; 36 000 × 0.0001 = 3.6.",
       explanationAr: {
         summary: "الساعة فيها 3600 ثانية، وبمعدل 10 قرارات في الثانية يبقى عندنا 10 × 3600 = 36,000 قرار في الساعة. ونسبة 0.01% تساوي 0.01 ÷ 100 = 0.0001. نضربهم: 36,000 × 0.0001 = 3.6 أمر كاذب في الساعة!",
@@ -296,6 +310,7 @@ window.AI453_LECTURES.push({
         D: "Words of two or three syllables that are not common in a lecture"
       },
       answer: "D",
+      hintAr: "عشان النظام ما يتلخبطش بين الأوامر الصوتية، المفروض الكلمات المختارة تكون متشابهة في النطق ولا مختلفة جداً في الصوتيات ومقاطعها واضحة ومش شبه كلام عادي بيتقال كتير؟",
       whyEn: "Longer words separate better, and common words would fire during ordinary speech.",
       explanationAr: {
         summary: "أفضل اختيار لكلمات الأوامر الصوتية هو كلمات من مقطعين أو تلاتة (Two or three syllables) وتكون نادرة في الكلام العادي للمحاضرة ومختلفة صوتياً عن بعض!",
@@ -316,6 +331,7 @@ window.AI453_LECTURES.push({
         D: "Speaker recognition; a voice print is personal data"
       },
       answer: "D",
+      hintAr: "هنا النظام محتاج يجاوب على سؤال «مين» اللي بيتكلم مش «إيه» اللي اتقال. وكمان افتكر الاعتبار الأخلاقي المهم لما تتعامل مع بصمة صوت إنسان.",
       whyEn: "Who said it is a different task from what was said, and it handles personal data.",
       explanationAr: {
         summary: "معرفة 'مين اللي بيتكلم' عشان النظام يطيع صوت المحاضر فقط هي مهمة التعرف على المتحدث (Speaker recognition — سؤال Who)، ولازم نراعي أخلاقياً إن بصمة الصوت (Voice print) تعتبر بيانات شخصية (Personal data) تحتاج موافقة وحماية!",
@@ -335,6 +351,7 @@ window.AI453_LECTURES.push({
         D: "They need a spectrogram with 5 ms frames"
       },
       answer: "B",
+      hintAr: "التعرّف على الكلمات محتاج خصائص «تتجاهل» طبقة الصوت والسرعة والعُلو عشان الكلمة تبقى واحدة مهما اختلف المتحدث — بس الحاجات اللي اترمت دي هي بالظبط اللي شايلة النبرة (`tone`)!",
       whyEn: "A statement and a question can use the same words; the difference is in the pitch contour.",
       explanationAr: {
         summary: "الخصائص المصممة للتعرف على الكلمات (زي MFCCs) مصممة عمداً إنها ترمي نبرة/طبقة الصوت (Pitch) عشان نفس الكلمة تتفهم سواء قالها راجل صوته تخين أو ست صوتها رفيع! لكن التعرف على النبرة (زي التفرقة بين سؤال وخبر بنفس الكلمات) بيعتمد أساساً على منحنى الـ Pitch.",
@@ -354,6 +371,7 @@ window.AI453_LECTURES.push({
         D: "Judging a question against a statement within one language variety"
       },
       answer: "C",
+      hintAr: "المحاضرة وضّحت إن في ادعاء شهير عن تحليل الصوت غير مدعوم بأي دليل علمي لأن الصوت بيقيس بس درجة الاستثارة مش الحقيقة الخفية — دوّر على المهمة غير المثبتة علمياً بين الاختيارات.",
       whyEn: "No acoustic sign of lying is known; such systems measure arousal.",
       explanationAr: {
         summary: "كشف الكذب من الصوت (Detecting lies) غير مدعوم بأي دليل علمي! مفيش أي علامة صوتية معروفة للكذب؛ الأنظمة اللي بتدّعي كده بتقيس بس التوتر/الاستثارة (Arousal) وممكن شخص صادق يكون متوتر وشخص كاذب يكون هادي تماماً.",
@@ -373,6 +391,7 @@ window.AI453_LECTURES.push({
         D: "100%"
       },
       answer: "C",
+      hintAr: "قانون معدل خطأ الكلمات هو `WER = (S + D + I) ÷ N` حيث `N = 4` كلمات في الجملة المرجعية. قارن بين الجملتين كلمة بكلمة وعدّ كام كلمة اتبدّلت (`S`)، وكام كلمة اتحذفت (`D`)، وكام كلمة زيادة اتضافت (`I`)، وبعدين اقسم مجموع الأخطاء على `4`.",
       whyEn: "\"the\" deleted (D = 1), \"file\" → \"files\" (S = 1), \"please\" inserted (I = 1). (1 + 1 + 1) ÷ 4 = 75%.",
       explanationAr: {
         summary: "قانون معدل خطأ الكلمات WER = (S + D + I) ÷ N، حيث N هو عدد كلمات الجملة المرجعية (4 كلمات). هنا عندنا 3 أخطاء: حذف \"the\" (D=1)، استبدال \"file\" بـ \"files\" (S=1)، وإضافة \"please\" (I=1). إذن WER = (1 + 1 + 1) ÷ 4 = 3 ÷ 4 = 75%.",
@@ -395,6 +414,7 @@ window.AI453_LECTURES.push({
         D: "The room and the session identify the word, so the model learned the sessions"
       },
       answer: "D",
+      hintAr: "كل كلمة اتسجلت في أوضة مختلفة! يعني كل كلمة مرتبطة ببصمة ضوضاء وصدى الأوضة بتاعتها. فكّر النموذج اتعلم يميّز إيه فعلياً بدل الكلمات نفسها؟",
       whyEn: "Record every word in every session, so that nothing but the word separates the classes.",
       explanationAr: {
         summary: "لأن كل كلمة أمر اتسجلت في جلسة وغرفة مختلفة عن الكلمات التانية، فصدى الغرفة وضوضاء الخلفية بتاعة كل جلسة بقت مرتبطة بالكلمة — فالموديل 'استسهل' وتعلّم يميّز الغرفة والجلسة مش الكلمة نفسها! أول ما اتشغّل في غرفة واحدة حقيقية، انهار تماماً.",

@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "About 0.1°"
       },
       answer: "C",
+      hintAr: "النقرة المركزية في العين (`fovea`) هي الجزء الصغير جداً المسؤول عن الرؤية الحادة الواضحة. افتكر الزاوية البصرية الصغيرة جداً اللي بتغطيها بالدرجات (رقم صغير جداً أقل من 5 درجات).",
       whyEn: "About the width of a thumbnail at arm's length. This limits gaze to about 1° or 2°, whatever the tracker.",
       explanationAr: {
         summary: "النقرة المركزية في شبكية العين (Fovea) — وهي الجزء الوحيد اللي بنشوف بيه بدقة حادة — بتغطي زاوية صغيرة جداً حوالي 2° فقط من مجال الرؤية (قد عرض ضفر الإبهام وإيدك مفرودة قدامك).",
@@ -34,6 +35,7 @@ window.AI453_LECTURES.push({
         D: "That the student looked at the paragraph"
       },
       answer: "D",
+      hintAr: "الجهاز قاس بس إن نظر الطالب ثبت على الفقرة لمدة 4 ثواني (قياس مباشر). افتكر سلم الاستنتاج من المحاضرة الأولى: إيه اللي نقدر نصرّح بيه بأمان بدون ما نخمّن إنه فهم أو سرحان أو مستمتع؟",
       whyEn: "Looking and attending are different. \"Read\" or \"understood\" need other evidence.",
       explanationAr: {
         summary: "المتتبع شاف بس إن عين الطالب كانت موجهة نحو الفقرة لمدة 4 ثواني، فأقصى حاجة صادقة يقدر النظام يبلّغ عنها هي إن الطالب 'نظر إلى الفقرة' (Looked at the paragraph) — مش إنه قرأها أو فهمها أو مهتم بيها!",
@@ -53,6 +55,7 @@ window.AI453_LECTURES.push({
         D: "The eye tracker needs no hardware beyond a normal camera"
       },
       answer: "B",
+      hintAr: "قارن بين جهاز تتبع العين بالأشعة تحت الحمراء (`infrared eye tracker` — هاردوير مخصص ودقته عالية جداً) وبين تقدير النظرة بكاميرا الويب العادية (رخيص بس هامش خطأه أكبر بكتير).",
       whyEn: "Infrared light makes the pupil and the corneal reflection easy to locate. A webcam relies on a learned mapping from appearance.",
       explanationAr: {
         summary: "جهاز تتبع العين بالأشعة تحت الحمراء (Infrared eye tracker) بيوصل لدقة عالية حوالي 0.5° إلى 1°، بينما تقدير النظرة بكاميرا الويب العادية (Webcam) بيدّي خطأ أكبر حوالي 3° إلى 6° على شخص جديد.",
@@ -73,6 +76,7 @@ window.AI453_LECTURES.push({
         D: "About 4 mm"
       },
       answer: "B",
+      hintAr: "لاحظ النسبة في المحاضرة: عند خطأ `3°` (يعني `3 cm` على الشاشة) احتاجنا هدف عرضه `9 cm` (يعني `3` أضعاف الخطأ). طبّق نفس التناسب الطردي على خطأ `4°`.",
       whyEn: "The rule of thumb is a target about three times the error: 4° ≈ 4 cm, so about 12 cm.",
       explanationAr: {
         summary: "القاعدة العملية (Rule of thumb) لتصميم الأزرار بتتبع النظر هي إن عرض الزرار/الهدف لازم يكون حوالي 3 أضعاف الخطأ! هنا خطأ 4° عند مسافة 60 سم ≈ 4 سم، إذن عرض الهدف = 3 × 4 = حوالي 12 سم.",
@@ -93,6 +97,7 @@ window.AI453_LECTURES.push({
         D: "Which of two neighbouring icons is looked at"
       },
       answer: "A",
+      hintAr: "لو الخطأ `6°` (يعني حوالي `6 cm` في كل اتجاه على الشاشة)، مستحيل تعرف الشخص بيبص على أنهي حرف أو زرار صغير، لكن إيه المساحات الكبيرة أوي اللي تقدر تميّز بينها بأمان؟",
       whyEn: "6° is several centimetres on the screen: enough for large regions, not for small targets.",
       explanationAr: {
         summary: "خطأ 6° عند مسافة 60 سم يعني حوالي 6 سم على الشاشة (وبقاعدة الـ 3 أضعاف محتاج أهداف عرضها ~18 سم!). فده يكفي فقط للتمييز الموثوق بين مناطق كبيرة جداً زي: أي نصف من الشاشة بتبص عليه، أو هل بتبص على الشاشة ولا بعيد عنها.",
@@ -113,6 +118,7 @@ window.AI453_LECTURES.push({
         D: "Fit, present, validate, record"
       },
       answer: "B",
+      hintAr: "تخيل إنت بتعمل معايرة (`calibration`) لجهاز تتبع النظرة: الأول تعرض نقاط معروفة المكان على الشاشة للمستخدم يبص عليها، ثم تسجّل قراءات العين، ثم تحسب دالة التحويل، وأخيراً تختبر الدقة على نقاط تانية.",
       whyEn: "Show a target, store the measurement, fit the mapping, then measure the error on targets left out of the fit.",
       explanationAr: {
         summary: "خطوات المعايرة (Calibration) الأربع بالترتيب المنطقي هي: Present (اعرض الأهداف) ← Record (سجّل قياسات العين) ← Fit (احسب دالة التحويل/الخط) ← Validate (اختبر الخطأ على أهداف جديدة لم تدخل في الـ Fit).",
@@ -135,6 +141,7 @@ window.AI453_LECTURES.push({
         D: "The error on calibration targets is always larger than in use"
       },
       answer: "B",
+      hintAr: "هنا إنت قست الخطأ على «نفس» التسع نقاط اللي درّبت وظبطت عليهم المعايرة! افتكر نفس مبدأ تقييم النماذج: الاختبار على بيانات التدريب نفسها بيدي رقم متفائل ولا واقعي؟",
       whyEn: "Only the error on held-out targets is an accuracy. In the lecture it was 3.9 mm inside the grid and 6.2 mm at the corners.",
       explanationAr: {
         summary: "قياس الخطأ على نفس النقاط التسعة اللي اتعملت بيهم المعادلة (Training/Calibration error) بيجمّل النتيجة ويخدعك، لأنه مجرد بيقيس قد إيه المنحنى عدّى على النقاط اللي اترسم عشانها — مش الخطأ الحقيقي وقت الاستخدام على نقاط جديدة!",
@@ -155,6 +162,7 @@ window.AI453_LECTURES.push({
         D: "At the corners, outside the area of the calibration targets"
       },
       answer: "D",
+      hintAr: "المعايرة بتبقى أدق حاجة في نص الشاشة حيث العين مرتاحة وزاوية الرؤية مباشرة. طب فين أكبر خطأ عادةً على الشاشة: عند المركز ولا عند الأطراف والزوايا؟",
       whyEn: "The mapping is used outside the area where it was fitted. Put calibration targets where the interface has its buttons.",
       explanationAr: {
         summary: "أكبر خطأ في نظام معاير بيظهر عادة عند أركان الشاشة وحوافها (At the corners)، خارج المنطقة اللي اتوزعت فيها نقاط المعايرة، لأن النموذج بيضطر يعمل استكمال خارجي (Extrapolation) بعيد عن البيانات اللي شافها.",
@@ -174,6 +182,7 @@ window.AI453_LECTURES.push({
         D: "Every glance becomes a possible command (the Midas touch)"
       },
       answer: "D",
+      hintAr: "دي المشكلة الشهيرة باسم لمسة ميداس (`Midas touch`). عينك بتبص طول الوقت عشان تقرأ وتستكشف مش عشان تدوس! إيه اللي هيحصل لو كل حاجة تبص عليها تتفعل وتداس لوحدها؟",
       whyEn: "The eye has no button and never rests. A confirmation, such as a dwell or a key press, is needed.",
       explanationAr: {
         summary: "مشكلة 'لمسة ميداس' (The Midas Touch problem): العين أداة استكشاف مش أداة ضغط وملهاش زرار وعمرها ما بتوقف — فلو كل حاجة تبص عليها تتضغط فوراً، أي نظرة عابرة هتتحول لأمر غير مقصود وتبهدل الواجهة!",
@@ -193,6 +202,7 @@ window.AI453_LECTURES.push({
         D: "Find a hand in a single still image"
       },
       answer: "C",
+      hintAr: "الكاشف (`detector`) في كل فريم بيشتغل من الصفر وميعرفش المربع ده هو نفس الشخص اللي كان في الفريم اللي فات ولا لأ. المتتبع (`tracker`) بيضيف إيه عبر الزمن؟",
       whyEn: "Detection has no memory. Tracking keeps the last position and speed.",
       explanationAr: {
         summary: "الكشف (Detection) بلا ذاكرة — كل صورة بالنسبة له عالم جديد! أما التتبع (Tracking) فبيحتفظ بذاكرة لآخر موقع وسرعة، فيقدر يقول إن دي 'نفس اليد اللي كانت في الإطار اللي فات' وكمان يسدّ الفجوات القصيرة بالتنبؤ لما اليد تختفي لحظياً.",
@@ -212,6 +222,7 @@ window.AI453_LECTURES.push({
         D: "60"
       },
       answer: "C",
+      hintAr: "مسألة التنبؤ ثم التصحيح: أولاً احسب الموقع المتوقّع `x_pred = position + speed`، وبعدين طبّق معادلة التصحيح `x_new = x_pred + k × (z − x_pred)` حيث `z = 60` و `k = 0.5`.",
       whyEn: "Prediction 50 + 4 = 54. Estimate 54 + 0.5 × (60 − 54) = 57.",
       explanationAr: {
         summary: "نمشي على خطوتين (تنبؤ ثم تصحيح): التنبؤ = الموقع السابق + السرعة = 50 + 4 = 54 px. ثم التصحيح: التقدير الجديد = التنبؤ + k × (القياس − التنبؤ) = 54 + 0.5 × (60 − 54) = 54 + 0.5 × 6 = 54 + 3 = 57 px.",
@@ -232,6 +243,7 @@ window.AI453_LECTURES.push({
         D: "It is smooth and reacts late"
       },
       answer: "A",
+      hintAr: "بص على معادلة التصحيح `x_new = x_pred + k × (z − x_pred)`: لما `k` تقرب من `1`، التقدير الجديد بيثق في قراءة الكاشف (`z`) أكتر ولا في التنبؤ (`x_pred`)؟ وبالتالي إيه اللي هيحصل لسرعة الاستجابة وللارتعاش؟",
       whyEn: "k near 1 trusts the measurement; k near 0 trusts the prediction.",
       explanationAr: {
         summary: "معامل التصحيح k بيحدد بتثق في مين أكتر: لما k قريب من 1، المتتبع بيثق جداً في الكاشف (Measurement) فيلاحق الحركة فوراً بدون تأخير، لكن لما اليد تثبت بينقل ضوضاء الكاشف وبيتهز (Shakes)!",
@@ -252,6 +264,7 @@ window.AI453_LECTURES.push({
         D: "It sets the estimate to (0, 0)"
       },
       answer: "C",
+      hintAr: "لما الكاشف ما يطلعش قياس جديد في الفريم ده، مفيش خطوة تصحيح — طب المتتبع بيقف ولا بيكمل باستخدام خطوة التنبؤ فقط مع زيادة عدم اليقين؟",
       whyEn: "It coasts on the prediction, and counts the missed frames.",
       explanationAr: {
         summary: "لما الهدف يختفي لحظياً والكاشف ميرجعش حاجة، المتتبع مش بيمسح المسار فوراً؛ بيعمل خطوة التنبؤ فقط (Predict only) ويعتمد التنبؤ كتقدير حالي (Coasting)، ويزوّد عداد الإطارات المفقودة (Missed frames counter).",
@@ -272,6 +285,7 @@ window.AI453_LECTURES.push({
         D: "Because the speed needs exactly 5 frames to compute"
       },
       answer: "A",
+      hintAr: "ده شرط تأكيد المسار الجديد. ليه ما نعرضش أي كشف ظهر في فريم واحد فوراً للمستخدم؟ فكّر في الكشوفات الوهمية العابرة اللي بتظهر فريم واحد وتختفي.",
       whyEn: "One frame is not enough evidence. The tentative state filters short false detections.",
       explanationAr: {
         summary: "الانتظار حتى يظهر الكشف الجديد في 3 من آخر 5 إطارات (الحالة المؤقتة Tentative state) هدفه فلترة الاكتشافات الكاذبة العابرة اللي بتظهر في إطار واحد بس وتختفي!",
@@ -292,6 +306,7 @@ window.AI453_LECTURES.push({
         D: "15 s"
       },
       answer: "B",
+      hintAr: "مسألة تحويل فريمات لثواني: اقسم عدد الفريمات المسموح باختفاء الهدف فيها (`15`) على معدل الفريمات في الثانية (`30`).",
       whyEn: "15 ÷ 30 = 0.5 s. After that the prediction is too uncertain to keep.",
       explanationAr: {
         summary: "المدة القصوى للاختفاء قبل حذف المسار = 15 إطار ÷ 30 إطار/ثانية = 0.5 ثانية (نصف ثانية).",
@@ -311,6 +326,7 @@ window.AI453_LECTURES.push({
         D: "The correction factor is too small"
       },
       answer: "D",
+      hintAr: "النقطة ناعمة جداً لكنها متأخرة (`lag`) ورا الإيد لما الإيد تغير اتجاهها بسرعة. فكّر هل معامل التصحيح `k` كبير أوي ولا صغير أوي (بيثق في التنبؤ القديم زيادة ومبيصححش بسرعة من القياس الجديد)؟",
       whyEn: "A small k ignores real changes of speed. Raise k and measure the delay on a fast movement.",
       explanationAr: {
         summary: "لما النقطة المتتبَّعة تكون ناعمة جداً بس متأخرة دايماً ورا اليد بعد أي تغيير سريع في الاتجاه، السبب هو إن معامل التصحيح k صغير جداً! لأنه بيثق في التنبؤ القديم بزيادة ومش بيتجاوب بسرعة مع قياس الكاشف الجديد.",
@@ -330,6 +346,7 @@ window.AI453_LECTURES.push({
         D: "Lower the correction factor to 0"
       },
       answer: "A",
+      hintAr: "المسار نط مسافة كبيرة فجأة لجسم تاني بعيد! عشان تمنع المسار يربط نفسه بكشف بعيد مش منطقي، إيه القيد المكاني اللي بنحطه حوالين المكان المتوقّع؟",
       whyEn: "The nearest detection was accepted however far away it was. A gate rejects it.",
       explanationAr: {
         summary: "قفز المسار فجأة من يد المحاضر ليد طالب بعيد سببه إننا كنا بنقبل أقرب كشف مهما كان بعيد! الحل هو وضع بوابة مسافات (Validation Gate): متقبلش أي كشف إلا لو كان جوه مسافة محددة من الموقع المتنبأ به.",
@@ -349,6 +366,7 @@ window.AI453_LECTURES.push({
         D: "0.9"
       },
       answer: "A",
+      hintAr: "المطلوب هنا إن المؤشر يثبت بهدوء فوق زرار لمدة ثانية من غير ما يرتعش، مش إنه يلاحق حركات سريعة جداً. فكّر هل محتاج `k` صغيرة (تنعيم أعلى وثبات أكبر) ولا `k` قريبة من `1`؟",
       whyEn: "A small k keeps the cursor still when the hand is still. A quick swipe detector would need a large k.",
       explanationAr: {
         summary: "المؤشر اللي لازم يثبت فوق زرار لمدة ثانية كاملة أهم صفة محتاجها هي الثبات وقلة الرعشة (Low shake) لما اليد تكون ثابتة، وده بيتحقق بقيمة صغيرة لـ k زي 0.1.",
@@ -368,6 +386,7 @@ window.AI453_LECTURES.push({
         D: "132 px"
       },
       answer: "D",
+      hintAr: "مفيش قياس جديد في الفريم الجاي، فالمتتبع بيتنبأ بناءً على السرعة الثابتة! احسب السرعة من آخر تقديرين (`126 − 120`) وزوّدها على آخر تقدير (`126`).",
       whyEn: "Speed = 126 − 120 = 6 px per frame. Prediction 126 + 6 = 132, kept as the estimate.",
       explanationAr: {
         summary: "نحسب السرعة كفرق آخر تقديرين: السرعة = 126 − 120 = +6 بكسل/إطار. بما إنه مفيش قياس في الإطار الجاي، نستخدم التنبؤ كتقدير: 126 + 6 = 132 px.",
@@ -388,6 +407,7 @@ window.AI453_LECTURES.push({
         D: "It shrinks at each prediction and grows when a measurement arrives"
       },
       answer: "C",
+      hintAr: "في دورة «التنبؤ ثم التصحيح»: لما «تتنبأ» لقدام من غير قياس جديد، عدم اليقين بيزيد ولا بيقل؟ ولما يجيلك «قياس» جديد وتصحّح، عدم اليقين بيحصله إيه؟",
       whyEn: "Time passing adds uncertainty; a measurement removes some. Without measurements it keeps growing.",
       explanationAr: {
         summary: "في نموذج التتبع الاحتمالي (زي فلتر كالمان — Predict then Correct): مع كل خطوة تنبؤ ومرور زمن، عدم اليقين (Uncertainty) بيكبر لأننا بنخمّن ومش شايفين، وأول ما يوصل قياس جديد من الحساس، عدم اليقين بيصغر تاني!",

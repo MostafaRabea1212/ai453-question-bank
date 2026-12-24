@@ -15,6 +15,7 @@ window.AI453_LECTURES.push({
         D: "90"
       },
       answer: "B",
+      hintAr: "حركة الإيد مدتها `0.3` ثانية والكاميرا بتصور `30` فريم في الثانية. عدد الفريمات ببساطة هو المدة الزمنية مضروبة في معدل الفريمات (`duration × fps`).",
       whyEn: "0.3 s × 30 frames per second = 9 frames.",
       explanationAr: {
         summary: "عدد الإطارات = المدة الزمنية × معدل الإطارات في الثانية، يعني 0.3 × 30 = 9 إطارات.",
@@ -35,6 +36,7 @@ window.AI453_LECTURES.push({
         D: "Sample faster than twice the highest frequency in the signal"
       },
       answer: "D",
+      hintAr: "السؤال عن قاعدة أخذ العينات (`Nyquist sampling rule`). عشان تسجل إشارة أو حركة بتتغير بأقصى تردد `f_max` من غير ما تفقد شكلها أو يحصل تداخل (`aliasing`)، لازم معدل أخذ العينات يكون أكبر من كام ضعف `f_max`؟",
       whyEn: "f_s > 2 f_max. In practice a margin of about 2.5 × f_max is used.",
       explanationAr: {
         summary: "قاعدة أخذ العينات (Nyquist Sampling Rule) بتقول إن معدل أخذ العينات (f_s) لازم يكون أكبر من ضعف أعلى تردد موجود في الإشارة (f_s > 2 × f_max).",
@@ -55,6 +57,7 @@ window.AI453_LECTURES.push({
         D: "20 Hz"
       },
       answer: "D",
+      hintAr: "السؤال مديك أقصى تردد للحركة (`f_max = 8 Hz`) ومديك معامل الأمان العملي (`2.5 × f_max`). اضرب الرقمين في بعض مباشرة عشان تجيب معدل أخذ العينات المناسب بالهرتز.",
       whyEn: "2.5 × 8 Hz = 20 Hz. Exactly 16 Hz (twice f_max) leaves no margin.",
       explanationAr: {
         summary: "بما إن أعلى تردد هو 8 Hz، والمطلوب استخدام الهامش العملي 2.5 × f_max، يبقى معدل العينات المناسب = 2.5 × 8 = 20 Hz.",
@@ -75,6 +78,7 @@ window.AI453_LECTURES.push({
         D: "A wave of 1 Hz that is not in the signal"
       },
       answer: "D",
+      hintAr: "هنا معدل أخذ العينات (`6 Hz`) أقل من ضعف تردد الموجة (`2 × 5 = 10 Hz`)، فبيحصل تداخل (`aliasing`) وتظهر الموجة كأن ترددها أبطأ بكتير. احسب الفرق `|f_s − f|` عشان تعرف التردد الوهمي اللي ظهر في العينات.",
       whyEn: "Sampling too slowly creates a false slow wave (aliasing). The data looks normal and is wrong.",
       explanationAr: {
         summary: "لما نصوّر موجة ترددها 5 Hz بمعدل بطيء 6 Hz (أقل من 2 × 5 = 10 Hz)، بيحصل Aliasing وبتظهر في البيانات موجة بطيئة مزيفة ترددها 6 − 5 = 1 Hz مش موجودة أصلاً في الواقع!",
@@ -95,6 +99,7 @@ window.AI453_LECTURES.push({
         D: "Keep every 4th pixel instead"
       },
       answer: "A",
+      hintAr: "تصغير الصورة بأخذ بكسل واحد من كل 8 بدون تجهيز بيعمل تداخل مكاني (`spatial aliasing`) على شكل حلقات أو نقوش وهمية. إيه الخطوة اللي لازم نعملها على الصورة «قبل» التصغير عشان نشيل الترددات العالية اللي مش هنقدر نمثلها؟",
       whyEn: "The rings are aliasing in space. Blurring removes the fine detail that the smaller image cannot hold.",
       explanationAr: {
         summary: "الحلقات المزيفة اللي ظهرت لما صغّرنا الصورة 8 مرات بأخذ كل ثامن بكسل هي Aliasing في المكان (Spatial Aliasing). والحل هو تنعيم الصورة أولاً (Blur / Low-pass filter) قبل التصغير عشان نشيل التفاصيل الدقيقة اللي الصورة الصغيرة مش هتقدر تشيلها.",
@@ -115,6 +120,7 @@ window.AI453_LECTURES.push({
         D: "Averaging several samples restores the peaks"
       },
       answer: "C",
+      hintAr: "صوت تصفيق عالي عدّى أقصى مدى للميكروفون فاتقصّت قمم الموجة وبقت مسطحة (ظاهرة `clipping`). اسأل نفسك: هل المعلومات اللي اتقصّت دي نقدر نرجعها بالسوفتوير بعد التسجيل، ولا اتدمرت للأبد؟",
       whyEn: "Clipping removes information. It must be prevented at recording time.",
       explanationAr: {
         summary: "قصّ قمم الموجة (Clipping) بيحصل لما الصوت يكون أعلى من أقصى مدى يتحمله الميكروفون، والمعلومة اللي اتقصت ضاعت للأبد ولا يمكن استرجاعها — الحل الوحيد إنك تقلل الكسب (Gain) وقت التسجيل الجاي.",
@@ -135,6 +141,7 @@ window.AI453_LECTURES.push({
         D: "Add light"
       },
       answer: "D",
+      hintAr: "الأوضة ضلمة فحساس الكاميرا بيعلي الكسب وبيطلع تشويش عشوائي بيخلي البكسلات تتهز من فريم للتاني. فكّر في أبسط وأقوى حل عملي يعالج أصل المشكلة الفيزيائية نفسها قبل ما تلجأ للبرمجة.",
       whyEn: "In the dark the camera raises its gain, which amplifies sensor noise. More light lets it lower the gain.",
       explanationAr: {
         summary: "في الغرفة المظلمة الكاميرا بترفع الكسب (Gain / ISO) تلقائياً عشان تفتّح الصورة، وده بيكبّر ضوضاء الحساس (Sensor noise) فيخلي البكسلات تتهز وترمش من إطار للتاني. أفضل وأبسط حل هو إضافة إضاءة (Add light).",
@@ -155,6 +162,7 @@ window.AI453_LECTURES.push({
         D: "The total energy of the image"
       },
       answer: "A",
+      hintAr: "الكاميرا بتغير السطوع (`auto-exposure`) لوحدها أثناء التسجيل، يعني قيم الإضاءة المطلقة للبكسلات مش ثابتة. اختار الميزة (`feature`) اللي ما بتتأثرش بزيادة أو نقص السطوع العام للصورة.",
       whyEn: "Automatic gain changes absolute values. Ratios and shapes do not depend on the gain.",
       explanationAr: {
         summary: "لما الكاميرا تغيّر التعريض (Auto exposure) أثناء التسجيل، كل قيم السطوع بتتضرب في معامل معين (مثلاً ×1.5). لذلك أكثر خاصية آمنة هي النسبة (Ratio) بين جزئين من الصورة لأن المعامل بيختصر في البسط والمقام!",
@@ -175,6 +183,7 @@ window.AI453_LECTURES.push({
         D: "441"
       },
       answer: "B",
+      hintAr: "متتبع الإيد بيطلع `21` نقطة، وكل نقطة ليها إحداثيين اتنين (`x` و `y`). احسب إجمالي عدد الأرقام في متجه الخصائص (`feature vector`) لفريم واحد بضرب عدد النقاط في عدد الإحداثيات لكل نقطة.",
       whyEn: "21 points × 2 coordinates = 42 numbers.",
       explanationAr: {
         summary: "كل نقطة من الـ 21 نقطة ليها إحداثيين (x و y)، إذن طول متجه الخصائص (Feature vector) للإطار الواحد = 21 × 2 = 42 رقم.",
@@ -195,6 +204,7 @@ window.AI453_LECTURES.push({
         D: "So that the hand is rotated upright"
       },
       answer: "A",
+      hintAr: "لما تطرح إحداثيات نقطة المعصم (`wrist`) من كل نقاط الإيد التانية، المعصم بيبقى هو نقطة الأصل `(0, 0)` وكل النقاط بتتقاس بالنسبة له. فكّر ده بيلغي تأثير إيه: مكان الإيد جوه الكادر، ولا حجمها، ولا دورانها؟",
       whyEn: "After the subtraction the wrist is at (0, 0) wherever the hand is. Dividing by the hand size removes the distance to the camera.",
       explanationAr: {
         summary: "طرح إحداثيات المعصم (Wrist) من كل نقاط اليد بيخلّي المعصم دايماً عند نقطة الأصل (0, 0)، وبالتالي مكان اليد في الصورة (يمين، شمال، فوق، تحت) مبقتش يفرق (Translation invariance).",
@@ -216,6 +226,7 @@ window.AI453_LECTURES.push({
         D: "75"
       },
       answer: "B",
+      hintAr: "مسألة تقييس (`Standardization / Z-score`): طبّق القانون `z = (x − mean) ÷ std` بالتعويض بـ `x = 275` و `mean = 200` و `std = 50`.",
       whyEn: "z = (275 − 200) ÷ 50 = 1.5.",
       explanationAr: {
         summary: "قانون التقييس (Standardization / Z-score) هو: z = (القيمة − المتوسط) ÷ الانحراف المعياري. بالتعويض: (275 − 200) ÷ 50 = 75 ÷ 50 = 1.5.",
@@ -237,6 +248,7 @@ window.AI453_LECTURES.push({
         D: "From the training data only, then applied unchanged to test and live data"
       },
       answer: "D",
+      hintAr: "السؤال عن منع تسريب البيانات (`Data Leakage`) أثناء تطبيع الخصائص (`Feature Scaling`). المتوسط والانحراف المعياري لازم يتحسبوا من أنهي جزء من البيانات فقط، وبعدها يتطبقوا زي ما هما على الباقي؟",
       whyEn: "Statistics computed with the test data let information from the test set leak into training.",
       explanationAr: {
         summary: "المتوسط والانحراف المعياري المستخدمين في الـ Scaling لازم يتحسبوا من بيانات التدريب فقط (Training data only)، وبعدين نطبّق نفس الرقمين بالظبط بدون تغيير على بيانات الاختبار والبيانات الحية.",
@@ -257,6 +269,7 @@ window.AI453_LECTURES.push({
         D: "25"
       },
       answer: "B",
+      hintAr: "قانون المسافة الإقليدية بين نقطتين هو `√((x2 − x1)² + (y2 − y1)²)`. احسب فرق الـ `x` وربّعه، وفرق الـ `y` وربّعه، واجمعهم وخد الجذر التربيعي.",
       whyEn: "√((4 − 1)² + (6 − 2)²) = √(9 + 16) = 5.",
       explanationAr: {
         summary: "المسافة الإقليدية (Euclidean Distance) هي الجذر التربيعي لمجموع مربعات الفروق: √((4 − 1)² + (6 − 2)²) = √(3² + 4²) = √(9 + 16) = √25 = 5.",
@@ -278,6 +291,7 @@ window.AI453_LECTURES.push({
         D: "Almost only the finger spread"
       },
       answer: "B",
+      hintAr: "عندك خاصية أرقامها كبيرة جداً (من 0 لـ 480) وخاصية تانية أرقامها صغيرة جداً (من 0 لـ 1). لما تحسب المسافة الإقليدية من غير `scaling` وتربّع الفروق، مين الخاصية اللي هتبلع التانية وتسيطر بالكامل على المسافة؟",
       whyEn: "The feature with the larger numbers dominates every squared difference.",
       explanationAr: {
         summary: "بدون Scaling، الخاصية اللي أرقامها كبيرة (ارتفاع اليد بالبكسل من 0 إلى 480) بتسيطر تماماً على حساب المسافة وتلغي فعلياً تأثير خاصية انفراج الأصابع (من 0 إلى 1).",
@@ -298,6 +312,7 @@ window.AI453_LECTURES.push({
         D: "Pick, vote, measure, store"
       },
       answer: "A",
+      hintAr: "افتكر مصنف أقرب جار (`k-NN`) بيشتغل إزاي لما تجيله عينة جديدة: الأول يقيس المسافات بين العينة الجديدة وكل عينات التدريب، وبعدها يختار أقرب `k` جيران، وفي الآخر ياخد قرار الفئة بتصويت الأغلبية — راجع الترتيب المنطقي للخطوات الأربعة.",
       whyEn: "Store labelled examples, measure distances to all of them, pick the k nearest, let them vote.",
       explanationAr: {
         summary: "خطوات مصنّف أقرب الجيران (k-NN) الأربع بالترتيب هي: خزّن (Store) ← قِس المسافات (Measure) ← اختار أقرب k جيران (Pick) ← صوّت للفئة الفائزة (Vote).",
@@ -320,6 +335,7 @@ window.AI453_LECTURES.push({
         D: "Because the training set must have an odd size"
       },
       answer: "C",
+      hintAr: "لو بتصنّف بين فئتين واختارت `k` رقم زوجي زي 2 أو 4، إيه المشكلة اللي ممكن تحصل في التصويت بين الجيران؟ اختيار رقم فردي بيمنع المشكلة دي.",
       whyEn: "With two classes and an odd k one class always has the majority.",
       explanationAr: {
         summary: "بنختار k رقم فردي (زي 3 أو 5) عشان لما يكون عندنا فئتين (Two classes) مستحيل يحصل تعادل في التصويت (Tie)، لازم دايماً فئة واحدة تكسب بالأغلبية.",
@@ -340,6 +356,7 @@ window.AI453_LECTURES.push({
         D: "95%, the random split"
       },
       answer: "C",
+      hintAr: "التقسيم العشوائي بيخلّي فريمات لنفس الشخص موجودة في التدريب والاختبار فالنموذج بيحفظ الشخص، أما التقسيم حسب الشخص (`split by person`) فبيختبر النموذج على ناس جديدة تماماً. أنهي رقم فيهم بيعبّر عن الأداء الحقيقي مع مستخدم جديد؟",
       whyEn: "In a random split the same people appear in training and test. A new user was never seen, as in the split by person.",
       explanationAr: {
         summary: "الرقم الصادق اللي بيوصف أداء النظام مع مستخدم جديد هو 78% (التقسيم حسب الشخص — Split by person)، لأن المستخدم الجديد عمر الموديل ما شافه قبل كده في التدريب.",
@@ -360,6 +377,7 @@ window.AI453_LECTURES.push({
         D: "Nothing; using the test set gives the most accurate settings"
       },
       answer: "A",
+      hintAr: "مجموعة الاختبار (`test set`) لازم تفضل مخفية تماماً لحد آخر خطوة. لو استخدمتها في حساب إحصائيات التقييس واختيار قيمة `k`، ده اسمه إيه علمياً وإيه تأثيره على النتيجة المعلنة (`97%`)؟",
       whyEn: "Whatever touches the test set during development is no longer a fair test.",
       explanationAr: {
         summary: "المشكلة هنا إن مجموعة الاختبار (Test set) أثّرت على قرارات بناء النموذج (الـ Scaling واختيار k)، وبالتالي نتيجة 97% متفائلة زيادة عن اللزوم ومضللة (Data leakage / Over-optimistic).",
@@ -380,6 +398,7 @@ window.AI453_LECTURES.push({
         D: "14"
       },
       answer: "C",
+      hintAr: "مسألة معدل الإنذارات الكاذبة: في اليوم `1440` دقيقة، وكلهم تقريباً دقائق عادية (`1439` دقيقة). اضرب عدد الدقائق العادية في نسبة الإنذار الكاذب (`0.5% = 0.005`) عشان تجيب عدد الإنذارات الكاذبة التقريبي في اليوم.",
       whyEn: "0.005 × 1439 normal minutes ≈ 7.2 false alarms, against about 1 real alarm. When it sounds, the chance of a real event is only about 12%.",
       explanationAr: {
         summary: "اليوم فيه 1440 دقيقة: دقيقة واحدة فيها الحدث الحقيقي، و 1439 دقيقة عادية. نسبة الإنذار الكاذب 0.5% = 0.005، إذن عدد الإنذارات الكاذبة يومياً = 0.005 × 1439 ≈ 7.2، أي حوالي 7 إنذارات كاذبة في اليوم!",
@@ -401,6 +420,7 @@ window.AI453_LECTURES.push({
         D: "Nothing changed, because k-NN ignores units"
       },
       answer: "C",
+      hintAr: "السؤال عن نتيجة تجربة `Activity 2` لما شغّلنا مصنف `k-NN` من غير تقييس الخصائص (`--no-scale`). افتكر إيه اللي بيحصل لما خاصية واحدة مداها كبير (زي مساحة الإيد بالبكسل) تسيطر على حساب المسافة.",
       whyEn: "One large-valued feature decided every distance, and it depends on the distance to the camera, not on the gesture.",
       explanationAr: {
         summary: "في النشاط التاني (Activity 2) لما شغّلنا الكود بدون Scaling (خيار --no-scale)، خاصية مساحة اليد بالبكسل (أرقامها ضخمة) سيطرت على كل المسافات ووقّعت الدقة لحوالي 52%!",

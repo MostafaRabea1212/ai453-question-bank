@@ -469,6 +469,7 @@ window.DL_LECTURES.push({
         D: "Because it has no inputs or outputs"
       },
       answer: "B",
+      hintAr: "تسمية «الصندوق الأسود» (`Black Box`) معناها إنك بتشوف المدخلات اللي داخلة والمخرجات اللي طالعة بس، لكن إيه اللي بيحصل جوه الأوزان والطبقات المخفية؟",
       whyEn: "Slide 9 describes neural networks as a trainable black-box strategy that learns input-output relationships from training samples.",
       explanationAr: {
         summary: "تُوصف الشبكة العصبية بأنها Black box strategy لأنها نهج قابل للتدريب يطوّر العلاقة بين المدخلات والمخرجات تلقائياً من أمثلة التدريب بدون ما نكتب كل قاعدة يدوياً.",
@@ -488,6 +489,7 @@ window.DL_LECTURES.push({
         D: "Inputs → Loss → Optimizer"
       },
       answer: "B",
+      hintAr: "تتبّع مسار أي مؤثر في الجهاز العصبي البشري بالترتيب: الأول أعضاء الاستقبال بتلقط المؤثر، بعدين المخ/الشبكة العصبية بتعالجه، وفي الآخر العضلات أو الأعضاء المنفّذة بتقوم برد الفعل.",
       whyEn: "Receptors convert stimuli to electrical impulses → Brain perceives and makes decisions → Effectors convert impulses into responses.",
       explanationAr: {
         summary: "الجهاز العصبي البشري نظام من 3 مراحل بالترتيب: Receptors (مستقبلات تحول المؤثرات لإشارات كهربائية) ← Brain (يستقبل ويدرك ويقرر) ← Effectors (تحول الإشارات لاستجابات وأفعال).",
@@ -507,6 +509,7 @@ window.DL_LECTURES.push({
         D: "The brain requires much more power than a digital computer"
       },
       answer: "B",
+      hintAr: "قارن بين أسلوب عمل المخ البشري والكمبيوتر الرقمي: المخ وحداته الفردية أبطأ لكنه شغال بتوازي ضخم جداً ومقاوم للأعطال، بينما الكمبيوتر التقليدي سريع جداً في التنفيذ التسلسلي.",
       whyEn: "Humans use 1% calculation and 99% understanding (faster in vision/pattern recognition), while machines are the opposite (99% calculation, 1% understanding).",
       explanationAr: {
         summary: "الإنسان يعتمد على 1% حساب و 99% فهم (وأسرع بكتير في الرؤية والتعرف على الأنماط)، أما الكمبيوتر الرقمي فالعكس تماماً: 99% حساب و 1% فهم!",
@@ -526,6 +529,7 @@ window.DL_LECTURES.push({
         D: "1,000 neurons, each connecting to 10 others"
       },
       answer: "B",
+      hintAr: "افتكر الأرقام التقريبية لضخامة المخ البشري اللي اتذكرت في المحاضرة الرابعة: عدد الخلايا العصبية بالمليارات، وكل خلية متصلة بكام ألف خلية تانية؟",
       whyEn: "Slide 15 states approximately 100,000,000,000 (100 billion) neurons, each connected to ~10,000 other neurons.",
       explanationAr: {
         summary: "المخ البشري فيه حوالي 100 مليار خلية عصبية (100,000,000,000)، وكل خلية متصلة بحوالي 10,000 خلية أخرى!",
@@ -545,6 +549,7 @@ window.DL_LECTURES.push({
         D: "Cell Body → Weights"
       },
       answer: "B",
+      hintAr: "اربط التشريح البيولوجي بالاصطناعي: أنهي تفرعات شجرية في الخلية العصبية البيولوجية بتستقبل الإشارات القادمة من الخلايا التانية، وإيه المقابل بتاعها في الخلية العصبية الاصطناعية؟",
       whyEn: "Dendrites receive incoming signals (Inputs); Synapses map to Weights; Cell Body maps to Adder + Activation; Axon maps to Output.",
       explanationAr: {
         summary: "الزوائد الشجرية (Dendrites) هي اللي بتستقبل الإشارات الداخلة وتقابل الـ Inputs في الخلية الاصطناعية!",
@@ -564,6 +569,7 @@ window.DL_LECTURES.push({
         D: "Excitatory signals come from the axon while inhibitory come from the nucleus"
       },
       answer: "B",
+      hintAr: "لاحظ معنى الكلمتين: `Excitatory` (مُحفّز/مُثير) بيزوّد فرصة إن الخلية تطلق إشارة، بينما `Inhibitory` (مُثبّط/مانع) بيقللها — اربطهم بالإشارة الموجبة والسالبة.",
       whyEn: "Excitatory signals increase the likelihood of firing (positive weight effect), while inhibitory signals decrease it (negative weight effect).",
       explanationAr: {
         summary: "المواد المنشّطة (Excitatory) بتزود احتمالية إن الخلية تطلق إشارة (تشبه الأوزان الموجبة)، بينما المثبّطة (Inhibitory) بتقلل الاحتمالية (تشبه الأوزان السالبة)، وكلهم بيتجمعوا في جسم الخلية!",
@@ -583,6 +589,7 @@ window.DL_LECTURES.push({
         D: "Because forward propagation runs backward"
       },
       answer: "A",
+      hintAr: "بص على الخلايا اللي جوه «نفس الطبقة» في شبكة أمامية: هل حساب المجموع المرجّح في الخلية رقم `2` مستني نتيجة الخلية رقم `1` في نفس الطبقة، ولا كل خلية مستقلة عن جارتها في نفس الطبقة؟",
       whyEn: "Slide 27 states: summation at each node can occur in parallel using parallel programming because they are independent.",
       explanationAr: {
         summary: "عمليات الجمع الموزون في خلايا نفس الطبقة تقدر تشتغل بالتوازي (Parallel) لأن كل خلية مستقلة تماماً عن زميلاتها في نفس الطبقة أثناء حساب مجموعها!",
@@ -602,6 +609,7 @@ window.DL_LECTURES.push({
         D: "It only performs arithmetic calculations and never generalizes"
       },
       answer: "B",
+      hintAr: "ارجع لتعريف سايمون هايكين الرسمي للشبكة العصبية في المحاضرة الرابعة: بتشبه المخ البشري في حاجتين بالظبط — إزاي بتكتسب المعرفة من البيئة، وفين بتخزّن المعرفة دي؟",
       whyEn: "Slide 29: (1) Knowledge is acquired from the environment through a learning process, and (2) interneuron connection strengths (synaptic weights) store the acquired knowledge.",
       explanationAr: {
         summary: "الشبكة العصبية تشبه المخ البشري في نقطتين أساسيتين: (1) المعرفة تُكتسب من البيئة عبر عملية التعلم (Learning)، و (2) أوزان الاتصالات (Synaptic weights) هي اللي بتخزن المعرفة المكتسبة!",
@@ -621,6 +629,7 @@ window.DL_LECTURES.push({
         D: "Generalization happens only before training starts"
       },
       answer: "B",
+      hintAr: "فرّق بدقة بين المفهومين: `Learning` هو عملية ضبط الأوزان باستخدام بيانات التدريب، أما `Generalization` فهو قدرة الشبكة على إعطاء نواتج صح على أي نوع من البيانات؟",
       whyEn: "Slide 30: Learning modifies synaptic weights during training; Generalization is the ability to produce outputs for inputs not encountered during training.",
       explanationAr: {
         summary: "الفرق الجوهري (مهم للامتحان): Learning هو تعديل الأوزان بشكل منظم أثناء التدريب للوصول للهدف، أما Generalization فهو قدرة الشبكة على إنتاج مخرجات صحيحة لمدخلات جديدة لم ترها أثناء التدريب!",
@@ -640,6 +649,7 @@ window.DL_LECTURES.push({
         D: "Static memorization"
       },
       answer: "B",
+      hintAr: "اقرأ السيناريو: بيئة غير مستقرة ظروفها بتتغير باستمرار، فالشبكة محتاجة تعدّل أوزانها لحظياً (`real-time`) عشان تواكب التغيير. دي أنهي خاصية من خصائص الشبكات العصبية في المحاضرة؟",
       whyEn: "Slide 31: Adaptivity allows NNs to be retrained for minor changes or designed to change synaptic weights in real-time in non-stationary environments.",
       explanationAr: {
         summary: "خاصية التكيّف (Adaptivity) هي قدرة الشبكة على تعديل أوزانها لما البيئة المحيطة تتغير — إما بإعادة التدريب (Retraining) أو بتعديل الأوزان لحظياً في الوقت الحقيقي (Real-time) في البيئات المتغيرة (Non-stationary).",
@@ -659,6 +669,7 @@ window.DL_LECTURES.push({
         D: "File Compression via Zip archiving"
       },
       answer: "D",
+      hintAr: "السؤال بصيغة النفي (`NOT`): المحاضرة الرابعة عدّت `6` مسائل أساسية بتتحل بالشبكات العصبية (زي الانحدار والتصنيف والتنبؤ والتجميع والتحسين والتعرف على الأنماط) — طلّع المهمة الغريبة عنهم.",
       whyEn: "The six problems listed on Slide 32 are: Regression, Classification, Pattern recognition, Prediction, Optimization, and Clustering.",
       explanationAr: {
         summary: "الست مسائل الشائع حلها بالشبكات العصبية هي: Regression و Classification و Pattern Recognition و Prediction و Optimization و Clustering.",
@@ -678,6 +689,7 @@ window.DL_LECTURES.push({
         D: "Bias layers or weight layers"
       },
       answer: "B",
+      hintAr: "الطبقات المخفية بتقع «بين» طبقة الدخل وطبقة الخرج وما بيشوفهاش المستخدم من بره بشكل مباشر. دوّر على التسميتين البديلتين اللي بيعبروا عن موقعها الوسطي ده وإنها غير مرئية للخارج.",
       whyEn: "Slide 34 explicitly titles them: 'Hidden, intermediate, or invisible layers' — responsible for extracting patterns and internal processing.",
       explanationAr: {
         summary: "الطبقات المخفية (Hidden layers) لها اسمان بديلان في السلايدز: Intermediate layers (طبقات وسيطة) و Invisible layers (طبقات غير مرئية)، وهي المسؤولة عن استخراج الأنماط ومعظم المعالجة الداخلية.",
@@ -697,6 +709,7 @@ window.DL_LECTURES.push({
         D: "Receptors, Brain, Effectors"
       },
       answer: "B",
+      hintAr: "تتبّع رسمة الخلية العصبية الاصطناعية من الشمال لليمين: بتتكوّن من `3` عناصر أساسية — وصلات ليها أوزان، وعنصر بيجمع الإشارات الموزونة، ودالة بتحدد شكل الخرج النهائي.",
       whyEn: "Slide 35: (1) A set of synapses/connecting links, (2) an adder (linear combiner), and (3) an activation (squashing) function.",
       explanationAr: {
         summary: "العناصر الثلاثة الأساسية لنموذج الخلية العصبية الاصطناعية هي: 1) Synapses (الأوزان/الروابط)، 2) Adder / Linear combiner (الجامع الخطي)، 3) Activation / Squashing function (دالة التنشيط).",
@@ -716,6 +729,7 @@ window.DL_LECTURES.push({
         D: "The output of unit k multiplied by unit i"
       },
       answer: "B",
+      hintAr: "انتبه لترتيب الرموز في `wₖᵢ` حسب ترميز المحاضرة الرابعة: الحرف الأول `k` بيشير للخلية «المستقبِلة» (رقم النيورون)، والحرف التاني `i` بيشير للـ «مدخل» اللي جاي منه الإشارة.",
       whyEn: "Slide 36 explicitly notes: 'Note that wₖᵢ refers to the weight from unit i to unit k' (destination first, source second!).",
       explanationAr: {
         summary: "تنبيه مهم جداً في Slide 36: الرمز wₖᵢ معناه الوزن من الوحدة i إلى الوحدة k (يعني الوجهة k الأول، وبعدين المصدر i)!",
@@ -735,6 +749,7 @@ window.DL_LECTURES.push({
         D: "It sets all weights to zero"
       },
       answer: "B",
+      hintAr: "بص على المعادلة `vₖ = uₖ + bₖ`: إضافة ثابت `bₖ` لمعادلة خط مستقيم بيعمل إيه في شكل الخط على الرسم البياني (بيغير ميله ولا بيزحزحه لفوق أو لتحت)؟",
       whyEn: "Slide 39–40: Bias applies an affine transformation (vₖ = uₖ + bₖ), shifting the line up (bₖ > 0) or down (bₖ < 0) so it no longer passes through the origin.",
       explanationAr: {
         summary: "إضافة الـ Bias (vₖ = uₖ + bₖ) بتعمل تحويل أفيني (Affine transformation) يزيح الخط لفوق (لو موجب) أو لتحت (لو سالب)، وبالتالي الخط مبقاش يمر بنقطة الأصل (Origin) وبيشتغل كـ Threshold يساعد الأوزان على التقارب!",
@@ -754,6 +769,7 @@ window.DL_LECTURES.push({
         D: "Drop bₖ from the equation completely"
       },
       answer: "B",
+      hintAr: "عشان تدمج الحد الثابت `+ bₖ` جوه الضرب القياسي `WᵀX` كأنه مدخل إضافي (`w₀ · x₀`)، لازم قيمة المدخل الإضافي الثابت `x₀` تكون كام، وقيمة وزنه `w₀` تكون إيه؟",
       whyEn: "Slide 41: A bias unit always has input value x₀ = +1 and weight wₖ₀ = bₖ, allowing vₖ = Σ_{j=0}^n wₖⱼxⱼ = WᵀX.",
       explanationAr: {
         summary: "نقدر نمثّل الـ Bias كمدخل إضافي قيمته ثابتة x₀ = +1 والوزن بتاعه wₖ₀ = bₖ، وبكده المعادلة كلها تبقى مجموع واحد من j = 0 إلى n وتنكتب بصورة مصفوفات WᵀX!",
@@ -773,6 +789,7 @@ window.DL_LECTURES.push({
         D: "uₖ = 0; output is 1"
       },
       answer: "A",
+      hintAr: "خطوتين: أولاً احسب المجموع المرجّح `uₖ = Σ wᵢxᵢ` بدقة (انتبه لضرب سالب في سالب!). ثانياً — خدعة مهمة! — اسأل نفسك: هل السؤال ادّاك دالة تفعيل (`activation function`) عشان تقدر تحسب خرج الخلية النهائي؟",
       whyEn: "Slide 43–44: uₖ = 3(0.3) + 1(−0.1) + 0(2.1) + (−2)(−1.1) = 0.9 − 0.1 + 0 + 2.2 = 3. The output cannot be determined without knowing the activation function.",
       explanationAr: {
         summary: "نحسب المجموع الموزون: uₖ = 3(0.3) + 1(−0.1) + 0(2.1) + (−2)(−1.1) = 0.9 − 0.1 + 0 + 2.2 = 3. أما الـ Output فلا يمكن تحديده لأن السؤال لم يحدد دالة التنشيط (Transfer/Activation function)!",
@@ -792,6 +809,7 @@ window.DL_LECTURES.push({
         D: "RNN and Transformer"
       },
       answer: "B",
+      hintAr: "استبعد الشبكات متعددة الطبقات والشبكات الراجعة عشان تحصر اختيارك في الشبكتين أحاديتَي الطبقة الأماميتين (`single-layer feedforward`) اللي اتذكروا مع قاعدة هيب وقاعدة دلتا.",
       whyEn: "Slide 51: Perceptron and ADALINE belong to single-layer feedforward architecture, trained respectively by Hebb's rule and Delta rule.",
       explanationAr: {
         summary: "حسب Slide 51، أشهر شبكتين في معمارية Single-Layer Feedforward هما Perceptron (تُدرّب بـ Hebb's rule) و ADALINE (تُدرّب بـ Delta rule).",
@@ -811,6 +829,7 @@ window.DL_LECTURES.push({
         D: "Linear Regression and k-NN"
       },
       answer: "B",
+      hintAr: "المطلوب شبكات أمامية «متعددة الطبقات» (`multiple-layer feedforward`) وقواعد التعلم الخاصة بكل واحدة منها — استبعد الشبكات أحادية الطبقة أو الشبكات الراجعة.",
       whyEn: "Slide 52: MLP uses the generalized delta rule and RBF uses the competitive/delta rule.",
       explanationAr: {
         summary: "حسب Slide 52، الشبكات الرئيسية في معمارية Multiple-Layer Feedforward هي Multilayer Perceptron (MLP) بقاعدة Generalized delta rule، و Radial Basis Function (RBF) بقاعدة Competitive/delta rule.",
@@ -830,6 +849,7 @@ window.DL_LECTURES.push({
         D: "They cannot remember information from previous time steps"
       },
       answer: "B",
+      hintAr: "إيه السمة الهيكلية الجوهرية اللي بتميز الشبكات الراجعة (`Recurrent / Feedback`) عن الشبكات الأمامية العادية؟ (فكّر في وجود حلقات تغذية راجعة وذاكرة للحالات السابقة).",
       whyEn: "Slide 54: Recurrent networks have at least one feedback loop, may or may not have hidden neurons, can have self-feedback links, are biologically realistic, and model sequential data well.",
       explanationAr: {
         summary: "الشبكات المتكررة (Recurrent) تحتوي على حلقة تغذية راجعة واحدة على الأقل (Feedback loop)، وهي أقرب للطبيعة البيولوجية، ومناسبة جداً للبيانات المتسلسلة (Sequential data) زي أسعار الأسهم لأنها تتذكر المعلومات السابقة في حالتها المخفية.",

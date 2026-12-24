@@ -40,6 +40,7 @@
     viewMode: 'single', // 'single' | 'all'
     filter: 'all', // 'all' | 'unanswered' | 'wrong' | 'correct'
     currentQuestionIndex: 0,
+    openHints: {}, // { "cp-1-1": true }
     answers: {
       cp: {}, // { "1-1": "C" }
       dl: {}  // { "1-1": "B" }
@@ -613,6 +614,28 @@
     const chosen = (state.answers[subjectId] || {})[qKey(lec.number, q.num)] || null;
     const isAnswered = Boolean(chosen);
     const isCorrect = chosen === q.answer;
+    const hintKey = `${subjectId}-${lec.number}-${q.num}`;
+    const isHintOpen = Boolean(state.openHints[hintKey]);
+    const hintText = q.hintAr || 'اقرأ السؤال بتركيز وحدّد المصطلح أو القانون الأساسي المطلوب قبل اختيار الإجابة.';
+
+    const bulbSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isHintOpen ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>`;
+
+    const hintHtml = `
+      <div class="hint-row">
+        <button class="hint-btn ${isHintOpen ? 'open' : ''}" data-hint-key="${hintKey}" type="button" aria-expanded="${isHintOpen}">
+          ${bulbSvg}
+          <span>${isHintOpen ? 'إخفاء التلميح' : 'تلميح وشرح السؤال'}</span>
+        </button>
+      </div>
+      ${
+        isHintOpen
+          ? `<div class="hint-panel">
+              <div class="hint-panel-head">${bulbSvg}<span>تلميح لفهم السؤال (بدون حرق الإجابة)</span></div>
+              <p class="hint-panel-text">${formatArabicText(hintText)}</p>
+            </div>`
+          : ''
+      }
+    `;
 
     let statusTag = '';
     if (isAnswered) {
@@ -699,6 +722,7 @@
           ${statusTag}
         </div>
         <p class="q-text-en">${q.num}. ${escapeHtml(q.questionEn)}</p>
+        ${hintHtml}
         <div class="options-list">${optionsHtml}</div>
         ${explanationHtml}
       </article>
@@ -1083,6 +1107,13 @@
   });
 
   el.mcqContainer.addEventListener('click', (e) => {
+    const hintBtn = e.target.closest('.hint-btn');
+    if (hintBtn) {
+      const hKey = hintBtn.dataset.hintKey;
+      state.openHints[hKey] = !state.openHints[hKey];
+      renderMcqSection();
+      return;
+    }
     if (e.target.closest('#allModeGoNextBtn')) {
       handleAfterQuizAction();
       return;
