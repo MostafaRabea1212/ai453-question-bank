@@ -1039,6 +1039,39 @@ kbd {
   border-bottom: 1px solid var(--danger-border);
 }
 
+.explanation-box.is-collapsed .verdict-bar {
+  border-bottom: none;
+}
+
+.explain-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+  font-family: var(--font-ar);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+
+.explain-toggle-btn:hover {
+  background: var(--primary);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+}
+
+.explain-toggle-btn.open {
+  background: var(--primary);
+  color: #fff;
+}
+
 .explain-body {
   padding: 16px 18px;
   display: flex;

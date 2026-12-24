@@ -41,6 +41,7 @@
     filter: 'all', // 'all' | 'unanswered' | 'wrong' | 'correct'
     currentQuestionIndex: 0,
     openHints: {}, // { "cp-1-1": true }
+    openExplanations: {}, // { "cp-1-1": true }
     answers: {
       cp: {}, // { "1-1": "C" }
       dl: {}  // { "1-1": "B" }
@@ -761,24 +762,35 @@
         ? `<div class="why-en-ref"><strong>Reference Note:</strong> ${escapeHtml(q.whyEn)}</div>`
         : '';
 
+      const isExplainOpen = Boolean(state.openExplanations[hintKey]);
+      const explainIconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+
       explanationHtml = `
-        <div class="explanation-box">
+        <div class="explanation-box ${isExplainOpen ? 'is-open' : 'is-collapsed'}">
           <div class="verdict-bar ${verdictClass}">
             <span>${verdictMsg}</span>
+            <button class="explain-toggle-btn ${isExplainOpen ? 'open' : ''}" data-explain-key="${hintKey}" type="button" aria-expanded="${isExplainOpen}">
+              ${explainIconSvg}
+              <span>${isExplainOpen ? 'إخفاء الشرح والتوضيح' : 'عرض الشرح والتوضيح'}</span>
+            </button>
           </div>
-          <div class="explain-body">
-            ${qExplainHtml}
-            <div class="explain-ans-card">
-              <div class="explain-step-head explain-step-ans">
-                <span class="explain-step-badge">${qExplainText ? '2' : '1'}</span>
-                <span>${qExplainText ? 'ثانياً: الشرح المفصل للإجابة الصحيحة' : 'الشرح المفصل بالعربي'}</span>
-              </div>
-              <p class="explain-summary">${formatArabicText(exp.summary || '')}</p>
-              ${detailsHtml}
-            </div>
-            ${othersHtml}
-            ${whyEnHtml}
-          </div>
+          ${
+            isExplainOpen
+              ? `<div class="explain-body">
+                  ${qExplainHtml}
+                  <div class="explain-ans-card">
+                    <div class="explain-step-head explain-step-ans">
+                      <span class="explain-step-badge">${qExplainText ? '2' : '1'}</span>
+                      <span>${qExplainText ? 'ثانياً: الشرح المفصل للإجابة الصحيحة' : 'الشرح المفصل بالعربي'}</span>
+                    </div>
+                    <p class="explain-summary">${formatArabicText(exp.summary || '')}</p>
+                    ${detailsHtml}
+                  </div>
+                  ${othersHtml}
+                  ${whyEnHtml}
+                </div>`
+              : ''
+          }
         </div>
       `;
     }
@@ -1182,6 +1194,13 @@
       renderMcqSection();
       return;
     }
+    const explainBtn = e.target.closest('.explain-toggle-btn');
+    if (explainBtn) {
+      const eKey = explainBtn.dataset.explainKey;
+      state.openExplanations[eKey] = !state.openExplanations[eKey];
+      renderMcqSection();
+      return;
+    }
     if (e.target.closest('#allModeGoNextBtn')) {
       handleAfterQuizAction();
       return;
@@ -1218,6 +1237,7 @@
       const k = qKey(lec.number, q.num);
       if (state.answers[subj.id][k] && state.answers[subj.id][k] !== q.answer) {
         delete state.answers[subj.id][k];
+        delete state.openExplanations[`${subj.id}-${lec.number}-${q.num}`];
         if (firstWrongIdx === -1) firstWrongIdx = idx;
       }
     });
@@ -1233,6 +1253,7 @@
     if (!confirm(`هل تريد مسح إجابات المحاضرة ${lec.number} وإعادتها من البداية؟`)) return;
     lec.mcqs.forEach((q) => {
       delete state.answers[subj.id][qKey(lec.number, q.num)];
+      delete state.openExplanations[`${subj.id}-${lec.number}-${q.num}`];
     });
     state.currentQuestionIndex = 0;
     state.activeTab = 'mcq';
@@ -1244,6 +1265,9 @@
     const subj = currentSubject();
     if (!confirm('هل تريد مسح كل إجاباتك في هذه المادة والبدء من جديد؟')) return;
     state.answers[subj.id] = {};
+    Object.keys(state.openExplanations).forEach((k) => {
+      if (k.startsWith(`${subj.id}-`)) delete state.openExplanations[k];
+    });
     state.currentQuestionIndex = 0;
     state.activeTab = subj.defaultTab;
     saveState();
