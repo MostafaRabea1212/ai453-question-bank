@@ -346,6 +346,7 @@
     workspaceLayout: document.getElementById('workspaceLayout'),
     sidebar: document.getElementById('sidebar'),
     sidebarOverlay: document.getElementById('sidebarOverlay'),
+    sidebarCloseBtn: document.getElementById('sidebarCloseBtn'),
     sidebarTitle: document.getElementById('sidebarTitle'),
     sidebarSub: document.getElementById('sidebarSub'),
     lectureNav: document.getElementById('lectureNav'),
@@ -1965,6 +1966,7 @@
 
   el.menuToggle.addEventListener('click', openSidebar);
   el.sidebarOverlay.addEventListener('click', closeSidebar);
+  if (el.sidebarCloseBtn) el.sidebarCloseBtn.addEventListener('click', closeSidebar);
 
   el.themeToggle.addEventListener('click', () => {
     const curr = document.documentElement.getAttribute('data-theme');

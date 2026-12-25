@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225-12" />
+  <link rel="stylesheet" href="styles.css?v=20261225-13" />
 </head>
 <body>
   <div class="app-shell">
@@ -387,8 +387,13 @@
       <!-- Lectures Sidebar -->
       <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
-          <h2 id="sidebarTitle">المحاضرات</h2>
-          <span class="sidebar-sub" id="sidebarSub"></span>
+          <div class="sidebar-header-row">
+            <div>
+              <h2 id="sidebarTitle">المحاضرات</h2>
+              <span class="sidebar-sub" id="sidebarSub"></span>
+            </div>
+            <button id="sidebarCloseBtn" class="icon-btn mobile-only sidebar-close-btn" type="button" aria-label="إغلاق القائمة" title="إغلاق">✕</button>
+          </div>
         </div>
         <nav id="lectureNav" class="lecture-nav" aria-label="قائمة المحاضرات"></nav>
         <div class="sidebar-footer">
@@ -651,7 +656,7 @@
 
   <!-- Data Registries & App Version -->
   <script>
-    window.APP_VERSION = '20261225-12';
+    window.APP_VERSION = '20261225-13';
     window.AI453_LECTURES = [];
     window.DL_LECTURES = [];
     window.AILAB_LECTURES = [];
@@ -659,33 +664,33 @@
     window.LECTURE_PDFS = {};
   </script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261225-12"></script>
-  <script src="data/lecture2.js?v=20261225-12"></script>
-  <script src="data/lecture3.js?v=20261225-12"></script>
-  <script src="data/lecture4.js?v=20261225-12"></script>
-  <script src="data/lecture5.js?v=20261225-12"></script>
-  <script src="data/lecture6.js?v=20261225-12"></script>
-  <script src="data/lecture7.js?v=20261225-12"></script>
-  <script src="data/lecture8.js?v=20261225-12"></script>
+  <script src="data/lecture1.js?v=20261225-13"></script>
+  <script src="data/lecture2.js?v=20261225-13"></script>
+  <script src="data/lecture3.js?v=20261225-13"></script>
+  <script src="data/lecture4.js?v=20261225-13"></script>
+  <script src="data/lecture5.js?v=20261225-13"></script>
+  <script src="data/lecture6.js?v=20261225-13"></script>
+  <script src="data/lecture7.js?v=20261225-13"></script>
+  <script src="data/lecture8.js?v=20261225-13"></script>
   <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–6 (Parts 1 & 2) -->
-  <script src="data/dl_lecture1.js?v=20261225-12"></script>
-  <script src="data/dl_lecture2.js?v=20261225-12"></script>
-  <script src="data/dl_lecture3.js?v=20261225-12"></script>
-  <script src="data/dl_lecture4.js?v=20261225-12"></script>
-  <script src="data/dl_lecture5.js?v=20261225-12"></script>
-  <script src="data/dl_lecture6_part1.js?v=20261225-12"></script>
-  <script src="data/dl_lecture6_part2.js?v=20261225-12"></script>
+  <script src="data/dl_lecture1.js?v=20261225-13"></script>
+  <script src="data/dl_lecture2.js?v=20261225-13"></script>
+  <script src="data/dl_lecture3.js?v=20261225-13"></script>
+  <script src="data/dl_lecture4.js?v=20261225-13"></script>
+  <script src="data/dl_lecture5.js?v=20261225-13"></script>
+  <script src="data/dl_lecture6_part1.js?v=20261225-13"></script>
+  <script src="data/dl_lecture6_part2.js?v=20261225-13"></script>
   <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
-  <script src="data/ailab_lecture1.js?v=20261225-12"></script>
-  <script src="data/ailab_lecture2.js?v=20261225-12"></script>
-  <script src="data/ailab_lecture3.js?v=20261225-12"></script>
-  <script src="data/ailab_lecture4.js?v=20261225-12"></script>
-  <script src="data/ailab_lecture5.js?v=20261225-12"></script>
-  <script src="data/ailab_lecture6.js?v=20261225-12"></script>
-  <script src="data/ailab_sheet1.js?v=20261225-12"></script>
+  <script src="data/ailab_lecture1.js?v=20261225-13"></script>
+  <script src="data/ailab_lecture2.js?v=20261225-13"></script>
+  <script src="data/ailab_lecture3.js?v=20261225-13"></script>
+  <script src="data/ailab_lecture4.js?v=20261225-13"></script>
+  <script src="data/ailab_lecture5.js?v=20261225-13"></script>
+  <script src="data/ailab_lecture6.js?v=20261225-13"></script>
+  <script src="data/ailab_sheet1.js?v=20261225-13"></script>
   <!-- Original Lecture PDFs Manifest -->
-  <script src="data/lecture_pdfs.js?v=20261225-12"></script>
-  <script src="app.js?v=20261225-12"></script>
-  <script src="analytics.js?v=20261225-12"></script>
+  <script src="data/lecture_pdfs.js?v=20261225-13"></script>
+  <script src="app.js?v=20261225-13"></script>
+  <script src="analytics.js?v=20261225-13"></script>
 </body>
 </html>

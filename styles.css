@@ -2307,16 +2307,83 @@ kbd {
 }
 
 /* Responsive */
+.sidebar-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sidebar-close-btn {
+  width: 34px;
+  height: 34px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
 .sidebar-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 20, 38, 0.5);
+  background: rgba(10, 20, 38, 0.55);
+  backdrop-filter: blur(2px);
   z-index: 45;
+}
+
+/* Prevent any child (tables, code, SVGs, formulas) from causing horizontal page overflow */
+.app-shell,
+.main-content,
+.content-section,
+.summary-container,
+.sum-card,
+.sum-card-body,
+.sum-def-block,
+.sum-list-wrap,
+.sum-list-item,
+.sum-formula-box,
+.sum-example-box,
+.sum-example-body,
+.sum-ex-step,
+.sum-code-wrap,
+.sum-diagram-box,
+.sum-diagram-svg,
+.mcq-container,
+.mcq-card,
+.problem-card,
+.problem-body,
+.problem-statement,
+.direct-solution-box,
+.ar-explain-problem-box,
+.sheet-screen,
+.pdfs-screen,
+.pdf-viewer-panel,
+.pdf-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell {
+  overflow-x: clip;
+}
+
+.data-table-wrap,
+.data-code-block {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ltr-inline,
+.inline-code,
+.math-line {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 
 @media (max-width: 980px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mobile-only {
@@ -2332,51 +2399,41 @@ kbd {
     top: 0;
     right: 0;
     bottom: 0;
-    width: 300px;
-    max-width: 85vw;
-    height: 100vh;
+    width: min(304px, 86vw);
+    max-width: 86vw;
+    height: 100dvh;
     z-index: 50;
-    transform: translateX(105%);
+    transform: translateX(108%);
     transition: transform 0.24s ease;
-    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.25);
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
   }
 
   .sidebar.open {
     transform: translateX(0);
   }
 
+  .sidebar-header {
+    flex-shrink: 0;
+  }
+
+  .lecture-nav {
+    overflow-y: auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-footer {
+    flex-shrink: 0;
+    background: var(--surface);
+  }
+
   .main-content {
     padding: 16px 14px 40px;
   }
 
-  .question-map {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-  }
-
   .global-stats {
     display: none;
-  }
-}
-
-@media (max-width: 560px) {
-  .topbar {
-    padding: 10px 14px;
-  }
-
-  .brand-text p {
-    display: none;
-  }
-
-  .mcq-card {
-    padding: 16px;
-  }
-
-  .problem-body {
-    padding: 14px;
-  }
-
-  .question-map {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -3372,12 +3429,6 @@ kbd {
   gap: 12px;
 }
 
-@media (max-width: 580px) {
-  .owner-kpi-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .owner-kpi-card {
   background: var(--surface-alt);
   border: 1.5px solid var(--border);
@@ -3560,4 +3611,827 @@ kbd {
   font-size: 0.86rem;
   font-weight: 700;
   text-align: center;
+}
+
+/* ===========================
+   MOBILE OVERRIDES (FINAL CASCADE PRIORITY)
+   =========================== */
+@media (max-width: 768px) {
+  /* Sleek single-row native-app mobile topbar */
+  .topbar {
+    padding: 8px 12px;
+    gap: 8px;
+    min-height: 56px;
+  }
+
+  .topbar-right {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .topbar-left {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .brand-btn {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .brand-badge {
+    font-size: 0.72rem;
+    padding: 4px 7px;
+    border-radius: 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0;
+  }
+
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-text h1 {
+    font-size: 0.92rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-text p {
+    display: none;
+  }
+
+  /* Hide extra mode buttons from narrow topbar (already cleanly in sidebar & hero cards!) */
+  #pdfsModeToggleBtn,
+  #ailabModeToggleBtn {
+    display: none !important;
+  }
+
+  #switchSubjectBtn {
+    padding: 6px 9px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Home & Entry Chooser Hubs */
+  .home-screen {
+    padding: 18px 12px 44px;
+  }
+
+  .home-hero {
+    margin-bottom: 18px;
+  }
+
+  .home-kicker {
+    font-size: 0.76rem;
+    padding: 3px 12px;
+    margin-bottom: 8px;
+  }
+
+  .home-hero h2 {
+    font-size: 1.26rem;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .home-hero p {
+    font-size: 0.87rem;
+    line-height: 1.65;
+  }
+
+  .subject-grid,
+  .ailab-hub-grid,
+  .hub-grid-3 {
+    gap: 14px;
+  }
+
+  .subject-card {
+    padding: 18px 15px 16px;
+    gap: 9px;
+    border-radius: 15px;
+  }
+
+  .subject-title-en {
+    font-size: 1.2rem;
+  }
+
+  .subject-title-ar {
+    font-size: 0.94rem;
+  }
+
+  .subject-desc {
+    font-size: 0.86rem;
+    line-height: 1.68;
+  }
+
+  .subject-meta-row {
+    gap: 6px;
+  }
+
+  .subject-meta-row span {
+    font-size: 0.74rem;
+    padding: 3px 9px;
+  }
+
+  .subject-enter-btn {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+
+  /* Workspace & Lecture Hero */
+  .main-content {
+    padding: 12px 10px 38px;
+  }
+
+  .lecture-hero {
+    padding: 14px 13px 13px;
+    margin-bottom: 14px;
+    border-radius: 13px;
+  }
+
+  .lecture-hero-top {
+    gap: 10px;
+  }
+
+  .lecture-kicker {
+    display: block;
+    width: 100%;
+    border-radius: 9px;
+    font-size: 0.73rem;
+    padding: 5px 10px;
+    margin-bottom: 7px;
+    line-height: 1.5;
+  }
+
+  .lecture-title-en {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .lecture-title-ar {
+    font-size: 0.86rem;
+    margin-top: 3px;
+  }
+
+  .lecture-score-box {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: right;
+  }
+
+  .score-ring-label {
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .score-big {
+    font-size: 1.08rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .score-sub {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    margin: 10px 0 12px;
+    height: 6px;
+  }
+
+  .lecture-controls {
+    gap: 9px;
+  }
+
+  .section-tabs {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 8px;
+    font-size: 0.8rem;
+    gap: 5px;
+    border-radius: 9px;
+    text-align: center;
+  }
+
+  .tab-num {
+    width: 19px;
+    height: 19px;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+
+  .lecture-actions {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .lecture-actions .btn-sm {
+    flex: 1;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 0.77rem;
+  }
+
+  /* Summary Cards, Tables, Code, Formulas & Diagrams */
+  .summary-toolbar {
+    padding: 10px 11px;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .summary-filter-group {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+
+  .summary-filter-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .summary-filter-group .chip-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    padding: 5px 11px;
+  }
+
+  .summary-toolbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .summary-toolbar-actions .btn-sm {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 8px;
+    font-size: 0.77rem;
+    line-height: 1.3;
+    min-height: 38px;
+  }
+
+  .summary-toolbar-actions .btn-sm:only-child,
+  .summary-toolbar-actions .hidden + .btn-sm {
+    grid-column: 1 / -1;
+  }
+
+  .summary-container {
+    gap: 14px;
+  }
+
+  .sum-card-head {
+    padding: 11px 13px;
+    gap: 6px;
+  }
+
+  .sum-head-en {
+    font-size: 0.96rem;
+    line-height: 1.4;
+  }
+
+  .sum-card-body {
+    padding: 13px 13px;
+    gap: 11px;
+  }
+
+  .sum-def-block,
+  .sum-list-item,
+  .sum-formula-box,
+  .sum-callout {
+    padding: 10px 12px;
+  }
+
+  .sum-en-text,
+  .sum-list-en {
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .sum-ar-note {
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .sum-formula-math {
+    font-size: 0.84rem;
+    text-align: left;
+    padding: 4px 2px;
+  }
+
+  .sum-diagram-box {
+    padding: 10px 10px;
+  }
+
+  .sum-diagram-svg svg {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .data-table {
+    font-size: 0.78rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 6px 8px;
+  }
+
+  .sum-card .data-table td {
+    min-width: 78px;
+    font-size: 0.8rem;
+  }
+
+  .data-code-block {
+    font-size: 0.76rem;
+    padding: 10px 11px;
+    line-height: 1.5;
+  }
+
+  .sum-example-head {
+    padding: 9px 12px;
+  }
+
+  .sum-example-title {
+    font-size: 0.9rem;
+  }
+
+  .sum-example-body {
+    padding: 11px 12px;
+  }
+
+  .summary-bottom-cta {
+    padding: 14px 14px;
+    gap: 10px;
+  }
+
+  .summary-bottom-cta .btn-primary {
+    width: 100%;
+  }
+
+  .lecture-bottom-nav {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .lecture-bottom-nav button {
+    width: 100%;
+    font-size: 0.86rem;
+    padding: 10px 12px;
+  }
+
+  /* MCQ Section — Compact Single-Row Question Ribbon & Clean Cards */
+  .mcq-toolbar {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .view-switcher,
+  .filter-group {
+    width: 100%;
+  }
+
+  .view-switcher .chip-btn {
+    flex: 1;
+    text-align: center;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .question-map {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  .question-map::-webkit-scrollbar {
+    display: none;
+  }
+
+  .q-dot {
+    flex: 0 0 36px;
+    height: 34px;
+    font-size: 0.8rem;
+  }
+
+  .mcq-card {
+    padding: 14px 13px;
+    border-radius: 13px;
+  }
+
+  .q-text-en {
+    font-size: 0.97rem;
+    line-height: 1.52;
+    padding: 10px 12px;
+  }
+
+  .hint-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 0.83rem;
+  }
+
+  .hint-panel {
+    padding: 11px 12px;
+  }
+
+  .hint-panel-text {
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .option-btn {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 11px 12px;
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    font-size: 0.82rem;
+  }
+
+  .opt-text {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: break-word;
+  }
+
+  .opt-mark {
+    flex: 0 0 calc(100% - 38px);
+    max-width: calc(100% - 38px);
+    margin-left: 38px;
+    text-align: center;
+    font-size: 0.75rem;
+    padding: 3px 9px;
+  }
+
+  .verdict-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    padding: 11px 13px;
+    font-size: 0.88rem;
+  }
+
+  .explain-toggle-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+  }
+
+  .explain-body {
+    padding: 12px 12px;
+    gap: 10px;
+  }
+
+  .explain-q-text,
+  .explain-summary,
+  .explain-points,
+  .explain-others {
+    font-size: 0.88rem;
+  }
+
+  .single-nav-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 11px 12px;
+    margin-top: 14px;
+  }
+
+  .single-counter {
+    grid-column: 1 / -1;
+    order: -1;
+    text-align: center;
+    font-size: 0.84rem;
+  }
+
+  .single-nav-bar button {
+    width: 100%;
+    padding: 9px 8px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* CP Problems */
+  .problem-header {
+    padding: 13px 14px;
+  }
+
+  .problem-title-en {
+    font-size: 1rem;
+  }
+
+  .problem-body {
+    padding: 12px 12px;
+    gap: 14px;
+  }
+
+  .problem-statement,
+  .direct-solution-box,
+  .ar-explain-problem-box {
+    padding: 12px 12px;
+  }
+
+  /* AI Lab Sheet 1 & PDFs Screens */
+  .sheet-screen,
+  .pdfs-screen {
+    padding: 12px 10px 40px;
+    gap: 14px;
+  }
+
+  .sheet-hero,
+  .pdfs-hero {
+    padding: 14px 13px;
+    gap: 11px;
+    border-radius: 13px;
+  }
+
+  .sheet-hero-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .sheet-hero-actions > button {
+    width: 100%;
+    padding: 9px 8px;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .sheet-hero-actions > button:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .sheet-quick-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-top: 10px;
+  }
+
+  .sheet-quick-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sheet-quick-nav .chip-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    padding: 5px 11px;
+  }
+
+  .pdfs-hero-hint {
+    font-size: 0.82rem;
+    padding-top: 9px;
+  }
+
+  /* Mobile PDF Viewer & Cards */
+  .pdf-viewer-panel {
+    scroll-margin-top: 64px;
+    border-radius: 13px;
+  }
+
+  .pdf-viewer-bar {
+    padding: 10px 12px;
+    gap: 9px;
+  }
+
+  .pdf-viewer-info {
+    width: 100%;
+    gap: 9px;
+  }
+
+  .pdf-viewer-title-en {
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+
+  .pdf-viewer-meta {
+    font-size: 0.76rem;
+  }
+
+  .pdf-viewer-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+  }
+
+  .pdf-engine-switch {
+    grid-column: 1 / -1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .pdf-engine-switch .chip-btn {
+    width: 100%;
+    text-align: center;
+    padding: 6px 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .pdf-viewer-controls > a,
+  .pdf-viewer-controls > button {
+    padding: 6px 8px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .pdf-viewer-nav-strip {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+
+  .pdf-viewer-nav-strip button {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .pdf-doc-counter {
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .pdf-canvas-toolbar {
+    padding: 8px 10px;
+    gap: 7px;
+  }
+
+  .pdf-page-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .pdf-page-controls button {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .pdf-page-jump {
+    font-size: 0.78rem;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .pdf-page-jump input {
+    width: 46px;
+    padding: 4px 5px;
+    font-size: 0.82rem;
+  }
+
+  .pdf-zoom-controls {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pdf-canvas-stage {
+    padding: 8px;
+    min-height: 360px;
+    max-height: 68vh;
+  }
+
+  .pdf-viewer-frame {
+    height: 62vh;
+    min-height: 380px;
+  }
+
+  .pdf-viewer-footnote {
+    padding: 8px 11px;
+    font-size: 0.76rem;
+  }
+
+  .pdf-card {
+    padding: 15px 14px 14px;
+    gap: 8px;
+  }
+
+  .pdf-card-title-en {
+    font-size: 0.98rem;
+  }
+
+  .pdf-card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .pdf-card-actions .pdf-open-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pdf-card-actions a {
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 0.8rem;
+  }
+
+  /* Secret Owner Analytics Modal on Mobile */
+  .owner-modal-backdrop {
+    padding: 10px;
+  }
+
+  .owner-modal-card {
+    padding: 16px 14px;
+    max-height: 92dvh;
+    gap: 12px;
+    border-radius: 15px;
+  }
+
+  .owner-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .owner-kpi-card {
+    padding: 11px 12px;
+  }
+
+  .owner-kpi-val {
+    font-size: 1.45rem;
+  }
+
+  .owner-kpi-label {
+    font-size: 0.76rem;
+  }
+
+  .owner-kpi-sub {
+    font-size: 0.72rem;
+  }
+
+  .topic-explain-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.83rem;
+  }
 }

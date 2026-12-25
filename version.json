@@ -1,5 +1,5 @@
 {
-  "version": "20261225-12",
-  "updatedAt": "2026-12-25T19:45:00+02:00",
-  "notes": "Activate live Supabase private owner analytics dashboard (Total Visits, Unique Visitors, Active Minutes, Live Online Users)"
+  "version": "20261225-13",
+  "updatedAt": "2026-12-25T20:30:00+02:00",
+  "notes": "Complete mobile responsive overhaul: fix 1fr grid horizontal overflow, sleek 56px single-row mobile topbar, horizontal question ribbon, clean MCQ options & nav bar, responsive SVGs/tables/PDF viewer, mobile sidebar close button"
 }
