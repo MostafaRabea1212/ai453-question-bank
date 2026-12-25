@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = 'ai453_qbank_state_v1';
   const DL_STORAGE_KEY = 'dl_qbank_state_v1';
+  const AILAB_STORAGE_KEY = 'ailab_qbank_state_v1';
   const THEME_KEY = 'ai453_qbank_theme_v1';
 
   const SUBJECTS = {
@@ -29,12 +30,26 @@
       hasSummary: true,
       hasProblems: false,
       defaultTab: 'summary'
+    },
+    ailab: {
+      id: 'ailab',
+      badge: 'AI Lab · SC',
+      titleAr: 'مادة معمل الذكاء الاصطناعي — الحوسبة المرنة',
+      subtitleAr: '6 محاضرات كاملة بزرار شرح تفصيلي لكل توبك + الشيت الأول المحلول + أسئلة MCQ',
+      sidebarTitle: 'المحاضرات (1 – 6)',
+      storageKey: AILAB_STORAGE_KEY,
+      lectures: (window.AILAB_LECTURES || []).slice().sort((a, b) => a.number - b.number),
+      hasSummary: true,
+      hasProblems: false,
+      hasHub: true,
+      defaultTab: 'summary'
     }
   };
 
   const state = {
-    subjectId: null, // null = home screen | 'cp' | 'dl'
-    lectureIndex: { cp: 0, dl: 0 },
+    subjectId: null, // null = home screen | 'cp' | 'dl' | 'ailab'
+    ailabMode: 'hub', // 'hub' | 'curriculum' | 'sheet'
+    lectureIndex: { cp: 0, dl: 0, ailab: 0 },
     activeTab: 'mcq', // 'summary' | 'mcq' | 'problems'
     summaryFilter: 'all', // 'all' | 'original' | 'supplement'
     viewMode: 'single', // 'single' | 'all'
@@ -42,9 +57,11 @@
     currentQuestionIndex: 0,
     openHints: {}, // { "cp-1-1": true }
     openExplanations: {}, // { "cp-1-1": true }
+    openTopicExplains: {}, // { "ail1-ps": true, "sh1-q1": true }
     answers: {
       cp: {}, // { "1-1": "C" }
-      dl: {}  // { "1-1": "B" }
+      dl: {}, // { "1-1": "B" }
+      ailab: {} // { "1-1": "A" }
     }
   };
 
@@ -68,6 +85,14 @@
           if (typeof parsed.lectureIndex === 'number') state.lectureIndex.dl = parsed.lectureIndex;
         }
       }
+      const ailabRaw = localStorage.getItem(AILAB_STORAGE_KEY);
+      if (ailabRaw) {
+        const parsed = JSON.parse(ailabRaw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.answers && typeof parsed.answers === 'object') state.answers.ailab = parsed.answers;
+          if (typeof parsed.lectureIndex === 'number') state.lectureIndex.ailab = parsed.lectureIndex;
+        }
+      }
     } catch (_) {}
   }
 
@@ -86,6 +111,13 @@
         JSON.stringify({
           answers: state.answers.dl,
           lectureIndex: state.lectureIndex.dl
+        })
+      );
+      localStorage.setItem(
+        AILAB_STORAGE_KEY,
+        JSON.stringify({
+          answers: state.answers.ailab,
+          lectureIndex: state.lectureIndex.ailab
         })
       );
     } catch (_) {}
@@ -217,6 +249,7 @@
     brandTitle: document.getElementById('brandTitle'),
     brandSubtitle: document.getElementById('brandSubtitle'),
     switchSubjectBtn: document.getElementById('switchSubjectBtn'),
+    ailabModeToggleBtn: document.getElementById('ailabModeToggleBtn'),
     globalStatsWrap: document.getElementById('globalStatsWrap'),
     globalAnswered: document.getElementById('globalAnswered'),
     globalCorrect: document.getElementById('globalCorrect'),
@@ -228,6 +261,23 @@
     homeDlProgress: document.getElementById('homeDlProgress'),
     homeDlBar: document.getElementById('homeDlBar'),
     homeDlMcqCount: document.getElementById('homeDlMcqCount'),
+    homeAilabProgress: document.getElementById('homeAilabProgress'),
+    homeAilabBar: document.getElementById('homeAilabBar'),
+    homeAilabMcqCount: document.getElementById('homeAilabMcqCount'),
+
+    ailabHubScreen: document.getElementById('ailabHubScreen'),
+    ailabHubGrid: document.getElementById('ailabHubGrid'),
+    hubAilabProgress: document.getElementById('hubAilabProgress'),
+    hubAilabMcqCount: document.getElementById('hubAilabMcqCount'),
+
+    ailabSheetScreen: document.getElementById('ailabSheetScreen'),
+    sheetKicker: document.getElementById('sheetKicker'),
+    sheetTitleEn: document.getElementById('sheetTitleEn'),
+    sheetTitleAr: document.getElementById('sheetTitleAr'),
+    sheetGoCurriculumBtn: document.getElementById('sheetGoCurriculumBtn'),
+    sheetBackHubBtn: document.getElementById('sheetBackHubBtn'),
+    sheetQuickNav: document.getElementById('sheetQuickNav'),
+    sheetContainer: document.getElementById('sheetContainer'),
 
     workspaceLayout: document.getElementById('workspaceLayout'),
     sidebar: document.getElementById('sidebar'),
@@ -235,6 +285,7 @@
     sidebarTitle: document.getElementById('sidebarTitle'),
     sidebarSub: document.getElementById('sidebarSub'),
     lectureNav: document.getElementById('lectureNav'),
+    sidebarAilabSheetBtn: document.getElementById('sidebarAilabSheetBtn'),
     sidebarSwitchBtn: document.getElementById('sidebarSwitchBtn'),
     resetAllBtn: document.getElementById('resetAllBtn'),
 
@@ -300,8 +351,11 @@
   // Render Home Screen
   function renderHome() {
     el.homeScreen.classList.remove('hidden');
+    el.ailabHubScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
+    el.ailabModeToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.add('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
@@ -317,6 +371,129 @@
     el.homeDlProgress.textContent = `${dlStats.answered} / ${dlStats.total}`;
     el.homeDlBar.style.width = `${dlStats.total ? Math.round((dlStats.answered / dlStats.total) * 100) : 0}%`;
     el.homeDlMcqCount.textContent = `${dlStats.total} سؤال MCQ`;
+
+    const ailabStats = getSubjectStats('ailab');
+    if (el.homeAilabProgress) {
+      el.homeAilabProgress.textContent = `${ailabStats.answered} / ${ailabStats.total}`;
+      el.homeAilabBar.style.width = `${ailabStats.total ? Math.round((ailabStats.answered / ailabStats.total) * 100) : 0}%`;
+      el.homeAilabMcqCount.textContent = `${ailabStats.total} سؤال MCQ`;
+    }
+  }
+
+  // Render AI Lab Entry Chooser Hub
+  function renderAilabHub() {
+    const subj = SUBJECTS.ailab;
+    el.homeScreen.classList.add('hidden');
+    el.ailabHubScreen.classList.remove('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.menuToggle.classList.add('hidden');
+    el.ailabModeToggleBtn.classList.add('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+
+    el.brandBadge.textContent = subj.badge;
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = subj.subtitleAr;
+
+    const ailabStats = getSubjectStats('ailab');
+    if (el.hubAilabProgress) {
+      el.hubAilabProgress.textContent = `${ailabStats.answered} / ${ailabStats.total}`;
+      el.hubAilabMcqCount.textContent = `${ailabStats.total} سؤال MCQ`;
+    }
+  }
+
+  // Build Collapsible Detailed Arabic Topic Explanation Button & Panel
+  function buildTopicExplainHtml(secKey, detailObj) {
+    if (!detailObj) return '';
+    const isOpen = Boolean(state.openTopicExplains[secKey]);
+    const bookSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+    const pointsHtml = Array.isArray(detailObj.points) && detailObj.points.length
+      ? `<ul class="topic-explain-points">${detailObj.points.map((p) => `<li>${formatArabicText(p)}</li>`).join('')}</ul>`
+      : '';
+    const tipHtml = detailObj.examTip
+      ? `<div class="topic-explain-tip"><strong>خلاصة للامتحان:</strong> ${formatArabicText(detailObj.examTip)}</div>`
+      : '';
+    return `
+      <div class="topic-explain-wrap">
+        <button class="topic-explain-btn ${isOpen ? 'open' : ''}" data-topic-explain-key="${escapeHtml(secKey)}" type="button" aria-expanded="${isOpen}">
+          ${bookSvg}
+          <span>${isOpen ? 'إخفاء شرح التوبك بالتفصيل' : 'عرض شرح التوبك بالتفصيل بالعربي'}</span>
+        </button>
+        ${
+          isOpen
+            ? `<div class="topic-explain-panel">
+                <div class="topic-explain-head">${bookSvg}<span>الشرح التفصيلي للتوبك بالعربي</span></div>
+                ${detailObj.summary ? `<p class="topic-explain-summary">${formatArabicText(detailObj.summary)}</p>` : ''}
+                ${pointsHtml}
+                ${tipHtml}
+              </div>`
+            : ''
+        }
+      </div>
+    `;
+  }
+
+  // Render AI Lab Sheet 1 View
+  function renderAilabSheet() {
+    const subj = SUBJECTS.ailab;
+    const sheet = window.AILAB_SHEET1;
+    el.homeScreen.classList.add('hidden');
+    el.ailabHubScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.remove('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.menuToggle.classList.add('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+
+    el.ailabModeToggleBtn.classList.remove('hidden');
+    el.ailabModeToggleBtn.textContent = '📚 المنهج (6 محاضرات)';
+
+    el.brandBadge.textContent = subj.badge;
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = 'الشيت الأول المحلول بالكامل بناءً على المحاضرات الرسمية';
+
+    if (!sheet || !Array.isArray(sheet.questions)) {
+      el.sheetContainer.innerHTML = '<div class="empty-state">لم يتم تحميل بيانات الشيت الأول.</div>';
+      return;
+    }
+
+    el.sheetTitleEn.textContent = sheet.titleEn || 'Sheet 1 — Model Answers';
+    el.sheetTitleAr.textContent = sheet.titleAr || 'الشيت الأول المحلول بالكامل';
+    el.sheetKicker.textContent = sheet.subtitleAr || 'AI Lab · Soft Computing · الشيت الأول';
+
+    el.sheetQuickNav.innerHTML = sheet.questions
+      .map(
+        (q) =>
+          `<button class="chip-btn" data-sheet-jump="${escapeHtml(q.id)}" type="button">السؤال ${q.num}: ${escapeHtml(q.shortLabelAr || q.titleAr || '')}</button>`
+      )
+      .join('');
+
+    el.sheetContainer.innerHTML = sheet.questions
+      .map((q) => {
+        const blocksHtml = (q.blocks || []).map(buildSummaryBlockHtml).join('');
+        const refHtml = q.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(q.slideRef)}</span>` : '';
+        const explainHtml = buildTopicExplainHtml(q.id, q.detailExplainAr);
+        return `
+          <article class="sum-card sheet-q-card" id="sheet-card-${escapeHtml(q.id)}">
+            <div class="sum-card-head">
+              <div>
+                <h3 class="sum-head-en">Q${q.num}. ${escapeHtml(q.titleEn)}</h3>
+                ${q.titleAr ? `<div class="sheet-q-ar">${escapeHtml(q.titleAr)}</div>` : ''}
+              </div>
+              <div class="sum-head-meta">
+                <span class="sum-badge-sheet">حل نموذجي من المحاضرات</span>
+                ${refHtml}
+              </div>
+            </div>
+            <div class="sum-card-body">
+              ${blocksHtml}
+              ${explainHtml}
+            </div>
+          </article>
+        `;
+      })
+      .join('');
   }
 
   // Render Sidebar
@@ -374,9 +551,13 @@
     el.tabProblems.classList.toggle('hidden', !subj.hasProblems);
 
     if (subj.hasSummary) {
-      el.tabSummaryLabel.textContent = lec.number === 5
-        ? 'تلخيص المحاضرة الخامسة كامل'
-        : 'ملخص المحاضرة المنظّم + المستكمل';
+      if (subj.id === 'ailab') {
+        el.tabSummaryLabel.textContent = 'ملخص المحاضرة كامل';
+      } else {
+        el.tabSummaryLabel.textContent = lec.number === 5
+          ? 'تلخيص المحاضرة الخامسة كامل'
+          : 'ملخص المحاضرة المنظّم + المستكمل';
+      }
       el.tabMcqNum.textContent = '2';
       el.tabMcqLabel.textContent = `أسئلة المحاضرة (${s.total} سؤال)`;
     } else {
@@ -540,6 +721,16 @@
       `;
     }
 
+    if (b.type === 'code') {
+      return `
+        <div class="sum-code-wrap">
+          ${b.titleEn ? `<div class="sum-list-title" style="margin-bottom:6px;">${escapeHtml(b.titleEn)}</div>` : ''}
+          <pre class="data-code-block">${escapeHtml(b.content || '')}</pre>
+          ${b.captionAr ? `<p class="sum-ar-note">${formatArabicText(b.captionAr)}</p>` : ''}
+        </div>
+      `;
+    }
+
     if (b.type === 'diagram') {
       return `
         <div class="sum-diagram-box">
@@ -576,20 +767,26 @@
 
     el.summaryContainer.innerHTML = filtered
       .map((sec) => {
-        const badgeHtml = sec.isSupplement
-          ? `<span class="sum-badge-supp">مستكمل من السلايدز</span>`
-          : lec.number === 5
-            ? `<span class="sum-badge-orig">تلخيص شامل للسلايدز</span>`
-            : `<span class="sum-badge-orig">تلخيصك الأصلي</span>`;
+        const badgeHtml = subj.id === 'ailab'
+          ? `<span class="sum-badge-ailab">ملخص المحاضرة الرسمي</span>`
+          : sec.isSupplement
+            ? `<span class="sum-badge-supp">مستكمل من السلايدز</span>`
+            : lec.number === 5
+              ? `<span class="sum-badge-orig">تلخيص شامل للسلايدز</span>`
+              : `<span class="sum-badge-orig">تلخيصك الأصلي</span>`;
         const refHtml = sec.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(sec.slideRef)}</span>` : '';
         const blocksHtml = (sec.blocks || []).map(buildSummaryBlockHtml).join('');
+        const topicExplainHtml = buildTopicExplainHtml(sec.id, sec.detailExplainAr);
         return `
           <article class="sum-card ${sec.isSupplement ? 'is-supplement' : ''}">
             <div class="sum-card-head">
               <h3 class="sum-head-en">${escapeHtml(sec.titleEn)}</h3>
               <div class="sum-head-meta">${badgeHtml}${refHtml}</div>
             </div>
-            <div class="sum-card-body">${blocksHtml}</div>
+            <div class="sum-card-body">
+              ${blocksHtml}
+              ${topicExplainHtml}
+            </div>
           </article>
         `;
       })
@@ -597,7 +794,7 @@
 
     const qCount = (lec.mcqs || []).length;
     el.summaryCtaTitle.textContent = `خلصت مذاكرة المحاضرة ${lec.number}؟ اختبر نفسك دلوقتي!`;
-    el.summaryCtaDesc.textContent = `جاهز تحل ${qCount} سؤال اختيار من متعدد بالإنجليزية لامين المحاضرة كلها مع تصحيح فوري وشرح مفصل بالعربي؟`;
+    el.summaryCtaDesc.textContent = `جاهز تحل ${qCount} سؤال اختيار من متعدد بالإنجليزية لامين المحاضرة كلها مع تصحيح فوري وتلميح وشرح مفصل بالعربي؟`;
     el.summaryGoQuizBtn.textContent = `ابدأ أسئلة المحاضرة ${lec.number} (${qCount} سؤال) ←`;
 
     const idx = state.lectureIndex[subj.id];
@@ -607,7 +804,9 @@
     el.sumNextLectureBtn.textContent =
       idx < subj.lectures.length - 1
         ? `المحاضرة ${subj.lectures[idx + 1].number}: ${subj.lectures[idx + 1].titleAr} ←`
-        : 'نهاية المحاضرات الخمس ✓';
+        : subj.id === 'ailab'
+          ? 'نهاية المحاضرات الست ✓'
+          : 'نهاية المحاضرات الخمس ✓';
   }
 
   // Render single MCQ card HTML
@@ -1000,11 +1199,32 @@
       return;
     }
     const subj = currentSubject();
+
+    if (subj.id === 'ailab' && state.ailabMode === 'hub') {
+      renderAilabHub();
+      return;
+    }
+    if (subj.id === 'ailab' && state.ailabMode === 'sheet') {
+      renderAilabSheet();
+      return;
+    }
+
     el.homeScreen.classList.add('hidden');
+    el.ailabHubScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.remove('hidden');
     el.menuToggle.classList.remove('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.remove('hidden');
+
+    if (subj.id === 'ailab') {
+      el.ailabModeToggleBtn.classList.remove('hidden');
+      el.ailabModeToggleBtn.textContent = '📝 الشيت الأول المحلول';
+      el.sidebarAilabSheetBtn.classList.remove('hidden');
+    } else {
+      el.ailabModeToggleBtn.classList.add('hidden');
+      el.sidebarAilabSheetBtn.classList.add('hidden');
+    }
 
     el.brandBadge.textContent = subj.badge;
     el.brandTitle.textContent = subj.titleAr;
@@ -1030,6 +1250,9 @@
   function enterSubject(subjectId) {
     state.subjectId = subjectId;
     const subj = SUBJECTS[subjectId];
+    if (subjectId === 'ailab') {
+      state.ailabMode = 'hub';
+    }
     state.activeTab = subj.defaultTab;
     state.summaryFilter = 'all';
     state.filter = 'all';
@@ -1038,6 +1261,23 @@
       const ansMap = state.answers[subjectId] || {};
       const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
       state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+    }
+    closeSidebar();
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setAilabMode(mode) {
+    state.subjectId = 'ailab';
+    state.ailabMode = mode;
+    if (mode === 'curriculum') {
+      state.activeTab = 'summary';
+      const lec = currentLecture();
+      if (lec) {
+        const ansMap = state.answers.ailab || {};
+        const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
+        state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+      }
     }
     closeSidebar();
     renderAll();
@@ -1108,6 +1348,60 @@
     const sid = btn.dataset.enterSubject || btn.dataset.subject;
     if (sid && SUBJECTS[sid]) enterSubject(sid);
   });
+
+  if (el.ailabHubGrid) {
+    el.ailabHubGrid.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-enter-ailab]') || e.target.closest('[data-ailab-mode]');
+      if (!target) return;
+      const mode = target.dataset.enterAilab || target.dataset.ailabMode;
+      if (mode === 'curriculum' || mode === 'sheet') setAilabMode(mode);
+    });
+  }
+
+  if (el.ailabModeToggleBtn) {
+    el.ailabModeToggleBtn.addEventListener('click', () => {
+      setAilabMode(state.ailabMode === 'sheet' ? 'curriculum' : 'sheet');
+    });
+  }
+
+  if (el.sidebarAilabSheetBtn) {
+    el.sidebarAilabSheetBtn.addEventListener('click', () => setAilabMode('sheet'));
+  }
+
+  if (el.sheetGoCurriculumBtn) {
+    el.sheetGoCurriculumBtn.addEventListener('click', () => setAilabMode('curriculum'));
+  }
+
+  if (el.sheetBackHubBtn) {
+    el.sheetBackHubBtn.addEventListener('click', () => setAilabMode('hub'));
+  }
+
+  if (el.sheetQuickNav) {
+    el.sheetQuickNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sheet-jump]');
+      if (!btn) return;
+      const card = document.getElementById(`sheet-card-${btn.dataset.sheetJump}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  el.summaryContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('.topic-explain-btn');
+    if (!btn) return;
+    const key = btn.dataset.topicExplainKey;
+    state.openTopicExplains[key] = !state.openTopicExplains[key];
+    renderSummarySection();
+  });
+
+  if (el.sheetContainer) {
+    el.sheetContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.topic-explain-btn');
+      if (!btn) return;
+      const key = btn.dataset.topicExplainKey;
+      state.openTopicExplains[key] = !state.openTopicExplains[key];
+      renderAilabSheet();
+    });
+  }
 
   el.menuToggle.addEventListener('click', openSidebar);
   el.sidebarOverlay.addEventListener('click', closeSidebar);

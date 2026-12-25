@@ -1639,7 +1639,7 @@ kbd {
 }
 
 .home-screen {
-  max-width: 1060px;
+  max-width: 1220px;
   margin: 0 auto;
   padding: 42px 22px 64px;
 }
@@ -1676,8 +1676,29 @@ kbd {
 
 .subject-grid {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ailab-hub-grid {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1080px) {
+  .subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .subject-grid,
+  .ailab-hub-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .subject-card {
@@ -2394,4 +2415,285 @@ kbd {
 .update-toast.is-hiding {
   opacity: 0;
   transform: translate(-50%, 10px);
+}
+
+/* ===========================
+   AI LAB (SOFT COMPUTING) & SHEET 1 & EXPANDABLE TOPIC EXPLANATIONS
+   =========================== */
+.subject-card-ailab::before {
+  background: linear-gradient(90deg, #0d9488, #10b981);
+}
+
+.subject-card-ailab:hover {
+  border-color: #0d9488;
+}
+
+.subject-code-ailab {
+  background: #0f766e;
+}
+
+.subject-card-ailab .subject-title-ar {
+  color: #0f766e;
+}
+
+[data-theme="dark"] .subject-card-ailab .subject-title-ar {
+  color: #2dd4bf;
+}
+
+.subject-bar-fill-ailab {
+  background: linear-gradient(90deg, #0d9488, #10b981);
+}
+
+.btn-ailab {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+
+.btn-ailab:hover {
+  background: #115e59;
+  border-color: #115e59;
+}
+
+.btn-ailab-outline {
+  border: 1.5px solid #0d9488;
+  background: rgba(13, 148, 136, 0.1);
+  color: #0f766e;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .btn-ailab-outline {
+  color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.14);
+}
+
+.btn-ailab-outline:hover {
+  background: #0f766e;
+  color: #fff;
+}
+
+.ailab-kicker {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+}
+
+[data-theme="dark"] .ailab-kicker {
+  background: rgba(45, 212, 191, 0.15);
+  color: #2dd4bf;
+}
+
+.subject-card-sheet::before {
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+}
+
+.subject-card-sheet:hover {
+  border-color: #7c3aed;
+}
+
+.subject-code-sheet {
+  background: #6d28d9;
+}
+
+.subject-card-sheet .subject-title-ar {
+  color: #6d28d9;
+}
+
+[data-theme="dark"] .subject-card-sheet .subject-title-ar {
+  color: #c084fc;
+}
+
+.btn-sheet {
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+
+.btn-sheet:hover {
+  background: #5b21b6;
+  border-color: #5b21b6;
+}
+
+.sum-badge-ailab {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.13);
+  color: #0f766e;
+  border: 1px solid rgba(13, 148, 136, 0.35);
+}
+
+[data-theme="dark"] .sum-badge-ailab {
+  background: rgba(45, 212, 191, 0.16);
+  color: #2dd4bf;
+}
+
+.sum-badge-sheet {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+  border: 1px solid rgba(124, 58, 237, 0.32);
+}
+
+[data-theme="dark"] .sum-badge-sheet {
+  background: rgba(192, 132, 252, 0.15);
+  color: #c084fc;
+}
+
+/* Sheet 1 Dedicated Screen */
+.sheet-screen {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 26px 22px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sheet-hero {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-top: 5px solid #7c3aed;
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sheet-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sheet-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sheet-quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sheet-q-ar {
+  margin-top: 4px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Collapsible Detailed Arabic Topic Explanation */
+.topic-explain-wrap {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.topic-explain-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #0d9488;
+  background: rgba(13, 148, 136, 0.09);
+  color: #0f766e;
+  font-family: var(--font-ar);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+[data-theme="dark"] .topic-explain-btn {
+  color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.13);
+}
+
+.topic-explain-btn:hover,
+.topic-explain-btn.open {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+
+.topic-explain-panel {
+  margin-top: 12px;
+  padding: 15px 17px;
+  border-radius: 12px;
+  background: var(--explain-bg);
+  border: 1.5px solid var(--explain-border);
+  border-right: 4px solid #0d9488;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.topic-explain-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f766e;
+}
+
+[data-theme="dark"] .topic-explain-head {
+  color: #2dd4bf;
+}
+
+.topic-explain-summary {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.88;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.topic-explain-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topic-explain-points li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 0.93rem;
+  line-height: 1.85;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.topic-explain-tip {
+  background: var(--primary-soft);
+  border: 1px solid rgba(37, 99, 235, 0.26);
+  border-right: 4px solid var(--primary);
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 0.91rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.topic-explain-tip strong {
+  color: var(--primary);
 }

@@ -6,11 +6,11 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>منصة المراجعة والأسئلة · Computational Perception & Deep Learning</title>
+  <title>منصة المراجعة والأسئلة · CP · Deep Learning · AI Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224-6" />
+  <link rel="stylesheet" href="styles.css?v=20261225-7" />
 </head>
 <body>
   <div class="app-shell">
@@ -30,6 +30,9 @@
       </div>
 
       <div class="topbar-left">
+        <button id="ailabModeToggleBtn" class="btn-sm btn-ailab-outline hidden" type="button">
+          📝 الشيت الأول
+        </button>
         <button id="switchSubjectBtn" class="btn-sm btn-outline hidden" type="button">
           ⇄ تغيير المادة
         </button>
@@ -108,7 +111,103 @@
             ادخل مادة التعلم العميق ←
           </button>
         </article>
+
+        <!-- AI Lab (Soft Computing) Card -->
+        <article class="subject-card subject-card-ailab" data-subject="ailab">
+          <div class="subject-card-top">
+            <span class="subject-code subject-code-ailab" dir="ltr">AI Lab · SC</span>
+            <span class="subject-progress-pill" id="homeAilabProgress">0 / 118</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">AI Lab (Soft Computing)</h3>
+          <p class="subject-title-ar">مادة معمل الذكاء الاصطناعي — الحوسبة المرنة (6 محاضرات + الشيت)</p>
+          <p class="subject-desc">
+            اختار تدخل على المنهج كامل (6 محاضرات وافية من الملف الرسمي بزرار شرح تفصيلي بالعربي تحت كل توبك + أسئلة MCQ) أو تدخل مباشرة على الشيت الأول المحلول بالكامل بالخطوات والرسومات.
+          </p>
+          <div class="subject-meta-row">
+            <span>6 محاضرات كاملة</span>
+            <span>الشيت الأول محلول</span>
+            <span id="homeAilabMcqCount">118 سؤال MCQ</span>
+          </div>
+          <div class="subject-bar"><div class="subject-bar-fill subject-bar-fill-ailab" id="homeAilabBar" style="width:0%"></div></div>
+          <button class="btn-primary btn-ailab subject-enter-btn" data-enter-subject="ailab" type="button">
+            ادخل مادة AI Lab ←
+          </button>
+        </article>
       </div>
+    </section>
+
+    <!-- AI Lab Entry Chooser Hub (Curriculum vs Sheet 1) -->
+    <section id="ailabHubScreen" class="home-screen hidden">
+      <div class="home-hero">
+        <div class="home-kicker ailab-kicker">AI Lab · Soft Computing &amp; Genetic Algorithms</div>
+        <h2>اختار عايز تبدأ بإيه في مادة AI Lab</h2>
+        <p>المنهج كامل متلخص بدقة من الملف الرسمي بدون تفويت كلمة وتحت كل توبك زرار شرح تفصيلي بالعربي، والشيت الأول محلول بالكامل في خانة مستقلة.</p>
+      </div>
+
+      <div class="ailab-hub-grid" id="ailabHubGrid">
+        <article class="subject-card subject-card-ailab" data-ailab-mode="curriculum">
+          <div class="subject-card-top">
+            <span class="subject-code subject-code-ailab" dir="ltr">Lectures 1 – 6</span>
+            <span class="subject-progress-pill" id="hubAilabProgress">0 / 118</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">Full Curriculum (6 Lectures)</h3>
+          <p class="subject-title-ar">المنهج كامل (6 محاضرات + أسئلة MCQ)</p>
+          <p class="subject-desc">
+            مقدمة Soft Computing، مقدمة Genetic Algorithms، المسألة المحلولة وكود البايثون كامل، طرق التشفير (Knapsack &amp; TSP)، تقييم الصلاحية والاختيار، وتقنيات التزاوج — مع زرار شرح تفصيلي بالعربي تحت كل توبك وبنك أسئلة ورا كل محاضرة.
+          </p>
+          <div class="subject-meta-row">
+            <span>6 محاضرات شاملة</span>
+            <span>زرار شرح لكل توبك</span>
+            <span id="hubAilabMcqCount">118 سؤال MCQ</span>
+          </div>
+          <button class="btn-primary btn-ailab subject-enter-btn" data-enter-ailab="curriculum" type="button">
+            ادخل على المنهج كامل ←
+          </button>
+        </article>
+
+        <article class="subject-card subject-card-sheet" data-ailab-mode="sheet">
+          <div class="subject-card-top">
+            <span class="subject-code subject-code-sheet" dir="ltr">Sheet 1 · Exam Key</span>
+            <span class="subject-progress-pill">4 أسئلة محلولة</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">Sheet 1 — Model Answers</h3>
+          <p class="subject-title-ar">الشيت الأول محلول بالكامل من المحاضرات</p>
+          <p class="subject-desc">
+            حل نموذجي دقيق للأسئلة الأربعة بناءً على ملف المحاضرات الرسمي: مقارنة Hard vs Soft Computing، التعريفات السبعة، الـ GA مع الـ Flowchart كامل، وحل المسألة الرابعة (2A + 3B + 2C + D = 60) للجيل الأول خطوة بخطوة مع زرار شرح تفصيلي تحت كل سؤال.
+          </p>
+          <div class="subject-meta-row">
+            <span>مقارنة + 7 تعريفات</span>
+            <span>رسم GA Flowchart</span>
+            <span>مسألة الجيل الأول كاملة</span>
+          </div>
+          <button class="btn-primary btn-sheet subject-enter-btn" data-enter-ailab="sheet" type="button">
+            ادخل على الشيت المحلول ←
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- AI Lab Dedicated Sheet 1 View -->
+    <section id="ailabSheetScreen" class="sheet-screen hidden">
+      <div class="sheet-hero">
+        <div class="sheet-hero-top">
+          <div>
+            <div class="lecture-kicker" id="sheetKicker">AI Lab · Soft Computing · الشيت الأول</div>
+            <h2 class="lecture-title-en" id="sheetTitleEn" dir="ltr">Sheet 1 — Model Answers</h2>
+            <p class="lecture-title-ar" id="sheetTitleAr">حل الشيت الأول بالكامل بناءً على المحاضرات الرسمية</p>
+          </div>
+          <div class="sheet-hero-actions">
+            <button id="sheetGoCurriculumBtn" class="btn-primary btn-ailab" type="button">
+              📚 الذهاب للمنهج (6 محاضرات) ←
+            </button>
+            <button id="sheetBackHubBtn" class="btn-secondary" type="button">
+              ⇄ شاشة اختيار AI Lab
+            </button>
+          </div>
+        </div>
+        <div id="sheetQuickNav" class="sheet-quick-nav"></div>
+      </div>
+      <div id="sheetContainer" class="summary-container"></div>
     </section>
 
     <!-- Subject Study Workspace (shared shell for CP & DL) -->
@@ -124,6 +223,9 @@
         </div>
         <nav id="lectureNav" class="lecture-nav" aria-label="قائمة المحاضرات"></nav>
         <div class="sidebar-footer">
+          <button id="sidebarAilabSheetBtn" class="btn-primary btn-sheet btn-full hidden" type="button" style="margin-bottom:8px;">
+            📝 فتح الشيت الأول المحلول
+          </button>
           <button id="sidebarSwitchBtn" class="btn-secondary btn-full" type="button" style="margin-bottom:8px;">
             ⇄ العودة لاختيار المادة
           </button>
@@ -281,25 +383,35 @@
 
   <!-- Data Registries & App Version -->
   <script>
-    window.APP_VERSION = '20261224-6';
+    window.APP_VERSION = '20261225-7';
     window.AI453_LECTURES = [];
     window.DL_LECTURES = [];
+    window.AILAB_LECTURES = [];
+    window.AILAB_SHEET1 = null;
   </script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261224-6"></script>
-  <script src="data/lecture2.js?v=20261224-6"></script>
-  <script src="data/lecture3.js?v=20261224-6"></script>
-  <script src="data/lecture4.js?v=20261224-6"></script>
-  <script src="data/lecture5.js?v=20261224-6"></script>
-  <script src="data/lecture6.js?v=20261224-6"></script>
-  <script src="data/lecture7.js?v=20261224-6"></script>
-  <script src="data/lecture8.js?v=20261224-6"></script>
+  <script src="data/lecture1.js?v=20261225-7"></script>
+  <script src="data/lecture2.js?v=20261225-7"></script>
+  <script src="data/lecture3.js?v=20261225-7"></script>
+  <script src="data/lecture4.js?v=20261225-7"></script>
+  <script src="data/lecture5.js?v=20261225-7"></script>
+  <script src="data/lecture6.js?v=20261225-7"></script>
+  <script src="data/lecture7.js?v=20261225-7"></script>
+  <script src="data/lecture8.js?v=20261225-7"></script>
   <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–5 -->
-  <script src="data/dl_lecture1.js?v=20261224-6"></script>
-  <script src="data/dl_lecture2.js?v=20261224-6"></script>
-  <script src="data/dl_lecture3.js?v=20261224-6"></script>
-  <script src="data/dl_lecture4.js?v=20261224-6"></script>
-  <script src="data/dl_lecture5.js?v=20261224-6"></script>
-  <script src="app.js?v=20261224-6"></script>
+  <script src="data/dl_lecture1.js?v=20261225-7"></script>
+  <script src="data/dl_lecture2.js?v=20261225-7"></script>
+  <script src="data/dl_lecture3.js?v=20261225-7"></script>
+  <script src="data/dl_lecture4.js?v=20261225-7"></script>
+  <script src="data/dl_lecture5.js?v=20261225-7"></script>
+  <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
+  <script src="data/ailab_lecture1.js?v=20261225-7"></script>
+  <script src="data/ailab_lecture2.js?v=20261225-7"></script>
+  <script src="data/ailab_lecture3.js?v=20261225-7"></script>
+  <script src="data/ailab_lecture4.js?v=20261225-7"></script>
+  <script src="data/ailab_lecture5.js?v=20261225-7"></script>
+  <script src="data/ailab_lecture6.js?v=20261225-7"></script>
+  <script src="data/ailab_sheet1.js?v=20261225-7"></script>
+  <script src="app.js?v=20261225-7"></script>
 </body>
 </html>
