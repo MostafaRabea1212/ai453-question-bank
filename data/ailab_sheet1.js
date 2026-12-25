@@ -1,157 +1,157 @@
 window.AILAB_SHEET1 = {
-  titleEn: "Sheet 1 — Model Answers",
-  titleAr: "الشيت الأول المحلول بالكامل (بناءً على المحاضرات الرسمية)",
-  subtitleAr: "AI Lab (Soft Computing) · الشيت الأول · 4 أسئلة محلولة بالخطوات والرسومات",
+  titleEn: "Sheet AI Lab — Model Answers",
+  titleAr: "حل الشيت الأول بالكامل (مبسّط ومطابق لملف الحل)",
+  subtitleAr: "AI Lab (Soft Computing) · Sheet 1 · إجابات سهلة ومباشرة للحفظ والمراجعة",
   questions: [
     {
       id: "sh1-q1",
       num: 1,
       shortLabelAr: "مقارنة Hard و Soft",
-      titleEn: "Compare Hard Computing and Soft Computing (Definitions, Characteristics & Examples)",
-      titleAr: "قارن بين الحوسبة الصلبة (Hard Computing) والحوسبة المرنة (Soft Computing) من حيث التعريف والخصائص والأمثلة",
-      slideRef: "Lecture 1 · Slides 7–10",
+      titleEn: "Compare Hard Computing and Soft Computing by addressing the following points:",
+      titleAr: "قارن بين الحوسبة الصلبة والحوسبة المرنة من حيث التعريف والخصائص والأمثلة",
+      slideRef: "Sheet AI Lab · Pages 1–2",
       blocks: [
         {
-          type: "callout",
-          kind: "note",
-          titleEn: "Question Statement (Sheet 1 — Q1)",
-          textEn: "Compare Hard Computing and Soft Computing by addressing the following points:\nA. Definition of each approach.\nB. Main characteristics of each approach.\nC. Examples of problems that can be solved by each approach."
+          type: "definition",
+          titleEn: "A) Hard Computing",
+          textEn: "Hard Computing: is a traditional computing approach that uses precise mathematical models, exact algorithms, and clearly defined inputs to produce accurate results."
         },
         {
           type: "definition",
-          titleEn: "A. Definition of Hard Computing (Slide 7 — L. A. Zadeh, 1996)",
-          textEn: "In 1996, L. A. Zadeh (LAZ) introduced the term 'Hard Computing'. According to LAZ, computing is termed Hard Computing if:\n• A precise result is guaranteed.\n• The control action is unambiguous.\n• The control action is formally defined (i.e., with an explicit mathematical model)."
-        },
-        {
-          type: "definition",
-          titleEn: "A. Definition of Soft Computing (Slide 9)",
-          textEn: "Soft Computing is a collection of computational methodologies that tolerate imprecision, uncertainty, and approximation to achieve tractable, robust, and useful solutions to complex problems.\n(Major approaches related to Soft Computing — Slide 10: Fuzzy Logic, Artificial Neural Networks, Evolutionary Computation [Optimization], and Swarm Intelligence.)"
+          titleEn: "A) Soft Computing",
+          textEn: "Soft Computing: is a computing approach that uses approximate solutions and techniques/models such as fuzzy logic, neural networks, and genetic algorithms to solve complex problems even when information is uncertain or incomplete."
         },
         {
           type: "table",
-          titleEn: "B. Main Characteristics Comparison (Slides 7 & 9)",
-          headers: ["Comparison Aspect", "Hard Computing (Slide 7)", "Soft Computing (Slide 9)"],
+          titleEn: "B) Main characteristics of each approach:",
+          headers: ["Soft Computing", "Hard Computing"],
           rows: [
-            ["Mathematical Modeling", "Requires a formal, explicit mathematical model defining the control action.", "Does NOT require any explicit mathematical modeling of problem solving."],
-            ["Precision of Solution", "Precise (exact) result is strictly guaranteed.", "May NOT yield the exact precise solution; produces approximate, tractable, robust, and useful solutions."],
-            ["Control Action & Certainty", "Control action is unambiguous and deterministic.", "Tolerates imprecision, uncertainty, partial truth, and approximation."],
-            ["Adaptivity", "Rigid / fixed algorithmic steps (not inherently adaptive to dynamic changes).", "Algorithms are adaptive (can adjust to changes in a dynamic environment)."],
-            ["Inspiration / Methodology", "Formal logic, exact numerical analysis, deterministic algorithms.", "Uses biologically inspired methodologies (genetics, evolution, ant behaviors, particle swarming, human nervous systems, etc.)."]
+            ["May not provide precise results", "Guarantees precise results"],
+            ["Doesn't require mathematical model", "Uses mathematical model"],
+            ["Can deal with uncertainty", "Control action is unambiguous"],
+            ["Uses adaptive algorithms", "Uses clearly defined algorithms"],
+            ["Suitable for complex problems", "Exact solutions are required"]
           ]
         },
         {
-          type: "table",
-          titleEn: "C. Examples of Problems Solved by Each Approach (Slides 7 & 8)",
-          headers: ["Hard Computing Examples (Slide 7)", "Soft Computing Examples (Slide 8)"],
-          rows: [
-            ["Solving numerical problems (e.g., Roots of polynomials, Integration, etc.)", "Medical diagnosis"],
-            ["Searching and sorting techniques", "Person identification / Computer vision"],
-            ["Solving 'Computational Geometry' problems (e.g., Shortest tour in Graph theory, Finding closest pair of points, etc.)", "Hand written character recognition"],
-            ["—", "Pattern recognition and Machine Intelligence (MI)"],
-            ["—", "Weather forecasting"],
-            ["—", "Network optimization"]
+          type: "list",
+          titleEn: "C) Examples of problems solved by each other — Hard computing examples",
+          items: [
+            "Solving numerical problems",
+            "Finding roots of polynomials",
+            "Numerical integration",
+            "Searching and sorting algorithms"
+          ]
+        },
+        {
+          type: "list",
+          titleEn: "C) Examples of problems solved by each other — Soft computing examples",
+          items: [
+            "Medical diagnosis",
+            "Person identification",
+            "Computer vision"
           ]
         }
       ],
       detailExplainAr: {
-        summary: "السؤال الأول بيطلب مقارنة شاملة ومنظمة بين الـ `Hard Computing` (الحوسبة الصلبة/التقليدية) والـ `Soft Computing` (الحوسبة المرنة) من تلات نواحي محددة بالظبط من المحاضرة الأولى (`Slides 7–10`): التعريف، والخصائص الأساسية، وأمثلة المسائل لكل نوع.",
+        summary: "السؤال الأول بيطلب مقارنة سهلة ومباشرة بين `Hard Computing` (الحوسبة التقليدية الدقيقة) و `Soft Computing` (الحوسبة المرنة التقريبية) في تلات نقط: التعريف (`A`)، والخصائص (`B`)، والأمثلة (`C`).",
         points: [
-          "أولاً — التعريف (`Part A`): في الـ `Hard Computing` لازم تذكر اسم العالم والسنة من `Slide 7`: قدّمه `L. A. Zadeh (LAZ)` سنة `1996` وعرّفه بتلات شروط صارمة (نتيجة دقيقة مضمونة + إجراء تحكم واضح غير غامض + نموذج رياضي رسمي). أما الـ `Soft Computing` (`Slide 9`) فهو مجموعة منهجيات حسابية تتسامح مع عدم الدقة والغموض والتقريب (`tolerate imprecision, uncertainty, and approximation`) عشان توصل لحلول عملية وقوية وممكنة (`tractable, robust, and useful`) للمسائل المعقدة.",
-          "ثانياً — الخصائص (`Part B`): قارن نقطة بنقطة زي الجدول! الـ `Hard` يحتاج نموذج رياضي رسمي ويضمن الحل الدقيق وخطواته ثابتة لا تقبل الغموض؛ بينما الـ `Soft` لا يحتاج نموذجاً رياضياً صريحاً، وقد لا يعطي الحل الدقيق بالظبط، لكنه متكيّف (`adaptive`) مع البيئات الديناميكية ومستوحى من الطبيعة والبيولوجيا (`genetics, evolution, ants, swarming, nervous systems`).",
-          "ثالثاً — الأمثلة (`Part C`): احفظ أمثلة `Slide 7` للـ `Hard Computing` التلاتة بالظبط: المسائل العددية (`Roots of polynomials, Integration`)، والبحث والترتيب (`Searching and sorting`)، والهندسة الحسابية (`Computational Geometry: Shortest tour in Graph theory, Finding closest pair of points`). واحفظ أمثلة `Slide 8` الستة للـ `Soft Computing`: التشخيص الطبي، التعرف على الأشخاص ورؤية الحاسوب، التعرف على خط اليد، تمييز الأنماط والذكاء الآلي، التنبؤ بالطقس، وتحسين الشبكات.",
-          "كمعلومة مكملة من `Slide 10`: لو حبيت تزوّد سطر إضافي يبيّن تمكّنك، اذكر إن فروع الـ `Soft Computing` الأربعة هي: `Fuzzy Logic`، و `Artificial Neural Networks`، و `Evolutionary Computation (Optimization)`، و `Swarm Intelligence`."
+          "في التعريف (`A`): الـ `Hard Computing` أسلوب تقليدي بيعتمد على نماذج رياضية دقيقة (`precise mathematical models`) وخوارزميات محددة ومدخلات واضحة عشان يطلع نتائج دقيقة. أما الـ `Soft Computing` فبيعتمد على حلول تقريبية (`approximate solutions`) وتقنيات زي `fuzzy logic` و `neural networks` و `genetic algorithms` عشان يحل مسائل معقدة حتى لو البيانات ناقصة أو غير مؤكدة.",
+          "في الخصائص (`B`): الجدول فيه `5` فروقات سهلة جداً للحفظ عكس بعض: (1) تقريب vs نتائج دقيقة مضمونة، (2) لا يحتاج نموذج رياضي vs يستخدم نموذج رياضي، (3) يتعامل مع عدم اليقين vs التحكم غير غامض، (4) خوارزميات متكيّفة vs خوارزميات محددة بوضوح، (5) مناسب للمسائل المعقدة vs يتطلب حلولاً دقيقة تماماً.",
+          "في الأمثلة (`C`): أمثلة الـ `Hard Computing` هي `4` أمثلة حسابية وبرمجية واضحة (`Solving numerical problems`, `Finding roots of polynomials`, `Numerical integration`, `Searching and sorting algorithms`). وأمثلة الـ `Soft Computing` هي `3` أمثلة ذكية واقعية (`Medical diagnosis`, `Person identification`, `Computer vision`)."
         ],
-        examTip: "في أي امتحان نظري على المقارنة بين `Hard` و `Soft Computing`، اعرض الخصائص في جدول مقارنة منظم واذكر سنة `1996` واسم `LA Zadeh (LAZ)` واكتب على الأقل `3` أمثلة دقيقة من `Slide 7` و `4–6` أمثلة من `Slide 8` عشان تاخد الدرجة النهائية!"
+        examTip: "احفظ الـ `5` سطور بتوع الجدول لأن كل سطر في `Soft Computing` هو بالظبط عكس السطر اللي قدامه في `Hard Computing`، وبكده تضمن درجة السؤال الأول كاملة بسهولة."
       }
     },
     {
       id: "sh1-q2",
       num: 2,
       shortLabelAr: "التعريفات السبعة",
-      titleEn: "Define the Seven Key Optimization & Genetic Algorithm Terms",
-      titleAr: "عرّف المصطلحات السبعة الأساسية في التحسين والخوارزمية الجينية بدقة",
-      slideRef: "Lectures 1–3 · Slides 16, 24, 66",
+      titleEn: "Define the following terms:",
+      titleAr: "عرّف المصطلحات السبعة الأساسية باختصار ووضوح",
+      slideRef: "Sheet AI Lab · Pages 2–3",
       blocks: [
         {
-          type: "callout",
-          kind: "note",
-          titleEn: "Question Statement (Sheet 1 — Q2)",
-          textEn: "Define the following terms:\nA. Optimization algorithm  |  B. Minimization problems  |  C. Maximization problems  |  D. Search space  |  E. Feasible solution  |  F. Objective function  |  G. Elitism"
+          type: "definition",
+          titleEn: "Optimization problem",
+          textEn: "An optimization problem is a problem that aims to find the best possible solution among a set of feasible solutions by minimizing objective function."
         },
         {
           type: "definition",
-          titleEn: "A. Optimization Algorithm",
-          textEn: "A computational procedure/method that systematically searches for the best (optimal or near-optimal) solution from a set of feasible solutions by minimizing or maximizing an objective function, typically subject to a set of problem constraints (e.g., Genetic Algorithms, Swarm Intelligence)."
+          titleEn: "Minimization problems",
+          textEn: "is an optimization problem in which the objective is to find the minimum value of the objective function."
         },
         {
           type: "definition",
-          titleEn: "B. Minimization Problems",
-          textEn: "Optimization problems whose goal is to find the feasible solution that yields the smallest (minimum) possible value of the objective (cost/error) function f(x) — for example, minimizing prediction error |y − y'|, minimizing travel distance in TSP, or minimizing production cost."
+          titleEn: "Maximization problems",
+          textEn: "is an optimization problem in which the objective is to find the maximum value of the objective function."
         },
         {
           type: "definition",
-          titleEn: "C. Maximization Problems",
-          textEn: "Optimization problems whose goal is to find the feasible solution that yields the largest (maximum) possible value of the objective (reward/fitness) function f(x) — for example, maximizing fitness F(c) = 1 / |y − y'|, maximizing total profit/value in the Knapsack problem, or maximizing accuracy."
+          titleEn: "Search space",
+          textEn: "is the space of feasible solutions of a problem. Each point in the search space represents one feasible solution."
         },
         {
           type: "definition",
-          titleEn: "D. Search Space (Lecture 2 — Slide 16)",
-          textEn: "Also called State Space: the space of all feasible solutions among which the desired solution lies. Each point in the search space represents one feasible solution and can be 'marked' by its value or fitness for the problem. Searching for a solution is equivalent to searching for an extreme (minimum or maximum) in the search space."
+          titleEn: "Feasible solutions",
+          textEn: "is a solution that satisfies all the constraints and conditions of a problem."
         },
         {
           type: "definition",
-          titleEn: "E. Feasible Solution",
-          textEn: "A candidate solution (a point inside the search space) that satisfies all the constraints and requirements of the problem (e.g., staying within the capacity limit in the Knapsack problem or obeying variable bounds). Every optimal solution must be feasible, though a feasible solution is not necessarily optimal."
+          titleEn: "Objective function",
+          textEn: "is a mathematical function that measures the quality of solution and is used to determine the best solution by maximizing its value."
         },
         {
           type: "definition",
-          titleEn: "F. Objective Function",
-          textEn: "A mathematical function f(x) that quantitatively evaluates and measures the quality of each feasible solution in the search space, defining the criterion to be minimized or maximized. (In Genetic Algorithms, it is directly used as—or transformed into—the Fitness Function.)"
-        },
-        {
-          type: "definition",
-          titleEn: "G. Elitism (Lecture 2 — Slide 24 & Lecture 3 — Slide 66)",
-          textEn: "A technique in Genetic Algorithms in which at least one best solution (fittest chromosome) from the current population is copied without changes directly into the new population, so that the best solution found so far is not lost and can survive to the end of the run (saving results from getting worse)."
+          titleEn: "Elitism",
+          textEn: "is a technique used in Genetic Algorithms in which at least one of the best solutions from the current population is copied without change to the next generation."
         }
       ],
       detailExplainAr: {
-        summary: "السؤال التاني بيغطي `7` تعريفات محورية بتبني عليها مادة الـ `Soft Computing` و الـ `Genetic Algorithms` كلها. التعريفات هنا مصاغة بدقة أكاديمية ومطابقة نصاً لـ `Slide 16` (`Search Space`) و `Slide 24` (`Elitism`)، مع تصحيح الأخطاء الشائعة في بعض الملخصات.",
+        summary: "السؤال التاني فيه `7` تعريفات قصيرة ومباشرة جداً وسهلة الحفظ بالترتيب، وكل تعريف جملة واحدة أو جملتين بس بدون تعقيد.",
         points: [
-          "انتبه للتصحيح المهم في (`A`) و (`F`): خوارزمية التحسين (`Optimization Algorithm`) والدالة الهدف (`Objective Function`) مش للتقليل بس ولا للتعظيم بس — هما لإيجاد أفضل حل سواء بالـ **تقليل (`Minimization`) أو التعظيم (`Maximization`)** حسب طبيعة المسألة! (بعض الملخصات بتغلط وتكتب `minimization only` وده غير دقيق).",
-          "الفرق بين (`B`) و (`C`): مسائل الـ `Minimization` هدفها أصغر قيمة للدالة (زي تقليل الخطأ أو المسافة أو التكلفة)، ومسائل الـ `Maximization` هدفها أكبر قيمة للدالة (زي تعظيم الربح أو قيمة الحقيبة في `Knapsack` أو تعظيم الصلاحية `F(c) = 1 / error`).",
-          "الفرق بين (`D`) و (`E`): فضاء البحث (`Search Space` وبيُسمّى برضه `State Space` في `Slide 16`) هو **مجموعة كل الحلول الممكنة (`all feasible solutions`)**، وكل نقطة فيه هي حل ممكن واحد (`Feasible Solution`) بيحقق كل القيود (`satisfies all constraints`) وبيتقاس بجودته أو صلاحيته (`value or fitness`). لاحظ إن مش كل حل ممكن (`feasible`) لازم يكون أمثل (`optimal`)!",
-          "تعريف (`G`) النخبوية (`Elitism`) من `Slide 24` مهم جداً في كل الامتحانات: لو كوّنا الجيل الجديد من الأبناء الجداد فقط ممكن نخسر أحسن كروموسوم وصلناله، فـ `Elitism` بتنسخ على الأقل أحسن حل واحد **بدون أي تعديل** (`copied without changes`) للجيل الجديد عشان نضمن استمراره وما نرجعش لورا!"
+          "`Optimization problem`: مسألة هدفها إيجاد أحسن حل ممكن وسط مجموعة الحلول الممكنة (`feasible solutions`) عن طريق تحسين دالة الهدف (`objective function`).",
+          "`Minimization problems` و `Maximization problems`: نفس الجملة بالظبط مع تغيير كلمة واحدة! في `Minimization` الهدف إيجاد أصغر قيمة (`minimum value`) لدالة الهدف، وفي `Maximization` الهدف إيجاد أكبر قيمة (`maximum value`) لدالة الهدف.",
+          "`Search space` و `Feasible solutions`: فضاء البحث (`Search space`) هو مساحة كل الحلول الممكنة، وكل نقطة فيه تمثل حلاً ممكناً واحداً. والحل الممكن (`Feasible solution`) هو الحل اللي بيحقق كل قيود وشروط المسألة (`satisfies all the constraints and conditions`).",
+          "`Objective function`: دالة رياضية بتقيس جودة الحل وبتساعدنا نحدد أحسن حل. و `Elitism`: تقنية في الخوارزمية الجينية بننسخ فيها على الأقل أحسن حل واحد من الجيل الحالي للجيل الجديد بدون أي تغيير (`copied without change`) عشان ما نخسروش."
         ],
-        examTip: "لو جالك سؤال `Define Search Space` اوعى تنسى كلمة `(also state space)` وإن البحث عن حل يكافئ البحث عن قيمة عظمى أو صغرى (`extreme: minimum or maximum`)، وفي `Elitism` اكتب نصاً `at least one best solution is copied without changes to a new population`!"
+        examTip: "اربط التعريفات ببعضها عشان تحفظها في دقيقة: `Minimization` عكس `Maximization`، و `Search space` مبني على `Feasible solutions`، و `Elitism` مفتاحها جملة `copied without change to the next generation`."
       }
     },
     {
       id: "sh1-q3",
       num: 3,
       shortLabelAr: "الخوارزمية الجينية + Flowchart",
-      titleEn: "Genetic Algorithm in Detail: Definition, Inspiration, Operators & GA Flowchart",
-      titleAr: "اشرح الخوارزمية الجينية بالتفصيل: التعريف، مصدر الإلهام، العمليات الأساسية، ومخطط التدفق (Flowchart)",
-      slideRef: "Lecture 2 · Slides 13–24",
+      titleEn: "In details write about Genetic Algorithm in terms of the following:",
+      titleAr: "اكتب عن الخوارزمية الجينية من حيث التعريف ومصدر الإلهام والعمليات الأساسية والـ Flowchart",
+      slideRef: "Sheet AI Lab · Page 4 + Flowchart",
       blocks: [
         {
-          type: "callout",
-          kind: "note",
-          titleEn: "Question Statement (Sheet 1 — Q3)",
-          textEn: "In details, write about Genetic Algorithm in terms of the following:\nA. Its definition.\nB. From what it was inspired?\nC. Its building operators (support your answer with the GA flowchart)."
+          type: "definition",
+          titleEn: "Its definition",
+          textEn: "Genetic Algorithm is an optimization technique that belongs to evolutionary computing. It is used to find suitable or optimal solutions to complex problems by evolving a population of candidate solutions through selection."
         },
         {
           type: "definition",
-          titleEn: "A. Definition of Genetic Algorithm (Slides 13 & 17)",
-          textEn: "Genetic Algorithms (GAs) are search and optimization algorithms that belong to Evolutionary Computing (a major branch of Soft Computing / Artificial Intelligence). A GA starts with a set of candidate solutions (represented by chromosomes) called a population. Solutions from one population are selected according to their fitness—the more suitable they are, the more chances they have to reproduce—and combined to form a new, hopefully better population. This process repeats until a termination condition (e.g., number of generations/populations or sufficient improvement of the best solution) is satisfied."
+          titleEn: "From what it was inspired",
+          textEn: "Genetic algorithms are inspired by Charles Darwin's theory of natural evolution and the concept of survival of the fittest."
         },
         {
-          type: "definition",
-          titleEn: "B. Source of Inspiration (Slides 13–15 & 17)",
-          textEn: "Genetic Algorithms are inspired by Charles Darwin's theory of natural evolution and the principle of 'Survival of the Fittest'—simply said, the solution to a problem solved by GA is evolved.\n• Biological basis (Slides 14–15): Living organisms consist of cells containing chromosomes (strings of DNA) made up of genes (each encoding a trait at a position called a locus, with possible settings called alleles; all chromosomes = genome; specific gene set = genotype; expressed traits = phenotype).\n• During reproduction, parental genes undergo recombination (crossover) and occasional mutation (small DNA copying changes), and organism fitness measures its success in life."
+          type: "list",
+          titleEn: "Its building operators (simple step-by-step summary)",
+          ordered: true,
+          items: [
+            { leadEn: "Initialization:", textEn: "generate a random population." },
+            { leadEn: "Fitness Evaluation:", textEn: "evaluate each solution using the fitness function." },
+            { leadEn: "Selection:", textEn: "select the best solutions (parents) according to their fitness." },
+            { leadEn: "Crossover:", textEn: "combine parents to produce new offspring (children)." },
+            { leadEn: "Mutation:", textEn: "make a small random change in the offspring to keep diversity." },
+            { leadEn: "Termination:", textEn: "repeat until the stopping condition is satisfied." }
+          ]
         },
         {
           type: "diagram",
-          titleEn: "C. Official Genetic Algorithm Flowchart (Exact from Lecture 2 — Slide 18)",
+          titleEn: "GA Flowchart",
           svg: `<svg viewBox="0 0 460 445" width="430" height="416" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
             <!-- Step 1: Initialize Population -->
             <rect x="110" y="10" width="180" height="36" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>
@@ -202,127 +202,94 @@ window.AILAB_SHEET1 = {
             <rect x="110" y="408" width="180" height="32" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
             <text x="200" y="429" fill="#14532d" font-size="13" font-weight="700" text-anchor="middle">Solution Set</text>
           </svg>`
-        },
-        {
-          type: "list",
-          titleEn: "C. Building Operators of Genetic Algorithm (Slides 19–24)",
-          ordered: true,
-          items: [
-            { leadEn: "1. Initialization (Initialize Population — Slide 19):", textEn: "Generate a random initial population of n chromosomes (suitable encoded candidate solutions for the problem)." },
-            { leadEn: "2. Fitness Evaluation (Evaluation — Slide 20):", textEn: "Evaluate the fitness f(x) of each chromosome x in the population to quantify how well it solves the problem." },
-            { leadEn: "3. Selection (Slide 21):", textEn: "Select chromosomes from the population according to their fitness (the better the fitness, the bigger the chance to be selected) to serve as parents for crossover. Common selection methods include Roulette Wheel, Tournament, Rank Selection, and Steady-State Selection." },
-            { leadEn: "4. Crossover / Recombination (Slide 22):", textEn: "With a crossover probability, cross over selected parents to form new offspring (children). If no crossover is performed, the offspring is an exact copy of the parents. Common types include Single-Point Crossover and Two-Point Crossover." },
-            { leadEn: "5. Mutation (Slide 23):", textEn: "With a mutation probability, mutate the new offspring at each locus (position in the chromosome) to introduce small random variations and maintain genetic diversity." },
-            { leadEn: "6. Elitism, Replacement & Termination (Slides 17–18 & 24):", textEn: "Apply Elitism (copy at least one best solution unchanged to the new population so the fittest chromosome is never lost), form the new population, and test the Termination Criterion (e.g., max generations or target fitness). If NO, loop back to Evaluation; if Yes, output the Solution Set." }
-          ]
         }
       ],
       detailExplainAr: {
-        summary: "السؤال التالت سؤال مقالي شامل على المحاضرة التانية (`Slides 13–24`) وبيتقسم لـ `3` أجزاء واضحة: تعريف الـ `Genetic Algorithm`، ومصدر إلهامه البيولوجي، والعمليات البنائية الأساسية (`Building Operators`) مدعومة برسمة الـ `GA Flowchart` الرسمية من `Slide 18`.",
+        summary: "السؤال التالت مبسّط بنفس أسلوب الملف بالظبط: تعريف قصير في جملتين، ومصدر الإلهام في سطر واحد، والعمليات الأساسية كل عملية في سطر بسيط وسهل الحفظ، وتحتها رسمة الـ `GA Flowchart`.",
         points: [
-          "في الجزء (`A` — التعريف): وضّح إنها جزء من الـ `Evolutionary Computing` (الحوسبة التطورية)، وإنها بتبدأ بمجموعة حلول عشوائية اسمها `Population` (كل حل مُمثّل بـ `Chromosome`)، وبنختار الأصلح للتزاوج وتوليد أجيال جديدة أفضل بالتدريج لحد ما يتحقق شرط التوقف (`Termination Criterion`).",
-          "في الجزء (`B` — مصدر الإلهام): مستوحاة من نظرية داروين في التطور الطبيعي (`Darwin's theory of evolution`) ومبدأ البقاء للأصلح (`Survival of the Fittest`). اذكر باختصار المفردات البيولوجية من `Slides 14–15`: الخلايا `Cells`، الكروموسومات `Chromosomes`، الجينات `Genes`، الأليلات `Alleles`، الموضع `Locus`، الجينوم `Genome`، `Genotype`، و `Phenotype`، والتكاثر عبر `Crossover` و `Mutation`.",
-          "في الجزء (`C` — العمليات والـ `Flowchart`): لازم ترسم المستطيلات الخمسة بالترتيب الدقيق: `Initialize Population` ← `Evaluation` ← `Selection` ← `Crossover` ← `Mutation` ← معيّن القرار `Termination Criterion ?`. لو `Yes` يطلع `Solution Set`، ولو `NO` السهم يرجع لفوق لـ **`Evaluation`** (مش لـ `Initialize Population`!).",
-          "اذكر تفاصيل العمليات من السلايدز عشان إجابتك تكون كاملة `100%`: في `Selection` اذكر الطرق الأربعة (`Roulette Wheel, Tournament, Rank, Steady-State`)، وفي `Crossover` اذكر النوعين (`Single-Point, Two-Point`) وملاحظة إن لو مفيش `Crossover` الابن بيكون نسخة طبق الأصل من الأب، وفي `Mutation` اذكر إنها بتحصل باحتمال عند كل `locus`، وما تنساش ذكر `Elitism` من `Slide 24`!"
+          "التعريف: الـ `Genetic Algorithm` تقنية تحسين (`optimization technique`) تابعة لـ `evolutionary computing`، بتستخدم لإيجاد حلول مناسبة أو مثلى للمسائل المعقدة عن طريق تطوير مجتمع من الحلول المرشحة عبر الاختيار.",
+          "مصدر الإلهام: مستوحاة من نظرية تشارلز داروين في التطور الطبيعي (`Charles Darwin's theory of natural evolution`) ومفهوم البقاء للأصلح (`survival of the fittest`).",
+          "العمليات الأساسية (`Building operators`): أول عملية من الملف نصاً هي `Initialization: generate a random population`، واستكملنا باقي الخطوات بنفس الاختصار والسهولة: `Fitness Evaluation` (تقييم كل حل)، `Selection` (اختيار أفضل الآباء)، `Crossover` (دمج الآباء لإنتاج أبناء جدد)، `Mutation` (تغيير عشوائي بسيط للحفاظ على التنوع)، و `Termination` (التكرار حتى يتحقق شرط التوقف).",
+          "في رسمة الـ `Flowchart`: احفظ الترتيب بالخطوات الخمسة فوق بعض، ولو شرط التوقف `NO` السهم بيرجع لـ `Evaluation`، ولو `Yes` بيطلع على `Solution Set`."
         ],
-        examTip: "أكبر غلطة بيقع فيها الطلبة في رسمة الـ `GA Flowchart` هي إرجاع سهم الـ `NO` إلى `Initialize Population`! السهم الصحيح بيرجع لـ `Evaluation` لأنك مش بتبدأ من الصفر عشوائي كل مرة — أنت بتقيّم الجيل الجديد اللي طلع من `Mutation`!"
+        examTip: "خلي بالك في رسمة الـ `Flowchart` إن سهم الـ `NO` يرجع على `Evaluation` مش على `Initialize Population`، وكل خطوة من الـ `operators` سطر واحد سهل تكتبه بسرعة في الامتحان."
       }
     },
     {
       id: "sh1-q4",
       num: 4,
       shortLabelAr: "مسألة 2A+3B+2C+D=60",
-      titleEn: "Apply GA to 2A + 3B + 2C + D = 60 (Obtain the First Generation Step-by-Step)",
-      titleAr: "طبّق الخوارزمية الجينية على المعادلة 2A + 3B + 2C + D = 60 للحصول على الجيل الأول بالكامل",
-      slideRef: "Lecture 3 Methodology · Gen 0 → Gen 1",
+      titleEn: "Apply Genetic Algorithm to 2A + 3B + 2C + D = 60 (First Generation)",
+      titleAr: "حل المسألة الرابعة بخطوات بسيطة ومباشرة للحصول على الجيل الأول",
+      slideRef: "Sheet 1 · Q4 (Step-by-Step)",
       blocks: [
         {
           type: "callout",
           kind: "note",
-          titleEn: "Question Statement & Given Settings (Sheet 1 — Q4)",
-          textEn: "Apply Genetic Algorithm to estimate the optimal values of A, B, C, and D which satisfy: 2A + 3B + 2C + D = 60 (obtain the first generation of solutions).\n• Population size = 6\n• Number of mating parents = 3\n• Initial Population: C1 = [3, −1, 5, 2], C2 = [0, 7, 4, −1], C3 = [6, 2, 1, 5], C4 = [−1, 3, 7, 0], C5 = [4, 6, −1, 2], C6 = [1, 5, 3, 7]."
+          titleEn: "Given",
+          textEn: "Equation: 2A + 3B + 2C + D = 60  (Target = 60)\nPopulation size = 6  |  Number of mating parents = 3\nInitial population: C1 = [3, −1, 5, 2], C2 = [0, 7, 4, −1], C3 = [6, 2, 1, 5], C4 = [−1, 3, 7, 0], C5 = [4, 6, −1, 2], C6 = [1, 5, 3, 7]."
         },
         {
           type: "formula",
-          titleEn: "Problem Encoding & Fitness Function (Following Lecture 3)",
-          formula: "Chromosome = [Gene 0, Gene 1, Gene 2, Gene 3] = [A, B, C, D]\ny' = 2A + 3B + 2C + D   (Target y = 60)\nerror = |y − y'| = |60 − y'|\nF(c) = 1 / error = 1 / |60 − y'|   (Higher F(c) = Better Solution)"
+          titleEn: "Simple Formulas",
+          formula: "y' = 2A + 3B + 2C + D\nerror = |60 − y'|\nFitness F = 1 / error   (Higher F = Better)"
         },
         {
           type: "table",
-          titleEn: "Step 1 — Generation 0 Fitness Evaluation & Top-3 Selection",
-          headers: ["#", "A", "B", "C", "D", "Calculation (y' = 2A + 3B + 2C + D)", "y'", "error = |60 − y'|", "F(c) = 1 / error", "Mating Pool?"],
+          titleEn: "Step 1 — Evaluate Initial Population (Gen 0) & Select Top 3 Parents",
+          headers: ["#", "A", "B", "C", "D", "y' = 2A+3B+2C+D", "error = |60−y'|", "F = 1/error", "Selected?"],
           rows: [
-            ["C1", "3", "-1", "5", "2", "2(3) + 3(−1) + 2(5) + 2 = 6 − 3 + 10 + 2", "15", "45", "0.0222", "No"],
-            ["C2 ★", "0", "7", "4", "-1", "2(0) + 3(7) + 2(4) + (−1) = 0 + 21 + 8 − 1", "28", "32", "0.0313", "Yes (P1 — Rank 2)"],
-            ["C3", "6", "2", "1", "5", "2(6) + 3(2) + 2(1) + 5 = 12 + 6 + 2 + 5", "25", "35", "0.0286", "No"],
-            ["C4", "-1", "3", "7", "0", "2(−1) + 3(3) + 2(7) + 0 = −2 + 9 + 14 + 0", "21", "39", "0.0256", "No"],
-            ["C5 ★", "4", "6", "-1", "2", "2(4) + 3(6) + 2(−1) + 2 = 8 + 18 − 2 + 2", "26", "34", "0.0294", "Yes (P2 — Rank 3)"],
-            ["C6 ★", "1", "5", "3", "7", "2(1) + 3(5) + 2(3) + 7 = 2 + 15 + 6 + 7", "30", "30", "0.0333", "Yes (P3 — Rank 1)"]
-          ]
-        },
-        {
-          type: "list",
-          titleEn: "Step 2 — Mating Pool (Top 3 Parents by Highest Fitness)",
-          items: [
-            "P1 = C2 = [0, 7, 4, −1]   (y' = 28, error = 32, F = 0.0313)",
-            "P2 = C5 = [4, 6, −1, 2]   (y' = 26, error = 34, F = 0.0294)",
-            "P3 = C6 = [1, 5, 3, 7]    (y' = 30, error = 30, F = 0.0333 — Best in Gen 0)",
-            "Note: Whether listed in table order (C2, C5, C6 as in Lecture 3 Slides 50–51) or ranked descending by fitness (C6, C2, C5), cyclic pairing yields the exact same 3 parent pairs!"
+            ["C1", "3", "-1", "5", "2", "15", "45", "0.0222", "No"],
+            ["C2", "0", "7", "4", "-1", "28", "32", "0.0313", "Yes (P1)"],
+            ["C3", "6", "2", "1", "5", "25", "35", "0.0286", "No"],
+            ["C4", "-1", "3", "7", "0", "21", "39", "0.0256", "No"],
+            ["C5", "4", "6", "-1", "2", "26", "34", "0.0294", "Yes (P2)"],
+            ["C6", "1", "5", "3", "7", "30", "30", "0.0333", "Yes (P3)"]
           ]
         },
         {
           type: "example",
-          titleEn: "Steps 3 & 4 — Single-Point Crossover (Midpoint 2 + 2) & Mutation (Gene C ÷ 2)",
-          badgeAr: "التزاوج والطفرة",
-          given: [
-            "Crossover rule: Single-point crossover at the midpoint (first 2 genes [A, B] from first parent + last 2 genes [C, D] from second parent).",
-            "Mutation rule (exact Lecture 3 slide convention): Divide the second-to-last gene (Gene 2 = C) of each new offspring by 2. (Note: In GA, the mutated gene index and mutation operation are design choices.)"
-          ],
+          titleEn: "Steps 2 & 3 — Crossover (2 + 2 Split) & Mutation (C ÷ 2)",
+          badgeAr: "خطوات الحل المباشر",
           steps: [
             {
               titleEn: "Pair 1: P1 [0, 7 | 4, −1]  ×  P2 [4, 6 | −1, 2]",
-              math: "Offspring 1 = [0, 7, −1, 2]\nMutation (C ÷ 2: −1 / 2 = −0.5) → Mutant 1 = [0, 7, −0.5, 2]\ny' = 2(0) + 3(7) + 2(−0.5) + 2 = 22  |  error = 38  |  F = 1/38 = 0.0263"
+              math: "Offspring 1 = [0, 7, −1, 2]   →   Mutation (C ÷ 2): [0, 7, −0.5, 2]"
             },
             {
               titleEn: "Pair 2: P2 [4, 6 | −1, 2]  ×  P3 [1, 5 | 3, 7]",
-              math: "Offspring 2 = [4, 6, 3, 7]\nMutation (C ÷ 2: 3 / 2 = 1.5) → Mutant 2 = [4, 6, 1.5, 7]\ny' = 2(4) + 3(6) + 2(1.5) + 7 = 36  |  error = 24  |  F = 1/24 = 0.0417  ★ NEW BEST!"
+              math: "Offspring 2 = [4, 6, 3, 7]    →   Mutation (C ÷ 2): [4, 6, 1.5, 7]"
             },
             {
-              titleEn: "Pair 3: P3 [1, 5 | 3, 7]  ×  P1 [0, 7 | 4, −1]",
-              math: "Offspring 3 = [1, 5, 4, −1]\nMutation (C ÷ 2: 4 / 2 = 2) → Mutant 3 = [1, 5, 2, −1]\ny' = 2(1) + 3(5) + 2(2) + (−1) = 20  |  error = 40  |  F = 1/40 = 0.0250"
+              titleEn: "Pair 3: P3 [1, 5 | 3, 7]   ×  P1 [0, 7 | 4, −1]",
+              math: "Offspring 3 = [1, 5, 4, −1]   →   Mutation (C ÷ 2): [1, 5, 2, −1]"
             }
           ],
-          finalAnswer: "First Generation (Gen 1) = 3 Old Best Parents (Elitism) + 3 New Mutants = 6 Chromosomes"
+          finalAnswer: "Generation 1 = 3 Best Old Parents (C2, C5, C6) + 3 New Mutants"
         },
         {
           type: "table",
-          titleEn: "Step 5 — Complete First Generation Population (Generation 1)",
-          headers: ["Type", "A", "B", "C", "D", "y' = 2A + 3B + 2C + D", "error = |60 − y'|", "F(c) = 1 / error", "Status"],
+          titleEn: "Step 4 — First Generation (Generation 1)",
+          headers: ["#", "A", "B", "C", "D", "y'", "error", "F = 1/error"],
           rows: [
-            ["Old 1 (C2)", "0", "7", "4", "-1", "28", "32", "0.0313", "Kept (Elitism)"],
-            ["Old 2 (C5)", "4", "6", "-1", "2", "26", "34", "0.0294", "Kept (Elitism)"],
-            ["Old 3 (C6)", "1", "5", "3", "7", "30", "30", "0.0333", "Kept (Elitism)"],
-            ["New 1 (Mutant 1)", "0", "7", "-0.5", "2", "22", "38", "0.0263", "New Offspring"],
-            ["New 2 (Mutant 2) ★", "4", "6", "1.5", "7", "36", "24", "0.0417", "★ New Best Solution!"],
-            ["New 3 (Mutant 3)", "1", "5", "2", "-1", "20", "40", "0.0250", "New Offspring"]
+            ["Old 1 (C2)", "0", "7", "4", "-1", "28", "32", "0.0313"],
+            ["Old 2 (C5)", "4", "6", "-1", "2", "26", "34", "0.0294"],
+            ["Old 3 (C6)", "1", "5", "3", "7", "30", "30", "0.0333"],
+            ["New 1", "0", "7", "-0.5", "2", "22", "38", "0.0263"],
+            ["New 2 ★", "4", "6", "1.5", "7", "36", "24", "0.0417"],
+            ["New 3", "1", "5", "2", "-1", "20", "40", "0.0250"]
           ]
-        },
-        {
-          type: "callout",
-          kind: "tip",
-          titleEn: "Result Analysis — Clear Convergence Improvement",
-          textEn: "Best solution improved from Generation 0 (C6 = [1, 5, 3, 7] with y' = 30, error = 30, F = 0.0333) to Generation 1 (Mutant 2 = [4, 6, 1.5, 7] with y' = 36, error = 24, F = 0.0417). Meanwhile, retaining the 3 old best parents via Elitism protected the population against the two weaker mutants (y' = 22 and y' = 20)."
         }
       ],
       detailExplainAr: {
-        summary: "المسألة الرابعة في الشيت تطبيق مباشر وجميل جداً على نفس منهجية المحاضرة التالتة بالظبط، لكن على معادلة من `4` متغيرات بدل `6` وهي `2A + 3B + 2C + D = 60`، والمطلوب بس إننا نطلع الجيل الأول (`Generation 1`) خطوة بخطوة.",
+        summary: "المسألة الرابعة خطواتها ثابتة وبسيطة جداً: بتحسب `y'` لكل صف، بعدين تختار أعلى `3` صفوف، تعمل تزاوج بالنص (`2 + 2`)، وتعمل طفرة بسيطة (قسمة `C` على `2`)، وتجمع الـ `3` القدام + الـ `3` الجداد في جدول الجيل الأول.",
         points: [
-          "الخطوة 1 — التقييم (`Fitness Evaluation`): كل كروموسوم فيه `4` جينات `[A, B, C, D]`. بنحسب `y' = 2A + 3B + 2C + D`، وبعدين الخطأ المطلق `error = |60 − y'|`، ثم الصلاحية `F(c) = 1 / error`. النواتج الستة للجيل الابتدائي طلعت بالترتيب: `15` (`F=0.0222`)، `28` (`F=0.0313`)، `25` (`F=0.0286`)، `21` (`F=0.0256`)، `26` (`F=0.0294`)، و `30` (`F=0.0333`).",
-          "الخطوة 2 — الاختيار (`Mating Pool`): بما إن عدد الآباء `3`، بنختار أعلى `3` قيم صلاحية (أقل `3` أخطاء) وهم: `C2 = [0, 7, 4, −1]` و `C5 = [4, 6, −1, 2]` و `C6 = [1, 5, 3, 7]`. ولاحظ الميزة الرياضية الظريفة: سواء رتبتهم بترتيب الجدول `(C2, C5, C6)` زي `Slide 51` أو رتبتهم تنازلياً `(C6, C2, C5)` زي الكود، التزاوج الدائري هيديك نفس الـ `3` أزواج بالظبط!",
-          "الخطوة 3 — التزاوج (`Crossover`): بنقسم كل أب من النص (`2 + 2` جينات): أول جينين `[A, B]` من الأب الأول + آخر جينين `[C, D]` من الأب التاني:\n• `P1 × P2` ← `[0, 7, −1, 2]`\n• `P2 × P3` ← `[4, 6, 3, 7]`\n• `P3 × P1` ← `[1, 5, 4, −1]`.",
-          "الخطوة 4 و 5 — الطفرة وتكوين الجيل الأول: طبقاً لنفس قاعدة سلايدز المحاضرة التالتة (قسمة الجين قبل الأخير على `2`، وهنا الجين قبل الأخير هو `C`): فـ `−1 → −0.5`، و `3 → 1.5`، و `4 → 2`. بعدين بنحط الـ `3` آباء القدام (`Elitism`) + الـ `3` أبناء الجداد في جدول الجيل الأول! ولاحظ إن `Mutant 2 = [4, 6, 1.5, 7]` حقق أحسن نتيجة جديدة (`y' = 36` وخطأ نزل من `30` لـ `24` وصلاحية طلعت لـ `0.0417`)، بينما `Elitism` حمتنا من إن `Mutant 1` (`y'=22`) و `Mutant 3` (`y'=20`) يبوظوا المجتمع!"
+          "الخطوة 1: عوّض بكل صف في `2A + 3B + 2C + D` وهات الفرق عن `60` واقسم `1` على الفرق. أعلى `3` نتائج هما `C2` (`y'=28`) و `C5` (`y'=26`) و `C6` (`y'=30`).",
+          "الخطوة 2 (`Crossover`): خد أول رقمين من الأب الأول + آخر رقمين من الأب التاني: `P1 × P2` يديك `[0, 7, −1, 2]`، و `P2 × P3` يديك `[4, 6, 3, 7]`، و `P3 × P1` يديك `[1, 5, 4, −1]`.",
+          "الخطوة 3 (`Mutation`): زي طريقة المحاضرة التالتة، اقسم الجين قبل الأخير (`C`) على `2` في كل ابن جديد: `−1` تبقى `−0.5`، و `3` تبقى `1.5`، و `4` تبقى `2`.",
+          "الخطوة 4 (الجيل الأول): حط الـ `3` آباء القدام (`C2, C5, C6`) مع الـ `3` أبناء الجداد في جدول واحد واحسبلهم `y'` و `F`. هتلاقي الابن التاني `New 2` جاب أحسن نتيجة جديدة (`y'=36`, `F=0.0417`)."
         ],
-        examTip: "في أي مسألة معادلة `GA` في الامتحان: (1) اكتب قانون `F(c) = 1 / |y − y'|` بوضوح، (2) اذكر صراحة نقطة القطع في الـ `Crossover` (المنتصف) وقاعدة الـ `Mutation` اللي اخترتها (لأنها خيار تصميمي)، (3) ما تنساش تضم أفضل الآباء القدام مع الأبناء الجداد في جدول الجيل الأول وتختم بتقييم الجيل الأول!"
+        examTip: "في الامتحان احفظ الـ `4` خطوات بالترتيب: تقييم واختيار أفضل `3` ← تزاوج `2 + 2` ← طفرة بقسمة الجين `C` على `2` ← جدول الجيل الأول (الـ `3` القدام + الـ `3` الجداد)."
       }
     }
   ]

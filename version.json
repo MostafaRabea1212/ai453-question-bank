@@ -1,5 +1,5 @@
 {
-  "version": "20261225-8",
-  "updatedAt": "2026-12-25T16:30:00+02:00",
-  "notes": "Add Original Lecture PDFs choice & inline browser PDF viewer for Deep Learning (7 PDFs: Weeks 1-6) and AI Lab (6 PDFs: Lectures 1-6)"
+  "version": "20261225-9",
+  "updatedAt": "2026-12-25T16:50:00+02:00",
+  "notes": "Rewrite AI Lab Sheet 1 answers to match the user's simplified Sheet AI Lab PDF verbatim"
 }
