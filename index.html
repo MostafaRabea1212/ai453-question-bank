@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225-7" />
+  <link rel="stylesheet" href="styles.css?v=20261225-8" />
 </head>
 <body>
   <div class="app-shell">
@@ -30,6 +30,9 @@
       </div>
 
       <div class="topbar-left">
+        <button id="pdfsModeToggleBtn" class="btn-sm btn-pdf-outline hidden" type="button">
+          📄 المحاضرات PDF
+        </button>
         <button id="ailabModeToggleBtn" class="btn-sm btn-ailab-outline hidden" type="button">
           📝 الشيت الأول
         </button>
@@ -97,13 +100,13 @@
             <span class="subject-progress-pill" id="homeDlProgress">0 / 103</span>
           </div>
           <h3 class="subject-title-en" dir="ltr">Deep Learning</h3>
-          <p class="subject-title-ar">مادة التعلم العميق — د. بلال أ. حامد (المحاضرات 1 – 5)</p>
+          <p class="subject-title-ar">مادة التعلم العميق — د. بلال أ. حامد (التلخيص + المحاضرات PDF)</p>
           <p class="subject-desc">
-            تلخيصك المنظم لأول 4 محاضرات بدون تغيير كلام نهائياً مع استكمال النقاط الناقصة من السلايدز، بالإضافة لتلخيص المحاضرة الخامسة كاملة بدون تفويت سلايد مع رسومات توضيحية، وبنك أسئلة شامل بالإنجليزية ورا كل محاضرة بشرح عربي مفصل.
+            اختار تدخل على التلخيص المنظّم وبنك الأسئلة (أول 5 محاضرات كاملة + 103 سؤال MCQ بشرح عربي مفصل) أو تفتح ملفات المحاضرات الأصلية PDF (الأسابيع 1 إلى 6 شاملة Week 6 الجزأين) مباشرة من المتصفح.
           </p>
           <div class="subject-meta-row">
-            <span>5 محاضرات</span>
-            <span>تلخيص كامل + رسومات</span>
+            <span>تلخيص 5 محاضرات</span>
+            <span>7 ملفات PDF</span>
             <span id="homeDlMcqCount">103 سؤال MCQ</span>
           </div>
           <div class="subject-bar"><div class="subject-bar-fill subject-bar-fill-dl" id="homeDlBar" style="width:0%"></div></div>
@@ -119,12 +122,12 @@
             <span class="subject-progress-pill" id="homeAilabProgress">0 / 118</span>
           </div>
           <h3 class="subject-title-en" dir="ltr">AI Lab (Soft Computing)</h3>
-          <p class="subject-title-ar">مادة معمل الذكاء الاصطناعي — الحوسبة المرنة (6 محاضرات + الشيت)</p>
+          <p class="subject-title-ar">مادة معمل الذكاء الاصطناعي — الحوسبة المرنة (التلخيص + الشيت + المحاضرات PDF)</p>
           <p class="subject-desc">
-            اختار تدخل على المنهج كامل (6 محاضرات وافية من الملف الرسمي بزرار شرح تفصيلي بالعربي تحت كل توبك + أسئلة MCQ) أو تدخل مباشرة على الشيت الأول المحلول بالكامل بالخطوات والرسومات.
+            اختار تدخل على المنهج كامل (6 محاضرات وافية بزرار شرح تفصيلي بالعربي تحت كل توبك + أسئلة MCQ) أو الشيت الأول المحلول بالكامل أو ملفات المحاضرات الستة الأصلية PDF مباشرة من المتصفح.
           </p>
           <div class="subject-meta-row">
-            <span>6 محاضرات كاملة</span>
+            <span>6 محاضرات + 6 PDF</span>
             <span>الشيت الأول محلول</span>
             <span id="homeAilabMcqCount">118 سؤال MCQ</span>
           </div>
@@ -136,24 +139,75 @@
       </div>
     </section>
 
-    <!-- AI Lab Entry Chooser Hub (Curriculum vs Sheet 1) -->
+    <!-- Deep Learning Entry Chooser Hub (Summary & MCQs vs Original Lecture PDFs) -->
+    <section id="dlHubScreen" class="home-screen hidden">
+      <div class="home-hero">
+        <div class="home-kicker dl-kicker">Deep Learning · د. بلال أ. حامد</div>
+        <h2>اختار عايز تدخل التلخيص ولا المحاضرات نفسها</h2>
+        <p>تقدر تذاكر من التلخيص المنظّم وبنك الأسئلة التفاعلي، أو تفتح ملفات المحاضرات الأصلية PDF وتقرأها مباشرة داخل المتصفح.</p>
+      </div>
+
+      <div class="ailab-hub-grid" id="dlHubGrid">
+        <article class="subject-card subject-card-dl" data-dl-mode="curriculum">
+          <div class="subject-card-top">
+            <span class="subject-code subject-code-dl" dir="ltr">Summary · Weeks 1 – 5</span>
+            <span class="subject-progress-pill" id="hubDlProgress">0 / 103</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">Summary &amp; Question Bank</h3>
+          <p class="subject-title-ar">التلخيص المنظّم وبنك الأسئلة (5 محاضرات + 103 MCQ)</p>
+          <p class="subject-desc">
+            تلخيصك المنظّم لأول 4 محاضرات بدون تغيير كلام نهائياً مع استكمال النقاط الناقصة من السلايدز + ترجمات عربية، بالإضافة لتلخيص المحاضرة الخامسة كاملة مع رسومات توضيحية وبنك أسئلة شامل ورا كل محاضرة.
+          </p>
+          <div class="subject-meta-row">
+            <span>5 محاضرات متلخصة</span>
+            <span>رسومات وترجمة كاملة</span>
+            <span id="hubDlMcqCount">103 سؤال MCQ</span>
+          </div>
+          <button class="btn-primary btn-dl subject-enter-btn" data-enter-dl="curriculum" type="button">
+            ادخل على التلخيص والأسئلة ←
+          </button>
+        </article>
+
+        <article class="subject-card subject-card-pdf" data-dl-mode="pdfs">
+          <div class="subject-card-top">
+            <span class="subject-code subject-code-pdf" dir="ltr">PDF · 7 Lectures</span>
+            <span class="subject-progress-pill pdf-pill">Weeks 1 – 6</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">Original Lecture Slides (PDF)</h3>
+          <p class="subject-title-ar">المحاضرات نفسها — فتح مباشر من المتصفح</p>
+          <p class="subject-desc">
+            ملفات المحاضرات الأصلية كاملة بصيغة PDF (الأسابيع 1 إلى 5 بالإضافة إلى الأسبوع السادس الجزء الأول والثاني) مع عرض مباشر داخل المتصفح أو فتح في تبويب جديد أو تحميل.
+          </p>
+          <div class="subject-meta-row">
+            <span>7 ملفات PDF أصلية</span>
+            <span>شامل Week 6 Part 1 &amp; 2</span>
+            <span>عرض مباشر بالمتصفح</span>
+          </div>
+          <button class="btn-primary btn-pdf subject-enter-btn" data-enter-dl="pdfs" type="button">
+            ادخل على المحاضرات الأصلية (PDF) ←
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- AI Lab Entry Chooser Hub (Curriculum vs Sheet 1 vs Original Lecture PDFs) -->
     <section id="ailabHubScreen" class="home-screen hidden">
       <div class="home-hero">
         <div class="home-kicker ailab-kicker">AI Lab · Soft Computing &amp; Genetic Algorithms</div>
         <h2>اختار عايز تبدأ بإيه في مادة AI Lab</h2>
-        <p>المنهج كامل متلخص بدقة من الملف الرسمي بدون تفويت كلمة وتحت كل توبك زرار شرح تفصيلي بالعربي، والشيت الأول محلول بالكامل في خانة مستقلة.</p>
+        <p>تقدر تدخل على التلخيص والأسئلة، أو الشيت الأول المحلول بالكامل، أو تفتح ملفات المحاضرات الأصلية الستة PDF مباشرة داخل المتصفح.</p>
       </div>
 
-      <div class="ailab-hub-grid" id="ailabHubGrid">
+      <div class="ailab-hub-grid hub-grid-3" id="ailabHubGrid">
         <article class="subject-card subject-card-ailab" data-ailab-mode="curriculum">
           <div class="subject-card-top">
             <span class="subject-code subject-code-ailab" dir="ltr">Lectures 1 – 6</span>
             <span class="subject-progress-pill" id="hubAilabProgress">0 / 118</span>
           </div>
           <h3 class="subject-title-en" dir="ltr">Full Curriculum (6 Lectures)</h3>
-          <p class="subject-title-ar">المنهج كامل (6 محاضرات + أسئلة MCQ)</p>
+          <p class="subject-title-ar">التلخيص والمنهج كامل (6 محاضرات + أسئلة MCQ)</p>
           <p class="subject-desc">
-            مقدمة Soft Computing، مقدمة Genetic Algorithms، المسألة المحلولة وكود البايثون كامل، طرق التشفير (Knapsack &amp; TSP)، تقييم الصلاحية والاختيار، وتقنيات التزاوج — مع زرار شرح تفصيلي بالعربي تحت كل توبك وبنك أسئلة ورا كل محاضرة.
+            مقدمة Soft Computing، مقدمة Genetic Algorithms، المسألة المحلولة وكود البايثون كامل، طرق التشفير، تقييم الصلاحية والاختيار، وتقنيات التزاوج — مع زرار شرح تفصيلي بالعربي تحت كل توبك وبنك أسئلة ورا كل محاضرة.
           </p>
           <div class="subject-meta-row">
             <span>6 محاضرات شاملة</span>
@@ -161,7 +215,7 @@
             <span id="hubAilabMcqCount">118 سؤال MCQ</span>
           </div>
           <button class="btn-primary btn-ailab subject-enter-btn" data-enter-ailab="curriculum" type="button">
-            ادخل على المنهج كامل ←
+            ادخل على التلخيص والمنهج ←
           </button>
         </article>
 
@@ -173,7 +227,7 @@
           <h3 class="subject-title-en" dir="ltr">Sheet 1 — Model Answers</h3>
           <p class="subject-title-ar">الشيت الأول محلول بالكامل من المحاضرات</p>
           <p class="subject-desc">
-            حل نموذجي دقيق للأسئلة الأربعة بناءً على ملف المحاضرات الرسمي: مقارنة Hard vs Soft Computing، التعريفات السبعة، الـ GA مع الـ Flowchart كامل، وحل المسألة الرابعة (2A + 3B + 2C + D = 60) للجيل الأول خطوة بخطوة مع زرار شرح تفصيلي تحت كل سؤال.
+            حل نموذجي دقيق للأسئلة الأربعة بناءً على ملف المحاضرات الرسمي: مقارنة Hard vs Soft Computing، التعريفات السبعة، الـ GA مع الـ Flowchart كامل، وحل المسألة الرابعة للجيل الأول خطوة بخطوة.
           </p>
           <div class="subject-meta-row">
             <span>مقارنة + 7 تعريفات</span>
@@ -184,7 +238,119 @@
             ادخل على الشيت المحلول ←
           </button>
         </article>
+
+        <article class="subject-card subject-card-pdf" data-ailab-mode="pdfs">
+          <div class="subject-card-top">
+            <span class="subject-code subject-code-pdf" dir="ltr">PDF · 6 Lectures</span>
+            <span class="subject-progress-pill pdf-pill">Lectures 1 – 6</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">Original Lecture Slides (PDF)</h3>
+          <p class="subject-title-ar">المحاضرات نفسها — فتح مباشر من المتصفح</p>
+          <p class="subject-desc">
+            ملفات محاضرات AI Lab الأصلية الستة مقسّمة محاضرة بمحاضرة بصيغة PDF، جاهزة للفتح والتصفح مباشرة داخل المتصفح أو الفتح بملء الشاشة في تبويب جديد أو التحميل.
+          </p>
+          <div class="subject-meta-row">
+            <span>6 ملفات PDF أصلية</span>
+            <span>من المحاضرة 1 إلى 6</span>
+            <span>عرض مباشر بالمتصفح</span>
+          </div>
+          <button class="btn-primary btn-pdf subject-enter-btn" data-enter-ailab="pdfs" type="button">
+            ادخل على المحاضرات الأصلية (PDF) ←
+          </button>
+        </article>
       </div>
+    </section>
+
+    <!-- Original Lecture PDFs Library & Inline Browser Viewer (shared by DL & AI Lab) -->
+    <section id="pdfsScreen" class="pdfs-screen hidden">
+      <div class="pdfs-hero" id="pdfsHero">
+        <div class="sheet-hero-top">
+          <div>
+            <div class="lecture-kicker" id="pdfsKicker">ملفات المحاضرات الأصلية</div>
+            <h2 class="lecture-title-en" id="pdfsTitleEn" dir="ltr">Original Lecture Slides (PDF)</h2>
+            <p class="lecture-title-ar" id="pdfsTitleAr">افتح وتصفّح المحاضرات الأصلية مباشرة داخل المتصفح</p>
+          </div>
+          <div class="sheet-hero-actions">
+            <button id="pdfsGoCurriculumBtn" class="btn-primary" type="button">
+              📚 الذهاب للتلخيص والأسئلة ←
+            </button>
+            <button id="pdfsGoSheetBtn" class="btn-primary btn-sheet hidden" type="button">
+              📝 الشيت الأول المحلول
+            </button>
+            <button id="pdfsBackHubBtn" class="btn-secondary" type="button">
+              ⇄ شاشة الاختيار
+            </button>
+          </div>
+        </div>
+        <p class="pdfs-hero-hint">
+          اضغط <strong>فتح في المتصفح</strong> لعرض أي محاضرة مباشرة هنا، أو <strong>تبويب جديد</strong> للعرض بملء الشاشة، أو <strong>تحميل</strong> لحفظ الملف على جهازك.
+        </p>
+      </div>
+
+      <!-- Inline Browser PDF Viewer Panel -->
+      <div id="pdfViewerPanel" class="pdf-viewer-panel hidden">
+        <div class="pdf-viewer-bar">
+          <div class="pdf-viewer-info">
+            <span class="pdf-viewer-badge" id="pdfViewerBadge" dir="ltr">Week 01</span>
+            <div>
+              <h3 class="pdf-viewer-title-en" id="pdfViewerTitleEn" dir="ltr">Lecture PDF</h3>
+              <div class="pdf-viewer-meta" id="pdfViewerMeta"></div>
+            </div>
+          </div>
+
+          <div class="pdf-viewer-controls">
+            <div class="pdf-engine-switch" role="group" aria-label="طريقة عرض الملف">
+              <button id="pdfEngineNativeBtn" class="chip-btn active" type="button">عارض المتصفح</button>
+              <button id="pdfEngineCanvasBtn" class="chip-btn" type="button">عارض الصفحات (للموبايل)</button>
+            </div>
+            <a id="pdfOpenTabLink" class="btn-sm btn-outline" href="#" target="_blank" rel="noopener">↗ تبويب جديد</a>
+            <a id="pdfDownloadLink" class="btn-sm btn-outline" href="#" download>⬇ تحميل</a>
+            <button id="pdfCloseViewerBtn" class="btn-sm btn-outline pdf-close-btn" type="button">✕ إغلاق</button>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-nav-strip">
+          <button id="pdfPrevDocBtn" class="btn-sm btn-secondary" type="button">→ المحاضرة السابقة</button>
+          <span id="pdfDocCounter" class="pdf-doc-counter">ملف 1 من 7</span>
+          <button id="pdfNextDocBtn" class="btn-sm btn-secondary" type="button">المحاضرة التالية ←</button>
+        </div>
+
+        <!-- Native Browser PDF Viewer (iframe) -->
+        <div id="pdfNativeWrap" class="pdf-native-wrap">
+          <iframe id="pdfIframe" class="pdf-viewer-frame" title="عارض ملف المحاضرة PDF"></iframe>
+        </div>
+
+        <!-- Mobile-Friendly Page-by-Page Canvas Viewer (PDF.js) -->
+        <div id="pdfCanvasWrap" class="pdf-canvas-wrap hidden">
+          <div class="pdf-canvas-toolbar">
+            <div class="pdf-page-controls">
+              <button id="pdfPrevPageBtn" class="btn-sm btn-secondary" type="button">→ السابقة</button>
+              <label class="pdf-page-jump">
+                <span>صفحة</span>
+                <input id="pdfPageInput" type="number" min="1" value="1" dir="ltr" />
+                <span id="pdfPageTotal" dir="ltr">/ 1</span>
+              </label>
+              <button id="pdfNextPageBtn" class="btn-sm btn-secondary" type="button">التالية ←</button>
+            </div>
+            <div class="pdf-zoom-controls">
+              <button id="pdfZoomOutBtn" class="btn-sm btn-outline" type="button" title="تصغير">−</button>
+              <span id="pdfZoomLabel" class="pdf-zoom-label" dir="ltr">100%</span>
+              <button id="pdfZoomInBtn" class="btn-sm btn-outline" type="button" title="تكبير">+</button>
+            </div>
+          </div>
+          <div id="pdfCanvasStatus" class="pdf-canvas-status hidden">جاري تحميل صفحات الملف...</div>
+          <div class="pdf-canvas-stage">
+            <canvas id="pdfCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-footnote">
+          لو فتحت من الموبايل والعارض المباشر أظهر صفحة واحدة فقط، اضغط <strong>عارض الصفحات (للموبايل)</strong> بالأعلى لتقليب كل الصفحات بسهولة، أو افتح الملف في <strong>تبويب جديد</strong>.
+        </div>
+      </div>
+
+      <!-- Lecture PDF Cards Grid -->
+      <div id="pdfsGrid" class="pdfs-grid"></div>
     </section>
 
     <!-- AI Lab Dedicated Sheet 1 View -->
@@ -199,6 +365,9 @@
           <div class="sheet-hero-actions">
             <button id="sheetGoCurriculumBtn" class="btn-primary btn-ailab" type="button">
               📚 الذهاب للمنهج (6 محاضرات) ←
+            </button>
+            <button id="sheetGoPdfsBtn" class="btn-primary btn-pdf" type="button">
+              📄 المحاضرات الأصلية (PDF)
             </button>
             <button id="sheetBackHubBtn" class="btn-secondary" type="button">
               ⇄ شاشة اختيار AI Lab
@@ -223,6 +392,9 @@
         </div>
         <nav id="lectureNav" class="lecture-nav" aria-label="قائمة المحاضرات"></nav>
         <div class="sidebar-footer">
+          <button id="sidebarPdfsBtn" class="btn-primary btn-pdf btn-full hidden" type="button" style="margin-bottom:8px;">
+            📄 فتح المحاضرات الأصلية (PDF)
+          </button>
           <button id="sidebarAilabSheetBtn" class="btn-primary btn-sheet btn-full hidden" type="button" style="margin-bottom:8px;">
             📝 فتح الشيت الأول المحلول
           </button>
@@ -296,9 +468,14 @@
               <button class="chip-btn" data-sfilter="original" type="button">تلخيصك الأصلي فقط</button>
               <button class="chip-btn" data-sfilter="supplement" type="button">النقاط المستكملة من السلايدز</button>
             </div>
-            <button id="summaryJumpQuizTop" class="btn-sm btn-primary" type="button">
-              انتقل لأسئلة المحاضرة ←
-            </button>
+            <div class="summary-toolbar-actions">
+              <button id="summaryOpenPdfBtn" class="btn-sm btn-pdf-outline hidden" type="button">
+                📄 فتح ملف PDF للمحاضرة
+              </button>
+              <button id="summaryJumpQuizTop" class="btn-sm btn-primary" type="button">
+                انتقل لأسئلة المحاضرة ←
+              </button>
+            </div>
           </div>
 
           <div id="summaryContainer" class="summary-container"></div>
@@ -383,35 +560,38 @@
 
   <!-- Data Registries & App Version -->
   <script>
-    window.APP_VERSION = '20261225-7';
+    window.APP_VERSION = '20261225-8';
     window.AI453_LECTURES = [];
     window.DL_LECTURES = [];
     window.AILAB_LECTURES = [];
     window.AILAB_SHEET1 = null;
+    window.LECTURE_PDFS = {};
   </script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261225-7"></script>
-  <script src="data/lecture2.js?v=20261225-7"></script>
-  <script src="data/lecture3.js?v=20261225-7"></script>
-  <script src="data/lecture4.js?v=20261225-7"></script>
-  <script src="data/lecture5.js?v=20261225-7"></script>
-  <script src="data/lecture6.js?v=20261225-7"></script>
-  <script src="data/lecture7.js?v=20261225-7"></script>
-  <script src="data/lecture8.js?v=20261225-7"></script>
+  <script src="data/lecture1.js?v=20261225-8"></script>
+  <script src="data/lecture2.js?v=20261225-8"></script>
+  <script src="data/lecture3.js?v=20261225-8"></script>
+  <script src="data/lecture4.js?v=20261225-8"></script>
+  <script src="data/lecture5.js?v=20261225-8"></script>
+  <script src="data/lecture6.js?v=20261225-8"></script>
+  <script src="data/lecture7.js?v=20261225-8"></script>
+  <script src="data/lecture8.js?v=20261225-8"></script>
   <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–5 -->
-  <script src="data/dl_lecture1.js?v=20261225-7"></script>
-  <script src="data/dl_lecture2.js?v=20261225-7"></script>
-  <script src="data/dl_lecture3.js?v=20261225-7"></script>
-  <script src="data/dl_lecture4.js?v=20261225-7"></script>
-  <script src="data/dl_lecture5.js?v=20261225-7"></script>
+  <script src="data/dl_lecture1.js?v=20261225-8"></script>
+  <script src="data/dl_lecture2.js?v=20261225-8"></script>
+  <script src="data/dl_lecture3.js?v=20261225-8"></script>
+  <script src="data/dl_lecture4.js?v=20261225-8"></script>
+  <script src="data/dl_lecture5.js?v=20261225-8"></script>
   <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
-  <script src="data/ailab_lecture1.js?v=20261225-7"></script>
-  <script src="data/ailab_lecture2.js?v=20261225-7"></script>
-  <script src="data/ailab_lecture3.js?v=20261225-7"></script>
-  <script src="data/ailab_lecture4.js?v=20261225-7"></script>
-  <script src="data/ailab_lecture5.js?v=20261225-7"></script>
-  <script src="data/ailab_lecture6.js?v=20261225-7"></script>
-  <script src="data/ailab_sheet1.js?v=20261225-7"></script>
-  <script src="app.js?v=20261225-7"></script>
+  <script src="data/ailab_lecture1.js?v=20261225-8"></script>
+  <script src="data/ailab_lecture2.js?v=20261225-8"></script>
+  <script src="data/ailab_lecture3.js?v=20261225-8"></script>
+  <script src="data/ailab_lecture4.js?v=20261225-8"></script>
+  <script src="data/ailab_lecture5.js?v=20261225-8"></script>
+  <script src="data/ailab_lecture6.js?v=20261225-8"></script>
+  <script src="data/ailab_sheet1.js?v=20261225-8"></script>
+  <!-- Original Lecture PDFs Manifest -->
+  <script src="data/lecture_pdfs.js?v=20261225-8"></script>
+  <script src="app.js?v=20261225-8"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 {
-  "version": "20261225-7",
-  "updatedAt": "2026-12-25T14:05:00Z"
+  "version": "20261225-8",
+  "updatedAt": "2026-12-25T16:30:00+02:00",
+  "notes": "Add Original Lecture PDFs choice & inline browser PDF viewer for Deep Learning (7 PDFs: Weeks 1-6) and AI Lab (6 PDFs: Lectures 1-6)"
 }

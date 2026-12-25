@@ -23,32 +23,46 @@
       id: 'dl',
       badge: 'DL · ANN',
       titleAr: 'مادة التعلم العميق — د. بلال أ. حامد',
-      subtitleAr: 'المحاضرات 1 إلى 5 · تلخيص كامل منظم + أسئلة بالإنجليزية بشرح عربي مفصل',
+      subtitleAr: 'التلخيص المنظّم (1–5) + ملفات المحاضرات الأصلية PDF (1–6) + أسئلة بالإنجليزية بشرح عربي مفصل',
       sidebarTitle: 'المحاضرات (1 – 5)',
       storageKey: DL_STORAGE_KEY,
       lectures: (window.DL_LECTURES || []).slice().sort((a, b) => a.number - b.number),
       hasSummary: true,
       hasProblems: false,
+      hasHub: true,
+      hasPdfs: true,
       defaultTab: 'summary'
     },
     ailab: {
       id: 'ailab',
       badge: 'AI Lab · SC',
       titleAr: 'مادة معمل الذكاء الاصطناعي — الحوسبة المرنة',
-      subtitleAr: '6 محاضرات كاملة بزرار شرح تفصيلي لكل توبك + الشيت الأول المحلول + أسئلة MCQ',
+      subtitleAr: '6 محاضرات كاملة + ملفات المحاضرات الأصلية PDF + الشيت الأول المحلول + أسئلة MCQ',
       sidebarTitle: 'المحاضرات (1 – 6)',
       storageKey: AILAB_STORAGE_KEY,
       lectures: (window.AILAB_LECTURES || []).slice().sort((a, b) => a.number - b.number),
       hasSummary: true,
       hasProblems: false,
       hasHub: true,
+      hasPdfs: true,
       defaultTab: 'summary'
     }
   };
 
+  const isMobileTouch =
+    typeof window !== 'undefined' &&
+    ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
+
   const state = {
     subjectId: null, // null = home screen | 'cp' | 'dl' | 'ailab'
-    ailabMode: 'hub', // 'hub' | 'curriculum' | 'sheet'
+    dlMode: 'hub', // 'hub' | 'curriculum' | 'pdfs'
+    ailabMode: 'hub', // 'hub' | 'curriculum' | 'sheet' | 'pdfs'
+    activePdfIndex: { dl: null, ailab: null },
+    pdfViewerEngine: isMobileTouch ? 'canvas' : 'native', // 'native' | 'canvas'
+    pdfZoom: 1.15,
+    pdfPage: 1,
+    pdfTotalPages: 1,
     lectureIndex: { cp: 0, dl: 0, ailab: 0 },
     activeTab: 'mcq', // 'summary' | 'mcq' | 'problems'
     summaryFilter: 'all', // 'all' | 'original' | 'supplement'
@@ -249,6 +263,7 @@
     brandTitle: document.getElementById('brandTitle'),
     brandSubtitle: document.getElementById('brandSubtitle'),
     switchSubjectBtn: document.getElementById('switchSubjectBtn'),
+    pdfsModeToggleBtn: document.getElementById('pdfsModeToggleBtn'),
     ailabModeToggleBtn: document.getElementById('ailabModeToggleBtn'),
     globalStatsWrap: document.getElementById('globalStatsWrap'),
     globalAnswered: document.getElementById('globalAnswered'),
@@ -265,16 +280,55 @@
     homeAilabBar: document.getElementById('homeAilabBar'),
     homeAilabMcqCount: document.getElementById('homeAilabMcqCount'),
 
+    dlHubScreen: document.getElementById('dlHubScreen'),
+    dlHubGrid: document.getElementById('dlHubGrid'),
+    hubDlProgress: document.getElementById('hubDlProgress'),
+    hubDlMcqCount: document.getElementById('hubDlMcqCount'),
+
     ailabHubScreen: document.getElementById('ailabHubScreen'),
     ailabHubGrid: document.getElementById('ailabHubGrid'),
     hubAilabProgress: document.getElementById('hubAilabProgress'),
     hubAilabMcqCount: document.getElementById('hubAilabMcqCount'),
+
+    pdfsScreen: document.getElementById('pdfsScreen'),
+    pdfsKicker: document.getElementById('pdfsKicker'),
+    pdfsTitleEn: document.getElementById('pdfsTitleEn'),
+    pdfsTitleAr: document.getElementById('pdfsTitleAr'),
+    pdfsGoCurriculumBtn: document.getElementById('pdfsGoCurriculumBtn'),
+    pdfsGoSheetBtn: document.getElementById('pdfsGoSheetBtn'),
+    pdfsBackHubBtn: document.getElementById('pdfsBackHubBtn'),
+    pdfViewerPanel: document.getElementById('pdfViewerPanel'),
+    pdfViewerBadge: document.getElementById('pdfViewerBadge'),
+    pdfViewerTitleEn: document.getElementById('pdfViewerTitleEn'),
+    pdfViewerMeta: document.getElementById('pdfViewerMeta'),
+    pdfEngineNativeBtn: document.getElementById('pdfEngineNativeBtn'),
+    pdfEngineCanvasBtn: document.getElementById('pdfEngineCanvasBtn'),
+    pdfOpenTabLink: document.getElementById('pdfOpenTabLink'),
+    pdfDownloadLink: document.getElementById('pdfDownloadLink'),
+    pdfCloseViewerBtn: document.getElementById('pdfCloseViewerBtn'),
+    pdfPrevDocBtn: document.getElementById('pdfPrevDocBtn'),
+    pdfNextDocBtn: document.getElementById('pdfNextDocBtn'),
+    pdfDocCounter: document.getElementById('pdfDocCounter'),
+    pdfNativeWrap: document.getElementById('pdfNativeWrap'),
+    pdfIframe: document.getElementById('pdfIframe'),
+    pdfCanvasWrap: document.getElementById('pdfCanvasWrap'),
+    pdfPrevPageBtn: document.getElementById('pdfPrevPageBtn'),
+    pdfNextPageBtn: document.getElementById('pdfNextPageBtn'),
+    pdfPageInput: document.getElementById('pdfPageInput'),
+    pdfPageTotal: document.getElementById('pdfPageTotal'),
+    pdfZoomOutBtn: document.getElementById('pdfZoomOutBtn'),
+    pdfZoomInBtn: document.getElementById('pdfZoomInBtn'),
+    pdfZoomLabel: document.getElementById('pdfZoomLabel'),
+    pdfCanvasStatus: document.getElementById('pdfCanvasStatus'),
+    pdfCanvas: document.getElementById('pdfCanvas'),
+    pdfsGrid: document.getElementById('pdfsGrid'),
 
     ailabSheetScreen: document.getElementById('ailabSheetScreen'),
     sheetKicker: document.getElementById('sheetKicker'),
     sheetTitleEn: document.getElementById('sheetTitleEn'),
     sheetTitleAr: document.getElementById('sheetTitleAr'),
     sheetGoCurriculumBtn: document.getElementById('sheetGoCurriculumBtn'),
+    sheetGoPdfsBtn: document.getElementById('sheetGoPdfsBtn'),
     sheetBackHubBtn: document.getElementById('sheetBackHubBtn'),
     sheetQuickNav: document.getElementById('sheetQuickNav'),
     sheetContainer: document.getElementById('sheetContainer'),
@@ -285,6 +339,7 @@
     sidebarTitle: document.getElementById('sidebarTitle'),
     sidebarSub: document.getElementById('sidebarSub'),
     lectureNav: document.getElementById('lectureNav'),
+    sidebarPdfsBtn: document.getElementById('sidebarPdfsBtn'),
     sidebarAilabSheetBtn: document.getElementById('sidebarAilabSheetBtn'),
     sidebarSwitchBtn: document.getElementById('sidebarSwitchBtn'),
     resetAllBtn: document.getElementById('resetAllBtn'),
@@ -307,6 +362,7 @@
 
     summarySection: document.getElementById('summarySection'),
     summaryFilterGroup: document.getElementById('summaryFilterGroup'),
+    summaryOpenPdfBtn: document.getElementById('summaryOpenPdfBtn'),
     summaryJumpQuizTop: document.getElementById('summaryJumpQuizTop'),
     summaryContainer: document.getElementById('summaryContainer'),
     summaryCtaTitle: document.getElementById('summaryCtaTitle'),
@@ -351,17 +407,20 @@
   // Render Home Screen
   function renderHome() {
     el.homeScreen.classList.remove('hidden');
+    if (el.dlHubScreen) el.dlHubScreen.classList.add('hidden');
     el.ailabHubScreen.classList.add('hidden');
+    if (el.pdfsScreen) el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
+    if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
     el.ailabModeToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.add('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
     el.brandBadge.textContent = 'MNU · AI';
     el.brandTitle.textContent = 'منصة المراجعة والأسئلة التفاعلية';
-    el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + بنوك أسئلة بشرح عربي مفصل';
+    el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + ملفات المحاضرات PDF + بنوك أسئلة بشرح عربي مفصل';
 
     const cpStats = getSubjectStats('cp');
     el.homeCpProgress.textContent = `${cpStats.answered} / ${cpStats.total}`;
@@ -380,14 +439,43 @@
     }
   }
 
+  // Render Deep Learning Entry Chooser Hub
+  function renderDlHub() {
+    const subj = SUBJECTS.dl;
+    el.homeScreen.classList.add('hidden');
+    el.dlHubScreen.classList.remove('hidden');
+    el.ailabHubScreen.classList.add('hidden');
+    el.pdfsScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.menuToggle.classList.add('hidden');
+    el.pdfsModeToggleBtn.classList.add('hidden');
+    el.ailabModeToggleBtn.classList.add('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+
+    el.brandBadge.textContent = subj.badge;
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = subj.subtitleAr;
+
+    const dlStats = getSubjectStats('dl');
+    if (el.hubDlProgress) {
+      el.hubDlProgress.textContent = `${dlStats.answered} / ${dlStats.total}`;
+      el.hubDlMcqCount.textContent = `${dlStats.total} سؤال MCQ`;
+    }
+  }
+
   // Render AI Lab Entry Chooser Hub
   function renderAilabHub() {
     const subj = SUBJECTS.ailab;
     el.homeScreen.classList.add('hidden');
+    el.dlHubScreen.classList.add('hidden');
     el.ailabHubScreen.classList.remove('hidden');
+    el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
+    el.pdfsModeToggleBtn.classList.add('hidden');
     el.ailabModeToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
@@ -400,6 +488,260 @@
     if (el.hubAilabProgress) {
       el.hubAilabProgress.textContent = `${ailabStats.answered} / ${ailabStats.total}`;
       el.hubAilabMcqCount.textContent = `${ailabStats.total} سؤال MCQ`;
+    }
+  }
+
+  // ===========================
+  // ORIGINAL LECTURE PDFs VIEWER (Native Iframe + Mobile PDF.js Canvas)
+  // ===========================
+  let pdfJsPromise = null;
+  let pdfDocCache = {};
+  let activeCanvasPdfDoc = null;
+  let pdfLoadSeq = 0;
+  let pdfRenderTask = null;
+
+  function getSubjectPdfs(subjectId) {
+    return (window.LECTURE_PDFS && window.LECTURE_PDFS[subjectId]) || [];
+  }
+
+  function ensurePdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.async = true;
+      script.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error('PDF.js failed to initialize'));
+        }
+      };
+      script.onerror = () => reject(new Error('Could not load PDF.js'));
+      document.head.appendChild(script);
+    });
+    return pdfJsPromise;
+  }
+
+  async function renderCanvasPage(pageNum) {
+    if (!activeCanvasPdfDoc || !el.pdfCanvas) return;
+    const total = activeCanvasPdfDoc.numPages || 1;
+    const clamped = Math.max(1, Math.min(pageNum, total));
+    state.pdfPage = clamped;
+    state.pdfTotalPages = total;
+
+    el.pdfPageInput.value = String(clamped);
+    el.pdfPageInput.max = String(total);
+    el.pdfPageTotal.textContent = `/ ${total}`;
+    el.pdfPrevPageBtn.disabled = clamped <= 1;
+    el.pdfNextPageBtn.disabled = clamped >= total;
+    el.pdfZoomLabel.textContent = `${Math.round(state.pdfZoom * 100)}%`;
+
+    const seq = ++pdfLoadSeq;
+    try {
+      if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
+        try { pdfRenderTask.cancel(); } catch (_) {}
+      }
+      const page = await activeCanvasPdfDoc.getPage(clamped);
+      if (seq !== pdfLoadSeq) return;
+
+      const stageWidth = Math.max(280, (el.pdfCanvas.parentElement ? el.pdfCanvas.parentElement.clientWidth - 36 : 820));
+      const baseViewport = page.getViewport({ scale: 1 });
+      const fitScale = Math.min(1.6, stageWidth / baseViewport.width);
+      const effectiveScale = fitScale * state.pdfZoom;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: effectiveScale * dpr });
+
+      const canvas = el.pdfCanvas;
+      const ctx = canvas.getContext('2d');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
+      canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+
+      pdfRenderTask = page.render({ canvasContext: ctx, viewport });
+      await pdfRenderTask.promise;
+      if (seq !== pdfLoadSeq) return;
+      el.pdfCanvasStatus.classList.add('hidden');
+    } catch (err) {
+      if (err && err.name === 'RenderingCancelledException') return;
+      el.pdfCanvasStatus.textContent = 'تعذر عرض الصفحة هنا — يمكنك استخدام "عارض المتصفح" أو "تبويب جديد".';
+      el.pdfCanvasStatus.classList.remove('hidden');
+    }
+  }
+
+  async function loadCanvasPdf(fileUrl) {
+    const seq = ++pdfLoadSeq;
+    el.pdfCanvasStatus.textContent = 'جاري تحميل صفحات المحاضرة...';
+    el.pdfCanvasStatus.classList.remove('hidden');
+    try {
+      const pdfjsLib = await ensurePdfJs();
+      if (seq !== pdfLoadSeq) return;
+      let doc = pdfDocCache[fileUrl];
+      if (!doc) {
+        doc = await pdfjsLib.getDocument(fileUrl).promise;
+        pdfDocCache[fileUrl] = doc;
+      }
+      if (seq !== pdfLoadSeq) return;
+      activeCanvasPdfDoc = doc;
+      state.pdfPage = 1;
+      state.pdfTotalPages = doc.numPages || 1;
+      await renderCanvasPage(1);
+    } catch (_) {
+      if (seq !== pdfLoadSeq) return;
+      el.pdfCanvasStatus.textContent =
+        'تعذر تحميل عارض الصفحات — استخدم "عارض المتصفح" أو اضغط "تبويب جديد" لفتح الملف مباشرة.';
+      el.pdfCanvasStatus.classList.remove('hidden');
+    }
+  }
+
+  function renderPdfViewer() {
+    const subjId = state.subjectId;
+    const list = getSubjectPdfs(subjId);
+    const activeIdx = state.activePdfIndex[subjId];
+
+    if (activeIdx === null || activeIdx === undefined || !list[activeIdx]) {
+      el.pdfViewerPanel.classList.add('hidden');
+      if (el.pdfIframe) {
+        el.pdfIframe.removeAttribute('src');
+        el.pdfIframe.removeAttribute('data-loaded-file');
+      }
+      return;
+    }
+
+    const pdf = list[activeIdx];
+    el.pdfViewerPanel.classList.remove('hidden');
+    el.pdfViewerBadge.textContent = pdf.badgeEn;
+    el.pdfViewerTitleEn.textContent = pdf.titleEn;
+    el.pdfViewerMeta.textContent = `${pdf.labelAr} · ${pdf.titleAr} · ${pdf.pages} صفحة (${pdf.sizeMb})`;
+
+    el.pdfOpenTabLink.href = pdf.file;
+    el.pdfDownloadLink.href = pdf.file;
+    el.pdfDownloadLink.setAttribute('download', pdf.downloadName || `${pdf.id}.pdf`);
+
+    el.pdfPrevDocBtn.disabled = activeIdx <= 0;
+    el.pdfNextDocBtn.disabled = activeIdx >= list.length - 1;
+    el.pdfDocCounter.textContent = `ملف ${activeIdx + 1} من ${list.length}`;
+
+    const isCanvas = state.pdfViewerEngine === 'canvas';
+    el.pdfEngineNativeBtn.classList.toggle('active', !isCanvas);
+    el.pdfEngineCanvasBtn.classList.toggle('active', isCanvas);
+    el.pdfNativeWrap.classList.toggle('hidden', isCanvas);
+    el.pdfCanvasWrap.classList.toggle('hidden', !isCanvas);
+
+    if (isCanvas) {
+      if (el.pdfIframe) {
+        el.pdfIframe.removeAttribute('src');
+        el.pdfIframe.removeAttribute('data-loaded-file');
+      }
+      loadCanvasPdf(pdf.file);
+    } else {
+      const targetSrc = `${pdf.file}#toolbar=1&view=FitH`;
+      if (el.pdfIframe.getAttribute('data-loaded-file') !== pdf.file || !el.pdfIframe.getAttribute('src')) {
+        el.pdfIframe.setAttribute('data-loaded-file', pdf.file);
+        el.pdfIframe.src = targetSrc;
+      }
+    }
+  }
+
+  function renderPdfsScreen() {
+    const subj = currentSubject();
+    const list = getSubjectPdfs(subj.id);
+    const activeIdx = state.activePdfIndex[subj.id];
+
+    el.homeScreen.classList.add('hidden');
+    el.dlHubScreen.classList.add('hidden');
+    el.ailabHubScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.pdfsScreen.classList.remove('hidden');
+
+    el.menuToggle.classList.add('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+
+    el.pdfsModeToggleBtn.classList.remove('hidden');
+    el.pdfsModeToggleBtn.textContent = '📚 التلخيص والأسئلة';
+
+    if (subj.id === 'ailab') {
+      el.ailabModeToggleBtn.classList.remove('hidden');
+      el.ailabModeToggleBtn.textContent = '📝 الشيت الأول';
+      el.pdfsGoSheetBtn.classList.remove('hidden');
+      el.pdfsGoCurriculumBtn.className = 'btn-primary btn-ailab';
+      el.pdfsGoCurriculumBtn.textContent = '📚 الذهاب للتلخيص والمنهج (6 محاضرات) ←';
+      el.pdfsKicker.textContent = 'AI Lab · Soft Computing · المحاضرات الأصلية PDF';
+      el.pdfsTitleEn.textContent = 'AI Lab — Original Lecture Slides (6 PDFs)';
+      el.pdfsTitleAr.textContent = 'ملفات المحاضرات الستة الأصلية — فتح مباشر من المتصفح';
+      el.pdfsBackHubBtn.textContent = '⇄ شاشة اختيار AI Lab';
+    } else {
+      el.ailabModeToggleBtn.classList.add('hidden');
+      el.pdfsGoSheetBtn.classList.add('hidden');
+      el.pdfsGoCurriculumBtn.className = 'btn-primary btn-dl';
+      el.pdfsGoCurriculumBtn.textContent = '📚 الذهاب للتلخيص والأسئلة (5 محاضرات) ←';
+      el.pdfsKicker.textContent = 'Deep Learning · د. بلال أ. حامد · المحاضرات الأصلية PDF';
+      el.pdfsTitleEn.textContent = 'Deep Learning — Original Lecture Slides (7 PDFs)';
+      el.pdfsTitleAr.textContent = 'ملفات المحاضرات الأصلية (الأسابيع 1 إلى 6 شاملة Week 6 الجزأين) — فتح مباشر من المتصفح';
+      el.pdfsBackHubBtn.textContent = '⇄ شاشة اختيار Deep Learning';
+    }
+
+    el.brandBadge.textContent = subj.badge;
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = 'ملفات المحاضرات الأصلية PDF — عرض مباشر داخل المتصفح';
+
+    el.pdfsGrid.innerHTML = list
+      .map((pdf, idx) => {
+        const isActive = activeIdx === idx;
+        return `
+          <article class="pdf-card ${isActive ? 'is-active' : ''}" data-pdf-card-idx="${idx}">
+            <div class="pdf-card-top">
+              <div class="pdf-card-badges">
+                <span class="subject-code subject-code-pdf" dir="ltr">${escapeHtml(pdf.badgeEn)}</span>
+                ${isActive ? '<span class="pdf-active-tag">جاري العرض الآن</span>' : ''}
+              </div>
+              <div class="pdf-card-badges">
+                <span class="pdf-card-meta-pill">${pdf.pages} pages</span>
+                <span class="pdf-card-meta-pill">${escapeHtml(pdf.sizeMb)}</span>
+              </div>
+            </div>
+            <div class="pdf-card-label-ar">${escapeHtml(pdf.labelAr)}</div>
+            <h3 class="pdf-card-title-en">${escapeHtml(pdf.titleEn)}</h3>
+            <p class="pdf-card-title-ar">${escapeHtml(pdf.titleAr)}</p>
+            <div class="pdf-card-actions">
+              <button class="btn-primary btn-pdf pdf-open-btn" data-open-pdf-idx="${idx}" type="button">
+                ${isActive ? '📖 معروض الآن بالمتصفح' : '📖 فتح في المتصفح'}
+              </button>
+              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" target="_blank" rel="noopener">
+                ↗ تبويب جديد
+              </a>
+              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" download="${escapeHtml(pdf.downloadName)}">
+                ⬇ تحميل
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    renderPdfViewer();
+  }
+
+  function openPdfAt(subjectId, idx, scrollToViewer = true) {
+    const list = getSubjectPdfs(subjectId);
+    if (!list.length) return;
+    const clamped = Math.max(0, Math.min(idx, list.length - 1));
+    state.subjectId = subjectId;
+    if (subjectId === 'dl') state.dlMode = 'pdfs';
+    if (subjectId === 'ailab') state.ailabMode = 'pdfs';
+    state.activePdfIndex[subjectId] = clamped;
+    closeSidebar();
+    renderAll();
+    if (scrollToViewer && el.pdfViewerPanel) {
+      setTimeout(() => {
+        el.pdfViewerPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
     }
   }
 
@@ -439,13 +781,17 @@
     const subj = SUBJECTS.ailab;
     const sheet = window.AILAB_SHEET1;
     el.homeScreen.classList.add('hidden');
+    el.dlHubScreen.classList.add('hidden');
     el.ailabHubScreen.classList.add('hidden');
+    el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.remove('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
+    el.pdfsModeToggleBtn.classList.remove('hidden');
+    el.pdfsModeToggleBtn.textContent = '📄 المحاضرات PDF';
     el.ailabModeToggleBtn.classList.remove('hidden');
     el.ailabModeToggleBtn.textContent = '📚 المنهج (6 محاضرات)';
 
@@ -791,6 +1137,19 @@
         `;
       })
       .join('');
+
+    // Quick link to this lecture's original PDF (when available)
+    if (el.summaryOpenPdfBtn) {
+      const pdfList = getSubjectPdfs(subj.id);
+      const matchIdx = pdfList.findIndex((p) => p.lectureNum === lec.number);
+      if (matchIdx >= 0) {
+        el.summaryOpenPdfBtn.classList.remove('hidden');
+        el.summaryOpenPdfBtn.dataset.pdfIdx = String(matchIdx);
+        el.summaryOpenPdfBtn.textContent = `📄 فتح PDF المحاضرة ${lec.number}`;
+      } else {
+        el.summaryOpenPdfBtn.classList.add('hidden');
+      }
+    }
 
     const qCount = (lec.mcqs || []).length;
     el.summaryCtaTitle.textContent = `خلصت مذاكرة المحاضرة ${lec.number}؟ اختبر نفسك دلوقتي!`;
@@ -1200,6 +1559,14 @@
     }
     const subj = currentSubject();
 
+    if (subj.id === 'dl' && state.dlMode === 'hub') {
+      renderDlHub();
+      return;
+    }
+    if (subj.id === 'dl' && state.dlMode === 'pdfs') {
+      renderPdfsScreen();
+      return;
+    }
     if (subj.id === 'ailab' && state.ailabMode === 'hub') {
       renderAilabHub();
       return;
@@ -1208,14 +1575,29 @@
       renderAilabSheet();
       return;
     }
+    if (subj.id === 'ailab' && state.ailabMode === 'pdfs') {
+      renderPdfsScreen();
+      return;
+    }
 
     el.homeScreen.classList.add('hidden');
+    el.dlHubScreen.classList.add('hidden');
     el.ailabHubScreen.classList.add('hidden');
+    el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.remove('hidden');
     el.menuToggle.classList.remove('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.remove('hidden');
+
+    if (subj.hasPdfs) {
+      el.pdfsModeToggleBtn.classList.remove('hidden');
+      el.pdfsModeToggleBtn.textContent = '📄 المحاضرات PDF';
+      el.sidebarPdfsBtn.classList.remove('hidden');
+    } else {
+      el.pdfsModeToggleBtn.classList.add('hidden');
+      el.sidebarPdfsBtn.classList.add('hidden');
+    }
 
     if (subj.id === 'ailab') {
       el.ailabModeToggleBtn.classList.remove('hidden');
@@ -1250,6 +1632,9 @@
   function enterSubject(subjectId) {
     state.subjectId = subjectId;
     const subj = SUBJECTS[subjectId];
+    if (subjectId === 'dl') {
+      state.dlMode = 'hub';
+    }
     if (subjectId === 'ailab') {
       state.ailabMode = 'hub';
     }
@@ -1261,6 +1646,23 @@
       const ansMap = state.answers[subjectId] || {};
       const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
       state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+    }
+    closeSidebar();
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setDlMode(mode) {
+    state.subjectId = 'dl';
+    state.dlMode = mode;
+    if (mode === 'curriculum') {
+      state.activeTab = 'summary';
+      const lec = currentLecture();
+      if (lec) {
+        const ansMap = state.answers.dl || {};
+        const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
+        state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+      }
     }
     closeSidebar();
     renderAll();
@@ -1349,18 +1751,44 @@
     if (sid && SUBJECTS[sid]) enterSubject(sid);
   });
 
+  if (el.dlHubGrid) {
+    el.dlHubGrid.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-enter-dl]') || e.target.closest('[data-dl-mode]');
+      if (!target) return;
+      const mode = target.dataset.enterDl || target.dataset.dlMode;
+      if (mode === 'curriculum' || mode === 'pdfs') setDlMode(mode);
+    });
+  }
+
   if (el.ailabHubGrid) {
     el.ailabHubGrid.addEventListener('click', (e) => {
       const target = e.target.closest('[data-enter-ailab]') || e.target.closest('[data-ailab-mode]');
       if (!target) return;
       const mode = target.dataset.enterAilab || target.dataset.ailabMode;
-      if (mode === 'curriculum' || mode === 'sheet') setAilabMode(mode);
+      if (mode === 'curriculum' || mode === 'sheet' || mode === 'pdfs') setAilabMode(mode);
+    });
+  }
+
+  if (el.pdfsModeToggleBtn) {
+    el.pdfsModeToggleBtn.addEventListener('click', () => {
+      if (state.subjectId === 'dl') {
+        setDlMode(state.dlMode === 'pdfs' ? 'curriculum' : 'pdfs');
+      } else if (state.subjectId === 'ailab') {
+        setAilabMode(state.ailabMode === 'pdfs' ? 'curriculum' : 'pdfs');
+      }
     });
   }
 
   if (el.ailabModeToggleBtn) {
     el.ailabModeToggleBtn.addEventListener('click', () => {
       setAilabMode(state.ailabMode === 'sheet' ? 'curriculum' : 'sheet');
+    });
+  }
+
+  if (el.sidebarPdfsBtn) {
+    el.sidebarPdfsBtn.addEventListener('click', () => {
+      if (state.subjectId === 'dl') setDlMode('pdfs');
+      else if (state.subjectId === 'ailab') setAilabMode('pdfs');
     });
   }
 
@@ -1372,8 +1800,114 @@
     el.sheetGoCurriculumBtn.addEventListener('click', () => setAilabMode('curriculum'));
   }
 
+  if (el.sheetGoPdfsBtn) {
+    el.sheetGoPdfsBtn.addEventListener('click', () => setAilabMode('pdfs'));
+  }
+
   if (el.sheetBackHubBtn) {
     el.sheetBackHubBtn.addEventListener('click', () => setAilabMode('hub'));
+  }
+
+  if (el.pdfsGoCurriculumBtn) {
+    el.pdfsGoCurriculumBtn.addEventListener('click', () => {
+      if (state.subjectId === 'dl') setDlMode('curriculum');
+      else if (state.subjectId === 'ailab') setAilabMode('curriculum');
+    });
+  }
+
+  if (el.pdfsGoSheetBtn) {
+    el.pdfsGoSheetBtn.addEventListener('click', () => setAilabMode('sheet'));
+  }
+
+  if (el.pdfsBackHubBtn) {
+    el.pdfsBackHubBtn.addEventListener('click', () => {
+      if (state.subjectId === 'dl') setDlMode('hub');
+      else if (state.subjectId === 'ailab') setAilabMode('hub');
+    });
+  }
+
+  if (el.summaryOpenPdfBtn) {
+    el.summaryOpenPdfBtn.addEventListener('click', () => {
+      const idx = Number(el.summaryOpenPdfBtn.dataset.pdfIdx || 0);
+      openPdfAt(state.subjectId, idx, true);
+    });
+  }
+
+  if (el.pdfsGrid) {
+    el.pdfsGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-open-pdf-idx]');
+      if (!btn) return;
+      openPdfAt(state.subjectId, Number(btn.dataset.openPdfIdx), true);
+    });
+  }
+
+  if (el.pdfEngineNativeBtn) {
+    el.pdfEngineNativeBtn.addEventListener('click', () => {
+      state.pdfViewerEngine = 'native';
+      renderPdfViewer();
+    });
+  }
+
+  if (el.pdfEngineCanvasBtn) {
+    el.pdfEngineCanvasBtn.addEventListener('click', () => {
+      state.pdfViewerEngine = 'canvas';
+      renderPdfViewer();
+    });
+  }
+
+  if (el.pdfCloseViewerBtn) {
+    el.pdfCloseViewerBtn.addEventListener('click', () => {
+      if (state.subjectId) state.activePdfIndex[state.subjectId] = null;
+      renderPdfsScreen();
+    });
+  }
+
+  if (el.pdfPrevDocBtn) {
+    el.pdfPrevDocBtn.addEventListener('click', () => {
+      const idx = state.activePdfIndex[state.subjectId];
+      if (typeof idx === 'number' && idx > 0) openPdfAt(state.subjectId, idx - 1, false);
+    });
+  }
+
+  if (el.pdfNextDocBtn) {
+    el.pdfNextDocBtn.addEventListener('click', () => {
+      const list = getSubjectPdfs(state.subjectId);
+      const idx = state.activePdfIndex[state.subjectId];
+      if (typeof idx === 'number' && idx < list.length - 1) openPdfAt(state.subjectId, idx + 1, false);
+    });
+  }
+
+  if (el.pdfPrevPageBtn) {
+    el.pdfPrevPageBtn.addEventListener('click', () => {
+      if (state.pdfPage > 1) renderCanvasPage(state.pdfPage - 1);
+    });
+  }
+
+  if (el.pdfNextPageBtn) {
+    el.pdfNextPageBtn.addEventListener('click', () => {
+      if (state.pdfPage < state.pdfTotalPages) renderCanvasPage(state.pdfPage + 1);
+    });
+  }
+
+  if (el.pdfPageInput) {
+    el.pdfPageInput.addEventListener('change', () => {
+      const val = parseInt(el.pdfPageInput.value, 10);
+      if (!Number.isNaN(val)) renderCanvasPage(val);
+    });
+  }
+
+  if (el.pdfZoomOutBtn) {
+    el.pdfZoomOutBtn.addEventListener('click', () => {
+      state.pdfZoom = Math.max(0.6, Math.round((state.pdfZoom - 0.15) * 100) / 100);
+      renderCanvasPage(state.pdfPage);
+    });
+  }
+
+  if (el.pdfZoomInBtn) {
+    el.pdfZoomInBtn.addEventListener('click', () => {
+      state.pdfZoom = Math.min(2.2, Math.round((state.pdfZoom + 0.15) * 100) / 100);
+      renderCanvasPage(state.pdfPage);
+    });
   }
 
   if (el.sheetQuickNav) {
@@ -1580,10 +2114,29 @@
     if (idx < subj.lectures.length - 1) selectLecture(idx + 1, 'mcq');
   });
 
-  // Keyboard shortcuts for Single-Question mode
+  // Keyboard shortcuts for Single-Question mode & PDF Canvas Viewer
   document.addEventListener('keydown', (e) => {
-    if (!state.subjectId || state.activeTab !== 'mcq' || state.viewMode !== 'single') return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    const inPdfs =
+      (state.subjectId === 'dl' && state.dlMode === 'pdfs') ||
+      (state.subjectId === 'ailab' && state.ailabMode === 'pdfs');
+    if (inPdfs && state.pdfViewerEngine === 'canvas' && state.activePdfIndex[state.subjectId] !== null) {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (state.pdfPage < state.pdfTotalPages) renderCanvasPage(state.pdfPage + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (state.pdfPage > 1) renderCanvasPage(state.pdfPage - 1);
+      }
+      return;
+    }
+
+    const inWorkspace =
+      state.subjectId === 'cp' ||
+      (state.subjectId === 'dl' && state.dlMode === 'curriculum') ||
+      (state.subjectId === 'ailab' && state.ailabMode === 'curriculum');
+    if (!inWorkspace || state.activeTab !== 'mcq' || state.viewMode !== 'single') return;
 
     const lec = currentLecture();
     if (!lec) return;
