@@ -1,5 +1,5 @@
 {
-  "version": "20261225-9",
-  "updatedAt": "2026-12-25T16:50:00+02:00",
-  "notes": "Rewrite AI Lab Sheet 1 answers to match the user's simplified Sheet AI Lab PDF verbatim"
+  "version": "20261225-10",
+  "updatedAt": "2026-12-25T17:10:00+02:00",
+  "notes": "Add complete Deep Learning Week 6 Part 1 (52 slides + 25 MCQs) and Week 6 Part 2 (59 slides + 25 MCQs) with SVG diagrams, worked examples, and full Arabic explanations"
 }

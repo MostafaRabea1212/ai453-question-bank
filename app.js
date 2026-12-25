@@ -23,8 +23,8 @@
       id: 'dl',
       badge: 'DL · ANN',
       titleAr: 'مادة التعلم العميق — د. بلال أ. حامد',
-      subtitleAr: 'التلخيص المنظّم (1–5) + ملفات المحاضرات الأصلية PDF (1–6) + أسئلة بالإنجليزية بشرح عربي مفصل',
-      sidebarTitle: 'المحاضرات (1 – 5)',
+      subtitleAr: 'التلخيص المنظّم (Weeks 1–6) + ملفات المحاضرات الأصلية PDF + أسئلة بالإنجليزية بشرح عربي مفصل',
+      sidebarTitle: 'المحاضرات (1 – 6)',
       storageKey: DL_STORAGE_KEY,
       lectures: (window.DL_LECTURES || []).slice().sort((a, b) => a.number - b.number),
       hasSummary: true,
@@ -162,6 +162,16 @@
   // Helpers
   function qKey(lecNum, qNum) {
     return `${lecNum}-${qNum}`;
+  }
+
+  function lecLabelAr(lec) {
+    return (lec && lec.badgeAr) ? lec.badgeAr : `المحاضرة ${lec ? lec.number : ''}`;
+  }
+
+  function lecHeaderEn(lec) {
+    return (lec && lec.headerLabelEn)
+      ? `${lec.headerLabelEn}: ${lec.titleEn}`
+      : `Lecture ${lec ? lec.number : ''}: ${lec ? lec.titleEn : ''}`;
   }
 
   function escapeHtml(str) {
@@ -404,8 +414,18 @@
     el.sidebarOverlay.classList.add('hidden');
   }
 
+  function unloadPdfIframe() {
+    if (!el.pdfIframe) return;
+    if (el.pdfIframe.getAttribute('src') || el.pdfIframe.getAttribute('data-loaded-file')) {
+      el.pdfIframe.src = 'about:blank';
+      el.pdfIframe.removeAttribute('src');
+      el.pdfIframe.removeAttribute('data-loaded-file');
+    }
+  }
+
   // Render Home Screen
   function renderHome() {
+    unloadPdfIframe();
     el.homeScreen.classList.remove('hidden');
     if (el.dlHubScreen) el.dlHubScreen.classList.add('hidden');
     el.ailabHubScreen.classList.add('hidden');
@@ -441,6 +461,7 @@
 
   // Render Deep Learning Entry Chooser Hub
   function renderDlHub() {
+    unloadPdfIframe();
     const subj = SUBJECTS.dl;
     el.homeScreen.classList.add('hidden');
     el.dlHubScreen.classList.remove('hidden');
@@ -467,6 +488,7 @@
 
   // Render AI Lab Entry Chooser Hub
   function renderAilabHub() {
+    unloadPdfIframe();
     const subj = SUBJECTS.ailab;
     el.homeScreen.classList.add('hidden');
     el.dlHubScreen.classList.add('hidden');
@@ -605,10 +627,7 @@
 
     if (activeIdx === null || activeIdx === undefined || !list[activeIdx]) {
       el.pdfViewerPanel.classList.add('hidden');
-      if (el.pdfIframe) {
-        el.pdfIframe.removeAttribute('src');
-        el.pdfIframe.removeAttribute('data-loaded-file');
-      }
+      unloadPdfIframe();
       return;
     }
 
@@ -633,10 +652,7 @@
     el.pdfCanvasWrap.classList.toggle('hidden', !isCanvas);
 
     if (isCanvas) {
-      if (el.pdfIframe) {
-        el.pdfIframe.removeAttribute('src');
-        el.pdfIframe.removeAttribute('data-loaded-file');
-      }
+      unloadPdfIframe();
       loadCanvasPdf(pdf.file);
     } else {
       const targetSrc = `${pdf.file}#toolbar=1&view=FitH`;
@@ -680,7 +696,7 @@
       el.ailabModeToggleBtn.classList.add('hidden');
       el.pdfsGoSheetBtn.classList.add('hidden');
       el.pdfsGoCurriculumBtn.className = 'btn-primary btn-dl';
-      el.pdfsGoCurriculumBtn.textContent = '📚 الذهاب للتلخيص والأسئلة (5 محاضرات) ←';
+      el.pdfsGoCurriculumBtn.textContent = '📚 الذهاب للتلخيص والأسئلة (6 محاضرات / 7 أجزاء) ←';
       el.pdfsKicker.textContent = 'Deep Learning · د. بلال أ. حامد · المحاضرات الأصلية PDF';
       el.pdfsTitleEn.textContent = 'Deep Learning — Original Lecture Slides (7 PDFs)';
       el.pdfsTitleAr.textContent = 'ملفات المحاضرات الأصلية (الأسابيع 1 إلى 6 شاملة Week 6 الجزأين) — فتح مباشر من المتصفح';
@@ -778,6 +794,7 @@
 
   // Render AI Lab Sheet 1 View
   function renderAilabSheet() {
+    unloadPdfIframe();
     const subj = SUBJECTS.ailab;
     const sheet = window.AILAB_SHEET1;
     el.homeScreen.classList.add('hidden');
@@ -864,7 +881,7 @@
         return `
           <button class="lec-item ${active}" data-lec-idx="${idx}" type="button">
             <div class="lec-item-top">
-              <span class="lec-num-badge">المحاضرة ${lec.number}</span>
+              <span class="lec-num-badge">${escapeHtml(lecLabelAr(lec))}</span>
               <span class="lec-mini-progress ${complete ? 'complete' : ''}">${s.correct}/${s.total}${complete ? ' ✓' : ''}</span>
             </div>
             <div class="lec-item-title-ar">${escapeHtml(lec.titleAr)}</div>
@@ -885,8 +902,8 @@
     const s = getLectureStats(subj.id, lec);
     const pct = s.total ? Math.round((s.answered / s.total) * 100) : 0;
 
-    el.lectureKicker.textContent = `المحاضرة ${lec.number} من ${subj.lectures.length} · ${lec.subtitleAr || ''}`;
-    el.lectureTitleEn.textContent = `Lecture ${lec.number}: ${lec.titleEn}`;
+    el.lectureKicker.textContent = `${lecLabelAr(lec)} · ${lec.subtitleAr || ''}`;
+    el.lectureTitleEn.textContent = lecHeaderEn(lec);
     el.lectureTitleAr.textContent = lec.titleAr;
     el.lectureScoreText.textContent = `${s.correct} / ${s.total}`;
     el.lectureAnsweredSub.textContent = `تم حل ${s.answered} من ${s.total} · خطأ: ${s.wrong}`;
@@ -900,8 +917,8 @@
       if (subj.id === 'ailab') {
         el.tabSummaryLabel.textContent = 'ملخص المحاضرة كامل';
       } else {
-        el.tabSummaryLabel.textContent = lec.number === 5
-          ? 'تلخيص المحاضرة الخامسة كامل'
+        el.tabSummaryLabel.textContent = lec.number >= 5
+          ? `تلخيص ${lecLabelAr(lec)} كامل`
           : 'ملخص المحاضرة المنظّم + المستكمل';
       }
       el.tabMcqNum.textContent = '2';
@@ -1117,7 +1134,7 @@
           ? `<span class="sum-badge-ailab">ملخص المحاضرة الرسمي</span>`
           : sec.isSupplement
             ? `<span class="sum-badge-supp">مستكمل من السلايدز</span>`
-            : lec.number === 5
+            : lec.number >= 5
               ? `<span class="sum-badge-orig">تلخيص شامل للسلايدز</span>`
               : `<span class="sum-badge-orig">تلخيصك الأصلي</span>`;
         const refHtml = sec.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(sec.slideRef)}</span>` : '';
@@ -1141,31 +1158,31 @@
     // Quick link to this lecture's original PDF (when available)
     if (el.summaryOpenPdfBtn) {
       const pdfList = getSubjectPdfs(subj.id);
-      const matchIdx = pdfList.findIndex((p) => p.lectureNum === lec.number);
+      const matchIdx = lec.pdfId
+        ? pdfList.findIndex((p) => p.id === lec.pdfId)
+        : pdfList.findIndex((p) => p.lectureNum === lec.number);
       if (matchIdx >= 0) {
         el.summaryOpenPdfBtn.classList.remove('hidden');
         el.summaryOpenPdfBtn.dataset.pdfIdx = String(matchIdx);
-        el.summaryOpenPdfBtn.textContent = `📄 فتح PDF المحاضرة ${lec.number}`;
+        el.summaryOpenPdfBtn.textContent = `📄 فتح PDF ${lecLabelAr(lec)}`;
       } else {
         el.summaryOpenPdfBtn.classList.add('hidden');
       }
     }
 
     const qCount = (lec.mcqs || []).length;
-    el.summaryCtaTitle.textContent = `خلصت مذاكرة المحاضرة ${lec.number}؟ اختبر نفسك دلوقتي!`;
+    el.summaryCtaTitle.textContent = `خلصت مذاكرة ${lecLabelAr(lec)}؟ اختبر نفسك دلوقتي!`;
     el.summaryCtaDesc.textContent = `جاهز تحل ${qCount} سؤال اختيار من متعدد بالإنجليزية لامين المحاضرة كلها مع تصحيح فوري وتلميح وشرح مفصل بالعربي؟`;
-    el.summaryGoQuizBtn.textContent = `ابدأ أسئلة المحاضرة ${lec.number} (${qCount} سؤال) ←`;
+    el.summaryGoQuizBtn.textContent = `ابدأ أسئلة ${lecLabelAr(lec)} (${qCount} سؤال) ←`;
 
     const idx = state.lectureIndex[subj.id];
     el.sumPrevLectureBtn.disabled = idx === 0;
     el.sumNextLectureBtn.disabled = idx === subj.lectures.length - 1;
-    el.sumPrevLectureBtn.textContent = idx > 0 ? `→ المحاضرة ${subj.lectures[idx - 1].number}` : '→ المحاضرة السابقة';
+    el.sumPrevLectureBtn.textContent = idx > 0 ? `→ ${lecLabelAr(subj.lectures[idx - 1])}` : '→ المحاضرة السابقة';
     el.sumNextLectureBtn.textContent =
       idx < subj.lectures.length - 1
-        ? `المحاضرة ${subj.lectures[idx + 1].number}: ${subj.lectures[idx + 1].titleAr} ←`
-        : subj.id === 'ailab'
-          ? 'نهاية المحاضرات الست ✓'
-          : 'نهاية المحاضرات الخمس ✓';
+        ? `${lecLabelAr(subj.lectures[idx + 1])}: ${subj.lectures[idx + 1].titleAr} ←`
+        : 'نهاية المحاضرات الست ✓';
   }
 
   // Render single MCQ card HTML
@@ -1402,7 +1419,7 @@
     el.lectureDoneBanner.classList.toggle('hidden', !allDone);
     if (allDone) {
       const pct = Math.round((s.correct / s.total) * 100);
-      el.completionTitle.textContent = `ممتاز! أنهيت أسئلة المحاضرة ${lec.number} بنسبة ${pct}% (${s.correct} من ${s.total})`;
+      el.completionTitle.textContent = `ممتاز! أنهيت أسئلة ${lecLabelAr(lec)} بنسبة ${pct}% (${s.correct} من ${s.total})`;
       if (subj.hasProblems) {
         el.completionDesc.textContent =
           s.wrong === 0
@@ -1415,10 +1432,12 @@
           s.wrong === 0
             ? 'درجة نهائية! جاهز تكمل للمحاضرة اللي بعدها.'
             : `عندك ${s.wrong} أسئلة غلط تقدر تراجعها أو تعيدها، أو تنتقل للمحاضرة التالية.`;
-        el.goToNextAfterQuiz.textContent = `انتقل للمحاضرة ${subj.lectures[lecIdx + 1].number} ←`;
+        el.goToNextAfterQuiz.textContent = `انتقل إلى ${lecLabelAr(subj.lectures[lecIdx + 1])} ←`;
         el.goToNextAfterQuiz.classList.remove('hidden');
       } else {
-        el.completionDesc.textContent = 'مبروك! أنهيت كل أسئلة المحاضرات الخمس في مادة التعلم العميق!';
+        el.completionDesc.textContent = subj.id === 'ailab'
+          ? 'مبروك! أنهيت كل أسئلة المحاضرات الست في مادة AI Lab!'
+          : 'مبروك! أنهيت كل أسئلة المحاضرات الست في مادة التعلم العميق!';
         el.goToNextAfterQuiz.textContent = 'العودة لاختيار المادة ←';
         el.goToNextAfterQuiz.classList.remove('hidden');
       }
@@ -1437,7 +1456,7 @@
           el.nextQBtn.textContent = 'انتقل لمسائل المحاضرة بالحل والشرح ←';
           el.nextQBtn.disabled = false;
         } else if (lecIdx < subj.lectures.length - 1) {
-          el.nextQBtn.textContent = `المحاضرة التالية (${subj.lectures[lecIdx + 1].number}) ←`;
+          el.nextQBtn.textContent = `انتقل إلى ${lecLabelAr(subj.lectures[lecIdx + 1])} ←`;
           el.nextQBtn.disabled = false;
         } else {
           el.nextQBtn.textContent = 'العودة لاختيار المادة ←';
@@ -1464,7 +1483,7 @@
         const footerBtnLabel = subj.hasProblems
           ? `انتقل إلى مسائل المحاضرة ${lec.number} بالحل المباشر والشرح المفصل ←`
           : lecIdx < subj.lectures.length - 1
-            ? `انتقل إلى المحاضرة ${subj.lectures[lecIdx + 1].number}: ${subj.lectures[lecIdx + 1].titleAr} ←`
+            ? `انتقل إلى ${lecLabelAr(subj.lectures[lecIdx + 1])}: ${subj.lectures[lecIdx + 1].titleAr} ←`
             : 'العودة لاختيار المادة ←';
         el.mcqContainer.innerHTML =
           filtered.map(({ q, idx }) => buildMcqCardHtml(subj.id, lec, q, idx)).join('') +
@@ -1580,6 +1599,7 @@
       return;
     }
 
+    unloadPdfIframe();
     el.homeScreen.classList.add('hidden');
     el.dlHubScreen.classList.add('hidden');
     el.ailabHubScreen.classList.add('hidden');
@@ -2078,7 +2098,7 @@
   el.resetLectureBtn.addEventListener('click', () => {
     const subj = currentSubject();
     const lec = currentLecture();
-    if (!confirm(`هل تريد مسح إجابات المحاضرة ${lec.number} وإعادتها من البداية؟`)) return;
+    if (!confirm(`هل تريد مسح إجابات ${lecLabelAr(lec)} وإعادتها من البداية؟`)) return;
     lec.mcqs.forEach((q) => {
       delete state.answers[subj.id][qKey(lec.number, q.num)];
       delete state.openExplanations[`${subj.id}-${lec.number}-${q.num}`];

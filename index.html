@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225-9" />
+  <link rel="stylesheet" href="styles.css?v=20261225-10" />
 </head>
 <body>
   <div class="app-shell">
@@ -97,17 +97,17 @@
         <article class="subject-card subject-card-dl" data-subject="dl">
           <div class="subject-card-top">
             <span class="subject-code subject-code-dl" dir="ltr">DL · ANN</span>
-            <span class="subject-progress-pill" id="homeDlProgress">0 / 103</span>
+            <span class="subject-progress-pill" id="homeDlProgress">0 / 153</span>
           </div>
           <h3 class="subject-title-en" dir="ltr">Deep Learning</h3>
           <p class="subject-title-ar">مادة التعلم العميق — د. بلال أ. حامد (التلخيص + المحاضرات PDF)</p>
           <p class="subject-desc">
-            اختار تدخل على التلخيص المنظّم وبنك الأسئلة (أول 5 محاضرات كاملة + 103 سؤال MCQ بشرح عربي مفصل) أو تفتح ملفات المحاضرات الأصلية PDF (الأسابيع 1 إلى 6 شاملة Week 6 الجزأين) مباشرة من المتصفح.
+            اختار تدخل على التلخيص المنظّم وبنك الأسئلة (المحاضرات 1 إلى 6 كاملة شاملة الأسبوع السادس بجزأيه + 153 سؤال MCQ بشرح عربي مفصل) أو تفتح ملفات المحاضرات الأصلية PDF مباشرة من المتصفح.
           </p>
           <div class="subject-meta-row">
-            <span>تلخيص 5 محاضرات</span>
+            <span>تلخيص 6 محاضرات (7 أجزاء)</span>
             <span>7 ملفات PDF</span>
-            <span id="homeDlMcqCount">103 سؤال MCQ</span>
+            <span id="homeDlMcqCount">153 سؤال MCQ</span>
           </div>
           <div class="subject-bar"><div class="subject-bar-fill subject-bar-fill-dl" id="homeDlBar" style="width:0%"></div></div>
           <button class="btn-primary btn-dl subject-enter-btn" data-enter-subject="dl" type="button">
@@ -150,18 +150,18 @@
       <div class="ailab-hub-grid" id="dlHubGrid">
         <article class="subject-card subject-card-dl" data-dl-mode="curriculum">
           <div class="subject-card-top">
-            <span class="subject-code subject-code-dl" dir="ltr">Summary · Weeks 1 – 5</span>
-            <span class="subject-progress-pill" id="hubDlProgress">0 / 103</span>
+            <span class="subject-code subject-code-dl" dir="ltr">Summary · Weeks 1 – 6</span>
+            <span class="subject-progress-pill" id="hubDlProgress">0 / 153</span>
           </div>
           <h3 class="subject-title-en" dir="ltr">Summary &amp; Question Bank</h3>
-          <p class="subject-title-ar">التلخيص المنظّم وبنك الأسئلة (5 محاضرات + 103 MCQ)</p>
+          <p class="subject-title-ar">التلخيص المنظّم وبنك الأسئلة (6 محاضرات / 7 أجزاء + 153 MCQ)</p>
           <p class="subject-desc">
-            تلخيصك المنظّم لأول 4 محاضرات بدون تغيير كلام نهائياً مع استكمال النقاط الناقصة من السلايدز + ترجمات عربية، بالإضافة لتلخيص المحاضرة الخامسة كاملة مع رسومات توضيحية وبنك أسئلة شامل ورا كل محاضرة.
+            تلخيصك المنظّم لأول 4 محاضرات بدون تغيير كلام نهائياً مع استكمال النقاط الناقصة من السلايدز + ترجمات عربية، بالإضافة لتلخيص المحاضرة الخامسة والمحاضرة السادسة بجزأيها كاملة بدون تفويت سلايد مع رسومات توضيحية وبنك أسئلة شامل ورا كل محاضرة.
           </p>
           <div class="subject-meta-row">
-            <span>5 محاضرات متلخصة</span>
+            <span>6 محاضرات كاملة (7 أجزاء)</span>
             <span>رسومات وترجمة كاملة</span>
-            <span id="hubDlMcqCount">103 سؤال MCQ</span>
+            <span id="hubDlMcqCount">153 سؤال MCQ</span>
           </div>
           <button class="btn-primary btn-dl subject-enter-btn" data-enter-dl="curriculum" type="button">
             ادخل على التلخيص والأسئلة ←
@@ -560,7 +560,7 @@
 
   <!-- Data Registries & App Version -->
   <script>
-    window.APP_VERSION = '20261225-9';
+    window.APP_VERSION = '20261225-10';
     window.AI453_LECTURES = [];
     window.DL_LECTURES = [];
     window.AILAB_LECTURES = [];
@@ -568,30 +568,32 @@
     window.LECTURE_PDFS = {};
   </script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261225-9"></script>
-  <script src="data/lecture2.js?v=20261225-9"></script>
-  <script src="data/lecture3.js?v=20261225-9"></script>
-  <script src="data/lecture4.js?v=20261225-9"></script>
-  <script src="data/lecture5.js?v=20261225-9"></script>
-  <script src="data/lecture6.js?v=20261225-9"></script>
-  <script src="data/lecture7.js?v=20261225-9"></script>
-  <script src="data/lecture8.js?v=20261225-9"></script>
-  <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–5 -->
-  <script src="data/dl_lecture1.js?v=20261225-9"></script>
-  <script src="data/dl_lecture2.js?v=20261225-9"></script>
-  <script src="data/dl_lecture3.js?v=20261225-9"></script>
-  <script src="data/dl_lecture4.js?v=20261225-9"></script>
-  <script src="data/dl_lecture5.js?v=20261225-9"></script>
+  <script src="data/lecture1.js?v=20261225-10"></script>
+  <script src="data/lecture2.js?v=20261225-10"></script>
+  <script src="data/lecture3.js?v=20261225-10"></script>
+  <script src="data/lecture4.js?v=20261225-10"></script>
+  <script src="data/lecture5.js?v=20261225-10"></script>
+  <script src="data/lecture6.js?v=20261225-10"></script>
+  <script src="data/lecture7.js?v=20261225-10"></script>
+  <script src="data/lecture8.js?v=20261225-10"></script>
+  <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–6 (Parts 1 & 2) -->
+  <script src="data/dl_lecture1.js?v=20261225-10"></script>
+  <script src="data/dl_lecture2.js?v=20261225-10"></script>
+  <script src="data/dl_lecture3.js?v=20261225-10"></script>
+  <script src="data/dl_lecture4.js?v=20261225-10"></script>
+  <script src="data/dl_lecture5.js?v=20261225-10"></script>
+  <script src="data/dl_lecture6_part1.js?v=20261225-10"></script>
+  <script src="data/dl_lecture6_part2.js?v=20261225-10"></script>
   <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
-  <script src="data/ailab_lecture1.js?v=20261225-9"></script>
-  <script src="data/ailab_lecture2.js?v=20261225-9"></script>
-  <script src="data/ailab_lecture3.js?v=20261225-9"></script>
-  <script src="data/ailab_lecture4.js?v=20261225-9"></script>
-  <script src="data/ailab_lecture5.js?v=20261225-9"></script>
-  <script src="data/ailab_lecture6.js?v=20261225-9"></script>
-  <script src="data/ailab_sheet1.js?v=20261225-9"></script>
+  <script src="data/ailab_lecture1.js?v=20261225-10"></script>
+  <script src="data/ailab_lecture2.js?v=20261225-10"></script>
+  <script src="data/ailab_lecture3.js?v=20261225-10"></script>
+  <script src="data/ailab_lecture4.js?v=20261225-10"></script>
+  <script src="data/ailab_lecture5.js?v=20261225-10"></script>
+  <script src="data/ailab_lecture6.js?v=20261225-10"></script>
+  <script src="data/ailab_sheet1.js?v=20261225-10"></script>
   <!-- Original Lecture PDFs Manifest -->
-  <script src="data/lecture_pdfs.js?v=20261225-9"></script>
-  <script src="app.js?v=20261225-9"></script>
+  <script src="data/lecture_pdfs.js?v=20261225-10"></script>
+  <script src="app.js?v=20261225-10"></script>
 </body>
 </html>
