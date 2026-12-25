@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225-10" />
+  <link rel="stylesheet" href="styles.css?v=20261225-11" />
 </head>
 <body>
   <div class="app-shell">
@@ -558,9 +558,91 @@
     </div>
   </div>
 
+  <!-- Secret Owner-Only Analytics Modal (Zero visible buttons for students; opens via #owner-stats or 5 rapid taps on badge) -->
+  <div id="ownerStatsModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="owner-modal-card">
+      <div class="owner-modal-head">
+        <div>
+          <span class="owner-secret-badge">لوحة المالك السرية</span>
+          <h3 id="ownerModalTitle">إحصائيات الزوار والنشاط اللحظي</h3>
+        </div>
+        <button id="ownerCloseBtn" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
+      </div>
+
+      <!-- Shown only before Supabase credentials are connected -->
+      <div id="ownerSetupNotice" class="owner-setup-box hidden">
+        <h4>اللوحة جاهزة تماماً وتحتاج ربط حساب Supabase المجاني فقط</h4>
+        <p>بمجرد إنشاء مشروع مجاني على Supabase وتشغيل ملف الإعداد <code>supabase_analytics_setup.sql</code> وإضافة رابط المشروع والمفتاح العام داخل <code>analytics.js</code>، ستعمل كل الإحصائيات اللحظية تلقائياً وبرقمك السري فقط.</p>
+      </div>
+
+      <!-- PIN Lock View -->
+      <div id="ownerLockView" class="owner-lock-view">
+        <p class="owner-lock-desc">أدخل الرقم السري الخاص بك لعرض إجمالي الزيارات والزوار الفريدين والدقائق والمتصلين الآن.</p>
+        <form id="ownerPinForm" class="owner-pin-form">
+          <input id="ownerPinInput" type="password" autocomplete="current-password" placeholder="أدخل الرقم السري..." dir="ltr" />
+          <label class="owner-check-row">
+            <input id="ownerRememberPin" type="checkbox" checked />
+            <span>حفظ الدخول طوال هذه الجلسة فقط</span>
+          </label>
+          <div id="ownerPinError" class="owner-pin-error hidden"></div>
+          <button class="btn-primary btn-full" type="submit">فتح لوحة الإحصائيات 🔓</button>
+        </form>
+      </div>
+
+      <!-- Live Owner Dashboard View -->
+      <div id="ownerDashView" class="owner-dash-view hidden">
+        <div class="owner-dash-toolbar">
+          <span id="ownerLastUpdated" class="owner-updated-text">جاري التحديث...</span>
+          <div class="owner-dash-actions">
+            <button id="ownerRefreshBtn" class="btn-sm btn-outline" type="button">↻ تحديث الآن</button>
+            <button id="ownerLockOutBtn" class="btn-sm btn-outline" type="button">🔒 قفل</button>
+          </div>
+        </div>
+
+        <div class="owner-kpi-grid">
+          <div class="owner-kpi-card kpi-live">
+            <span class="owner-kpi-label"><span class="live-pulse-dot"></span> فاتحين الموقع دلوقتي</span>
+            <strong id="kpiLiveNow" class="owner-kpi-val">0</strong>
+            <span id="kpiLiveSub" class="owner-kpi-sub">أجهزة فريدة الآن: 0</span>
+          </div>
+          <div class="owner-kpi-card kpi-visits">
+            <span class="owner-kpi-label">إجمالي الزيارات (Total)</span>
+            <strong id="kpiTotalVisits" class="owner-kpi-val">0</strong>
+            <span id="kpiTodayVisits" class="owner-kpi-sub">زيارات اليوم: 0</span>
+          </div>
+          <div class="owner-kpi-card kpi-unique">
+            <span class="owner-kpi-label">الزوار الفريدين (Unique)</span>
+            <strong id="kpiUniqueVisitors" class="owner-kpi-val">0</strong>
+            <span id="kpiTodayUnique" class="owner-kpi-sub">فريدين اليوم: 0</span>
+          </div>
+          <div class="owner-kpi-card kpi-minutes">
+            <span class="owner-kpi-label">إجمالي الدقائق في المتصفح</span>
+            <strong id="kpiTotalMinutes" class="owner-kpi-val">0</strong>
+            <span id="kpiMinutesSub" class="owner-kpi-sub">اليوم: 0 د · المتوسط: 0 د</span>
+          </div>
+        </div>
+
+        <div class="owner-section-box">
+          <h4>توزيع الزيارات والوقت حسب المادة</h4>
+          <div id="ownerSubjectBreakdown" class="owner-list"></div>
+        </div>
+
+        <div class="owner-section-box">
+          <h4>المتصلون الآن لحظياً</h4>
+          <div id="ownerLiveFeed" class="owner-list"></div>
+        </div>
+
+        <label class="owner-check-row owner-ignore-row">
+          <input id="ownerIgnoreSelfChk" type="checkbox" />
+          <span>استثناء جهازي أنا من حساب الزيارات والدقائق (موصى به)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
   <!-- Data Registries & App Version -->
   <script>
-    window.APP_VERSION = '20261225-10';
+    window.APP_VERSION = '20261225-11';
     window.AI453_LECTURES = [];
     window.DL_LECTURES = [];
     window.AILAB_LECTURES = [];
@@ -568,32 +650,33 @@
     window.LECTURE_PDFS = {};
   </script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261225-10"></script>
-  <script src="data/lecture2.js?v=20261225-10"></script>
-  <script src="data/lecture3.js?v=20261225-10"></script>
-  <script src="data/lecture4.js?v=20261225-10"></script>
-  <script src="data/lecture5.js?v=20261225-10"></script>
-  <script src="data/lecture6.js?v=20261225-10"></script>
-  <script src="data/lecture7.js?v=20261225-10"></script>
-  <script src="data/lecture8.js?v=20261225-10"></script>
+  <script src="data/lecture1.js?v=20261225-11"></script>
+  <script src="data/lecture2.js?v=20261225-11"></script>
+  <script src="data/lecture3.js?v=20261225-11"></script>
+  <script src="data/lecture4.js?v=20261225-11"></script>
+  <script src="data/lecture5.js?v=20261225-11"></script>
+  <script src="data/lecture6.js?v=20261225-11"></script>
+  <script src="data/lecture7.js?v=20261225-11"></script>
+  <script src="data/lecture8.js?v=20261225-11"></script>
   <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–6 (Parts 1 & 2) -->
-  <script src="data/dl_lecture1.js?v=20261225-10"></script>
-  <script src="data/dl_lecture2.js?v=20261225-10"></script>
-  <script src="data/dl_lecture3.js?v=20261225-10"></script>
-  <script src="data/dl_lecture4.js?v=20261225-10"></script>
-  <script src="data/dl_lecture5.js?v=20261225-10"></script>
-  <script src="data/dl_lecture6_part1.js?v=20261225-10"></script>
-  <script src="data/dl_lecture6_part2.js?v=20261225-10"></script>
+  <script src="data/dl_lecture1.js?v=20261225-11"></script>
+  <script src="data/dl_lecture2.js?v=20261225-11"></script>
+  <script src="data/dl_lecture3.js?v=20261225-11"></script>
+  <script src="data/dl_lecture4.js?v=20261225-11"></script>
+  <script src="data/dl_lecture5.js?v=20261225-11"></script>
+  <script src="data/dl_lecture6_part1.js?v=20261225-11"></script>
+  <script src="data/dl_lecture6_part2.js?v=20261225-11"></script>
   <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
-  <script src="data/ailab_lecture1.js?v=20261225-10"></script>
-  <script src="data/ailab_lecture2.js?v=20261225-10"></script>
-  <script src="data/ailab_lecture3.js?v=20261225-10"></script>
-  <script src="data/ailab_lecture4.js?v=20261225-10"></script>
-  <script src="data/ailab_lecture5.js?v=20261225-10"></script>
-  <script src="data/ailab_lecture6.js?v=20261225-10"></script>
-  <script src="data/ailab_sheet1.js?v=20261225-10"></script>
+  <script src="data/ailab_lecture1.js?v=20261225-11"></script>
+  <script src="data/ailab_lecture2.js?v=20261225-11"></script>
+  <script src="data/ailab_lecture3.js?v=20261225-11"></script>
+  <script src="data/ailab_lecture4.js?v=20261225-11"></script>
+  <script src="data/ailab_lecture5.js?v=20261225-11"></script>
+  <script src="data/ailab_lecture6.js?v=20261225-11"></script>
+  <script src="data/ailab_sheet1.js?v=20261225-11"></script>
   <!-- Original Lecture PDFs Manifest -->
-  <script src="data/lecture_pdfs.js?v=20261225-10"></script>
-  <script src="app.js?v=20261225-10"></script>
+  <script src="data/lecture_pdfs.js?v=20261225-11"></script>
+  <script src="app.js?v=20261225-11"></script>
+  <script src="analytics.js?v=20261225-11"></script>
 </body>
 </html>

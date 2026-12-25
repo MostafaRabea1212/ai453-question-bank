@@ -1651,6 +1651,9 @@
 
   function enterSubject(subjectId) {
     state.subjectId = subjectId;
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     const subj = SUBJECTS[subjectId];
     if (subjectId === 'dl') {
       state.dlMode = 'hub';
@@ -1708,6 +1711,9 @@
 
   function goHome() {
     state.subjectId = null;
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     closeSidebar();
     renderAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2264,6 +2270,11 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkForUpdates(false);
   });
+
+  // Expose active subject key for private analytics tracker
+  window.getCurrentAnalyticsSubject = function () {
+    return state.subjectId || 'home';
+  };
 
   // Init (starts on Subject Picker Home Screen!)
   cleanCacheBustParam();

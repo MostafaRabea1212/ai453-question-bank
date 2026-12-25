@@ -3197,3 +3197,328 @@ kbd {
   justify-content: center;
   padding: 8px 12px;
 }
+
+/* ===========================
+   SECRET OWNER ANALYTICS MODAL
+   =========================== */
+.owner-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(10, 18, 34, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.owner-modal-card {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-top: 5px solid var(--primary);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.owner-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.owner-secret-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  margin-bottom: 5px;
+}
+
+.owner-modal-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.owner-setup-box {
+  background: var(--explain-bg);
+  border: 1.5px solid var(--explain-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.owner-setup-box h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--explain-accent);
+}
+
+.owner-setup-box p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.owner-setup-box code {
+  font-family: var(--font-mono);
+  background: var(--code-bg);
+  padding: 1px 6px;
+  border-radius: 5px;
+  direction: ltr;
+  display: inline-block;
+}
+
+.owner-lock-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 420px;
+  margin: 8px auto;
+  width: 100%;
+}
+
+.owner-lock-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.75;
+}
+
+.owner-pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.owner-pin-form input[type="password"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  text-align: center;
+  letter-spacing: 0.14em;
+}
+
+.owner-pin-error {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.owner-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.owner-dash-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.owner-dash-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.owner-updated-text {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.owner-dash-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.owner-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 580px) {
+  .owner-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.owner-kpi-card {
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.owner-kpi-card.kpi-live {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+.owner-kpi-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.owner-kpi-card.kpi-live .owner-kpi-label {
+  color: var(--success);
+}
+
+.owner-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+  direction: ltr;
+  text-align: right;
+}
+
+.owner-kpi-card.kpi-live .owner-kpi-val {
+  color: var(--success);
+}
+
+.owner-kpi-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.live-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #16a34a;
+  display: inline-block;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+  animation: ownerPulse 1.8s infinite;
+}
+
+@keyframes ownerPulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+
+.owner-section-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.owner-section-box h4 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.owner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.owner-row-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.owner-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.owner-row-main strong {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.owner-row-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.owner-live-chip {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.owner-live-chip.is-live {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.owner-empty {
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  padding: 10px;
+}
+
+.owner-ignore-row {
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-weight: 700;
+  color: var(--text);
+}
