@@ -593,19 +593,19 @@ window.AI453_LECTURES.push({
           label: "b",
           questionEn: "Compute IoU(A, B), IoU(A, C) and IoU(A, D).",
           directSolutionEn: "A–B: overlap x 60–140 (80), y 50–160 (110): 8800; union 12 000 + 12 000 − 8800 = 15 200; IoU = 0.58. A–C: the boxes do not overlap (C starts at x = 150, A ends at 140): IoU = 0. A–D: overlap 90 × 115 = 10 350; union 12 000 + 10 800 − 10 350 = 12 450; IoU = 0.83.",
-          explanationAr: "لحساب التقاطع بين أي مربعين: x المشترك من max(left) إلى min(right)، و y المشترك من max(top) إلى min(bottom):\n\n1) بين A و B:\n• x المشترك: من 60 إلى 140 → العرض = 80.\n• y المشترك: من 50 إلى 160 → الارتفاع = 110.\n• التقاطع = 80 × 110 = 8,800.\n• الاتحاد = 12,000 + 12,000 − 8,800 = 15,200.\n• IoU(A, B) = 8,800 ÷ 15,200 ≈ 0.58.\n\n2) بين A و C:\n• A ينتهي عند x = 140 بينما C يبدأ عند x = 150! إذن لا يوجد أي تقاطع ← IoU(A, C) = 0.\n\n3) بين A و D:\n• x المشترك: من 45 إلى 135 → العرض = 90.\n• y المشترك: من 40 إلى 155 → الارتفاع = 115.\n• التقاطع = 90 × 115 = 10,350.\n• الاتحاد = 12,000 + 10,800 − 10,350 = 12,450.\n• IoU(A, D) = 10,350 ÷ 12,450 ≈ 0.83."
+          explanationAr: "لحساب التقاطع بين أي مربعين: x المشترك من `max(left)` إلى `min(right)`، و y المشترك من `max(top)` إلى `min(bottom)`:\n\n1) بين A و B:\n• x المشترك: من 60 إلى 140 → العرض = 80.\n• y المشترك: من 50 إلى 160 → الارتفاع = 110.\n• التقاطع = 80 × 110 = 8,800.\n• الاتحاد = 12,000 + 12,000 − 8,800 = 15,200.\n• `IoU(A, B) = 8,800 ÷ 15,200 ≈ 0.58`.\n\n2) بين A و C:\n• A ينتهي عند `x = 140` بينما C يبدأ عند `x = 150`! إذن لا يوجد أي تقاطع ← `IoU(A, C) = 0`.\n\n3) بين A و D:\n• x المشترك: من 45 إلى 135 → العرض = 90.\n• y المشترك: من 40 إلى 155 → الارتفاع = 115.\n• التقاطع = 90 × 115 = 10,350.\n• الاتحاد = 12,000 + 10,800 − 10,350 = 12,450.\n• `IoU(A, D) = 10,350 ÷ 12,450 ≈ 0.83`."
         },
         {
           label: "c",
           questionEn: "Apply non-maximum suppression with a threshold of 0.5. Which boxes remain, and how many faces are reported?",
           directSolutionEn: "Sorted by score: A, B, C, D. Keep A. Remove B (0.58 > 0.5) and D (0.83 > 0.5). C does not overlap A and is kept. Boxes A and C remain: two faces.",
-          explanationAr: "نرتب المربعات تنازلياً حسب الـ Score: A (0.92), B (0.80), C (0.70), D (0.60).\n• نأخذ أعلى مربع وهو A ونحتفظ بيه.\n• نقارن الباقي مع A عند عتبة 0.5:\n  - B: IoU = 0.58 > 0.5 ← يُحذف!\n  - C: IoU = 0 < 0.5 ← يبقى.\n  - D: IoU = 0.83 > 0.5 ← يُحذف!\n• المتبقي في القائمة هو C فقط، فنحتفظ بيه.\nالنتيجة النهائية: يتبقى المربعان A و C، يعني وجهين (Two faces)."
+          explanationAr: "نرتب المربعات تنازلياً حسب الـ Score: A (0.92), B (0.80), C (0.70), D (0.60).\n• نأخذ أعلى مربع وهو A ونحتفظ بيه.\n• نقارن الباقي مع A عند عتبة 0.5:\n  - B: `IoU = 0.58 > 0.5` ← يُحذف!\n  - C: `IoU = 0 < 0.5` ← يبقى.\n  - D: `IoU = 0.83 > 0.5` ← يُحذف!\n• المتبقي في القائمة هو C فقط، فنحتفظ بيه.\nالنتيجة النهائية: يتبقى المربعان A و C، يعني وجهين (Two faces)."
         },
         {
           label: "d",
           questionEn: "Repeat with a threshold of 0.6. What goes wrong? (IoU(B, C) = 0.05.)",
           directSolutionEn: "B now survives (0.58 < 0.6), and B and C hardly overlap, so A, B and C remain. A and B are the same face, which is now reported twice.",
-          explanationAr: "لما نرفع العتبة إلى 0.6:\n• نحتفظ بـ A.\n• نقارن مع A: D يُحذف (0.83 > 0.6)، لكن B ينجو المرة دي لأن 0.58 < 0.6! و C ينجو لأن 0 < 0.6.\n• ننتقل لأعلى مربع متبقي وهو B ونحتفظ بيه؛ نقارنه مع C: IoU(B, C) = 0.05 < 0.6 فـ C كمان ينجو.\nالنتيجة: يتبقى A و B و C (3 مربعات)، والمشكلة هنا إن A و B حوالين نفس الوجه فكده النظام عدّ نفس الوجه مرتين (Double detection)!"
+          explanationAr: "لما نرفع العتبة إلى 0.6:\n• نحتفظ بـ A.\n• نقارن مع A: D يُحذف (`0.83 > 0.6`)، لكن B ينجو المرة دي لأن `0.58 < 0.6`! و C ينجو لأن `0 < 0.6`.\n• ننتقل لأعلى مربع متبقي وهو B ونحتفظ بيه؛ نقارنه مع C: `IoU(B, C) = 0.05 < 0.6` فـ C كمان ينجو.\nالنتيجة: يتبقى A و B و C (3 مربعات)، والمشكلة هنا إن A و B حوالين نفس الوجه فكده النظام عدّ نفس الوجه مرتين (Double detection)!"
         }
       ],
       quickSummaryEn: "IoU(A, B) = 0.58, IoU(A, C) = 0, IoU(A, D) = 0.83; at 0.5 boxes A and C remain (two faces); at 0.6 one face is counted twice.",
@@ -634,7 +634,7 @@ window.AI453_LECTURES.push({
           label: "b",
           questionEn: "Apply the rule to the ten frames. Give the state in each frame and the number of blinks.",
           directSolutionEn: "Frames 1–2 open. Frame 3 (0.18) closed; frame 4 closed; frame 5 (0.22) stays closed, because it is not above 0.25. Frame 6 (0.27) open: the closed state lasted 3 frames, so one blink. Frame 8 (0.19) closed; frame 9 (0.29) open: only 1 frame, so it is ignored. One blink.",
-          explanationAr: "نتتبع الحالة إطار بإطار (تُغلق تحت 0.20، وتُفتح فقط فوق 0.25):\n• إطار 1 (0.31) و 2 (0.30): open.\n• إطار 3 (0.18 < 0.20): تصبح closed (عداد الإغلاق = 1).\n• إطار 4 (0.12): تظل closed (العداد = 2).\n• إطار 5 (0.22): خلي بالك! 0.22 أقل من عتبة الفتح 0.25، إذن تظل closed (العداد = 3).\n• إطار 6 (0.27 > 0.25): تصبح open ← الإغلاق استمر 3 إطارات (≥ 2) ← تُحسب رمشة واحدة!\n• إطار 7 (0.30): open.\n• إطار 8 (0.19 < 0.20): تصبح closed (العداد = 1).\n• إطار 9 (0.29 > 0.25): تصبح open ← الإغلاق استمر إطار واحد فقط (< 2) ← يُتجاهل كضوضاء!\n• إطار 10 (0.31): open.\nالإجمالي: رمشة واحدة فقط (One blink)."
+          explanationAr: "نتتبع الحالة إطار بإطار (تُغلق تحت 0.20، وتُفتح فقط فوق 0.25):\n• إطار 1 (0.31) و 2 (0.30): open.\n• إطار 3 (`0.18 < 0.20`): تصبح closed (عداد الإغلاق = 1).\n• إطار 4 (0.12): تظل closed (العداد = 2).\n• إطار 5 (0.22): خلي بالك! 0.22 أقل من عتبة الفتح 0.25، إذن تظل closed (العداد = 3).\n• إطار 6 (`0.27 > 0.25`): تصبح open ← الإغلاق استمر 3 إطارات (`≥ 2`) ← تُحسب رمشة واحدة!\n• إطار 7 (0.30): open.\n• إطار 8 (`0.19 < 0.20`): تصبح closed (العداد = 1).\n• إطار 9 (`0.29 > 0.25`): تصبح open ← الإغلاق استمر إطار واحد فقط (`< 2`) ← يُتجاهل كضوضاء!\n• إطار 10 (0.31): open.\nالإجمالي: رمشة واحدة فقط (One blink)."
         },
         {
           label: "c",
@@ -646,7 +646,7 @@ window.AI453_LECTURES.push({
           label: "d",
           questionEn: "The driver leans back and the eye is now 14 pixels wide. What happens to the ratios, and when would you stop trusting them?",
           directSolutionEn: "All gaps and the width halve, so the ratios do not change. But the measurement becomes noisier: below about 40 pixels between the eyes the ratios are no longer reliable, and the system should say \"too far\".",
-          explanationAr: "لما السائق يرجع لورا وعرض العين يصغر للنص (من 28 لـ 14 بكسل)، فتحة الجفن كمان بتصغر للنص، فالنسبة (EAR) نظرياً مش بتتغير.\nلكن عملياً: القياس بيبقى مليان ضوضاء لأن خطأ بكسل واحد من أصل 14 بيعمل فرق كبير جداً! والقاعدة العملية في الكورس: لما المسافة بين العينين تقل عن حوالي 40 بكسل، النسب مبقتش موثوقة ولازم النظام يبلّغ 'المستخدم بعيد جداً' (too far)."
+          explanationAr: "لما السائق يرجع لورا وعرض العين يصغر للنص (من 28 لـ 14 بكسل)، فتحة الجفن كمان بتصغر للنص، فالنسبة (EAR) نظرياً مش بتتغير.\nلكن عملياً: القياس بيبقى مليان ضوضاء لأن خطأ بكسل واحد من أصل 14 بيعمل فرق كبير جداً! والقاعدة العملية في الكورس: لما المسافة بين العينين تقل عن حوالي 40 بكسل، النسب مبقتش موثوقة ولازم النظام يبلّغ \"المستخدم بعيد جداً\" (too far)."
         }
       ],
       quickSummaryEn: "0.30 and 0.09; the two-threshold rule counts 1 blink; the simple rule counts 2; the ratio survives distance until the face becomes too small.",
@@ -672,7 +672,7 @@ window.AI453_LECTURES.push({
           label: "a",
           questionEn: "Mark each frame as up or not up. In which frame does the rule report \"raised\"?",
           directSolutionEn: "Frame 1: not up (wrist below shoulder). Frames 2–4: not up (visibility below 0.8). Frame 5: not up. Frames 6, 7, 8: up. The counter reaches 3 in frame 8: \"raised\" in frame 8.",
-          explanationAr: "نفحص الشرطين معاً (wrist.y < shoulder.y AND visibility > 0.8) لكل إطار:\n• إطار 1: 0.70 < 0.40؟ خطأ ← not up.\n• إطارات 2 و 3 و 4: الارتفاع متحقق (0.36, 0.35, 0.37 < 0.40)، لكن الـ visibility هي 0.62, 0.58, 0.60 وكلها أقل من 0.8 ← not up! (ممتاز، تجاهلنا اليد المستخبية!).\n• إطار 5: 0.72 < 0.41؟ خطأ ← not up.\n• إطار 6: 0.38 < 0.40 و 0.92 > 0.8 ← up (عداد = 1).\n• إطار 7: 0.36 < 0.40 و 0.94 > 0.8 ← up (عداد = 2).\n• إطار 8: 0.34 < 0.40 و 0.95 > 0.8 ← up (عداد = 3)!\nإذن القاعدة بتبلّغ \"raised\" في الإطار رقم 8."
+          explanationAr: "نفحص الشرطين معاً (`wrist.y < shoulder.y AND visibility > 0.8`) لكل إطار:\n• إطار 1: `0.70 < 0.40`؟ خطأ ← not up.\n• إطارات 2 و 3 و 4: الارتفاع متحقق (`0.36, 0.35, 0.37 < 0.40`)، لكن الـ visibility هي 0.62, 0.58, 0.60 وكلها أقل من 0.8 ← not up! (ممتاز، تجاهلنا اليد المستخبية!).\n• إطار 5: `0.72 < 0.41`؟ خطأ ← not up.\n• إطار 6: `0.38 < 0.40` و `0.92 > 0.8` ← up (عداد = 1).\n• إطار 7: `0.36 < 0.40` و `0.94 > 0.8` ← up (عداد = 2).\n• إطار 8: `0.34 < 0.40` و `0.95 > 0.8` ← up (عداد = 3)!\nإذن القاعدة بتبلّغ \"raised\" في الإطار رقم 8."
         },
         {
           label: "b",

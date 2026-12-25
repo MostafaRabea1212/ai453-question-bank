@@ -124,7 +124,8 @@ window.DL_LECTURES.push({
         {
           type: "formula",
           titleEn: "Back-Propagation Algorithm — Complete Summary (Slide 9):",
-          formula: "1. Initialize all weights to small random values.\n2. Repeat for each training example ⟨(x₁, …, xₙ), d⟩:\n   • Forward step:\n       Hidden:  netⱼ = Σᵢ wⱼᵢ xᵢ ,   zⱼ = f(netⱼ)\n       Output:  netₖ = Σⱼ wₖⱼ zⱼ ,   yₖ = f(netₖ)\n   • Backward step (error signals):\n       Output units:  δₖ = (dₖ − yₖ) · f′(netₖ)\n       Hidden units:  δⱼ = f′(netⱼ) · Σₖ δₖ wₖⱼ\n   • Update step:\n       Δwⱼᵢ = η · δⱼ · xᵢ   and   Δwₖⱼ = η · δₖ · zⱼ\n3. Repeat until overall error E_av becomes acceptably low.",
+          formula: "1. Initialize all weights to small random values.\n2. Repeat for each training example ⟨(x₁, …, xₙ), d⟩:\n   • Forward step:\n       Hidden:  netⱼ = Σᵢ wⱼᵢ xᵢ ,   zⱼ = f(netⱼ)\n       Output:  netₖ = Σⱼ wₖⱼ zⱼ ,   yₖ = f(netₖ)\n   • Backward step (error signals):\n       Output units:  δₖ = (dₖ − yₖ) · f′(netₖ)\n       Hidden units:  δⱼ = f′(netⱼ) · Σₖ δₖ wₖⱼ\n   • Update step:\n       Δwⱼᵢ = η · δⱼ · xᵢ   and   Δwₖⱼ = η · δₖ · zⱼ\n3. Repeat until overall error E(avg) becomes acceptably low.",
+          latex: "\\begin{aligned} \\text{Forward:} &\\quad \\text{net}_j = \\sum_i w_{ji} x_i,\\; z_j = f(\\text{net}_j), \\quad \\text{net}_k = \\sum_j w_{kj} z_j,\\; y_k = f(\\text{net}_k) \\\\ \\text{Backward:} &\\quad \\delta_k = (d_k - y_k)\\, f'(\\text{net}_k), \\quad \\delta_j = f'(\\text{net}_j) \\sum_k \\delta_k w_{kj} \\\\ \\text{Update:} &\\quad \\Delta w_{ji} = \\eta\\, \\delta_j x_i, \\quad \\Delta w_{kj} = \\eta\\, \\delta_k z_j \\end{aligned}",
           noteAr: "ملخص خوارزمية الانتشار الخلفي `Backpropagation` كامل في 4 مراحل سهلة الحفظ:\n• التهيئة: نبدأ بأوزان عشوائية صغيرة.\n• المرور الأمامي (`Forward`): نحسب مجموع المدخلات الموزون `net` ثم دالة التنشيط `f` للطبقة المخفية (`zⱼ`) وبعدين لطبقة الخرج (`yₖ`).\n• المرور الخلفي (`Backward`): نحسب إشارة الخطأ `δₖ` عند الخرج من الفرق `(dₖ − yₖ)` مضروباً في المشتقة `f′(netₖ)`، وبعدين نرجّع الخطأ للوراء للطبقة المخفية بضرب `δₖ` في أوزانها `wₖⱼ` وجمعهم وضرب الناتج في `f′(netⱼ)`!\n• التحديث (`Update`): كل وزن يتعدل بـ `η × δ(الوجهة) × خرج(المصدر)` — يعني `Δwₖⱼ = η δₖ zⱼ` و `Δwⱼᵢ = η δⱼ xᵢ`."
         },
         {
@@ -292,11 +293,12 @@ window.DL_LECTURES.push({
           type: "example",
           titleEn: "Worked Verification — All 4 XOR Patterns Through the Trained MLP (Slides 16 & 18)",
           badgeAr: "تطبيق عملي مهم",
-          introAr: "تعال نتحقق خطوة بخطوة إزاي أوزان `Slide 18` بتصنف أنماط `XOR` الأربعة صح تماماً (حيث أي خلية تنشط بـ `1` عندما `net > 0` وتطفأ بـ `0` عندما `net < 0` كتقريب لسيجمايد حادة):",
+          introAr: "تعال نتحقق خطوة بخطوة إزاي أوزان الكتاب المدرسي في `Slide 18` بتصنف أنماط `XOR` الأربعة صح تماماً (بافتراض دالة عتبة `Threshold` أو سيجمايد شديدة الانحدار `a ≫ 1` بحيث تخرج `1` عند `net > 0` و `0` عند `net < 0`):",
           given: [
             "Hidden Neuron 1: net₁ = x₁ + x₂ − 1.5",
             "Hidden Neuron 2: net₂ = x₁ + x₂ − 0.5",
-            "Output Neuron 3: net₃ = −2·z₁ + 1·z₂ − 0.5"
+            "Output Neuron 3: net₃ = −2·z₁ + 1·z₂ − 0.5",
+            "Activation assumption: Slide 18's textbook weights assume a threshold / very steep sigmoid (a ≫ 1) so net > 0 → 1 and net < 0 → 0."
           ],
           required: ["Verify the hidden activations (z₁, z₂) and final output y for all four XOR inputs (0,0), (0,1), (1,0), (1,1)."],
           steps: [
@@ -304,7 +306,8 @@ window.DL_LECTURES.push({
             { titleEn: "Patterns 2 & 3: (x₁, x₂) = (0, 1) or (1, 0)  [Desired F = 1]", math: "net₁ = 1 − 1.5 = −0.5 (< 0 → z₁ = 0)\nnet₂ = 1 − 0.5 = +0.5 (> 0 → z₂ = 1)\nnet₃ = −2(0) + 1(1) − 0.5 = +0.5 (> 0 → y = 1)  ✓", noteAr: "هنا `N2` بس هي اللي اشتغلت (`z₂ = 1`) و `N1` مطفية (`z₁ = 0`)، فخلية الخرج جالها `+0.5 > 0` وطلعت `1`!" },
             { titleEn: "Pattern 4: (x₁, x₂) = (1, 1)  [Desired F = 0]", math: "net₁ = 1 + 1 − 1.5 = +0.5 (> 0 → z₁ = 1)\nnet₂ = 1 + 1 − 0.5 = +1.5 (> 0 → z₂ = 1)\nnet₃ = −2(1) + 1(1) − 0.5 = −1.5 (< 0 → y = 0)  ✓", noteAr: "لما الاتنين بـ `1`، الخليتين اشتغلوا، لكن الوزن السالب القوي `w₃₁ = −2` لغى تأثير `w₃₂ = +1` وخلى `net₃ = −1.5 < 0` فالخرج رجع `0`!" }
           ],
-          finalAnswer: "(0,0)→0  |  (0,1)→1  |  (1,0)→1  |  (1,1)→0  — Exact XOR Classification!"
+          finalAnswer: "(0,0)→0  |  (0,1)→1  |  (1,0)→1  |  (1,1)→0  — Exact XOR Classification!",
+          noteAr: "ملاحظة رياضية مهمة: أوزان `Slide 18` المبسطة (`+1, +1, −1.5, −0.5, −2, +1, −0.5`) هي أوزان الكتاب المدرسي بافتراض دالة عتبة (`Threshold`) أو سيجمايد حادة جداً (`a ≫ 1`)؛ أما مع سيجمايد قياسية بميل `a = 1` فتحتاج الشبكة المدربة أوزاناً أكبر بالمقدار لتقترب مخرجاتها من `0` و `1` بدقة (`SSE < 0.001`)."
         }
       ]
     },
@@ -374,6 +377,7 @@ window.DL_LECTURES.push({
           type: "formula",
           titleEn: "Generalized Delta Rule — Momentum Update Equation (Slide 26):",
           formula: "Δwᵢⱼ(t) = −η (∂E / ∂wᵢⱼ) + α ( wᵢⱼ(t) − wᵢⱼ(t − 1) ),     α > 0",
+          latex: "\\Delta w_{ij}(t) = -\\eta \\frac{\\partial E}{\\partial w_{ij}} + \\alpha\\bigl(w_{ij}(t) - w_{ij}(t - 1)\\bigr), \\qquad \\alpha > 0",
           noteAr: "حيث `α` عدد موجب يُسمى معامل الزخم (`Momentum Term`)، والمقدار `(wᵢⱼ(t) − wᵢⱼ(t − 1))` هو نفس التغير السابق في الوزن `Δwᵢⱼ(t − 1)`. لو التدرج ماشي في نفس الاتجاه الخطوة بتتسرّع، ولو بيتذبذب يمين وشمال الخطوة السابقة بتكبح التذبذب!"
         },
         {
@@ -447,7 +451,7 @@ window.DL_LECTURES.push({
             { leadEn: "Equal learning rate goal:", textEn: "All neurons should learn at the same learning rate.", arabicNote: "الهدف العام: نخلي كل الخلايا العصبية في الشبكة تتعلم بنفس المعدل المتوازن." },
             { leadEn: "Layer-depth adjustment:", textEn: "The last layer usually has larger local gradients than front layers → assign a SMALLER η in the last layers than in the front layers of the MLP.", arabicNote: "مهم جداً للامتحان: الطبقة الأخيرة غالباً عندها تدرجات محلية (`Local gradients`) أكبر من الطبقات الأمامية، عشان كده نديها `η` أصغر من الطبقات الأمامية!" },
             { leadEn: "Fan-in (number of inputs) rule:", textEn: "Neurons with MANY inputs should have a SMALLER learning rate η than neurons with FEW inputs.", arabicNote: "الخلية اللي داخلها مدخلات كتير تاخد `η` أصغر من الخلية اللي داخلها مدخلات قليلة." },
-            { leadEn: "LeCun (1993) square-root rule:", textEn: "For a given neuron, the learning rate parameter η should be inversely proportional to the square root of the number of synaptic connections made to that neuron: η ∝ 1 / √(N_inputs).", arabicNote: "قاعدة `LeCun (1993)`: قيمة `η` لأي خلية تتناسب عكسياً مع الجذر التربيعي لعدد الوصلات التشابكية الداخلة لها (`η ∝ 1 / √(fan-in)`)." },
+            { leadEn: "LeCun (1993) square-root rule:", textEn: "For a given neuron, the learning rate parameter η should be inversely proportional to the square root of the number of synaptic connections made to that neuron: η ∝ 1 / √(Nᵢₙ).", arabicNote: "قاعدة `LeCun (1993)`: قيمة `η` لأي خلية تتناسب عكسياً مع الجذر التربيعي لعدد الوصلات التشابكية الداخلة لها (`η ∝ 1 / √(fan-in)`)." },
             { leadEn: "Sign-of-gradient per-weight adaptation (Slide 30):", textEn: "Each weight gets its own η determined by the sign of the gradient from the last iteration:\n• Same sign in consecutive iterations → moving steadily toward minimum → INCREASE η.\n• Sign changes between consecutive iterations → overshooting/oscillating → DECREASE η.\nSpeeds up progress on gradual slopes and damps oscillations.", arabicNote: "تكييف `η` لكل وزن حسب إشارة الـ `Gradient` في التكرارات المتتالية (`Slide 30`): نفس الإشارة ← ماشي صح ← زوّد `η`! الإشارة انقلبت ← بيتذبذب وبيعدّي القاع ← قلّل `η`!" },
             { leadEn: "On-line learning time schedule — Darken & Moody (1991) (Slide 31):", textEn: "The learning rate plays a MORE important role in on-line learning than in batch learning, so on-line learning needs a built-in adaptive schedule:\nη(t) = ( τ / (t + τ) ) · η₀\nwhere η₀ and τ are positive tuning parameters (t = iteration number, τ relates to total iterations).", arabicNote: "في الـ `On-line learning` دور معدل التعلم أهم من الـ `Batch learning`، فاقترح `Darken & Moody (1991)` معادلة تناقص زمني `η(t) = (τ / (t + τ)) · η₀` — كل ما رقم التكرار `t` يزيد، معدل التعلم `η(t)` بيقل تدريجياً." }
           ]
@@ -492,13 +496,14 @@ window.DL_LECTURES.push({
         {
           type: "formula",
           titleEn: "Two Common Normalization Methods (Slide 39):",
-          formula: "1. Min-Max Rescaling to [0, 1]:\n       x_new = (x − x_min) / (x_max − x_min)\n\n2. Standardization (z-score — zero mean & unit variance):\n       x_new = (x − μ) / σ",
-          noteAr: "أشهر طريقتين لتطبيع البيانات الرقمية (`Slide 39`):\n• طريقة `Min-Max`: بتحصر كل القيم في الفترة `[0, 1]` بطرح أصغر قيمة والقسمة على المدى `(x_max − x_min)`.\n• طريقة التقييس (`Standardization / z-score`): بتطرح المتوسط `μ` وتقسم على الانحراف المعياري `σ`، فتخلي المتوسط الجديد = `0` والتباين = `1`."
+          formula: "1. Min-Max Rescaling to [0, 1]:\n       x(new) = (x − xₘᵢₙ) / (xₘₐₓ − xₘᵢₙ)\n\n2. Standardization (z-score — zero mean & unit variance):\n       x(new) = (x − μ) / σ",
+          latex: "x_{\\text{new}} = \\frac{x - x_{\\min}}{x_{\\max} - x_{\\min}}, \\qquad x_{\\text{new}} = \\frac{x - \\mu}{\\sigma}",
+          noteAr: "أشهر طريقتين لتطبيع البيانات الرقمية (`Slide 39`):\n• طريقة `Min-Max`: بتحصر كل القيم في الفترة `[0, 1]` بطرح أصغر قيمة والقسمة على المدى `(xₘₐₓ − xₘᵢₙ)`.\n• طريقة التقييس (`Standardization / z-score`): بتطرح المتوسط `μ` وتقسم على الانحراف المعياري `σ`، فتخلي المتوسط الجديد = `0` والتباين = `1`."
         },
         {
           type: "definition",
           titleEn: "Internal Covariate Shift & Batch Normalization (BN) (Slides 40–43)",
-          textEn: "• Internal Covariate Shift (Slide 40): During training, as earlier layers update their weights, layer k receives inputs whose distribution keeps changing from iteration to iteration. Each layer is forced to keep adapting to a shifting input distribution, slowing down convergence.\n• Batch Normalization (BN) (Slide 41): A normalization technique/layer applied BETWEEN the layers of a neural network (not just on raw inputs). It normalizes each scalar feature independently per mini-batch to have mean 0 and variance 1, then applies a learnable scale and shift — stabilizing layer input distributions and reducing internal covariate shift.\n• Important Constraint (Slide 42): Batch Normalization CANNOT be applied on a very small batch (batch statistics μ and σ become unreliable).\n• Extra Learnable Layer (Slide 43): After normalizing x̂^(k), BN adds learnable parameters γ^(k) (scale) and β^(k) (shift): y^(k) = γ^(k) x̂^(k) + β^(k) — so the gradient can 'see' the normalization and make adjustments if needed.",
+          textEn: "• Internal Covariate Shift (Slide 40): During training, as earlier layers update their weights, layer k receives inputs whose distribution keeps changing from iteration to iteration. Each layer is forced to keep adapting to a shifting input distribution, slowing down convergence.\n• Batch Normalization (BN) (Slide 41): A normalization technique/layer applied BETWEEN the layers of a neural network (not just on raw inputs). It normalizes each scalar feature independently per mini-batch to have mean 0 and variance 1, then applies a learnable scale and shift — stabilizing layer input distributions and reducing internal covariate shift.\n• Important Constraint (Slide 42): Batch Normalization CANNOT be applied on a very small batch (batch statistics μ and σ become unreliable).\n• Extra Learnable Layer (Slide 43): After normalizing x̂⁽ᵏ⁾, BN adds learnable parameters γ⁽ᵏ⁾ (scale) and β⁽ᵏ⁾ (shift): y⁽ᵏ⁾ = γ⁽ᵏ⁾ x̂⁽ᵏ⁾ + β⁽ᵏ⁾ — so the gradient can 'see' the normalization and make adjustments if needed.",
           arabicPrefix: "الترجمة والشرح:",
           arabicNote: "افهم فكرة الـ `Batch Normalization` ببساطة (`Slides 40–43`): مشكلة `Internal Covariate Shift` إن كل طبقة مخفية بتاخد مدخلات توزيعها بيتغير باستمرار مع كل تعديل في الطبقات اللي قبلها فبتتشتت وتتعلم ببطء. الـ `BN` بتتحط «بين طبقات الشبكة» مش في البيانات الخام بس، وبتطبّع كل خاصية في الـ `Mini-batch` عشان يبقى متوسطها `0` وتباينها `1`، وبعدين تضيف طبقة `Scale & Shift` (`y = γ x̂ + β`) عشان الـ `Gradient` يقدر يشوف التطبيع ويعدله لو احتاج! واحفظ التنبيه الأحمر في `Slide 42`: ما ينفعش تطبق `BN` على `Small batch`!"
         },
@@ -506,6 +511,7 @@ window.DL_LECTURES.push({
           type: "formula",
           titleEn: "Batch Normalization Equations for a Mini-Batch of Size m (Slides 42–43):",
           formula: "1. Mini-batch mean:        μ = (1 / m) Σᵢ₌₁ᵐ zᵢ\n2. Mini-batch std dev:     σ = √( (1 / m) Σᵢ₌₁ᵐ (zᵢ − μ)² )\n3. Normalize:              x̂ᵢ = (zᵢ − μ) / σ   (zero mean, unit variance)\n4. Scale & Shift layer:    yᵢ = γ · x̂ᵢ + β     (learnable γ, β)",
+          latex: "\\mu = \\frac{1}{m}\\sum_{i=1}^{m} z_i, \\quad \\sigma = \\sqrt{\\frac{1}{m}\\sum_{i=1}^{m}(z_i - \\mu)^2}, \\quad \\hat{x}_i = \\frac{z_i - \\mu}{\\sigma}, \\quad y_i = \\gamma \\hat{x}_i + \\beta",
           noteAr: "في مثال `Slide 42` لـ `Mini-batch` حجمه `m = 3` (`x₁, x₂, x₃` تدخل على `W¹` وتطلع `z₁, z₂, z₃`): نحسب المتوسط `μ` والانحراف المعياري `σ` عبر الثلاث عينات، ثم نطبّع `x̂ = (z − μ) / σ`، ثم نمرره على الطبقة الإضافية `y = γ x̂ + β` لتمكين التدرج من ضبط المقياس والإزاحة."
         },
         {
@@ -637,7 +643,8 @@ window.DL_LECTURES.push({
         {
           type: "formula",
           titleEn: "Regularization by Adding a Penalty Term to the Loss Function (Slide 51):",
-          formula: "L(W) = (1 / N) Σᵢ₌₁ᴺ Lᵢ( f(xᵢ, W), yᵢ ) + λ · R(W)\n\n• L2 Regularization (Weight Decay):   R(W) = Σₖ Σₗ W²_{k,l}\n• L1 Regularization:                  R(W) = Σₖ Σₗ |W_{k,l}|\n• Elastic Net (L1 + L2):              R(W) = Σₖ Σₗ ( β W²_{k,l} + |W_{k,l}| )\n• Complex examples: Dropout, Batch normalization, Stochastic depth, Fractional pooling",
+          formula: "L(W) = (1 / N) Σᵢ₌₁ᴺ Lᵢ( f(xᵢ, W), yᵢ ) + λ · R(W)\n\n• L2 Regularization (Weight Decay):   R(W) = Σₖ Σₗ Wₖ,ₗ²\n• L1 Regularization:                  R(W) = Σₖ Σₗ |Wₖ,ₗ|\n• Elastic Net (L1 + L2):              R(W) = Σₖ Σₗ ( β Wₖ,ₗ² + |Wₖ,ₗ| )\n• Complex examples: Dropout, Batch normalization, Stochastic depth, Fractional pooling",
+          latex: "\\begin{aligned} L(W) &= \\frac{1}{N} \\sum_{i=1}^{N} L_i\\bigl(f(x_i, W), y_i\\bigr) + \\lambda\\, R(W) \\\\ R_{L2}(W) &= \\sum_{k}\\sum_{l} W_{k,l}^2, \\quad R_{L1}(W) = \\sum_{k}\\sum_{l} |W_{k,l}|, \\quad R_{\\text{EN}}(W) = \\sum_{k}\\sum_{l}\\bigl(\\beta W_{k,l}^2 + |W_{k,l}|\\bigr) \\end{aligned}",
           noteAr: "الطريقة الرياضية الأشهر للـ `Regularization` (`Slide 51`): بنضيف لدالة الخسارة حد عقوبة `λ R(W)` حيث `λ` هو معامل قوة التنظيم (`Hyperparameter`). في `L2` نجمع مربعات الأوزان، وفي `L1` نجمع القيم المطلقة للأوزان، وفي `Elastic Net` ندمج `L1 + L2` معاً!"
         },
         {
@@ -657,11 +664,11 @@ window.DL_LECTURES.push({
           ],
           required: ["Derive the weight-decay update rule and compare one update step with λ = 0.5 vs. unregularized λ = 0."],
           steps: [
-            { titleEn: "Step 1: Differentiate Ẽ(w) and substitute into Gradient Descent", math: "∂Ẽ/∂w = ∂E/∂w + λw\nw_new = w − η (∂E/∂w + λw) = (1 − ηλ) w − η (∂E/∂w)", noteAr: "الحد الجديد `−ηλw` يطرح جزءاً من الوزن يتناسب طردياً مع حجم الوزن الحالي `w`." },
-            { titleEn: "Step 2: Unregularized update (λ = 0)", math: "w_new = 2.0 − (0.1)(1.0) = 1.90" },
-            { titleEn: "Step 3: With Weight Decay (λ = 0.5)", math: "Decay factor: (1 − ηλ) = 1 − (0.1)(0.5) = 0.95 < 1\nw_new = 0.95(2.0) − (0.1)(1.0) = 1.90 − 0.10 = 1.80", noteAr: "مع `Weight Decay` انكمش الوزن لـ `1.80` بدل `1.90` (بخصم إضافي `5%` من قيمته)، وحتى لو كان التدرج `∂E/∂w = 0` فالوزن هيستمر يضرب في `0.95` ويضمحل أسيّاً نحو الصفر!" }
+            { titleEn: "Step 1: Differentiate Ẽ(w) and substitute into Gradient Descent", math: "∂Ẽ/∂w = ∂E/∂w + λw\nw(new) = w − η (∂E/∂w + λw) = (1 − ηλ) w − η (∂E/∂w)", noteAr: "الحد الجديد `−ηλw` يطرح جزءاً من الوزن يتناسب طردياً مع حجم الوزن الحالي `w`." },
+            { titleEn: "Step 2: Unregularized update (λ = 0)", math: "w(new) = 2.0 − (0.1)(1.0) = 1.90" },
+            { titleEn: "Step 3: With Weight Decay (λ = 0.5)", math: "Decay factor: (1 − ηλ) = 1 − (0.1)(0.5) = 0.95 < 1\nw(new) = 0.95(2.0) − (0.1)(1.0) = 1.90 − 0.10 = 1.80", noteAr: "مع `Weight Decay` انكمش الوزن لـ `1.80` بدل `1.90` (بخصم إضافي `5%` من قيمته)، وحتى لو كان التدرج `∂E/∂w = 0` فالوزن هيستمر يضرب في `0.95` ويضمحل أسيّاً نحو الصفر!" }
           ],
-          finalAnswer: "w ← (1 − ηλ)w − η(∂E/∂w)   |   With λ = 0.5: w_new = 1.80 (vs. 1.90 without decay)"
+          finalAnswer: "w ← (1 − ηλ)w − η(∂E/∂w)   |   With λ = 0.5: w(new) = 1.80 (vs. 1.90 without decay)"
         },
         {
           type: "definition",
@@ -822,7 +829,7 @@ window.DL_LECTURES.push({
       answer: "C",
       hintAr: {
         questionExplain: "سؤال جوهري جداً من `Slide 11`: رغم إن الدالة الخطية (`Linear Function`) متصلة وقابلة للتفاضل في كل مكان (بعكس دالة `Step`)، ليه مع ذلك ما بنستخدمهاش كدالة تنشيط في الطبقات المخفية للـ `MLP`؟",
-        conceptClue: "فكّر رياضياً: لو الطبقة الأولى بتحسب `z = W₁ x` والطبقة التانية بتحسب `y = W₂ z` من غير أي دالة لا خطية بينهم، الناتج النهائي هيبقى `y = (W₂ W₁) x = W_eff x`! مهما حطيت `100` طبقة خطية ورا بعض، القوة التعبيرية للشبكة هتكون عاملة إزاي مقارنة بشبكة من طبقة واحدة؟",
+        conceptClue: "فكّر رياضياً: لو الطبقة الأولى بتحسب `z = W₁ x` والطبقة التانية بتحسب `y = W₂ z` من غير أي دالة لا خطية بينهم، الناتج النهائي هيبقى `y = (W₂ W₁) x = W(eff) x`! مهما حطيت `100` طبقة خطية ورا بعض، القوة التعبيرية للشبكة هتكون عاملة إزاي مقارنة بشبكة من طبقة واحدة؟",
         watchOut: "ما تخلطش بين سبب رفض دالة `Step` (غير متصلة/غير قابلة للتفاضل) وبين سبب رفض الدالة الخطية (`Linear`)! الدالة الخطية مشتقتها موجودة وسهلة جداً، فالمشكلة مش في التفاضل."
       },
       whyEn: "Slide 11: Even though linear activation is continuous and differentiable, a multi-layer network with linear activation functions is no more powerful than a single-layer network.",
@@ -830,7 +837,7 @@ window.DL_LECTURES.push({
         questionExplain: "السؤال بيختبر الفكرة المحورية في `Slide 11` (`Differentiable activation functions`): إيه العيب الرياضي اللي بيخلينا نرفض الدالة الخطية في الطبقات المخفية للـ `MLP` رغم إنها متصلة وقابلة للتفاضل.",
         summary: "تركيب أي عدد من الدوال الخطية المتتالية يختزل رياضياً إلى دالة خطية واحدة فقط، لذلك فإن شبكة متعددة الطبقات بدوال تنشيط خطية لا تكون أقوى بأي حال من شبكة أحادية الطبقة (`No more powerful than a single-layer network`).",
         details: [
-          "رياضياً: إذا كانت `z = W₁ x` و `y = W₂ z`، فإن `y = W₂(W₁ x) = (W₂ W₁) x = W_single x`؛ أي أن الطبقات المخفية تنهار كلها في مصفوفة أوزان واحدة وتفقد قدرتها على فصل مسائل غير خطية مثل `XOR`.",
+          "رياضياً: إذا كانت `z = W₁ x` و `y = W₂ z`، فإن `y = W₂(W₁ x) = (W₂ W₁) x = W(single) x`؛ أي أن الطبقات المخفية تنهار كلها في مصفوفة أوزان واحدة وتفقد قدرتها على فصل مسائل غير خطية مثل `XOR`.",
           "قارن بين سببي الرفض في `Slide 11`: دالة `Step` مرفوضة لغياب الاستمرارية والتفاضل، أما `Linear` فمرفوضة لغياب اللاخطية (`Non-linearity`).",
           "الشرط الثلاثي لدالة تنشيط الـ `MLP` (`Slide 11`): يجب أن تكون لا خطية (`Nonlinear`)، وقابلة للتطبيع (`Normalizable`)، وقابلة للتفاضل (`Differentiable`)."
         ],
@@ -1021,7 +1028,7 @@ window.DL_LECTURES.push({
         details: [
           "للخلية المخفية الأولى `N1`: `net₁ = w₁₁ x₁ + w₁₂ x₂ + b₁ = 1(1) + 1(0) − 1.5 = −0.5 < 0`.",
           "للخلية المخفية الثانية `N2`: `net₂ = w₂₁ x₁ + w₂₂ x₂ + b₂ = 1(1) + 1(0) − 0.5 = +0.5 > 0`.",
-          "بالتالي عند خلية الخرج `N3` (`w₃₁ = −2, w₃₂ = +1, b₃ = −0.5`): بتاخد `z₁ ≈ 0, z₂ ≈ 1` فبيكون `net₃ = −2(0) + 1(1) − 0.5 = +0.5 > 0` → الفئة `1`، وهو المطلوب لأن `1 XOR 0 = 1`!"
+          "بالتالي عند خلية الخرج `N3` (`w₃₁ = −2, w₃₂ = +1, b₃ = −0.5`): بافتراض دالة عتبة أو سيجمايد شديدة الانحدار (`a ≫ 1`، كما تفترض أوزان الكتاب المدرسي في `Slide 18`) بتاخد `z₁ ≈ 0, z₂ ≈ 1` فبيكون `net₃ = −2(0) + 1(1) − 0.5 = +0.5 > 0` → الفئة `1`، وهو المطلوب لأن `1 XOR 0 = 1`!"
         ],
         whyOthersWrong: "• الاختيار (B): غلط لأن `(+0.5, +1.5)` هي قيم `(net₁, net₂)` للنمط `(1, 1)` وليس `(1, 0)`.\n• الاختيار (C): غلط لأن `(−1.5, −0.5)` هي قيم `(net₁, net₂)` للنمط `(0, 0)` وليس `(1, 0)`.\n• الاختيار (D): غلط ناتج عن نسيان انحياز الخليتين `b₁ = −1.5` و `b₂ = −0.5` أو الخطأ في الجمع."
       }
@@ -1244,7 +1251,7 @@ window.DL_LECTURES.push({
     },
     {
       num: 18,
-      questionEn: "A numeric feature has x_min = 10, x_max = 30, mean μ = 20, and standard deviation σ = 5. For a data point x = 25, what are its Min-Max [0, 1] rescaled value and its Standardization (z-score) value?",
+      questionEn: "A numeric feature has xₘᵢₙ = 10, xₘₐₓ = 30, mean μ = 20, and standard deviation σ = 5. For a data point x = 25, what are its Min-Max [0, 1] rescaled value and its Standardization (z-score) value?",
       options: {
         A: "Min-Max = 0.25;  z-score = −1.0",
         B: "Min-Max = 1.25;  z-score = +5.0",
@@ -1253,18 +1260,18 @@ window.DL_LECTURES.push({
       },
       answer: "C",
       hintAr: {
-        questionExplain: "مسألة حسابية مباشرة على طريقتي التطبيع الشائعتين في `Slide 39`: معطى `x_min = 10` و `x_max = 30` والمتوسط `μ = 20` والانحراف المعياري `σ = 5`، لقيمة `x = 25` مطلوب حساب الناتج بـ `Min-Max [0, 1]` وبـ `Standardization (z-score)`.",
-        conceptClue: "طبّق القانونين من `Slide 39` مباشرة:\n1) `Min-Max`: `(x − x_min) / (x_max − x_min)` — اطرح `10` من `25` واقسم على الفرق `30 − 10`.\n2) `z-score`: `(x − μ) / σ` — اطرح المتوسط `20` من `25` واقسم على `5`!",
-        watchOut: "اتأكد إنك بتطرح `x_min` (مش `x_max`) في الـ `Min-Max`، وتقسم على `σ` (مش تسيب الفرق `x − μ` زي ما هو) في الـ `z-score`!"
+        questionExplain: "مسألة حسابية مباشرة على طريقتي التطبيع الشائعتين في `Slide 39`: معطى `xₘᵢₙ = 10` و `xₘₐₓ = 30` والمتوسط `μ = 20` والانحراف المعياري `σ = 5`، لقيمة `x = 25` مطلوب حساب الناتج بـ `Min-Max [0, 1]` وبـ `Standardization (z-score)`.",
+        conceptClue: "طبّق القانونين من `Slide 39` مباشرة:\n1) `Min-Max`: `(x − xₘᵢₙ) / (xₘₐₓ − xₘᵢₙ)` — اطرح `10` من `25` واقسم على الفرق `30 − 10`.\n2) `z-score`: `(x − μ) / σ` — اطرح المتوسط `20` من `25` واقسم على `5`!",
+        watchOut: "اتأكد إنك بتطرح `xₘᵢₙ` (مش `xₘₐₓ`) في الـ `Min-Max`، وتقسم على `σ` (مش تسيب الفرق `x − μ` زي ما هو) في الـ `z-score`!"
       },
       whyEn: "Slide 39: Min-Max = (25 − 10)/(30 − 10) = 15/20 = 0.75; Standardization (z-score) = (25 − 20)/5 = 5/5 = +1.0.",
       explanationAr: {
         questionExplain: "السؤال تطبيق عددي مباشر على قانوني التطبيع في `Slide 39`: إعادة التحجيم `[0, 1]` (`Min-Max`) والتقييس (`Standardization / z-score`).",
         summary: "بقانون `Min-Max` نحصل على `(25 − 10) / (30 − 10) = 0.75`، وبقانون التقييس (`z-score`) نحصل على `(25 − 20) / 5 = +1.0`.",
         details: [
-          "الطريقة الأولى — `Min-Max Rescaling` إلى `[0, 1]`:\n`x_new = (x − x_min) / (x_max − x_min) = (25 − 10) / (30 − 10) = 15 / 20 = 0.75` (وفعلاً `25` تقع عند ثلاثة أرباع المسافة بين `10` و `30`!).",
-          "الطريقة الثانية — `Standardization (z-score)` لمتوسط `0` وتباين `1`:\n`x_new = (x − μ) / σ = (25 − 20) / 5 = 5 / 5 = +1.0` (يعني النقطة أعلى من المتوسط بمقدار انحراف معياري واحد).",
-          "تذكّر أن ناتج `Min-Max` لأي قيمة داخل المدى `[x_min, x_max]` يجب أن يكون محصوراً دائماً في `[0, 1]`."
+          "الطريقة الأولى — `Min-Max Rescaling` إلى `[0, 1]`:\n`x(new) = (x − xₘᵢₙ) / (xₘₐₓ − xₘᵢₙ) = (25 − 10) / (30 − 10) = 15 / 20 = 0.75` (وفعلاً `25` تقع عند ثلاثة أرباع المسافة بين `10` و `30`!).",
+          "الطريقة الثانية — `Standardization (z-score)` لمتوسط `0` وتباين `1`:\n`x(new) = (x − μ) / σ = (25 − 20) / 5 = 5 / 5 = +1.0` (يعني النقطة أعلى من المتوسط بمقدار انحراف معياري واحد).",
+          "تذكّر أن ناتج `Min-Max` لأي قيمة داخل المدى `[xₘᵢₙ, xₘₐₓ]` يجب أن يكون محصوراً دائماً في `[0, 1]`."
         ],
         whyOthersWrong: "• الاختيار (A): غلط لأن `0.25` و `−1.0` هما ناتجا `x = 15` (أقل من المتوسط بـ `5`) وليس `x = 25`.\n• الاختيار (B): غلط لأن `1.25` خارج المدى `[0, 1]` أصلاً، و `+5.0` هو `x − μ` بدون القسمة على `σ`.\n• الاختيار (D): غلط لأن `0.50` تناظر منتصف المدى `x = 20` وليس `25`."
       }

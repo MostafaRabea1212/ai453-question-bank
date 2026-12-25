@@ -583,7 +583,7 @@ window.AI453_LECTURES.push({
           label: "b",
           questionEn: "The command recognizer needs at least 15 dB of signal-to-noise ratio. Between which two distances does it stop working? Estimate the distance.",
           directSolutionEn: "Between 1 m (18 dB) and 2 m (12 dB). 15 dB is 3 dB below the level at 1 m, half a doubling, so about 1.4 m.",
-          explanationAr: "المصنّف محتاج SNR ≥ 15 dB:\nعند 1 m كان SNR = 18 dB (شغال)، وعند 2 m نزل لـ 12 dB (وقف!). إذن بيوقف بين 1 m و 2 m.\nالتقدير الدقيق: 15 dB أقل من 18 dB بمقدار 3 dB (يعني نص الـ 6 dB بتاعة المضاعفة)، ونص المضاعفة الهندسية هو √2 ≈ 1.41 ← إذن يشتغل لحد مسافة 1 × 1.41 ≈ 1.4 متر."
+          explanationAr: "المصنّف محتاج `SNR ≥ 15 dB`:\nعند 1 m كان `SNR = 18 dB` (شغال)، وعند 2 m نزل لـ `12 dB` (وقف!). إذن بيوقف بين 1 m و 2 m.\nالتقدير الدقيق: `15 dB` أقل من `18 dB` بمقدار `3 dB` (يعني نص الـ `6 dB` بتاعة المضاعفة)، ونص المضاعفة الهندسية هو `√2 ≈ 1.41` ← إذن يشتغل لحد مسافة `1 × 1.41 ≈ 1.4` متر."
         },
         {
           label: "c",
@@ -599,7 +599,7 @@ window.AI453_LECTURES.push({
         }
       ],
       quickSummaryEn: "SNR 30, 18, 12 and 6 dB; the recognizer works up to about 1.4 m; the amplitude falls to a quarter at 4 m; a closer microphone is the cheapest fix.",
-      overallTakeawayAr: "قانون ذهبي للصوت في الامتحان: تضاعف المسافة = −6 dB = نصف السعة؛ تنصيف المسافة = +6 dB = ضعف السعة؛ ونص المضاعفة (−3 dB) يعني الضرب في √2 ≈ 1.4."
+      overallTakeawayAr: "قانون ذهبي للصوت في الامتحان: تضاعف المسافة = `−6 dB` = نصف السعة؛ تنصيف المسافة = `+6 dB` = ضعف السعة؛ ونص المضاعفة (`−3 dB`) يعني الضرب في `√2 ≈ 1.4`."
     },
     {
       id: "7.2",
@@ -625,13 +625,13 @@ window.AI453_LECTURES.push({
           label: "b",
           questionEn: "Mark each frame as speech or not with no hangover. How many speech segments are there?",
           directSolutionEn: "Frames 3–6 are speech (frame 3 switches on; −42 and −44 are not below −45). Frame 7 (−47) switches off. Frame 8 (−39) switches on again; frame 9 (−46) switches off. Two segments: 3–6 and 8.",
-          explanationAr: "نتتبع إطار بإطار بدون Hangover (يشتغل فوق −40، ويقفل تحت −45):\n• 1 (−50): Off.\n• 2 (−43): Off (لم يصل فوق −40).\n• 3 (−38 > −40): On! (كلام).\n• 4 (−35): On.\n• 5 (−42): لسه فوق −45 ← On.\n• 6 (−44): لسه فوق −45 ← On.\n• 7 (−47 < −45): Off! (انقطعت الجملة).\n• 8 (−39 > −40): On! (كلام تاني).\n• 9 (−46 < −45): Off.\n• 10 (−51) و 11 (−50): Off.\nالنتيجة: مقطعين كلام منفصلين (Two segments): الإطارات [3–6] والإطار [8]."
+          explanationAr: "نتتبع إطار بإطار بدون Hangover (يشتغل فوق `−40`، ويقفل تحت `−45`):\n• 1 (`−50`): Off.\n• 2 (`−43`): Off (لم يصل فوق `−40`).\n• 3 (`−38 > −40`): On! (كلام).\n• 4 (`−35`): On.\n• 5 (`−42`): لسه فوق `−45` ← On.\n• 6 (`−44`): لسه فوق `−45` ← On.\n• 7 (`−47 < −45`): Off! (انقطعت الجملة).\n• 8 (`−39 > −40`): On! (كلام تاني).\n• 9 (`−46 < −45`): Off.\n• 10 (`−51`) و 11 (`−50`): Off.\nالنتيجة: مقطعين كلام منفصلين (Two segments): الإطارات [3–6] والإطار [8]."
         },
         {
           label: "c",
           questionEn: "Repeat with a hangover of 2 frames. How many segments are there now, and which frames do they cover?",
           directSolutionEn: "Frame 7 is the first hangover frame (on); frame 8 is above −45, so the count restarts; frames 9 and 10 are the hangover; frame 11 is off. One segment: frames 3–10.",
-          explanationAr: "مع Hangover = إطارين (H = 2)، الكاشف بيفضل On لإطارين زيادة بعد الهبوط تحت −45:\n• 1–2: Off.\n• 3–6: On.\n• 7 (−47 < −45): أول إطار في الـ Hangover ← يظل On! (عداد Hangover = 1).\n• 8 (−39 > −45): الصوت رجع فوق −45 أثناء الـ Hangover ← العداد يتصفر ويرجع On طبيعي!\n• 9 (−46 < −45): أول إطار Hangover ← يظل On (عداد = 1).\n• 10 (−51 < −45): تاني إطار Hangover ← يظل On (عداد = 2).\n• 11 (−50 < −45): خلص الـ Hangover ← يقفل Off!\nالنتيجة: مقطع واحد متصل (One segment) يغطي الإطارات [3–10]! شوف إزاي الـ Hangover لحم المقطعين وحافظ على نهاية الكلمة!"
+          explanationAr: "مع Hangover = إطارين (`H = 2`)، الكاشف بيفضل On لإطارين زيادة بعد الهبوط تحت `−45`:\n• 1–2: Off.\n• 3–6: On.\n• 7 (`−47 < −45`): أول إطار في الـ Hangover ← يظل On! (عداد Hangover = 1).\n• 8 (`−39 > −45`): الصوت رجع فوق `−45` أثناء الـ Hangover ← العداد يتصفر ويرجع On طبيعي!\n• 9 (`−46 < −45`): أول إطار Hangover ← يظل On (عداد = 1).\n• 10 (`−51 < −45`): تاني إطار Hangover ← يظل On (عداد = 2).\n• 11 (`−50 < −45`): خلص الـ Hangover ← يقفل Off!\nالنتيجة: مقطع واحد متصل (One segment) يغطي الإطارات [3–10]! شوف إزاي الـ Hangover لحم المقطعين وحافظ على نهاية الكلمة!"
         },
         {
           label: "d",
@@ -675,7 +675,7 @@ window.AI453_LECTURES.push({
           label: "c",
           questionEn: "Every error in the table is \"nothing\", never a wrong command. Which part of the recognizer causes this, and why is it the cheaper error for a presenter?",
           directSolutionEn: "The cost threshold: when the nearest stored word is not near enough, the answer is \"nothing\". A missed command can be repeated; a wrong slide change in front of an audience is worse.",
-          explanationAr: "السبب إن عمود `wrong command` كله أصفار وكل الأخطاء راحت لعمود `nothing` هو عتبة التكلفة (Cost threshold): لما يكون في شك والضوضاء عالية، الكلفة بتعدّي العتبة فالنظام بيختار يقول 'لا شيء' بدل ما يخمّن أمر غلط.\nليه ده الأرخص للمحاضر؟ لأن الأمر اللي ضاع سهل المحاضر يكرره تاني، لكن تقليب سلايد غلط أو قفل العرض قدام الجمهور أسوأ وأحرج بكتير!"
+          explanationAr: "السبب إن عمود `wrong command` كله أصفار وكل الأخطاء راحت لعمود `nothing` هو عتبة التكلفة (Cost threshold): لما يكون في شك والضوضاء عالية، الكلفة بتعدّي العتبة فالنظام بيختار يقول \"لا شيء\" بدل ما يخمّن أمر غلط.\nليه ده الأرخص للمحاضر؟ لأن الأمر اللي ضاع سهل المحاضر يكرره تاني، لكن تقليب سلايد غلط أو قفل العرض قدام الجمهور أسوأ وأحرج بكتير!"
         },
         {
           label: "d",

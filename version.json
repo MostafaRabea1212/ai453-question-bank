@@ -1,5 +1,5 @@
 {
-  "version": "20261225-14",
-  "updatedAt": "2026-12-25T22:40:00+02:00",
-  "notes": "Redesign theme with ruled notebook paper background, vertical margin line, Atkinson Hyperlegible + IBM Plex Arabic + handwritten accents, crisp flat ink-bordered cards, dashed dividers, and tactile HiredCamp-inspired buttons"
+  "version": "20261225-15",
+  "updatedAt": "2026-12-25T23:30:00+02:00",
+  "notes": "Authentic monochrome HiredCamp notebook design (kill rainbow colors), Playpen Sans Arabic + Nanum Pen Script handwriting accents, KaTeX notebook math typesetting, and forensic math/essay accuracy fixes across all 3 subjects"
 }

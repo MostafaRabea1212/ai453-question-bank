@@ -613,7 +613,7 @@ window.AI453_LECTURES.push({
           label: "a",
           questionEn: "Compute the five differences between neighbours. Where is the edge, and is it found?",
           directSolutionEn: "Differences: 5, 5, 120, 5, 5. The edge lies between the 3rd and the 4th pixel. 120 ≥ 90, so it is found.",
-          explanationAr: "نطرح كل بكسل من البكسل اللي بعده:\n45 − 40 = 5\n50 − 45 = 5\n170 − 50 = 120\n175 − 170 = 5\n180 − 175 = 5\nالحافة موجودة بين البكسل التالت (50) والرابع (170). وبما إن الفرق 120 ≥ العتبة 90، إذن الحافة تم اكتشافها بنجاح!"
+          explanationAr: "نطرح كل بكسل من البكسل اللي بعده:\n`45 − 40 = 5`\n`50 − 45 = 5`\n`170 − 50 = 120`\n`175 − 170 = 5`\n`180 − 175 = 5`\nالحافة موجودة بين البكسل التالت (50) والرابع (170). وبما إن الفرق 120 أكبر من أو يساوي العتبة 90 (`120 ≥ 90`)، إذن الحافة تم اكتشافها بنجاح!"
         },
         {
           label: "b",
@@ -656,7 +656,7 @@ window.AI453_LECTURES.push({
           label: "a",
           questionEn: "Which feature passes the repeatability test under a change of light? Explain with the numbers.",
           directSolutionEn: "F2: its values stay within 0.60–0.62 for the palm and 0.35–0.37 for the fist in both lights. F1 falls by half in dim light; the dim palm (6%) is even below the bright fist (8–9%), so a fixed threshold fails.",
-          explanationAr: "الخاصية F2 هي اللي بتنجح بامتياز في اختبار التكرارية (Repeatability):\n• قيم F2 ثابتة جداً رغم تغيّر الإضاءة: للكف المفتوح (palm) بين 0.60 و 0.62، وللقبضة (fist) بين 0.35 و 0.37.\n• أما F1 ففشلت تماماً: لما النور خفّت، قيمتها وقعت للنص! الكف في النور الخافت بقى 6% وده أقل حتى من القبضة في النور العالي (8%–9%)، فحصل تداخل كامل وأي عتبة ثابتة هتفشل."
+          explanationAr: "الخاصية F2 هي اللي بتنجح بامتياز في اختبار التكرارية (Repeatability):\n• قيم F2 ثابتة جداً رغم تغيّر الإضاءة: للكف المفتوح (palm) بين 0.60 و 0.62، وللقبضة (fist) بين 0.35 و 0.37.\n• أما F1 ففشلت تماماً: لما الإضاءة خفّت، قيمتها وقعت للنص! الكف في النور الخافت بقى 6% وده أقل حتى من القبضة في النور العالي (8%–9%)، فحصل تداخل كامل وأي عتبة ثابتة هتفشل."
         },
         {
           label: "b",
@@ -668,7 +668,7 @@ window.AI453_LECTURES.push({
           label: "c",
           questionEn: "How much time is available per frame? Can each feature be used within it?",
           directSolutionEn: "1000 ms ÷ 30 = 33 ms per frame. With F1: 15 + 5 + 2 = 22 ms; with F2: 15 + 5 + 9 = 29 ms. Both fit, F2 with a small margin.",
-          explanationAr: "الميزانية الزمنية لكل إطار عند 30 إطار في الثانية:\n1000 مللي ثانية ÷ 30 = 33.3 مللي ثانية (تقريباً 33 ms لكل إطار).\nنحسب الوقت الكلي لكل خاصية (كاشف اليد 15 + الرسم 5 + الخاصية):\n• مع F1: 15 + 5 + 2 = 22 ms ≤ 33 ms (مناسبة جداً وفيه فائض 11 ms).\n• مع F2: 15 + 5 + 9 = 29 ms ≤ 33 ms (برضه مناسبة وبتدخل جوه الميزانية، بس بهامش أمان صغير حوالي 4 ms)."
+          explanationAr: "الميزانية الزمنية لكل إطار عند 30 إطار في الثانية:\n`1000 ÷ 30 = 33.3 ms` (تقريباً `33 ms` لكل إطار).\nنحسب الوقت الكلي لكل خاصية (كاشف اليد 15 + الرسم 5 + الخاصية):\n• مع F1: `15 + 5 + 2 = 22 ms ≤ 33 ms` (مناسبة جداً وفيه فائض `11 ms`).\n• مع F2: `15 + 5 + 9 = 29 ms ≤ 33 ms` (برضه مناسبة وبتدخل جوه الميزانية، بس بهامش أمان صغير حوالي `4 ms`)."
         },
         {
           label: "d",
@@ -678,7 +678,7 @@ window.AI453_LECTURES.push({
         }
       ],
       quickSummaryEn: "F2 passes repeatability and is distinctive (gap ≈ 0.25 against ≈ 0.02); both fit in 33 ms; use the designed feature.",
-      overallTakeawayAr: "عشان تحكم على أي خاصية في الامتحان، افحص الـ 3 معايير بالأرقام: Repeatability (تثبت مع تغيير الإضاءة)، Distinctiveness (الفجوة بين الفئات أكبر بكتير من التشتت الداخلي)، و Cost (الوقت الكلي أقل من 1000 ÷ fps)."
+      overallTakeawayAr: "عشان تحكم على أي خاصية في الامتحان، افحص الـ 3 معايير بالأرقام: Repeatability (تثبت مع تغيير الإضاءة)، Distinctiveness (الفجوة بين الفئات أكبر بكتير من التشتت الداخلي)، و Cost (الوقت الكلي أقل من `1000 ÷ fps`)."
     }
   ]
 });

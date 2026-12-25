@@ -77,8 +77,8 @@ window.DL_LECTURES.push({
           given: ["v = (4, 3)"],
           required: ["Calculate the magnitude of the vector."],
           steps: [
-            { titleEn: "القانون:", math: "‖v‖ = √(v₁² + v₂²)" },
-            { titleEn: "نعوض:", math: "= √(4² + 3²) = √(16 + 9)" }
+            { titleEn: "Step 1: Formula", math: "‖v‖ = √(v₁² + v₂²)" },
+            { titleEn: "Step 2: Substitute & Evaluate", math: "‖v‖ = √(4² + 3²) = √(16 + 9) = √25 = 5" }
           ],
           finalAnswer: "‖v‖ = 5",
           noteAr: "الترجمة والشرح: المطلوب حساب طول (مقدار) المتجه `v = (4, 3)` بتطبيق قانون الجذر التربيعي لمجموع مربعات المركّبات."
@@ -89,8 +89,8 @@ window.DL_LECTURES.push({
           given: ["a = (2, 3),  b = (4, 1)"],
           required: ["Calculate the Dot Product."],
           steps: [
-            { titleEn: "القانون:", math: "a · b = a₁b₁ + a₂b₂" },
-            { titleEn: "نعوض:", math: "= (2 × 4) + (3 × 1) = 8 + 3" }
+            { titleEn: "Step 1: Formula", math: "a · b = a₁b₁ + a₂b₂" },
+            { titleEn: "Step 2: Substitute & Evaluate", math: "a · b = (2 × 4) + (3 × 1) = 8 + 3 = 11" }
           ],
           finalAnswer: "a · b = 11",
           noteAr: "الترجمة والشرح: المطلوب حساب الضرب النقطي بضرب كل عنصر في نظيره من المتجه الثاني ثم جمع النواتج."
@@ -112,15 +112,16 @@ window.DL_LECTURES.push({
         {
           type: "example",
           titleEn: "Question 4: Matrix Multiplication (B × A)",
-          introAr: "نفس المصفوفتين في السؤال السابق.",
-          required: ["Calculate B × A."],
+          introAr: "نفس المصفوفتين في السؤال السابق بترتيب معكوس لإثبات عدم الإبدال.",
+          given: ["A = [[2, 0], [1, 3]]", "B = [[1, 4], [2, 1]]"],
+          required: ["Calculate D = B × A."],
           steps: [
-            { titleEn: "Step 1:", math: "C₁₁ = (1 × 2) + (4 × 1) = 6" },
-            { titleEn: "Step 2:", math: "C₁₂ = (1 × 0) + (4 × 3) = 12" },
-            { titleEn: "Step 3:", math: "C₂₁ = (2 × 2) + (1 × 1) = 5" },
-            { titleEn: "Step 4:", math: "C₂₂ = (2 × 0) + (1 × 3) = 3" }
+            { titleEn: "Step 1: Calculate D₁₁", math: "D₁₁ = (1 × 2) + (4 × 1) = 6" },
+            { titleEn: "Step 2: Calculate D₁₂", math: "D₁₂ = (1 × 0) + (4 × 3) = 12" },
+            { titleEn: "Step 3: Calculate D₂₁", math: "D₂₁ = (2 × 2) + (1 × 1) = 5" },
+            { titleEn: "Step 4: Calculate D₂₂", math: "D₂₂ = (2 × 0) + (1 × 3) = 3" }
           ],
-          finalAnswer: "B × A = [[6, 12], [5, 3]]",
+          finalAnswer: "D = B × A = [[6, 12], [5, 3]]",
           noteAr: "Important: A × B ≠ B × A — Matrix multiplication is not commutative (ضرب المصفوفات غير إبدالي)."
         },
         {
@@ -129,8 +130,8 @@ window.DL_LECTURES.push({
           given: ["A = (2 × 3),  B = (3 × 2)"],
           required: ["Determine the dimensions of the result."],
           steps: [
-            { titleEn: "القاعدة:", math: "(m × n) × (n × p)  →  الناتج: (m × p)" },
-            { titleEn: "بالتعويض:", math: "(2 × 3) × (3 × 2)" }
+            { titleEn: "Step 1: Dimension Rule", math: "(m × n) × (n × p)  →  (m × p)" },
+            { titleEn: "Step 2: Substitute Dimensions", math: "(2 × 3) × (3 × 2)  →  (2 × 2)" }
           ],
           finalAnswer: "Result = (2 × 2)",
           noteAr: "الترجمة والشرح: المطلوب تحديد أبعاد مصفوفة الناتج — بما إن عدد أعمدة الأولى (`3`) بيساوي عدد صفوف التانية (`3`)، فالضرب ممكن وأبعاد الناتج هي الرقمين الخارجيين `(2 × 2)`."
@@ -141,8 +142,8 @@ window.DL_LECTURES.push({
           given: ["f(x) = x² − 2x + 1"],
           required: ["Find the derivative.", "Calculate the derivative at x = 2.5."],
           steps: [
-            { titleEn: "Step 1: Differentiate (باستخدام Power Rule)", math: "d/dx (xⁿ) = n xⁿ⁻¹  →  f'(x) = 2x − 2" },
-            { titleEn: "Step 2: Substitute x = 2.5", math: "f'(2.5) = 2(2.5) − 2 = 5 − 2" }
+            { titleEn: "Step 1: Differentiate (Power Rule)", math: "d/dx (xⁿ) = n xⁿ⁻¹  →  f'(x) = 2x − 2", noteAr: "باستخدام قاعدة القوى (`Power Rule`)." },
+            { titleEn: "Step 2: Substitute x = 2.5", math: "f'(2.5) = 2(2.5) − 2 = 5 − 2 = 3" }
           ],
           finalAnswer: "f'(2.5) = 3",
           noteAr: "التفسير من Slide 12: عند x = 2.5 الدالة بتزيد بمعدل 3 وحدات لكل وحدة من x (ميل المماس = 3)."
@@ -153,8 +154,8 @@ window.DL_LECTURES.push({
           given: ["f(x, y) = x²y + 3y"],
           required: ["Find ∂f/∂x.", "Find ∂f/∂y.", "Calculate both at x = 2, y = 1."],
           steps: [
-            { titleEn: "Step 1: Differentiate with respect to x (اعتبر y ثابت)", math: "∂f/∂x = 2xy" },
-            { titleEn: "Step 2: Differentiate with respect to y (اعتبر x ثابت)", math: "∂f/∂y = x² + 3" },
+            { titleEn: "Step 1: Differentiate with respect to x (treat y as constant)", math: "∂f/∂x = 2xy", noteAr: "نعتبر `y` ثابتاً ونفاضل بالنسبة لـ `x`." },
+            { titleEn: "Step 2: Differentiate with respect to y (treat x as constant)", math: "∂f/∂y = x² + 3", noteAr: "نعتبر `x` ثابتاً ونفاضل بالنسبة لـ `y`." },
             { titleEn: "Step 3: Substitute x = 2, y = 1", math: "∂f/∂x = 2(2)(1) = 4\n∂f/∂y = 2² + 3 = 7" }
           ],
           finalAnswer: "∂f/∂x = 4,   ∂f/∂y = 7",
@@ -168,62 +169,41 @@ window.DL_LECTURES.push({
           steps: [
             { titleEn: "Step 1: Identify inner and outer functions", math: "u = 3x + 1,   y = u²" },
             { titleEn: "Step 2: Differentiate each function", math: "du/dx = 3,   dy/du = 2u" },
-            { titleEn: "Step 3: Apply Chain Rule (نعوض عن u)", math: "dy/dx = (dy/du) × (du/dx) = 2u × 3 = 6u = 6(3x + 1)" },
-            { titleEn: "Step 4: At x = 1", math: "dy/dx = 6(3(1) + 1) = 6(4)" }
+            { titleEn: "Step 3: Apply Chain Rule & Substitute u", math: "dy/dx = (dy/du) × (du/dx) = 2u × 3 = 6u = 6(3x + 1)", noteAr: "ضربنا المشتقتين وعوضنا عن `u = 3x + 1`." },
+            { titleEn: "Step 4: Evaluate at x = 1", math: "dy/dx = 6(3(1) + 1) = 6(4) = 24" }
           ],
           finalAnswer: "dy/dx = 24",
           noteAr: "الترجمة والشرح: المطلوب إيجاد المشتقة باستخدام قاعدة السلسلة ثم التعويض عند `x = 1`. سمّينا الدالة الداخلية `u = 3x + 1` والخارجية `y = u²`، فاضلنا كل واحدة لوحدها وضربناهم في بعض ثم عوضنا بـ `x = 1`."
         },
         {
           type: "example",
-          titleEn: "Question 9: Chain Rule – Three Functions Deep",
+          titleEn: "Question 9: Chain Rule – Composite Function sin(x²)",
           given: ["y = sin(x²)"],
           required: ["Find the derivative with respect to x."],
           steps: [
             { titleEn: "Step 1: Identify inner function", math: "u = x²  →  du/dx = 2x" },
             { titleEn: "Step 2: Identify outer function", math: "y = sin(u)  →  dy/du = cos(u)" },
-            { titleEn: "Step 3: Apply Chain Rule (نعوض عن u = x²)", math: "dy/dx = (dy/du) × (du/dx) = cos(u) × 2x" }
+            { titleEn: "Step 3: Apply Chain Rule & Substitute u = x²", math: "dy/dx = (dy/du) × (du/dx) = cos(u) × 2x = 2x cos(x²)", noteAr: "عوضنا عن `u = x²` لنحصل على الناتج النهائي." }
           ],
           finalAnswer: "dy/dx = 2x cos(x²)",
-          noteAr: "الترجمة والشرح: المطلوب إيجاد المشتقة بالنسبة لـ `x` بقاعدة السلسلة: مشتقة الدالة الخارجية `sin(u)` هي `cos(u)` مضروبة في مشتقة الدالة الداخلية `x²` وهي `2x`."
+          noteAr: "الترجمة والشرح: الدالة `sin(x²)` هي تركيب من دالتين (الداخلية `x²` والخارجية `sin`) — وتُعمّم قاعدة السلسلة بنفس الطريقة لثلاث دوال متداخلة أو أكثر (كما في الشبكات العصبية العميقة): مشتقة الخارجية `cos(u)` مضروبة في مشتقة الداخلية `2x`."
         },
         {
           type: "example",
-          titleEn: "Question 10: Matrix Multiplication (2×3) × (3×2)",
-          introAr: "المحاضرة أعطت جزءاً من المسألة فقط وهو حساب أول عنصر في الناتج.",
-          given: ["C₀₀ = 1 × 7 + 2 × 9 + 3 × 11"],
-          required: ["Calculate C₀₀."],
-          steps: [
-            { titleEn: "Solution:", math: "= 7 + 18 + 33" }
-          ],
-          finalAnswer: "C₀₀ = 58",
-          noteAr: "ملحوظة: باقي عناصر المصفوفة لا يمكن حسابها من النص المرسل لأن باقي القيم غير موجودة."
-        }
-      ]
-    },
-    {
-      id: "dl3-q10-full",
-      titleEn: "Complete Matrix Values for Question 10 (from Slide 9 Image)",
-      isSupplement: true,
-      slideRef: "Week 3 · Slide 9",
-      blocks: [
-        {
-          type: "example",
-          titleEn: "Full Worked Solution of (2×3) × (3×2) from Slide 9",
-          badgeAr: "استكمال من صورة السلايد",
+          titleEn: "Question 10: Matrix Multiplication (2×3) × (3×2) — Full Solution (Slide 9)",
           given: [
             "A (2×3) = [[1, 2, 3], [4, 5, 6]]",
             "B (3×2) = [[7, 8], [9, 10], [11, 12]]"
           ],
-          required: ["Calculate all 4 entries of C = A · B (2×2)."],
+          required: ["Calculate all 4 entries of C = A × B (2×2)."],
           steps: [
-            { titleEn: "C[0,0]:", math: "1×7 + 2×9 + 3×11 = 7 + 18 + 33 = 58" },
-            { titleEn: "C[0,1]:", math: "1×8 + 2×10 + 3×12 = 8 + 20 + 36 = 64" },
-            { titleEn: "C[1,0]:", math: "4×7 + 5×9 + 6×11 = 28 + 45 + 66 = 139" },
-            { titleEn: "C[1,1]:", math: "4×8 + 5×10 + 6×12 = 32 + 50 + 72 = 154" }
+            { titleEn: "Step 1: Calculate C[0,0]", math: "C[0,0] = 1×7 + 2×9 + 3×11 = 7 + 18 + 33 = 58" },
+            { titleEn: "Step 2: Calculate C[0,1]", math: "C[0,1] = 1×8 + 2×10 + 3×12 = 8 + 20 + 36 = 64" },
+            { titleEn: "Step 3: Calculate C[1,0]", math: "C[1,0] = 4×7 + 5×9 + 6×11 = 28 + 45 + 66 = 139" },
+            { titleEn: "Step 4: Calculate C[1,1]", math: "C[1,1] = 4×8 + 5×10 + 6×12 = 32 + 50 + 72 = 154" }
           ],
           finalAnswer: "C = [[58, 64], [139, 154]]",
-          noteAr: "القيم دي كانت جوه صورة في Slide 9 فما ظهرتش في النص، كده معاك الحل الكامل للأربع عناصر!"
+          noteAr: "الترجمة والشرح: الحل الكامل لمثال Slide 9 لضرب مصفوفة `(2 × 3)` في `(3 × 2)` لإنتاج مصفوفة `(2 × 2)`؛ كل عنصر `C[i,j]` هو الضرب النقطي للصف `i` من `A` مع العمود `j` من `B` (باستخدام الترقيم الصفري `0-indexed`)."
         }
       ]
     },
@@ -781,7 +761,7 @@ window.DL_LECTURES.push({
         details: [
           "متجه التدرج لدالة متعددة المتغيرات هو `∇f = (∂f/∂x₁, ∂f/∂x₂, ..., ∂f/∂xₙ)`، وخصائصه الرياضية بتضمن إنه يشير دايماً لأكثر اتجاه تزيد فيه الدالة `f` بسرعة (`Steepest Ascent`).",
           "جربها في بُعد واحد على دالة `f(x) = x²` عند `x = +3`: المشتقة `f'(3) = +6` (موجبة، يعني بتشاور يمين في اتجاه الزيادة لأعلى). عشان ننزل للقاع عند `x = 0`، لازم نمشي شمال في اتجاه `−6` (`−∇f`)!",
-          "عشان كده معادلة الـ `Gradient Descent` هي `w_new = w_old − η · ∇L`: الـ `+∇L` صعود لأعلى، والـ `−∇L` نزول بأسرع طريق لأسفل الوادي!"
+          "عشان كده معادلة الـ `Gradient Descent` هي `w(new) = w(old) − η · ∇L`: الـ `+∇L` صعود لأعلى، والـ `−∇L` نزول بأسرع طريق لأسفل الوادي!"
         ],
         whyOthersWrong: "• الاختيار (A): عكس الحقيقة تماماً فادّعى إن `∇f` بيشير لأسرع نقصان وإن `Gradient Descent` بيمشي مع `+∇f` (لو مشيت مع `+∇f` هتعمل `Gradient Ascent` وتكبّر الخسارة!).\n• الاختيار (C): التدرج ليس عمودياً على الميل (بل هو بالظبط اتجاه أكبر ميل)، و `Gradient Descent` خوارزمية موجهة بدقة مش عشوائية.\n• الاختيار (D): الـ `Gradient` (`∇f`) متجه مصمّم أصلاً للدوال متعددة المتغيرات (زي دالة خسارة فيها ملايين الأوزان)، مش لدالة بمتغير واحد فقط."
       }

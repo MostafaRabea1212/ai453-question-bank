@@ -183,7 +183,47 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Format Arabic text so inline code & math formulas stay cleanly LTR
+  // Render clean HiredCamp-style two-tone wordmark inside #brandBadge
+  function setBrandBadge(badgeStr) {
+    if (!el.brandBadge) return;
+    const raw = String(badgeStr || 'MNU · AI');
+    const parts = raw.split('·').map((p) => p.trim());
+    if (parts.length >= 2) {
+      el.brandBadge.innerHTML = `<span class="brand-word-main">${escapeHtml(parts[0])}</span><span class="brand-word-accent">·${escapeHtml(parts.slice(1).join('·'))}</span>`;
+    } else {
+      el.brandBadge.innerHTML = `<span class="brand-word-main">${escapeHtml(raw)}</span>`;
+    }
+  }
+
+  // Upgrade raw ASCII subscripts/superscripts cleanly to semantic <sub>/<sup>
+  function formatRichInlineMath(str) {
+    let s = escapeHtml(str);
+    s = s.replace(/([A-Za-z0-9\)])_\{([^}]+)\}/g, '$1<sub>$2</sub>');
+    s = s.replace(/([A-Za-z0-9\)])\^\{([^}]+)\}/g, '$1<sup>$2</sup>');
+    s = s.replace(/\be\^\(([^)]+)\)/g, 'e<sup>$1</sup>');
+    s = s.replace(/\b2\^S\b/g, '2<sup>S</sup>');
+    s = s.replace(/\b([A-Za-z])_(min|max|new|old|av|avg|true|eff|single|inputs)\b/g, '$1<sub>$2</sub>');
+    s = s.replace(/\bf_(s|max)\b/g, 'f<sub>$1</sub>');
+    s = s.replace(/\b(x̂|γ|β|y)\^\(([^)]+)\)/g, '$1<sup>($2)</sup>');
+    return s;
+  }
+
+  // Render formula / worked-example math using KaTeX when LaTeX is provided, else rich notebook math
+  function renderMathBlock(rawMath, latexStr, isDisplay = true) {
+    if (latexStr && typeof window.katex !== 'undefined' && typeof window.katex.renderToString === 'function') {
+      try {
+        const rendered = window.katex.renderToString(String(latexStr), {
+          displayMode: isDisplay,
+          throwOnError: false,
+          strict: false
+        });
+        return `<div class="katex-notebook-math" dir="ltr">${rendered}</div>`;
+      } catch (_) {}
+    }
+    return `<div class="sum-formula-math" dir="ltr">${formatRichInlineMath(rawMath || '')}</div>`;
+  }
+
+  // Format Arabic text so inline code & math formulas stay cleanly LTR (fixing ms/m & √ bugs!)
   function formatArabicText(str) {
     const rawLines = String(str ?? '').split('\n');
     return rawLines
@@ -191,17 +231,22 @@
         const trimmed = line.trim();
         if (!trimmed) return '';
         if (!/[\u0600-\u06FF]/.test(trimmed) && /[0-9A-Za-z]/.test(trimmed)) {
-          return `<span class="math-line" dir="ltr">${escapeHtml(trimmed)}</span>`;
+          return `<span class="math-line" dir="ltr">${formatRichInlineMath(trimmed)}</span>`;
         }
         const placeholders = [];
         let work = escapeHtml(line).replace(/`([^`]+)`/g, (_, code) => {
           const idx = placeholders.length;
-          placeholders.push(`<code class="inline-code" dir="ltr">${code}</code>`);
+          placeholders.push(`<code class="inline-code" dir="ltr">${formatRichInlineMath(code.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"))}</code>`);
           return `\u0000CODE${idx}\u0000`;
         });
 
-        const mathRegex =
-          /(?:[A-Za-z_∇∂φσ][A-Za-z0-9_₀₁₂₃]*\s*\([^()\u0600-\u06FF]*\)\s*(?:[=≈<>≤≥]|&lt;|&gt;)\s*)?(?:√\([^()\u0600-\u06FF]+\)|\|[^|\u0600-\u06FF]+\||[+−±]?\d+(?:[.,]\d+)?(?:\s*[%°]|(?:\s+(?:px|mm|cm|m|s|ms|Hz|dB|fps|g|steps\/min|kB|MB|GB|M|k)))?|\([^()\u0600-\u06FF]*[×÷+−\-=≈<>≤≥][^()\u0600-\u06FF]*\))(?:\s*(?:×|÷|\+|−|≈|=|≤|≥|&lt;|&gt;|\/|→|·)\s*(?:√\([^()\u0600-\u06FF]+\)|\|[^|\u0600-\u06FF]+\||\([^()\u0600-\u06FF]+\)|[A-Za-z_][A-Za-z0-9_₀₁₂₃]*|[+−±]?\d+(?:[.,]\d+)?(?:\s*[%°]|(?:\s+(?:px|mm|cm|m|s|ms|Hz|dB|fps|g|steps\/min|M|k)))?))+/g;
+        const unitPat = '(?:px|mm|cm|ms|m|s|Hz|dB|fps|g|steps\\/min|kB|MB|GB|M|k)';
+        const atomPat = `(?:√\\([^()\\u0600-\\u06FF]+\\)|√\\d+(?:[.,]\\d+)?|\\|[^|\\u0600-\\u06FF]+\\||[+−±]?\\d+(?:[.,]\\d+)?(?:\\s*[%°]|(?:\\s+${unitPat}\\b))?|\\([^()\\u0600-\\u06FF]*[×÷+−\\-=≈<>≤≥][^()\\u0600-\\u06FF]*\\))`;
+        const rhsAtomPat = `(?:√\\([^()\\u0600-\\u06FF]+\\)|√\\d+(?:[.,]\\d+)?|\\|[^|\\u0600-\\u06FF]+\\||\\([^()\\u0600-\\u06FF]+\\)|[A-Za-z_][A-Za-z0-9_₀₁₂₃ₛₘₐₓ]*|[+−±]?\\d+(?:[.,]\\d+)?(?:\\s*[%°]|(?:\\s+${unitPat}\\b))?)`;
+        const mathRegex = new RegExp(
+          `(?:[A-Za-z_∇∂φσ][A-Za-z0-9_₀₁₂₃ₛₘₐₓ]*\\s*(?:\\([^()\\u0600-\\u06FF]*\\))?\\s*(?:[=≈<>≤≥]|&lt;|&gt;)\\s*)?${atomPat}(?:\\s*(?:×|÷|\\+|−|≈|=|≤|≥|&lt;|&gt;|\\/|→|·)\\s*${rhsAtomPat})+`,
+          'g'
+        );
 
         work = work.replace(mathRegex, (match) => {
           const idx = placeholders.length;
@@ -210,7 +255,7 @@
         });
 
         work = work.replace(
-          /(^|[\s(:،])([+−±]\d+(?:[.,]\d+)?(?:\s*(?:%|°|dB|px|mm|cm|Hz|ms|s|g))?)/g,
+          new RegExp(`(^|[\\s(:،])([+−±]?√\\d+(?:[.,]\\d+)?|[+−±]\\d+(?:[.,]\\d+)?(?:\\s*(?:%|°|${unitPat}\\b))?)`, 'g'),
           (_, lead, val) => {
             const idx = placeholders.length;
             placeholders.push(`<span class="ltr-inline" dir="ltr">${val}</span>`);
@@ -439,7 +484,7 @@
     el.switchSubjectBtn.classList.add('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
-    el.brandBadge.textContent = 'MNU · AI';
+    setBrandBadge('MNU · AI');
     el.brandTitle.textContent = 'منصة المراجعة والأسئلة التفاعلية';
     el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + ملفات المحاضرات PDF + بنوك أسئلة بشرح عربي مفصل';
 
@@ -476,7 +521,7 @@
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
-    el.brandBadge.textContent = subj.badge;
+    setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = subj.subtitleAr;
 
@@ -503,7 +548,7 @@
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
-    el.brandBadge.textContent = subj.badge;
+    setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = subj.subtitleAr;
 
@@ -704,7 +749,7 @@
       el.pdfsBackHubBtn.textContent = '⇄ شاشة اختيار Deep Learning';
     }
 
-    el.brandBadge.textContent = subj.badge;
+    setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = 'ملفات المحاضرات الأصلية PDF — عرض مباشر داخل المتصفح';
 
@@ -813,7 +858,7 @@
     el.ailabModeToggleBtn.classList.remove('hidden');
     el.ailabModeToggleBtn.textContent = '📚 المنهج (6 محاضرات)';
 
-    el.brandBadge.textContent = subj.badge;
+    setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = 'الشيت الأول المحلول بالكامل بناءً على المحاضرات الرسمية';
 
@@ -1021,7 +1066,7 @@
       return `
         <div class="sum-formula-box">
           ${b.titleEn ? `<div class="sum-formula-title">${escapeHtml(b.titleEn)}</div>` : ''}
-          <div class="sum-formula-math">${escapeHtml(b.formula)}</div>
+          ${renderMathBlock(b.formula, b.latex, true)}
           ${b.noteAr ? `<p class="sum-ar-note">${formatArabicText(b.noteAr)}</p>` : ''}
         </div>
       `;
@@ -1061,8 +1106,8 @@
           (st) => `
             <div class="sum-ex-step">
               ${st.titleEn ? `<div class="sum-ex-subhead">${escapeHtml(st.titleEn)}</div>` : ''}
-              ${st.math ? `<div class="sum-formula-math" style="text-align:left;padding:3px 0;">${escapeHtml(st.math)}</div>` : ''}
-              ${st.noteAr ? `<p class="sum-ar-note" style="${st.math ? '' : 'margin:0;padding:0;border:none;'}">${formatArabicText(st.noteAr)}</p>` : ''}
+              ${st.math || st.latex ? renderMathBlock(st.math, st.latex, true) : ''}
+              ${st.noteAr ? `<p class="sum-ar-note" style="${st.math || st.latex ? '' : 'margin:0;padding:0;border:none;'}">${formatArabicText(st.noteAr)}</p>` : ''}
             </div>
           `
         )
@@ -1078,7 +1123,7 @@
             ${givenHtml}
             ${reqHtml}
             ${stepsHtml}
-            ${b.finalAnswer ? `<div class="sum-ex-final">${escapeHtml(b.finalAnswer)}</div>` : ''}
+            ${b.finalAnswer ? `<div class="sum-ex-final">${formatRichInlineMath(b.finalAnswer)}</div>` : ''}
             ${b.noteAr ? `<p class="sum-ar-note">${formatArabicText(b.noteAr)}</p>` : ''}
           </div>
         </div>
@@ -1282,7 +1327,7 @@
             type="button"
           >
             <span class="opt-letter">${letter}</span>
-            <span class="opt-text">${escapeHtml(text)}</span>
+            <span class="opt-text">${formatRichInlineMath(text)}</span>
             ${mark}
           </button>
         `;
@@ -1377,7 +1422,7 @@
           <span class="q-badge">سؤال ${q.num} من ${lec.mcqs.length}</span>
           ${statusTag}
         </div>
-        <p class="q-text-en">${q.num}. ${escapeHtml(q.questionEn)}</p>
+        <p class="q-text-en">${q.num}. ${formatRichInlineMath(q.questionEn)}</p>
         ${hintHtml}
         <div class="options-list">${optionsHtml}</div>
         ${explanationHtml}
@@ -1511,10 +1556,10 @@
     el.problemsContainer.innerHTML = (lec.problems || [])
       .map((prob) => {
         const statementPartsHtml = prob.parts
-          .map((p) => `<li><span class="part-letter">${escapeHtml(p.label)}.</span>${escapeHtml(p.questionEn)}</li>`)
+          .map((p) => `<li><span class="part-letter">${escapeHtml(p.label)}.</span>${formatRichInlineMath(p.questionEn)}</li>`)
           .join('');
         const directSolutionsHtml = prob.parts
-          .map((p) => `<div class="direct-sol-item"><span class="sol-label">${escapeHtml(p.label)}.</span>${escapeHtml(p.directSolutionEn)}</div>`)
+          .map((p) => `<div class="direct-sol-item"><span class="sol-label">${escapeHtml(p.label)}.</span>${formatRichInlineMath(p.directSolutionEn)}</div>`)
           .join('');
         const arabicExplainPartsHtml = prob.parts
           .map(
@@ -1629,7 +1674,7 @@
       el.sidebarAilabSheetBtn.classList.add('hidden');
     }
 
-    el.brandBadge.textContent = subj.badge;
+    setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = subj.subtitleAr;
 

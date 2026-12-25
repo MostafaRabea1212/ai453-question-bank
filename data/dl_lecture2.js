@@ -135,7 +135,7 @@ window.DL_LECTURES.push({
           items: [
             { leadEn: "Objective / Loss Function:", textEn: "Formalizes what 'good performance' means numerically; expressed as a loss function to be minimized. Conceptually defines a 'landscape' the optimizer must navigate.", arabicNote: "دالة الهدف/الخسارة بتحوّل معنى 'أداء جيد' لرقم بنحاول نصغّره، وبترسم 'سطح خسارة' (Landscape) المُحسّن بيمشي فيه عشان ينزل لأقل نقطة." },
             { leadEn: "MSE Key Property:", textEn: "MSE = (1/n) Σ (yᵢ − ŷᵢ)². Squaring penalizes larger errors disproportionately more than smaller ones. Used for regression tasks (continuous numerical targets).", arabicNote: "التربيع في MSE بيعاقب الأخطاء الكبيرة بشدة أكبر بكتير من الأخطاء الصغيرة، وتُستخدم لمسائل الانحدار (Regression)." },
-            { leadEn: "Cross-Entropy Key Property:", textEn: "CE = − Σ yᵢ · log(ŷᵢ). Used for classification tasks; rewards confident, correct predictions and punishes confident, wrong ones. Example: P(cat)=0.8 → −log(0.8) ≈ 0.223, whereas P(cat)=0.2 → −log(0.2) ≈ 1.609 (a much larger penalty for being confidently wrong!).", arabicNote: "في Cross-Entropy لو الموديل واثق صح (0.8) الخسارة صغيرة (0.223)، ولو واثق غلط (مثلاً أدى احتمال 0.2 بس للفئة الصحيحة) الخسارة بتقفز لـ 1.609 كعقاب شديد!" }
+            { leadEn: "Cross-Entropy Key Property:", textEn: "CE = − Σ yᵢ · ln(ŷᵢ) (using natural logarithm ln, base e; often written log in slides). Used for classification tasks; rewards confident, correct predictions and punishes confident, wrong ones. Example: P(cat) = 0.8 → −ln(0.8) ≈ 0.223, whereas P(cat) = 0.2 → −ln(0.2) ≈ 1.609 (a much larger penalty for being confidently wrong!).", arabicNote: "في Cross-Entropy (باستخدام اللوغاريتم الطبيعي `ln` للأساس `e`) لو الموديل واثق صح (`0.8`) الخسارة صغيرة (`0.223`)، ولو واثق غلط (أدى احتمال `0.2` بس للفئة الصحيحة) الخسارة بتقفز لـ `1.609` كعقاب شديد!" }
           ]
         },
         {
@@ -143,7 +143,7 @@ window.DL_LECTURES.push({
           titleEn: "MSE vs. Cross-Entropy at a Glance:",
           headers: ["Property", "MSE", "Cross-Entropy"],
           rows: [
-            ["Formula", "(1/n) Σ (y − ŷ)²", "− Σ y · log(ŷ)"],
+            ["Formula", "(1/n) Σ (y − ŷ)²", "− Σ y · ln(ŷ)  (natural log, base e)"],
             ["Best for", "Regression", "Classification"],
             ["Output range", "[ 0, ∞ )", "[ 0, ∞ ) (0 = perfect)"]
           ],
@@ -172,9 +172,9 @@ window.DL_LECTURES.push({
             "Calculate the Mean Squared Error (MSE)."
           ],
           steps: [
-            { titleEn: "Step 1: Calculate Errors", math: "Error = yᵢ − ŷᵢ\n• First: 300 − 280 = 20k\n• Second: 250 − 260 = −10k\nErrors = [20k, −10k]" },
-            { titleEn: "Step 2: Square the Errors", math: "• 20² = 400\n• (−10)² = 100\nSquared Errors = [400M, 100M]" },
-            { titleEn: "Step 3: Calculate MSE", math: "MSE = (400 + 100) / 2" }
+            { titleEn: "Step 1: Calculate Errors", math: "Error = yᵢ − ŷᵢ\n• First:  300k − 280k = 20k\n• Second: 250k − 260k = −10k\nErrors = [20k, −10k]" },
+            { titleEn: "Step 2: Square the Errors", math: "• (20k)² = 400M\n• (−10k)² = 100M\nSquared Errors = [400M, 100M]" },
+            { titleEn: "Step 3: Calculate MSE", math: "MSE = (400M + 100M) / 2 = 250M" }
           ],
           finalAnswer: "MSE = 250M",
           noteAr: "الترجمة والشرح: المطلوب حساب الأخطاء ثم مربعات الأخطاء ثم متوسط مربع الخطأ (`MSE`). طرحنا كل سعر متوقع من السعر الحقيقي (`20k` و `−10k`)، بعدين ربّعنا الأخطاء (`400M` و `100M` لأن تربيع الألف `k` بيساوي مليون `M`)، وفي الآخر جبنا المتوسط بقسمة المجموع على `2` فطلع الناتج `250M`."
@@ -192,12 +192,12 @@ window.DL_LECTURES.push({
             "Calculate Cross-Entropy Loss."
           ],
           steps: [
-            { titleEn: "Step 1: Write the formula", math: "CE = −y × log(ŷ)" },
-            { titleEn: "Step 2: Substitute the values", math: "CE = −1 × log(0.8)" },
+            { titleEn: "Step 1: Write the formula (natural log ln, base e)", math: "CE = −y × ln(ŷ)" },
+            { titleEn: "Step 2: Substitute the values", math: "CE = −1 × ln(0.8)" },
             { titleEn: "Step 3: Calculate", math: "CE ≈ 0.223" }
           ],
           finalAnswer: "CE ≈ 0.223",
-          noteAr: "الترجمة والشرح: الفئة الحقيقية قطة (`y = 1`) والنموذج توقّع احتمال القطة `0.8`. عوضنا مباشرة في قانون الخسارة `CE = −y × ln(ŷ)` فطلع الناتج تقريباً `0.223` (خسارة صغيرة لأن توقّع النموذج قريب من `1`)."
+          noteAr: "الترجمة والشرح: الفئة الحقيقية قطة (`y = 1`) والنموذج توقّع احتمال القطة `0.8`. عوضنا مباشرة في قانون الخسارة `CE = −y × ln(ŷ)` (مع ملاحظة أن `log` في التعلم العميق تعني اللوغاريتم الطبيعي `ln` للأساس `e`) فطلع الناتج تقريباً `0.223` (خسارة صغيرة لأن توقّع النموذج قريب من `1`)."
         }
       ]
     },

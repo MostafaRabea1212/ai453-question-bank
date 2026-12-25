@@ -269,7 +269,7 @@ window.DL_LECTURES.push({
         },
         {
           type: "definition",
-          titleEn: "3. Computing Power of Neural Networks (مهم للامتحان)",
+          titleEn: "3. Computing Power of Neural Networks",
           textEn: "1. Massively Parallel Distributed Structure.\n2. Ability to Learn and Generalize.\n\nLearning:\nModifying synaptic weights in an orderly way to achieve a desired objective.\n\nGeneralization:\nThe ability of a neural network to produce outputs for inputs not seen during training.",
           arabicNote: "الشبكات العصبية بتستمد قوتها من حاجتين:\n1. وجود عدد كبير من وحدات المعالجة التي بتشتغل بالتوازي.\n2. قدرتها على التعلم والتعامل مع بيانات جديدة.\n• Learning: تعديل أوزان الاتصالات بطريقة منظمة علشان نوصل للنتيجة المطلوبة (تعديل الأوزان أثناء التدريب).\n• Generalization: قدرة الشبكة إنها تطلع نتائج لمدخلات مش شافتها أثناء التدريب (التعامل مع Inputs جديدة بعد التدريب)."
         },
@@ -307,7 +307,8 @@ window.DL_LECTURES.push({
       blocks: [
         {
           type: "list",
-          titleEn: "6. Main Architectures of Artificial Neural Networks (الشبكة العصبية بتتكون من 3 أنواع أساسية من Layers):",
+          titleEn: "6. Main Architectures of Artificial Neural Networks",
+          titleAr: "الشبكة العصبية بتتكون من 3 أنواع أساسية من الطبقات (Layers):",
           ordered: true,
           items: [
             { leadEn: "Input Layer:", textEn: "Receives data, features, or measurements from the external environment. (Slide 34 note: These inputs are usually normalized within the limit values produced by activation functions.)", arabicNote: "مسؤولة عن استقبال البيانات والـ Features من البيئة الخارجية (وعادة يتم تطبيعها Normalized لتناسب مدى دوال التنشيط)." },
@@ -358,49 +359,51 @@ window.DL_LECTURES.push({
         {
           type: "formula",
           titleEn: "8. Mathematical Terms of Nonlinear Neuron Model",
-          formula: "1. Weighted Sum (Net Input):   uₖ = Σ (j=1 to n) wₖⱼ xⱼ\n2. Bias:                        vₖ = uₖ + bₖ\n3. Output Signal:               yₖ = φ(uₖ + bₖ)",
+          formula: "1. Weighted Sum (Net Input):   uₖ = Σⱼ₌₁ⁿ wₖⱼ xⱼ\n2. Bias:                        vₖ = uₖ + bₖ\n3. Output Signal:               yₖ = φ(uₖ + bₖ)",
+          latex: "\\begin{aligned} u_k &= \\sum_{j=1}^{n} w_{kj} x_j \\\\ v_k &= u_k + b_k \\\\ y_k &= \\varphi(u_k + b_k) \\end{aligned}",
           noteAr: "معلومة مهمة: wₖᵢ معناها الـ Weight من الوحدة i إلى الوحدة k.\n• uₖ: بنضرب كل Input في الـ Weight بتاعه وبعد كده نجمع النواتج.\n• vₖ: الـ Bias قيمة بنضيفها للـ Net Input.\n• yₖ: الـ Output بنحسبه عن طريق تطبيق الـ Activation Function (φ) على مجموع الـ Net Input والـ Bias."
         },
         {
           type: "definition",
           titleEn: "9. Effect of Adding a Bias",
-          textEn: "Bias:\nA value added to the net input that works as a threshold and helps the weights converge to an acceptable solution.\n\nBias as Extra Input:\n1. x₀ = +1 (always)\n2. wₖ₀ = bₖ\n→ vₖ = Σ (j=0 to n) wₖⱼ xⱼ",
+          textEn: "Bias:\nA value added to the net input that works as a threshold and helps the weights converge to an acceptable solution.\n\nBias as Extra Input:\n1. x₀ = +1 (always)\n2. wₖ₀ = bₖ\n→ vₖ = Σⱼ₌₀ⁿ wₖⱼ xⱼ",
           arabicPrefix: "تأثير الـ Bias:",
           arabicNote: "قيمة بنضيفها للـ Net Input، وبتشتغل كأنها Threshold، وبتساعد الأوزان توصل لحل مناسب.\n• لو Bias موجب أو سالب، ده بيغير العلاقة بين vₖ و uₖ (تطبيق Affine Transformation — Slide 39).\n• الرسم البياني لـ vₖ مقابل uₖ مش بيعدي بنقطة الأصل (Origin) بعد إضافة Bias.\n• الـ Bias ممكن يكون موجب أو سالب.\n• يعني بدل ما تضيف الـ Bias بشكل منفصل، تقدر تتعامل معاه كـ Weight (wₖ₀) مرتبط بـ Input إضافي قيمته x₀ = +1."
         },
         {
           type: "formula",
           titleEn: "10. Vector-Matrix Formulation of Single Unit",
-          formula: "vₖ = netₖ = Σ (j=0 to n) wₖⱼ xⱼ = Wᵀ X",
+          formula: "vₖ = netₖ = Σⱼ₌₀ⁿ wₖⱼ xⱼ = Wᵀ X",
+          latex: "v_k = \\text{net}_k = \\sum_{j=0}^{n} w_{kj} x_j = W^\\top X",
           noteAr: "حيث: W = Vector يحتوي على الـ Weights، و X = Vector يحتوي على الـ Inputs، و Wᵀ = Transpose of the weight vector.\nالفكرة إننا بنمثّل عملية ضرب وجمع الـ Inputs والـ Weights في صورة Matrix Multiplication."
         }
       ]
     },
     {
       id: "dl4-example",
-      titleEn: "11. Example – Single Neuron (مسألة موجودة في المحاضرة)",
+      titleEn: "11. Example – Single Neuron (Slides 43–44)",
       isSupplement: false,
       slideRef: "Week 4 · Slides 43–44",
       blocks: [
         {
           type: "example",
-          titleEn: "Example – Single Neuron (من تلخيصك الأصلي)",
-          badgeAr: "مسألة موجودة في المحاضرة",
-          given: ["The inputs (3, 1, 0, −2) are presented to a single neuron, and its weights are (0.3, −0.1, 2.1, 1.1)."],
+          titleEn: "Example – Single Neuron (Slides 43–44)",
+          badgeAr: "مثال المحاضرة",
+          given: ["The inputs X = (3, 1, 0, −2) are presented to a single neuron, and its weights are W = (0.3, −0.1, 2.1, −1.1)."],
           required: ["What is the net input to the transfer function?", "What is the neuron output?"],
           steps: [
-            { titleEn: "Step 1: Calculate the Net Input", math: "uₖ = Σ wₖⱼ xⱼ = 3(0.3) + 1(−0.1) + 0(2.1) + (−2)(1.1)\n= 0.9 − 0.1 + 0 − 2.2 = −1.4" },
-            { titleEn: "Step 2: Calculate the Neuron Output", math: "The output cannot be determined because the transfer function is not specified.", noteAr: "يعني مش هنقدر نحدد الـ Output، لأن السؤال مذكرش الـ Activation Function اللي هنستخدمها!" }
+            { titleEn: "Step 1: Calculate the Net Input", math: "uₖ = Σ wₖⱼ xⱼ = 3(0.3) + 1(−0.1) + 0(2.1) + (−2)(−1.1)\n   = 0.9 − 0.1 + 0 + 2.2 = 3" },
+            { titleEn: "Step 2: Calculate the Neuron Output", math: "The output cannot be determined because the transfer (activation) function is not specified.", noteAr: "يعني مش هنقدر نحدد الـ Output، لأن السؤال مذكرش الـ Activation Function اللي هنستخدمها!" }
           ],
-          finalAnswer: "uₖ = −1.4 (حسب الوزن +1.1) | Output cannot be determined",
-          noteAr: "ملحوظة مهمة جداً (من تلخيصك): السلايد المكتوب في المحاضرة بيعرض الناتج النهائي 3، لكنه فيه خطأ حسابي، لأن: 0.9 − 0.1 + 0 − 2.2 = −1.4."
+          finalAnswer: "uₖ = 3  |  Output cannot be determined (transfer function not specified)",
+          noteAr: "الترجمة والشرح: حسبنا المدخل الصافي `uₖ = 3` (انتبه أن `(−2) × (−1.1) = +2.2`)، أما خرج الخلية النهائي `yₖ = φ(3)` فلا يمكن تحديده بدون معرفة دالة التنشيط (ونفس هذا المثال يُستكمل في المحاضرة الخامسة Slides 10 & 19 بعد تحديد دالة التنشيط)."
         },
         {
           type: "callout",
-          kind: "correction",
-          titleAr: "توضيح مهم جداً من صورة Slide 43 & 44 الأصليين!",
-          textEn: "On Slide 43, the fourth weight is actually −1.1 (split across two lines as '2.1, -' then '1.1' on the next line!).\nWith W = (0.3, −0.1, 2.1, −1.1):\nuₖ = 3(0.3) + 1(−0.1) + 0(2.1) + (−2)(−1.1) = 0.9 − 0.1 + 0 + 2.2 = 3 !",
-          textAr: "انتبه جداً للمفاجأة دي في الامتحان! السلايد الأصلي مفهوش خطأ حسابي — الوزن الرابع كان سالب (−1.1) بس علامة السالب جت في آخر السطر الأول و 1.1 في السطر التاني فاتقرأت في النسخ كأنها +1.1! ولما تضرب (−2) × (−1.1) بتطلع +2.2 فيبقى المجموع 0.9 − 0.1 + 0 + 2.2 = 3 بالظبط (وده نفس المثال اللي الدكتور كمّل عليه في المحاضرة الخامسة Slide 10 و 19)!"
+          kind: "warning",
+          titleAr: "تنبيه فخ قراءة في الامتحان (Slide 43)",
+          textEn: "Watch the sign of the 4th weight on Slide 43! The minus sign of −1.1 wraps at the end of the previous line ('2.1, -' followed by '1.1'). Do NOT misread −1.1 as +1.1 — misreading it as +1.1 gives 0.9 − 0.1 + 0 − 2.2 = −1.4 instead of the true uₖ = 3.",
+          textAr: "انتبه جداً للفخ ده عند قراءة Slide 43: إشارة السالب للوزن الرابع (`−1.1`) موجودة في آخر السطر اللي قبله فسهل تتقري بالغلط `+1.1` وتديك `−1.4` بدل الناتج الصحيح `3`! ركّز دايماً في الإشارات: `(−2) × (−1.1) = +2.2`."
         }
       ]
     },
@@ -412,7 +415,8 @@ window.DL_LECTURES.push({
       blocks: [
         {
           type: "list",
-          titleEn: "12. Main Characteristics of Neural Network (فيه 3 خصائص أساسية بتحدد الشبكة العصبية):",
+          titleEn: "12. Main Characteristics of a Neural Network",
+          titleAr: "فيه 3 خصائص أساسية بتحدد الشبكة العصبية:",
           ordered: true,
           items: [
             { leadEn: "Activation Function:", textEn: "Mathematical functions that limit the range of output values of a node.", arabicNote: "دوال رياضية بتحدد نطاق قيم الـ Output بتاع الـ Node." },
@@ -437,7 +441,7 @@ window.DL_LECTURES.push({
         {
           type: "callout",
           kind: "exam",
-          titleAr: "الجزء ده كان ناقص بعد صفحة 28 من تلخيصك — مهم جداً للامتحان!",
+          titleAr: "معماريات الشبكات وقواعد التعلم — مهم جداً للامتحان! (Slides 51–56)",
           textAr: "السلايدز من 51 لـ 56 بتحدد أمثلة كل معمارية وقواعد التعلم بتاعتها وخصائص الشبكات المتكررة (Recurrent)."
         },
         {
@@ -896,12 +900,12 @@ window.DL_LECTURES.push({
         conceptClue: "إحنا عندنا `vₖ = bₖ + wₖ₁ x₁ + ... + wₖₙ xₙ` وعايزين نخلي الحد الأول `bₖ` يأخذ نفس شكل باقي الحدود `wₖ₀ · x₀`. اسأل نفسك ببساطة: لو اعتبرنا الوزن الجديد `wₖ₀` بيمثل `bₖ`، لازم قيمة المدخل الإضافي الثابت `x₀` تكون كام عشان حاصل الضرب `wₖ₀ · x₀` يطلع دايماً بيساوي `bₖ` بدون أي تغيير؟",
         watchOut: "انتبه لفخ الصفر! لو حطيت المدخل الإضافي بيساوي `0`، أي وزن هتضربه في `0` هيطير ويبقى `0` ويختفي الـ `Bias` تماماً من المعادلة!"
       },
-      whyEn: "Slide 41: A bias unit always has input value x₀ = +1 and weight wₖ₀ = bₖ, allowing vₖ = Σ_{j=0}^n wₖⱼxⱼ = WᵀX.",
+      whyEn: "Slide 41: A bias unit always has input value x₀ = +1 and weight wₖ₀ = bₖ, allowing vₖ = Σⱼ₌₀ⁿ wₖⱼxⱼ = WᵀX.",
       explanationAr: {
         questionExplain: "السؤال بيختبر فهمك لصياغة الـ `Bias` كمدخل إضافي في الصيغة المتجهية المصفوفية (`Vector-Matrix Formulation`, `Slides 41–42`): إزاي بنضم `+ bₖ` جوه صيغة الضرب الداخلي `vₖ = WᵀX` عشان نبسّط الحسابات والبرمجة.",
-        summary: "بندمج الـ `Bias bₖ` كمدخل إضافي عن طريق تثبيت مدخل وهمي قيمته دايماً `x₀ = +1` وتعيين وزنه `wₖ₀ = bₖ`، وبكده يبدأ الجمع من `j = 0` إلى `n` وتُكتب المعادلة كلها ببساطة `vₖ = Σ_{j=0}^n wₖⱼ xⱼ = WᵀX`.",
+        summary: "بندمج الـ `Bias bₖ` كمدخل إضافي عن طريق تثبيت مدخل وهمي قيمته دايماً `x₀ = +1` وتعيين وزنه `wₖ₀ = bₖ`، وبكده يبدأ الجمع من `j = 0` إلى `n` وتُكتب المعادلة كلها ببساطة `vₖ = Σⱼ₌₀ⁿ wₖⱼ xⱼ = WᵀX`.",
         details: [
-          "تحقق بالرياضة المباشرة: الحد الأول في المجموع الجديد عند `j = 0` هو `wₖ₀ · x₀ = bₖ · (+1) = bₖ`، ولما نجمع عليه باقي الحدود من `j = 1` إلى `n` نرجع لنفس المعادلة الأصلية `vₖ = bₖ + Σ_{j=1}^n wₖⱼ xⱼ` بالظبط.",
+          "تحقق بالرياضة المباشرة: الحد الأول في المجموع الجديد عند `j = 0` هو `wₖ₀ · x₀ = bₖ · (+1) = bₖ`، ولما نجمع عليه باقي الحدود من `j = 1` إلى `n` نرجع لنفس المعادلة الأصلية `vₖ = bₖ + Σⱼ₌₁ⁿ wₖⱼ xⱼ` بالظبط.",
           "بالشكل ده متجه المدخلات بيبقى `X = [+1, x₁, x₂, ..., xₙ]ᵀ` ومتجه الأوزان بيبقى `W = [bₖ, wₖ₁, wₖ₂, ..., wₖₙ]ᵀ`، ويبقى حساب `vₖ` مجرد عملية `Dot Product` واحدة هي `WᵀX`.",
           "الميزة العملية الكبيرة للحيلة دي في التدريب إن خوارزمية التعلم بتعدّل الـ `Bias` (`wₖ₀`) بنفس قاعدة تحديث باقي الأوزان بالظبط بدون ما نكتب كود أو معادلة تحديث منفصلة للـ `Bias`.",
           "خد بالك من علامة السلايد (`Slide 41`): قيمة `x₀` دايماً `+1` (ثابتة لا تتغير بتغير العينة)، بينما `wₖ₀ = bₖ` هو القيمة القابلة للتعلم اللي ممكن تبقى موجبة أو سالبة أو صفر."

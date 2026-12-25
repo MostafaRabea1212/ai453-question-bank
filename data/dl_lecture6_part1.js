@@ -25,6 +25,7 @@ window.DL_LECTURES.push({
           type: "formula",
           titleEn: "TLU Mathematical Formula (Slide 5):",
           formula: "yₖ = φ(vₖ) = φ(wₖ₁ x₁ + wₖ₂ x₂ + θ)\n   = 1   if vₖ ≥ 0\n   = 0   if vₖ < 0",
+          latex: "y_k = \\varphi(v_k) = \\varphi(w_{k1}x_1 + w_{k2}x_2 + \\theta) = \\begin{cases} 1 & \\text{if } v_k \\ge 0 \\\\ 0 & \\text{if } v_k < 0 \\end{cases}",
           noteAr: "دالة العتبة (`Step Function`): لو مجموع المدخلات الموزون مضافاً إليه الانحياز (`vₖ`) أكبر من أو يساوي `0`، فالخرج `yₖ = 1`؛ ولو أصغر من `0`، فالخرج `yₖ = 0`."
         },
         {
@@ -198,6 +199,7 @@ window.DL_LECTURES.push({
           type: "formula",
           titleEn: "Decision Surface in 2-D: Slope-Intercept Form (Slides 11–12):",
           formula: "w₁ x₁ + w₂ x₂ + θ = 0\n⇒   x₂ = −(w₁ / w₂) x₁ − (θ / w₂)\n\n• Slope (gradient) of line L   =  −w₁ / w₂\n• x₂-intercept of line L       =  −θ / w₂",
+          latex: "w_1 x_1 + w_2 x_2 + \\theta = 0 \\implies x_2 = -\\frac{w_1}{w_2} x_1 - \\frac{\\theta}{w_2}",
           noteAr: "في بُعدين (`2-D`) سطح القرار هو خط مستقيم `L` معادلته `w₁ x₁ + w₂ x₂ + θ = 0`. لما نرتبها بدلالة `x₂` بنحصل فوراً على قانوني امتحان مهمين جداً: ميل الخط (`Slope / Gradient`) يساوي `−w₁ / w₂`، ونقطة التقاطع مع محور `x₂` (`Intercept`) تساوي `−θ / w₂`."
         },
         {
@@ -331,6 +333,7 @@ window.DL_LECTURES.push({
           type: "formula",
           titleEn: "Perceptron Equations (Slide 17):",
           formula: "v = Σⱼ₌₁ᵐ wⱼ xⱼ + b  =  Σⱼ₌₀ᵐ wⱼ xⱼ  =  wᵀ x     (with x₀ = +1, w₀ = b)\ny = φ(v) = sgn(v) = +1   if v ≥ 0\n                  = −1   if v < 0",
+          latex: "v = \\sum_{j=0}^{m} w_j x_j = \\mathbf{w}^\\top \\mathbf{x} \\quad (x_0 = +1,\\; w_0 = b), \\qquad y = \\operatorname{sgn}(v) = \\begin{cases} +1 & v \\ge 0 \\\\ -1 & v < 0 \\end{cases}",
           noteAr: "بدمج الانحياز `b` كوزن إضافي `w₀ = b` مع مدخل ثابت `x₀ = +1`، بيتكتب المدخل الصافي ببساطة كضرب قياسي `v = wᵀ x`، وبعدين دالة الإشارة `sgn(v)` بتطلع `+1` لو `v ≥ 0` و `−1` لو `v < 0`."
         },
         {
@@ -356,7 +359,7 @@ window.DL_LECTURES.push({
             { textEn: "Repeat (outer epoch loop).", arabicNote: "كرر دورات التدريب (`Epochs`)." },
             { textEn: "For each training vector pair (Xᵢ, tᵢ):", arabicNote: "مرّ على كل مثال تدريبي `(Xᵢ, tᵢ)` في البيانات." },
             { textEn: "Evaluate the output yᵢ when Xᵢ is the input.", arabicNote: "احسب الخرج الفعلي `yᵢ = sgn(wᵀ Xᵢ)` للمدخل `Xᵢ`." },
-            { textEn: "If yᵢ ≠ tᵢ, update weights: wᵢ₊₁ = wᵢ + Δwᵢ = wᵢ + η (t − y) Xᵢ; else do nothing.", arabicNote: "لو الخرج غلط (`yᵢ ≠ tᵢ`) عدّل الأوزان بالقاعدة `wᵢ₊₁ = wᵢ + η (t − y) Xᵢ`؛ ولو الخرج صح (`yᵢ = tᵢ`) ما تعملش أي تعديل!" },
+            { textEn: "If yᵢ ≠ tᵢ, update weights: wᵢ₊₁ = wᵢ + Δwᵢ = wᵢ + η (tᵢ − yᵢ) Xᵢ; else do nothing.", arabicNote: "لو الخرج غلط (`yᵢ ≠ tᵢ`) عدّل الأوزان بالقاعدة `wᵢ₊₁ = wᵢ + η (tᵢ − yᵢ) Xᵢ` (حيث `tᵢ` الهدف و `yᵢ` الخرج الفعلي للمثال `i`)؛ ولو الخرج صح (`yᵢ = tᵢ`) ما تعملش أي تعديل!" },
             { textEn: "Until the stopping criterion (convergence) is reached: an entire epoch produces ZERO error (all patterns classified correctly y = t for the same w(n), with no weights changing in step 5).", arabicNote: "توقف عند تحقق شرط التقارب (`Convergence`): دورة كاملة (`Epoch`) تمر بصفر أخطاء — يعني كل أنماط التدريب تتصنف صح `y = t` بنفس الأوزان دون أي تعديل في الخطوة 5." }
           ]
         },
@@ -381,10 +384,10 @@ window.DL_LECTURES.push({
           headers: ["Architecture", "Output Values", "Maximum Categories", "Example"],
           rows: [
             ["Single-Output Neuron", "Scalar y ∈ {−1, +1}", "2 categories (binary classification)", "Yes vs. No, Class +1 vs. Class −1"],
-            ["Multiple-Output Neuron (S outputs)", "Vector of S elements, each ∈ {−1, +1}", "2^S possible categories (binary coding)", "S = 2 outputs → 2² = 4 classes: (1,1), (1,−1), (−1,1), (−1,−1)"]
+            ["Multiple-Output Neuron (S outputs)", "Vector of S elements, each ∈ {−1, +1}", "2ˢ possible categories (binary coding)", "S = 2 outputs → 2² = 4 classes: (1,1), (1,−1), (−1,1), (−1,−1)"]
           ],
           captionPrefix: "الترجمة والشرح:",
-          captionAr: "البيرسبترون أحادي الخرج (`Single-output`) بيصنف البيانات لفئتين فقط (`−1` أو `+1`). أما البيرسبترون متعدد المخارج (`Multiple-output`) اللي فيه `S` خلية خرج، فكل خلية بتطلع `−1` أو `+1` وبالتالي نقدر نمثل حتى `2^S` فئة مختلفة باستخدام متجهات الكود الثنائي (مثلاً لو `S = 2` نقدر نمثل `2² = 4` فئات بالأكواد `1 1` و `1 −1` و `−1 1` و `−1 −1`) — أو نستخدم ترميز `1-of-M`!"
+          captionAr: "البيرسبترون أحادي الخرج (`Single-output`) بيصنف البيانات لفئتين فقط (`−1` أو `+1`). أما البيرسبترون متعدد المخارج (`Multiple-output`) اللي فيه `S` خلية خرج، فكل خلية بتطلع `−1` أو `+1` وبالتالي نقدر نمثل حتى `2ˢ` فئة مختلفة باستخدام متجهات الكود الثنائي (مثلاً لو `S = 2` نقدر نمثل `2² = 4` فئات بالأكواد `1 1` و `1 −1` و `−1 1` و `−1 −1`) — أو نستخدم ترميز `1-of-M`!"
         },
         {
           type: "definition",
@@ -513,8 +516,9 @@ window.DL_LECTURES.push({
         {
           type: "formula",
           titleEn: "Binary & Multi-Class Cross-Entropy Loss Formulas (Slide 33):",
-          formula: "1) Binary Cross-Entropy (sigmoid output y ∈ (0, 1), target t ∈ {0, 1}):\n   L = −[ t log y + (1 − t) log(1 − y) ]\n\n2) Multi-Class Cross-Entropy (softmax outputs, one-hot targets tₖ):\n   L = − Σₖ tₖ log yₖ     where   yₖ = exp(zₖ) / Σₘ exp(zₘ)\n\n3) Gradient w.r.t. pre-activation z (both pairings):\n   ∂L / ∂z = y − t",
-          noteAr: "احفظ الثلاث معادلات دول من `Slide 33`: (1) `Binary Cross-Entropy` للتصنيف الثنائي مع `Sigmoid`، (2) `Multi-class Cross-Entropy` للتصنيف متعدد الفئات مع `Softmax` وأهداف `One-hot`، (3) المشتقة الذهبية `∂L/∂z = y − t` اللي بتمنع بطء التعلم عند تشبع الخرج!"
+          formula: "1) Binary Cross-Entropy (sigmoid output y ∈ (0, 1), target t ∈ {0, 1}):\n   L = −[ t log y + (1 − t) log(1 − y) ]     (where log = ln, natural logarithm)\n\n2) Multi-Class Cross-Entropy (softmax outputs, one-hot targets tₖ):\n   L = − Σₖ tₖ log yₖ     where   yₖ = exp(zₖ) / Σₘ exp(zₘ)\n\n3) Gradient w.r.t. pre-activation z (both pairings):\n   ∂L / ∂z = y − t",
+          latex: "\\begin{aligned} L_{\\text{BCE}} &= -\\bigl[t \\ln y + (1 - t)\\ln(1 - y)\\bigr] \\\\ L_{\\text{CE}} &= -\\sum_{k} t_k \\ln y_k, \\qquad y_k = \\frac{e^{z_k}}{\\sum_m e^{z_m}}, \\qquad \\frac{\\partial L}{\\partial z} = y - t \\end{aligned}",
+          noteAr: "احفظ الثلاث معادلات دول من `Slide 33` (مع ملاحظة أن `log` هنا تعني اللوغاريتم الطبيعي `ln` للأساس `e`): (1) `Binary Cross-Entropy` للتصنيف الثنائي مع `Sigmoid`، (2) `Multi-class Cross-Entropy` للتصنيف متعدد الفئات مع `Softmax` وأهداف `One-hot`، (3) المشتقة الذهبية `∂L/∂z = y − t` اللي بتمنع بطء التعلم عند تشبع الخرج!"
         }
       ]
     },
@@ -596,6 +600,7 @@ window.DL_LECTURES.push({
           type: "formula",
           titleEn: "ADALINE Cost Function / Empirical Risk — Batch MSE (Slide 36):",
           formula: "Error signal for neuron k at iteration n:   eₖ(n) = dₖ(n) − yₖ(n)\n\nTotal Loss over entire dataset (Batch Mean Squared Error):\nE(n) = (1 / m) Σₚ₌₁ᵐ ½ (dᵖ − yᵖ)²",
+          latex: "e_k(n) = d_k(n) - y_k(n), \\qquad E(n) = \\frac{1}{m} \\sum_{p=1}^{m} \\frac{1}{2}\\bigl(d^p - y^p\\bigr)^2",
           noteAr: "دالة التكلفة (اللي بتتسمى كمان `Objective function`, `Loss function`, `Empirical Risk`): بنحسب متوسط نصف مربع الخطأ على كل أمثلة التدريب الـ `m`. لاحظ وجود `½` عشان لما نشتق التربيع الـ `2` تطير مع النص وتتبسط المعادلة!"
         },
         {
@@ -699,7 +704,7 @@ window.DL_LECTURES.push({
               noteAr: "السالب مع السالب بقى موجب، فحصلنا على قانون `LMS / Delta Rule` الشهير: `Δw = η (d − y) x`!"
             }
           ],
-          finalAnswer: "LMS Update Rule:  Δwₖⱼ = η (dₖ − yₖ) xⱼ   (i.e., w_new = w_old + η (d − y) x)",
+          finalAnswer: "LMS Update Rule:  Δwₖⱼ = η (dₖ − yₖ) xⱼ   (i.e., w(new) = w(old) + η (d − y) x)",
           noteAr: "لاحظ إن شكل المعادلة شبه قاعدة البيرسبترون، بس الفرق الجوهري إن `y` هنا هو الخرج الخطي المستمر `v` مش `sgn(v)`، فمقدار الخطأ `(d − y)` بيبقى دقيق ومتدرج!"
         }
       ]
@@ -713,8 +718,9 @@ window.DL_LECTURES.push({
         {
           type: "formula",
           titleEn: "Three Variants of Gradient Descent (Slides 43–48):",
-          formula: "1) Batch Gradient Descent (entire dataset of m examples per step):\n   Δwᵢⱼ = −η ∇E(wᵢⱼ) = η Σₚ₌₁ᵐ (dᵢᵖ − yᵢᵖ) xⱼᵖ\n\n2) Stochastic Gradient Descent — SGD / Incremental GD (1 example per step):\n   For p = 1 to m:   Δwᵢⱼ = −η ∇E(wᵢⱼ) = η (dᵢᵖ − yᵢᵖ) xⱼᵖ\n\n3) Mini-Batch SGD (B examples per step, e.g., B ≈ 100 — MIT 6.S191):\n   ∂J(W)/∂W = (1 / B) Σₖ₌₁ᴮ ∂Jₖ(W)/∂W   ⇒   W ← W − η · ∂J(W)/∂W",
-          noteAr: "الثلاث صور لانحدار التدرج:\n1) `Batch GD`: بيمر على كل أمثلة التدريب الـ `m` ويجمع التدرجات كلها قبل ما ياخد خطوة تحديث واحدة.\n2) `SGD` (اسمه كمان `Incremental GD`): بيحسب التدرج ويحدث الأوزان فور كل مثال تدريبي واحد.\n3) `Mini-Batch SGD`: بياخد دفعة صغيرة من `B` مثال (عادةً `B ≈ 100`) ويحسب متوسط التدرج عليها — وده المعيار الأساسي في التعلم العميق!"
+          formula: "1) Batch Gradient Descent (entire dataset of m examples per step):\n   Δwᵢⱼ = −η ∇E(wᵢⱼ) = η Σₚ₌₁ᵐ (dᵢᵖ − yᵢᵖ) xⱼᵖ   (Slide 43 absorbs 1/m into η)\n\n2) Stochastic Gradient Descent — SGD / Incremental GD (1 example per step):\n   For p = 1 to m:   Δwᵢⱼ = −η ∇E(wᵢⱼ) = η (dᵢᵖ − yᵢᵖ) xⱼᵖ\n\n3) Mini-Batch SGD (B examples per step, e.g., B ≈ 100 — MIT 6.S191):\n   ∂J(W)/∂W = (1 / B) Σₖ₌₁ᴮ ∂Jₖ(W)/∂W   ⇒   W ← W − η · ∂J(W)/∂W",
+          latex: "\\begin{aligned} \\text{Batch GD:} &\\quad \\Delta w_{ij} = \\eta \\sum_{p=1}^{m} (d_i^p - y_i^p) x_j^p \\\\ \\text{SGD:} &\\quad \\Delta w_{ij} = \\eta (d_i^p - y_i^p) x_j^p \\\\ \\text{Mini-Batch:} &\\quad \\frac{\\partial J}{\\partial W} = \\frac{1}{B} \\sum_{k=1}^{B} \\frac{\\partial J_k}{\\partial W}, \\quad W \\leftarrow W - \\eta \\frac{\\partial J}{\\partial W} \\end{aligned}",
+          noteAr: "الثلاث صور لانحدار التدرج:\n1) `Batch GD`: بيمر على كل أمثلة التدريب الـ `m` ويجمع التدرجات كلها قبل ما ياخد خطوة تحديث واحدة (ملاحظة رياضية: `Slide 43` تدمج الثابت `1/m` من متوسط الـ `MSE` في `Slide 36` داخل معامل التعلم `η`).\n2) `SGD` (اسمه كمان `Incremental GD`): بيحسب التدرج ويحدث الأوزان فور كل مثال تدريبي واحد.\n3) `Mini-Batch SGD`: بياخد دفعة صغيرة من `B` مثال (عادةً `B ≈ 100`) ويحسب متوسط التدرج عليها — وده المعيار الأساسي في التعلم العميق!"
         },
         {
           type: "list",
@@ -785,6 +791,7 @@ window.DL_LECTURES.push({
           type: "formula",
           titleEn: "Backpropagation Generalization of the Delta Rule (Slide 51):",
           formula: "Output units:   δₖ = (dₖ − yₖ) f′(netₖ)\nHidden units:   δⱼ = f′(netⱼ) Σₖ δₖ wₖⱼ",
+          latex: "\\delta_k = (d_k - y_k)\\, f'(\\text{net}_k), \\qquad \\delta_j = f'(\\text{net}_j) \\sum_{k} \\delta_k w_{kj}",
           noteAr: "احفظ المعادلتين دول من `Slide 51` للامتحان وللأسبوع الجاي: إشارة الخطأ `δₖ` لوحدات الخرج بتساوي فرق الهدف والفعلي مضروب في مشتقة دالة التنشيط `f′(netₖ)`؛ أما إشارة الخطأ `δⱼ` للوحدات المخفية فبتتجمع من أخطاء الطبقة التالية موزونة بأوزان الوصلات `Σₖ δₖ wₖⱼ` ومضروبة في `f′(netⱼ)`!"
         }
       ]
@@ -1066,7 +1073,7 @@ window.DL_LECTURES.push({
     },
     {
       num: 11,
-      questionEn: "A no-bias perceptron has current weights w = [−0.5, 0.2], learning rate η = 0.25, and receives training sample X = [2, 1] with desired target t = +1. Using y = sgn(wᵀX) and w_new = w + η(t − y)X, what is w_new?",
+      questionEn: "A no-bias perceptron has current weights w = [−0.5, 0.2], learning rate η = 0.25, and receives training sample X = [2, 1] with desired target t = +1. Using y = sgn(wᵀX) and w(new) = w + η(t − y)X, what is w(new)?",
       options: {
         A: "[−0.5, 0.2]",
         B: "[0.0, 0.45]",
@@ -1075,19 +1082,19 @@ window.DL_LECTURES.push({
       },
       answer: "D",
       hintAr: {
-        questionExplain: "مسألة حسابية تطبيقية على قاعدة تعلم البيرسبترون (`Slides 20–21`): معانا بيرسبترون بدون انحياز أوزانه `w = [−0.5, 0.2]` ومعدل التعلم `η = 0.25`، واستقبل المدخل `X = [2, 1]` بهدف `t = +1`. احسب الخرج `y` أولاً ثم طبّق قاعدة تحديث الأوزان لحساب `w_new`.",
+        questionExplain: "مسألة حسابية تطبيقية على قاعدة تعلم البيرسبترون (`Slides 20–21`): معانا بيرسبترون بدون انحياز أوزانه `w = [−0.5, 0.2]` ومعدل التعلم `η = 0.25`، واستقبل المدخل `X = [2, 1]` بهدف `t = +1`. احسب الخرج `y` أولاً ثم طبّق قاعدة تحديث الأوزان لحساب `w(new)`.",
         conceptClue: "امشِ على ثلاث خطوات بالظبط:\n1) احسب `v = wᵀX = (−0.5)(2) + (0.2)(1)`.\n2) طبّق دالة الإشارة `y = sgn(v)` (`+1` لو `v ≥ 0`، و `−1` لو `v < 0`).\n3) بما إن `y ≠ t`، احسب `t − y` (انتبه! `1 − (−1)` مش بيساوي `1`!) ثم اضربه في `η` وفي `X` واجمعه على `w`.",
         watchOut: "فخ كلاسيكي قاتل في حسابات البيرسبترون: لما `t = +1` و `y = −1`، الفرق `t − y` بيساوي `+1 − (−1) = +2` مش `+1`! لو نسيت إشارة السالب هيطلعلك نص مقدار التعديل بس!"
       },
-      whyEn: "v = (−0.5)(2) + (0.2)(1) = −0.8 < 0 ⇒ y = −1. Error e = t − y = 1 − (−1) = 2. Δw = 0.25 × 2 × [2, 1] = [1.0, 0.5], so w_new = [−0.5, 0.2] + [1.0, 0.5] = [0.5, 0.7].",
+      whyEn: "v = (−0.5)(2) + (0.2)(1) = −0.8 < 0 ⇒ y = −1. Error e = t − y = 1 − (−1) = 2. Δw = 0.25 × 2 × [2, 1] = [1.0, 0.5], so w(new) = [−0.5, 0.2] + [1.0, 0.5] = [0.5, 0.7].",
       explanationAr: {
         questionExplain: "السؤال بيختبر التطبيق الرقمي الدقيق لخطوات خوارزمية البيرسبترون (`Slides 20–21`) مع الانتباه لإشارة دالة `signum` وحساب الفرق `t − y`.",
-        summary: "المدخل الصافي `v = −0.8 < 0` يعطي خرجاً `y = −1`، إذن الخطأ `t − y = 1 − (−1) = 2`، ومقدار التعديل `Δw = 0.25 × 2 × [2, 1] = [1.0, 0.5]`، وبجمعه على `w` نحصل على `w_new = [0.5, 0.7]`.",
+        summary: "المدخل الصافي `v = −0.8 < 0` يعطي خرجاً `y = −1`، إذن الخطأ `t − y = 1 − (−1) = 2`، ومقدار التعديل `Δw = 0.25 × 2 × [2, 1] = [1.0, 0.5]`، وبجمعه على `w` نحصل على `w(new) = [0.5, 0.7]`.",
         details: [
           "الخطوة 1 — حساب `v = wᵀX`: `v = (−0.5)(2) + (0.2)(1) = −1.0 + 0.2 = −0.8`.",
           "الخطوة 2 — حساب الخرج `y = sgn(−0.8)`: بما أن `−0.8 < 0` إذن `y = −1` (مخالف للهدف `t = +1`).",
           "الخطوة 3 — حساب التعديل `Δw = η(t − y)X`: هنا `t − y = (+1) − (−1) = +2` ← إذن `Δw = 0.25 × 2 × [2, 1] = 0.5 × [2, 1] = [1.0, 0.5]`.",
-          "الخطوة 4 — الأوزان الجديدة: `w_new = [−0.5, 0.2] + [1.0, 0.5] = [0.5, 0.7]`. وللتحقق: `w_newᵀX = 0.5(2) + 0.7(1) = +1.7 ≥ 0 ⇒ y = +1 = t` ✓!"
+          "الخطوة 4 — الأوزان الجديدة: `w(new) = [−0.5, 0.2] + [1.0, 0.5] = [0.5, 0.7]`. وللتحقق: `w(new)ᵀX = 0.5(2) + 0.7(1) = +1.7 ≥ 0 ⇒ y = +1 = t` ✓!"
         ],
         whyOthersWrong: "• الاختيار (A): غلط لأن الأوزان تفضل كما هي فقط لو `y = t`، وهنا حدث خطأ تصنيف (`y = −1 ≠ +1`).\n• الاختيار (B): فخ نسيان العامل `2`! الناتج `[0.0, 0.45]` بيطلع لو حسبت `t − y = 1` بدل `1 − (−1) = 2`.\n• الاختيار (C): فخ عكس الإشارة! الناتج `[−1.5, −0.3]` بيطلع لو طرحت `Δw` بدل ما تجمعه (يعني استخدمت `w − Δw` بالغلط)."
       }
@@ -1097,7 +1104,7 @@ window.DL_LECTURES.push({
       questionEn: "How many categories can a multiple-output perceptron with S bipolar output neurons represent in binary vector coding, and how does \"1-of-M\" (one-vs-all) coding represent Class 3 among 5 classes?",
       options: {
         A: "2 × S categories; Class 3 is coded as (1, 1, 1, 0, 0)",
-        B: "2^S categories; Class 3 is coded as (0, 0, 1, 0, 0) or (−1, −1, 1, −1, −1)",
+        B: "2ˢ categories; Class 3 is coded as (0, 0, 1, 0, 0) or (−1, −1, 1, −1, −1)",
         C: "S² categories; Class 3 is coded as (0, 0, 3, 0, 0)",
         D: "S categories only; Class 3 is coded as (1, 1, −1, 1, 1)"
       },
@@ -1105,18 +1112,18 @@ window.DL_LECTURES.push({
       hintAr: {
         questionExplain: "سؤال مزدوج من `Slides 24–25`: (1) لو عندنا بيرسبترون بـ `S` خلية خرج (كل خلية بتطلع `−1` أو `+1`)، يقدر يمثل كام فئة بالترميز الثنائي؟ و (2) إزاي بنمثل الفئة التالتة (`Class 3`) من بين `5` فئات باستخدام ترميز `1-of-M` (`one-vs-all`)؟",
         conceptClue: "فكر ببساطة: كل خلية خرج لها حالتين (`−1` أو `+1`)، فلما يكون عندنا `S` خلايا يبقى عدد التركيبات الممكنة `2 × 2 × ... × 2` (`S` مرة) — يعني كام؟ (جرّبها على مثال السلايد `S = 2` ← `4` فئات!). أما في ترميز `1-of-M` فالفئة الصحيحة فقط بتاخد `1` وكل الباقي بياخد `0` أو `−1`.",
-        watchOut: "ما تتلخبطش بين `2 × S` و `2^S`! عند `S = 3` مثلاً `2³ = 8` فئات مش `6` فئات، وكمان في `1-of-M` الفئة رقم `3` بتحط `1` في الموضع التالت بس!"
+        watchOut: "ما تتلخبطش بين `2 × S` و `2ˢ`! عند `S = 3` مثلاً `2³ = 8` فئات مش `6` فئات، وكمان في `1-of-M` الفئة رقم `3` بتحط `1` في الموضع التالت بس!"
       },
-      whyEn: "Slides 24–25: S bipolar output neurons give 2^S possible categories (e.g., S=2 gives 4 codes); in 1-of-M coding for 5 classes, Class 3 has 1 in position 3 and 0 or −1 elsewhere: (0,0,1,0,0) or (−1,−1,1,−1,−1).",
+      whyEn: "Slides 24–25: S bipolar output neurons give 2ˢ possible categories (e.g., S=2 gives 4 codes); in 1-of-M coding for 5 classes, Class 3 has 1 in position 3 and 0 or −1 elsewhere: (0,0,1,0,0) or (−1,−1,1,−1,−1).",
       explanationAr: {
         questionExplain: "السؤال بيختبر قدرتك على حساب سعة التصنيف في البيرسبترون متعدد المخارج وفهم ترميز `1-of-M` (`Slides 24–25`).",
-        summary: "البيرسبترون المزود بـ `S` خلية خرج ثنائية القطب يمثل حتى `2^S` فئة، وفي ترميز `1-of-M` لخمس فئات تُرمّز الفئة الثالثة بالمتجه `(0, 0, 1, 0, 0)` أو `(−1, −1, 1, −1, −1)`.",
+        summary: "البيرسبترون المزود بـ `S` خلية خرج ثنائية القطب يمثل حتى `2ˢ` فئة، وفي ترميز `1-of-M` لخمس فئات تُرمّز الفئة الثالثة بالمتجه `(0, 0, 1, 0, 0)` أو `(−1, −1, 1, −1, −1)`.",
         details: [
-          "سعة الترميز الثنائي (`Slide 24`): لأن كل عنصر في متجه الخرج يأخذ قيمتين (`−1` أو `+1`)، فعدد الفئات الممكنة هو `2^S`؛ ومثال السلايد: لـ `S = 2` نحصل على `2² = 4` فئات بأكواد `(1,1), (1,−1), (−1,1), (−1,−1)`.",
+          "سعة الترميز الثنائي (`Slide 24`): لأن كل عنصر في متجه الخرج يأخذ قيمتين (`−1` أو `+1`)، فعدد الفئات الممكنة هو `2ˢ`؛ ومثال السلايد: لـ `S = 2` نحصل على `2² = 4` فئات بأكواد `(1,1), (1,−1), (−1,1), (−1,−1)`.",
           "ترميز `1-of-M` أو `one-vs-all` (`Slide 25`): نضع `1` في خانة الفئة الصحيحة فقط ونضع `0` (أو `−1`) في جميع الخانات الأخرى.",
           "في مثال التعرف على `5` وجوه (`Slide 25`)، الفئة `Class 3` كودها `0 0 1 0 0` أو `−1 −1 1 −1 −1`."
         ],
-        whyOthersWrong: "• الاختيار (A): غلط لأن عدد الفئات `2^S` (أسّي) مش `2 × S` (خطي)، وكود `1-of-M` يحتوي على `1` واحد فقط وليس ثلاثة.\n• الاختيار (C): غلط لأن عدد الفئات ليس `S²`، والخانة الصحيحة تأخذ القيمة `1` دائماً وليس رقم الفئة `3`.\n• الاختيار (D): غلط لأن السعة بالترميز الثنائي `2^S` وليس `S`، كما أن الكود عكس قيمة الفئة الصحيحة وجعلها `−1` والباقي `1`!"
+        whyOthersWrong: "• الاختيار (A): غلط لأن عدد الفئات `2ˢ` (أسّي) مش `2 × S` (خطي)، وكود `1-of-M` يحتوي على `1` واحد فقط وليس ثلاثة.\n• الاختيار (C): غلط لأن عدد الفئات ليس `S²`، والخانة الصحيحة تأخذ القيمة `1` دائماً وليس رقم الفئة `3`.\n• الاختيار (D): غلط لأن السعة بالترميز الثنائي `2ˢ` وليس `S`، كما أن الكود عكس قيمة الفئة الصحيحة وجعلها `−1` والباقي `1`!"
       }
     },
     {
@@ -1247,9 +1254,9 @@ window.DL_LECTURES.push({
         questionExplain: "السؤال بيختبر حفظك وفهمك لصيغتي دالة خسارة `Cross-Entropy` الثنائية ومتعددة الفئات كما وردتا في `Slide 33`.",
         summary: "صيغة `Binary Cross-Entropy` هي `L = −[t log y + (1 − t) log(1 − y)]`، وصيغة `Multi-Class Cross-Entropy` مع `Softmax` هي `L = −Σₖ tₖ log yₖ` حيث `yₖ = exp(zₖ) / Σₘ exp(zₘ)`.",
         details: [
-          "ليه علامة السالب ضرورية؟ لأن `0 < y < 1` ← إذن `log(y) < 0` دائماً، فإشارة السالب تحوّل الخسارة إلى مقدار غير سالب (`L ≥ 0`).",
-          "تتبع `Binary CE`: لما `t = 1` يتبقى `L = −log(y)` (فلو `y → 1` الخسارة `→ 0`، ولو `y → 0` الخسارة `→ ∞`!)؛ ولما `t = 0` يتبقى `L = −log(1 − y)`.",
-          "تتبع `Multi-Class CE`: لأن `t` متجه `One-hot` (`1` للفئة الصحيحة فقط و `0` للباقي)، المجموع `−Σₖ tₖ log yₖ` بيحتفظ فقط بـ `−log(y_true)` للاحتمال اللي طلعته `Softmax` للفئة الصحيحة!"
+          "ليه علامة السالب ضرورية؟ لأن `0 < y < 1` ← إذن `log(y) = ln(y) < 0` دائماً (حيث `log` في التعلم العميق تعني اللوغاريتم الطبيعي `ln` للأساس `e`)، فإشارة السالب تحوّل الخسارة إلى مقدار غير سالب (`L ≥ 0`).",
+          "تتبع `Binary CE`: لما `t = 1` يتبقى `L = −ln(y)` (فلو `y → 1` الخسارة `→ 0`، ولو `y → 0` الخسارة `→ ∞`!)؛ ولما `t = 0` يتبقى `L = −ln(1 − y)`.",
+          "تتبع `Multi-Class CE`: لأن `t` متجه `One-hot` (`1` للفئة الصحيحة فقط و `0` للباقي)، المجموع `−Σₖ tₖ ln yₖ` بيحتفظ فقط بـ `−ln(y(true))` للاحتمال اللي طلعته `Softmax` للفئة الصحيحة!"
         ],
         whyOthersWrong: "• الاختيار (B): غلط لأن `½(t − y)²` هي دالة `MSE` وليست `Cross-Entropy`.\n• الاختيار (C): غلط بسبب غياب الإشارة السالبة، مما يجعل قيمة الخسارة سالبة دائماً.\n• الاختيار (D): غلط لأن الصيغتين مختلقتان ولا تستخدمان اللوغاريتم (والقسمة على `tₖ = 0` غير معرّفة أصلاً!)."
       }

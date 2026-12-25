@@ -38,8 +38,8 @@
   --radius-sm: 8px;
   --font-ar: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
   --font-en: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-hand: 'Nanum Pen Script', 'Marhey', cursive;
-  --font-hand-ar: 'Marhey', 'IBM Plex Sans Arabic', cursive;
+  --font-hand: 'Nanum Pen Script', 'Playpen Sans Arabic', cursive;
+  --font-hand-ar: 'Playpen Sans Arabic', 'IBM Plex Sans Arabic', cursive;
   --font-brand: 'Outfit', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -3658,7 +3658,8 @@ kbd {
 }
 
 /* ===========================
-   HIRED-CAMP RULED NOTEBOOK DESIGN SYSTEM LAYER
+   AUTHENTIC MONOCHROME HIRED-CAMP NOTEBOOK DESIGN SYSTEM
+   Strict Ink (#0f1838) + One Cobalt Pen Blue (#0b5ce6) + Ruled Paper
    =========================== */
 
 /* Transparent Paper-Integrated Topbar */
@@ -3671,20 +3672,44 @@ kbd {
 }
 
 [data-theme="dark"] .topbar {
-  background: rgba(13, 20, 38, 0.9);
+  background: rgba(13, 20, 38, 0.92);
 }
 
+/* Clean HiredCamp Wordmark (NO bulky box or purple SaaS gradient!) */
 .brand-badge {
   font-family: var(--font-brand);
   font-weight: 800;
-  background: linear-gradient(100deg, #087bff 0%, #8b2cf5 100%);
-  border: 1.5px solid rgba(15, 24, 56, 0.14);
-  border-radius: 8px;
-  letter-spacing: -0.01em;
+  font-size: 1.25rem;
+  background: transparent;
+  color: var(--navy);
+  border: none;
+  padding: 2px 4px;
+  border-radius: 6px;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+}
+
+[data-theme="dark"] .brand-badge {
+  color: var(--text);
+}
+
+.brand-word-main {
+  color: var(--navy);
+}
+
+[data-theme="dark"] .brand-word-main {
+  color: var(--text);
+}
+
+.brand-word-accent {
+  color: var(--primary);
 }
 
 .brand-text h1 {
   color: var(--text);
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -3706,10 +3731,16 @@ kbd {
   transform: translateY(1px);
 }
 
-/* Signature HiredCamp Tactile Buttons (Flat + 1.5px Crisp Border + 1px Press) */
+/* UNIFIED HiredCamp Tactile Buttons — KILL ALL RAINBOW BUTTON COLORS! */
 .btn-primary,
 .btn-secondary,
-.btn-outline {
+.btn-outline,
+.btn-dl,
+.btn-ailab,
+.btn-sheet,
+.btn-pdf,
+.btn-ailab-outline,
+.btn-pdf-outline {
   border-radius: 8px;
   border-width: 1.5px;
   box-shadow: none;
@@ -3717,13 +3748,21 @@ kbd {
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
 }
 
-.btn-primary {
+.btn-primary,
+.btn-dl,
+.btn-ailab,
+.btn-sheet,
+.btn-pdf {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled),
+.btn-dl:hover:not(:disabled),
+.btn-ailab:hover:not(:disabled),
+.btn-sheet:hover:not(:disabled),
+.btn-pdf:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
   transform: none;
@@ -3757,54 +3796,52 @@ kbd {
   border-color: var(--border-strong);
 }
 
-.btn-outline {
+.btn-outline,
+.btn-ailab-outline,
+.btn-pdf-outline {
   background: var(--surface);
   border: 1.5px solid var(--primary);
   color: var(--primary);
 }
 
-.btn-outline:hover {
+.btn-outline:hover,
+.btn-ailab-outline:hover,
+.btn-pdf-outline:hover {
   background: var(--primary-soft);
   border-color: var(--primary);
   color: var(--primary-hover);
 }
 
-/* Signature Handwritten Notebook Kickers & Annotations */
-.home-kicker {
+/* AUTHENTIC HANDWRITTEN NOTEBOOK PEN ANNOTATIONS (Playpen Sans Arabic + Nanum Pen Script) */
+.home-kicker,
+.dl-kicker,
+.ailab-kicker {
   font-family: var(--font-hand-ar);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.48rem;
+  font-weight: 500;
+  line-height: 1.4;
   background: transparent;
   color: var(--primary);
-  padding: 2px 6px;
+  padding: 0 4px 4px;
   border-radius: 0;
-  border-bottom: 2px solid rgba(11, 92, 230, 0.35);
+  border-bottom: 2px solid rgba(11, 92, 230, 0.32);
+  margin-bottom: 12px;
 }
 
-.dl-kicker {
+.lecture-kicker {
+  font-family: var(--font-hand-ar);
+  font-size: 1rem;
+  font-weight: 500;
   background: transparent;
-  color: #b45309;
-  border-bottom-color: rgba(180, 83, 9, 0.4);
-}
-
-[data-theme="dark"] .dl-kicker {
-  background: transparent;
-  color: #fbbf24;
-}
-
-.ailab-kicker {
-  background: transparent;
-  color: #0a6640;
-  border-bottom-color: rgba(10, 102, 64, 0.4);
-}
-
-[data-theme="dark"] .ailab-kicker {
-  background: transparent;
-  color: #34d399;
+  color: var(--primary);
+  padding: 0;
+  border-radius: 0;
+  margin-bottom: 6px;
 }
 
 .home-hero h2 {
   color: var(--text);
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
 
@@ -3812,7 +3849,7 @@ kbd {
   color: var(--text-muted);
 }
 
-/* Crisp Flat Paper Cards with Dashed Internal Dividers (exact HiredCamp card look!) */
+/* KILL ALL RAINBOW SUBJECT COLORS — UNIFIED INK + COBALT PEN ONLY! */
 .subject-card,
 .sum-card,
 .mcq-card,
@@ -3830,17 +3867,14 @@ kbd {
 }
 
 .subject-card:hover,
-.pdf-card:hover {
-  transform: none;
-  border-color: var(--border-strong);
-  box-shadow: var(--offset-shadow);
-}
-
+.pdf-card:hover,
 .subject-card-dl:hover,
 .subject-card-ailab:hover,
 .subject-card-sheet:hover,
 .subject-card-pdf:hover {
+  transform: none;
   border-color: var(--border-strong);
+  box-shadow: var(--offset-shadow);
 }
 
 .subject-card-top {
@@ -3848,8 +3882,82 @@ kbd {
   border-bottom: 1.5px dashed var(--border);
 }
 
-/* HiredCamp "Ask for this referral" Outline-to-Solid CTA Buttons on Subject & Hub Cards */
-.subject-enter-btn {
+.subject-code,
+.subject-code-dl,
+.subject-code-ailab,
+.subject-code-sheet,
+.subject-code-pdf,
+.pdf-viewer-badge {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 6.5px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.subject-title-ar,
+.subject-card-dl .subject-title-ar,
+.subject-card-ailab .subject-title-ar,
+.subject-card-sheet .subject-title-ar,
+.subject-card-pdf .subject-title-ar,
+.pdf-card-label-ar,
+.sheet-q-ar {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+[data-theme="dark"] .subject-card-dl .subject-title-ar,
+[data-theme="dark"] .subject-card-ailab .subject-title-ar,
+[data-theme="dark"] .subject-card-sheet .subject-title-ar,
+[data-theme="dark"] .subject-card-pdf .subject-title-ar,
+[data-theme="dark"] .pdf-card-label-ar {
+  color: var(--primary);
+}
+
+.subject-bar-fill,
+.subject-bar-fill-dl,
+.subject-bar-fill-ailab,
+.progress-fill {
+  background: var(--primary);
+}
+
+/* Handwritten Blue-Pen Counters & Progress Labels (exact HiredCamp "30 of 49 match" look!) */
+.subject-progress-pill,
+.pdf-pill {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--primary);
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  line-height: 1.1;
+}
+
+.score-big {
+  font-family: var(--font-hand);
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: var(--primary);
+  line-height: 1.05;
+}
+
+.single-counter,
+.pdf-doc-counter {
+  font-family: var(--font-hand-ar);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+/* ALL Card CTA Buttons — Exact HiredCamp "Ask for this referral" Cobalt Outline Button! */
+.subject-enter-btn,
+.subject-enter-btn.btn-dl,
+.subject-enter-btn.btn-ailab,
+.subject-enter-btn.btn-sheet,
+.subject-enter-btn.btn-pdf,
+.pdf-card-actions .pdf-open-btn {
   background: var(--surface);
   border: 1.5px solid var(--primary);
   color: var(--primary);
@@ -3857,97 +3965,14 @@ kbd {
   padding: 11px 18px;
 }
 
-.subject-enter-btn:hover:not(:disabled) {
+.subject-enter-btn:hover:not(:disabled),
+.subject-enter-btn.btn-dl:hover:not(:disabled),
+.subject-enter-btn.btn-ailab:hover:not(:disabled),
+.subject-enter-btn.btn-sheet:hover:not(:disabled),
+.subject-enter-btn.btn-pdf:hover:not(:disabled),
+.pdf-card-actions .pdf-open-btn:hover:not(:disabled) {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
-}
-
-.subject-enter-btn.btn-dl {
-  background: var(--surface);
-  border-color: #b45309;
-  color: #b45309;
-}
-
-.subject-enter-btn.btn-dl:hover:not(:disabled) {
-  background: #b45309;
-  border-color: #b45309;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-dl {
-  border-color: #f59e0b;
-  color: #fbbf24;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-dl:hover:not(:disabled) {
-  background: #d97706;
-  color: #0f1838;
-}
-
-.subject-enter-btn.btn-ailab {
-  background: var(--surface);
-  border-color: #0a6640;
-  color: #0a6640;
-}
-
-.subject-enter-btn.btn-ailab:hover:not(:disabled) {
-  background: #0a6640;
-  border-color: #0a6640;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-ailab {
-  border-color: #34d399;
-  color: #34d399;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-ailab:hover:not(:disabled) {
-  background: #10b981;
-  color: #0f1838;
-}
-
-.subject-enter-btn.btn-sheet {
-  background: var(--surface);
-  border-color: #6d28d9;
-  color: #6d28d9;
-}
-
-.subject-enter-btn.btn-sheet:hover:not(:disabled) {
-  background: #6d28d9;
-  border-color: #6d28d9;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-sheet {
-  border-color: #a855f7;
-  color: #c084fc;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-sheet:hover:not(:disabled) {
-  background: #7c3aed;
-  color: #ffffff;
-}
-
-.subject-enter-btn.btn-pdf {
-  background: var(--surface);
-  border-color: #b42318;
-  color: #b42318;
-}
-
-.subject-enter-btn.btn-pdf:hover:not(:disabled) {
-  background: #b42318;
-  border-color: #b42318;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-pdf {
-  border-color: #f87171;
-  color: #fca5a5;
-}
-
-[data-theme="dark"] .subject-enter-btn.btn-pdf:hover:not(:disabled) {
-  background: #dc2626;
   color: #ffffff;
 }
 
@@ -3963,23 +3988,12 @@ kbd {
   box-shadow: var(--offset-shadow);
 }
 
-.sheet-hero {
-  border-top: 1.5px solid var(--border-strong);
-}
-
+.sheet-hero,
 .pdfs-hero {
   border-top: 1.5px solid var(--border-strong);
 }
 
-/* Dashed Notebook Dividers inside Cards */
-.sum-card-head,
-.pdf-viewer-bar,
-.sheet-quick-nav,
-.pdfs-hero-hint {
-  border-bottom-style: dashed;
-  border-bottom-width: 1.5px;
-}
-
+/* Dashed Notebook Dividers & Monochrome Badges inside Summary/Sheet/PDF Cards */
 .sum-card-head {
   background: #f8fafe;
   border-bottom: 1.5px dashed var(--border);
@@ -3989,14 +4003,482 @@ kbd {
   background: var(--surface-alt);
 }
 
-/* HiredCamp Soft Flat Tag Chips (6.4px radius instead of heavy pills) */
+.sum-card.is-supplement {
+  border-color: var(--border);
+  border-right: 3px solid var(--primary);
+}
+
+.sum-card.is-supplement .sum-card-head {
+  background: #f8fafe;
+}
+
+[data-theme="dark"] .sum-card.is-supplement .sum-card-head {
+  background: var(--surface-alt);
+}
+
+.sum-badge-orig,
+.sum-badge-supp,
+.sum-badge-ailab,
+.sum-badge-sheet,
+.pdf-active-tag {
+  background: var(--surface-alt);
+  color: var(--text-body);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.sum-slide-ref {
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  color: var(--primary);
+}
+
+.sum-def-block {
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-left: 3px solid var(--primary);
+  border-radius: 8px;
+}
+
+.sum-list-item {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.sum-ar-prefix {
+  font-family: var(--font-hand-ar);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Neutral Monochrome Callouts (No Rainbow Boxes!) */
+.sum-callout,
+.sum-callout.kind-note,
+.sum-callout.kind-important,
+.sum-callout.kind-exam,
+.sum-callout.kind-tip {
+  background: var(--surface-alt);
+  border: 1.5px dashed var(--border);
+  border-right: 3.5px solid var(--primary);
+  border-radius: 8px;
+}
+
+.sum-callout.kind-important {
+  background: var(--explain-bg);
+  border-color: var(--explain-border);
+  border-right-color: var(--border-strong);
+}
+
+.sum-callout-title,
+.sum-callout.kind-exam .sum-callout-title,
+.sum-callout.kind-important .sum-callout-title {
+  font-family: var(--font-hand-ar);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+/* Collapsible Topic Explanation Button — Clean Cobalt Outline instead of Teal */
+.topic-explain-btn {
+  border-radius: 8px;
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.topic-explain-btn:hover,
+.topic-explain-btn.open {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.topic-explain-panel {
+  background: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border);
+  border-right: 3px solid var(--margin-line);
+  border-radius: 8px;
+}
+
+.topic-explain-head {
+  font-family: var(--font-hand-ar);
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+.topic-explain-tip {
+  background: var(--explain-bg);
+  border: 1.5px dashed var(--explain-border);
+  border-right: 3.5px solid var(--border-strong);
+}
+
+/* ===========================
+   REAL NOTEBOOK SHEET FOR FORMULAS, WORKED EXAMPLES & CP PROBLEMS ("كشكول مذاكرة")
+   =========================== */
+.sum-formula-box {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border);
+  border-left: 3px solid var(--margin-line);
+  border-radius: 8px;
+  padding: 14px 18px;
+}
+
+.sum-formula-title {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.sum-formula-math,
+.katex-notebook-math {
+  font-family: 'KaTeX_Main', Georgia, 'Times New Roman', serif;
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: var(--text);
+  direction: ltr;
+  text-align: center;
+  padding: 8px 6px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.katex-notebook-math .katex-display {
+  margin: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+.katex-notebook-math .katex {
+  font-size: 1.16em;
+  color: var(--text);
+}
+
+.sum-formula-math sub,
+.sum-formula-math sup,
+.q-text-en sub,
+.q-text-en sup,
+.opt-text sub,
+.opt-text sup,
+.direct-sol-item sub,
+.direct-sol-item sup,
+.inline-code sub,
+.inline-code sup,
+.math-line sub,
+.math-line sup {
+  font-size: 0.74em;
+  line-height: 0;
+}
+
+/* Worked Example Box — Looks like a real ruled notebook solution sheet! */
+.sum-example-box {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+}
+
+.sum-example-head {
+  background: var(--surface);
+  border-bottom: 1.5px dashed var(--border);
+  padding: 11px 16px;
+}
+
+.sum-example-title {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.sum-example-badge {
+  font-family: var(--font-hand-ar);
+  font-size: 0.92rem;
+  font-weight: 500;
+  background: var(--sticky-yellow);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 1px 10px;
+}
+
+.sum-example-body {
+  padding: 14px 18px;
+  border-left: 2.5px solid var(--margin-line);
+  margin-left: 12px;
+}
+
+.sum-ex-subhead {
+  font-family: var(--font-hand);
+  font-size: 1.32rem;
+  font-weight: 400;
+  color: var(--primary);
+  margin-bottom: 2px;
+}
+
+.sum-ex-step {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dashed var(--rule);
+  border-radius: 0;
+  padding: 8px 4px 10px;
+}
+
+.sum-ex-step:last-of-type {
+  border-bottom: none;
+}
+
+.sum-ex-step .sum-formula-math {
+  text-align: left;
+  padding: 2px 0;
+}
+
+.sum-ex-final {
+  font-family: 'KaTeX_Main', Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--explain-bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--offset-shadow);
+  padding: 10px 14px;
+}
+
+/* CP Problems — Real Notebook Problem Sheet (Kill Heavy Dark Navy Header & Green Box!) */
+.problems-intro-banner {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-right: 3.5px solid var(--primary);
+  border-radius: 10px;
+}
+
+.problems-intro-banner h3 {
+  color: var(--text);
+}
+
+.problem-card {
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--offset-shadow);
+}
+
+.problem-header {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1.5px dashed var(--border);
+  padding: 15px 20px;
+}
+
+.problem-id-pill {
+  font-family: var(--font-hand);
+  font-size: 1.32rem;
+  font-weight: 400;
+  background: transparent;
+  color: var(--primary);
+  padding: 0;
+  margin-bottom: 2px;
+}
+
+.problem-title-en {
+  color: var(--text);
+}
+
+.problem-title-ar {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+.problem-statement {
+  background: #f8fafe;
+  border: 1.5px solid var(--rule);
+  border-left: 3px solid var(--primary);
+  border-radius: 8px;
+}
+
+[data-theme="dark"] .problem-statement {
+  background: var(--surface-alt);
+}
+
+.tag-problem {
+  font-family: var(--font-hand-ar);
+  font-size: 0.92rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 6px;
+}
+
+.direct-solution-box {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border);
+  border-left: 3px solid var(--margin-line);
+  border-radius: 9px;
+  padding: 15px 18px;
+}
+
+.direct-solution-title {
+  font-family: var(--font-hand-ar);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--primary);
+  padding-bottom: 6px;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+.direct-sol-item {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--rule);
+  border-radius: 0;
+  padding: 7px 4px;
+  font-family: var(--font-en);
+  font-size: 0.96rem;
+}
+
+.direct-sol-item:last-child {
+  border-bottom: none;
+}
+
+.direct-sol-item .sol-label {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--primary);
+}
+
+.quick-summary-bar {
+  background: var(--explain-bg);
+  color: var(--text);
+  border: 1.5px solid var(--border-strong);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+}
+
+.ar-explain-problem-box {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border);
+  border-right: 3px solid var(--margin-line);
+  border-radius: 9px;
+  padding: 16px 18px;
+}
+
+.ar-explain-problem-title {
+  font-family: var(--font-hand-ar);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.ar-part-item {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--rule);
+  border-right: 3px solid var(--primary);
+  border-radius: 8px;
+}
+
+[data-theme="dark"] .ar-part-item {
+  background: rgba(18, 28, 51, 0.82);
+}
+
+.ar-takeaway {
+  background: var(--explain-bg);
+  border: 1.5px dashed var(--explain-border);
+  border-right: 3.5px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.ar-takeaway span {
+  font-family: var(--font-hand-ar);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+/* Inline Math Pills inside Arabic Explanations — Notebook Ink instead of Gray Boxes! */
+.ltr-inline {
+  background: var(--primary-soft);
+  color: var(--text);
+  font-family: 'KaTeX_Main', Georgia, var(--font-en), serif;
+  font-size: 0.96em;
+  padding: 0 5px;
+  border-radius: 4px;
+}
+
+.math-line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'KaTeX_Main', Georgia, serif;
+  font-size: 1.04em;
+  padding: 4px 10px;
+  margin: 5px 0;
+  border: 1px dashed var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+}
+
+.inline-code {
+  background: var(--surface-alt);
+  color: var(--primary);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* HiredCamp Flat Tag Chips, Tabs & Sidebar */
 .subject-meta-row span,
 .chip-btn,
 .q-badge,
-.subject-progress-pill,
 .stat-pill,
 .pdf-card-meta-pill {
   border-radius: 6.5px;
+}
+
+.q-badge {
+  font-family: var(--font-hand-ar);
+  font-size: 0.96rem;
+  font-weight: 500;
+  background: transparent;
+  color: var(--primary);
+  padding: 0;
 }
 
 .subject-meta-row span {
@@ -4018,7 +4500,6 @@ kbd {
   color: var(--primary);
 }
 
-/* Segmented Tabs (Clean Paper Tabs with Crisp Ink Active State) */
 .tab-btn {
   border-radius: 8px;
   border: 1.5px solid var(--border);
@@ -4038,14 +4519,13 @@ kbd {
   box-shadow: none;
 }
 
-/* Sidebar over Ruled Paper */
 .sidebar {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   border-left: 1.5px solid var(--rule);
 }
 
 [data-theme="dark"] .sidebar {
-  background: rgba(18, 28, 51, 0.96);
+  background: rgba(18, 28, 51, 0.97);
 }
 
 .lec-item {
@@ -4065,6 +4545,9 @@ kbd {
 
 /* Sticky-Note Yellow Lightbulb Hint (exact HiredCamp sticky-note vibe!) */
 .hint-btn {
+  font-family: var(--font-hand-ar);
+  font-size: 0.95rem;
+  font-weight: 600;
   border-radius: 7px;
   background: var(--sticky-yellow);
   border: 1.5px solid var(--border-strong);
@@ -4093,7 +4576,7 @@ kbd {
 .hint-panel {
   border-radius: 9px;
   border: 1.5px dashed var(--explain-border);
-  border-right: 4px solid #d49b00;
+  border-right: 3.5px solid var(--border-strong);
   background: var(--explain-bg);
 }
 
@@ -4102,7 +4585,7 @@ kbd {
   font-family: var(--font-en);
   background: #f8fafe;
   border: 1.5px solid var(--rule);
-  border-left: 4px solid var(--primary);
+  border-left: 3.5px solid var(--primary);
   border-radius: 8px;
 }
 
@@ -4142,6 +4625,14 @@ kbd {
   box-shadow: none;
 }
 
+.summary-bottom-cta,
+.completion-banner {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--offset-shadow);
+  border-radius: 10px;
+}
+
 .question-map,
 .single-nav-bar,
 .summary-toolbar {
@@ -4153,12 +4644,6 @@ kbd {
 .q-dot {
   border-radius: 6.5px;
   border: 1.5px solid var(--border);
-}
-
-/* Handwritten English accents for subtle notebook charm */
-.sum-slide-ref,
-.score-ring-label {
-  letter-spacing: 0.01em;
 }
 
 /* Keep margin line in its own clean notebook margin on desktop & hide on narrow phones */
@@ -4183,6 +4668,22 @@ kbd {
 @media (max-width: 768px) {
   .notebook-margin-line {
     display: none;
+  }
+
+  .brand-badge {
+    font-size: 1rem;
+    padding: 2px 3px;
+  }
+
+  .home-kicker,
+  .dl-kicker,
+  .ailab-kicker {
+    font-size: 1.15rem;
+  }
+
+  .sum-example-body {
+    margin-left: 0;
+    padding: 11px 12px;
   }
 }
 

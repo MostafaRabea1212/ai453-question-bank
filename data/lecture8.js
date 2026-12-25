@@ -577,19 +577,19 @@ window.AI453_LECTURES.push({
           label: "a",
           questionEn: "Two single readings are (0.0, 0.6, 0.8) g and (0.36, −0.48, 1.20) g. Compute both magnitudes. Can either reading tell whether the person is walking?",
           directSolutionEn: "√(0 + 0.36 + 0.64) = 1.00 g. √(0.1296 + 0.2304 + 1.44) = √1.80 = 1.34 g. No: one reading near 1 g may be standing or a calm moment of walking, and 1.34 g is one moment. Movement shows in how much the magnitude changes over a window.",
-          explanationAr: "نحسب المقدار √(x² + y² + z²) لكل قراءة:\n• الأولى: √(0² + 0.6² + 0.8²) = √(0 + 0.36 + 0.64) = √1.00 = 1.00 g.\n• التانية: √(0.36² + (−0.48)² + 1.20²) = √(0.1296 + 0.2304 + 1.44) = √1.80 ≈ 1.34 g.\nهل قراءة واحدة كافية تعرفنا إن الشخص بيمشي؟ لأ! القراءة 1.00 g ممكن تكون وقوف أو لحظة هادية في نص خطوة مشي، وحتى 1.34 g دي مجرد لحظة (ممكن هزة واحدة وهو واقف). المشي بيبان من مدى تغير المقدار وتشتته عبر نافذة زمنية كاملة (Spread over a window)."
+          explanationAr: "نحسب المقدار `√(x² + y² + z²)` لكل قراءة:\n• الأولى: `√(0² + 0.6² + 0.8²) = √(0 + 0.36 + 0.64) = √1.00 = 1.00 g`.\n• التانية: `√(0.36² + (−0.48)² + 1.20²) = √(0.1296 + 0.2304 + 1.44) = √1.80 ≈ 1.34 g`.\nهل قراءة واحدة كافية تعرفنا إن الشخص بيمشي؟ لأ! القراءة `1.00 g` ممكن تكون وقوف أو لحظة هادية في نص خطوة مشي، وحتى `1.34 g` دي مجرد لحظة (ممكن هزة واحدة وهو واقف). المشي بيبان من مدى تغير المقدار وتشتته عبر نافذة زمنية كاملة (Spread over a window)."
         },
         {
           label: "b",
           questionEn: "Choose the threshold as in Activity 8 and classify four test windows with spreads 0.05, 0.18, 0.09 and 0.40 g.",
           directSolutionEn: "Threshold = (0.03 + 0.21) ÷ 2 = 0.12 g. 0.05: standing. 0.18: walking. 0.09: standing. 0.40: walking.",
-          explanationAr: "بنفس قاعدة Activity 8، العتبة = منتصف المسافة بين أكبر تشتت وقوف في التدريب (0.03) وأصغر تشتت مشي في التدريب (0.21):\nThreshold = (0.03 + 0.21) ÷ 2 = 0.24 ÷ 2 = 0.12 g.\nدلوقتي نصنّف نوافذ الاختبار الأربع (أقل من 0.12 ← standing، أكبر من 0.12 ← walking):\n• 0.05 < 0.12 ← standing.\n• 0.18 > 0.12 ← walking.\n• 0.09 < 0.12 ← standing.\n• 0.40 > 0.12 ← walking."
+          explanationAr: "بنفس قاعدة Activity 8، العتبة = منتصف المسافة بين أكبر تشتت وقوف في التدريب (0.03) وأصغر تشتت مشي في التدريب (0.21):\n`Threshold = (0.03 + 0.21) ÷ 2 = 0.24 ÷ 2 = 0.12 g`.\nدلوقتي نصنّف نوافذ الاختبار الأربع (أقل من 0.12 ← standing، أكبر من 0.12 ← walking):\n• `0.05 < 0.12` ← standing.\n• `0.18 > 0.12` ← walking.\n• `0.09 < 0.12` ← standing.\n• `0.40 > 0.12` ← walking."
         },
         {
           label: "c",
           questionEn: "The phone is put into the pocket upside down. Which of your answers in (a) and (b) change?",
           directSolutionEn: "None. Upside down, the single axes change sign, but the magnitude and its spread stay the same.",
-          explanationAr: "ولا حاجة هتتغير (None)! لما تحط الموبايل بالمقلوب، إشارات المحاور x و y و z بتتعكس (الموجب يبقى سالب)، لكن لما بنربّعهم جوه حساب المقدار √(x² + y² + z²) الإشارة السالبة بتروح تماماً! فالمقدار وتشتته بيفضلوا زي ما هما بالظبط."
+          explanationAr: "ولا حاجة هتتغير (None)! لما تحط الموبايل بالمقلوب، إشارات المحاور x و y و z بتتعكس (الموجب يبقى سالب)، لكن لما بنربّعهم جوه حساب المقدار `√(x² + y² + z²)` الإشارة السالبة بتروح تماماً! فالمقدار وتشتته بيفضلوا زي ما هما بالظبط."
         },
         {
           label: "d",
@@ -599,7 +599,7 @@ window.AI453_LECTURES.push({
         }
       ],
       quickSummaryEn: "Magnitudes 1.00 g and 1.34 g; threshold 0.12 g gives standing, walking, standing, walking; nothing changes when the phone is turned.",
-      overallTakeawayAr: "المقدار √(x²+y²+z²) وتشتته ثابتين 100% ضد قلب الموبايل أو تدويره، والعتبة بتتحسب كمتوسط حدود الفئتين من بيانات التدريب فقط."
+      overallTakeawayAr: "المقدار `√(x² + y² + z²)` وتشتته ثابتين 100% ضد قلب الموبايل أو تدويره، والعتبة بتتحسب كمتوسط حدود الفئتين من بيانات التدريب فقط."
     },
     {
       id: "8.2",
@@ -617,13 +617,13 @@ window.AI453_LECTURES.push({
           label: "b",
           questionEn: "Compute the step frequency and the step rate per minute.",
           directSolutionEn: "10 ÷ 6 = 1.67 Hz; 1.67 × 60 = 100 steps per minute.",
-          explanationAr: "• تردد الخطوات (Step frequency) = عدد الخطوات ÷ الزمن = 10 ÷ 6 = 1.667 ≈ 1.67 Hz (خطوة/ثانية).\n• معدل الخطوات في الدقيقة = 1.667 × 60 = 100 خطوة في الدقيقة! (أو ببساطة: 10 خطوات في 6 ثواني × 10 = 100 خطوة في 60 ثانية)."
+          explanationAr: "• تردد الخطوات (Step frequency) = عدد الخطوات ÷ الزمن = `10 ÷ 6 = 1.667 ≈ 1.67 Hz` (خطوة/ثانية).\n• معدل الخطوات في الدقيقة = `(10 ÷ 6) × 60 = 100` خطوة في الدقيقة! (أو ببساطة: 10 خطوات في 6 ثواني × 10 = 100 خطوة في 60 ثانية)."
         },
         {
           label: "c",
           questionEn: "Is 25 Hz enough to find the steps? Is it enough to keep the sharp details of each step? What rate would you choose?",
           directSolutionEn: "For the steps, the sampling rule needs more than 2 × 1.67 = 3.3 Hz, so 25 Hz is enough. For details up to 15 Hz it needs more than 30 Hz, so 25 Hz is too low and they are aliased. Choose about 50 Hz (2.5 × 15 = 37.5 Hz, rounded up to a usual rate).",
-          explanationAr: "نطبق قاعدة Nyquist على الحالتين:\n1) لاكتشاف الخطوات نفسها (1.67 Hz): نحتاج f_s > 2 × 1.67 = 3.34 Hz ← إذن 25 Hz كافية جداً وأكتر من المطلوب.\n2) للحفاظ على التفاصيل الحادة للخطوة (لحد 15 Hz): نحتاج f_s > 2 × 15 = 30 Hz ← إذن 25 Hz قليلة جداً وهيحصل Aliasing للتفاصيل الحادة!\nالمعدل المناسب بالهامش العملي: 2.5 × 15 = 37.5 Hz، وبالتقريب لمعدل قياسي شائع في حساسات الموبايل نختار 50 Hz."
+          explanationAr: "نطبق قاعدة Nyquist على الحالتين:\n1) لاكتشاف الخطوات نفسها (`1.67 Hz`): نحتاج `fₛ > 2 × 1.67 = 3.34 Hz` (أو بدقة `2 × 10/6 ≈ 3.33 ≈ 3.3 Hz`) ← إذن `25 Hz` كافية جداً وأكتر من المطلوب.\n2) للحفاظ على التفاصيل الحادة للخطوة (لحد `15 Hz`): نحتاج `fₛ > 2 × 15 = 30 Hz` ← إذن `25 Hz` قليلة جداً وهيحصل Aliasing للتفاصيل الحادة!\nالمعدل المناسب بالهامش العملي: `2.5 × 15 = 37.5 Hz`، وبالتقريب لمعدل قياسي شائع في حساسات الموبايل نختار `50 Hz`."
         },
         {
           label: "d",
@@ -633,7 +633,7 @@ window.AI453_LECTURES.push({
         }
       ],
       quickSummaryEn: "150 samples; 1.67 Hz = 100 steps per minute; 25 Hz finds the steps but not their details, so use about 50 Hz; at least about 2 s per window.",
-      overallTakeawayAr: "المسألة دي بتربط المحاضرة 2 بالمحاضرة 8: عدد العينات = f_s × T، تردد الخطوات = القمم ÷ T، في الدقيقة × 60، وقاعدة Nyquist (2 × f_max والهامش 2.5 × f_max) شغالة على حساسات الحركة بنفس الطريقة!"
+      overallTakeawayAr: "المسألة دي بتربط المحاضرة 2 بالمحاضرة 8: عدد العينات = `fₛ × T`، تردد الخطوات = القمم ÷ T، في الدقيقة × 60، وقاعدة Nyquist (`2 × fₘₐₓ` والهامش `2.5 × fₘₐₓ`) شغالة على حساسات الحركة بنفس الطريقة!"
     },
     {
       id: "8.3",
@@ -655,7 +655,7 @@ window.AI453_LECTURES.push({
           label: "a",
           questionEn: "Why is the random split higher than the test on held-out persons? Which number would you report?",
           directSolutionEn: "In a random split, overlapping windows of the same person are in both the training and the test set, so the model recognizes the person's way of moving. Report 86%: a new user was never seen.",
-          explanationAr: "الـ Random split طلع أعلى بـ 10% (96% بدل 86%) لأن نوافذ متداخلة لنفس الأشخاص موجودة في التدريب والاختبار معاً، فالموديل بيتعرف على 'بصمة حركة الشخص' مش النشاط بس.\nالرقم الصادق اللي لازم نبلّغه في التقرير هو 86% (فصل أشخاص كاملين — Whole persons held out) لأنه بيعبّر عن أداء النظام مع مستخدم جديد لم يره من قبل."
+          explanationAr: "الـ Random split طلع أعلى بـ 10% (96% بدل 86%) لأن نوافذ متداخلة لنفس الأشخاص موجودة في التدريب والاختبار معاً، فالموديل بيتعرف على \"بصمة حركة الشخص\" مش النشاط بس.\nالرقم الصادق اللي لازم نبلّغه في التقرير هو 86% (فصل أشخاص كاملين — Whole persons held out) لأنه بيعبّر عن أداء النظام مع مستخدم جديد لم يره من قبل."
         },
         {
           label: "b",
@@ -667,7 +667,7 @@ window.AI453_LECTURES.push({
           label: "c",
           questionEn: "Explain why the magnitude features keep 77%, and what they cannot do.",
           directSolutionEn: "The magnitude is the length of the acceleration vector and does not depend on how the phone lies, so turning it changes nothing. It cannot tell which way the device points, so activities that differ by direction are harder.",
-          explanationAr: "خصائص المقدار (Magnitude only) حافظت على 77% رغم الدوران 90° لأن طول متجه التسارع √(x²+y²+z²) ما بيتغيرش أبداً لما تلف الموبايل!\nلكن ليه 77% أقل من 86% الأصلية؟ لأن المقدار بيفقد معلومة 'الاتجاه'، فالأنشطة اللي الفرق الأساسي بينها هو وضعية واتجاه الجسم (زي الوقوف والجلوس والاستلقاء) بتبقى أصعب في التمييز."
+          explanationAr: "خصائص المقدار (Magnitude only) حافظت على 77% رغم الدوران 90° لأن طول متجه التسارع `√(x² + y² + z²)` ما بيتغيرش أبداً لما تلف الموبايل!\nلكن ليه 77% أقل من 86% الأصلية؟ لأن المقدار بيفقد معلومة \"الاتجاه\"، فالأنشطة اللي الفرق الأساسي بينها هو وضعية واتجاه الجسم (زي الوقوف والجلوس والاستلقاء) بتبقى أصعب في التمييز."
         },
         {
           label: "d",
