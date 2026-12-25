@@ -2,12 +2,12 @@
   'use strict';
 
   // =========================================================================
-  // Supabase Connection Config (fill in once your free Supabase project is ready!)
-  // NOTE: Your secret PIN is NEVER stored here — it is bcrypt-hashed in Supabase!
+  // Supabase Private Analytics Connection (Publishable key only — zero secrets!)
+  // Your secret PIN is bcrypt-hashed inside an unexposed Postgres schema.
   // =========================================================================
   const ANALYTICS_CONFIG = window.MNU_ANALYTICS_CONFIG || {
-    supabaseUrl: '', // e.g. 'https://abcdefghijklmno.supabase.co'
-    supabaseAnonKey: '' // Publishable / anon public key from Supabase Project Settings -> API
+    supabaseUrl: 'https://zroganewqpxtxqcbwzxf.supabase.co',
+    supabasePublishableKey: 'sb_publishable_E13oVrAUIpP9DtvTO8Qe_w_1nr-fmL5'
   };
 
   const VISITOR_ID_KEY = 'mnu_vid_v1';
@@ -20,12 +20,17 @@
   const DASHBOARD_REFRESH_MS = 15000;
 
   function isConfigured() {
+    const key = ANALYTICS_CONFIG && (ANALYTICS_CONFIG.supabasePublishableKey || ANALYTICS_CONFIG.supabaseAnonKey);
     return Boolean(
       ANALYTICS_CONFIG &&
       ANALYTICS_CONFIG.supabaseUrl &&
-      ANALYTICS_CONFIG.supabaseAnonKey &&
+      key &&
       /^https:\/\/.+\.supabase\.co\/?$/i.test(ANALYTICS_CONFIG.supabaseUrl.trim())
     );
+  }
+
+  function apiKey() {
+    return String(ANALYTICS_CONFIG.supabasePublishableKey || ANALYTICS_CONFIG.supabaseAnonKey || '').trim();
   }
 
   function baseUrl() {
@@ -127,8 +132,7 @@
       method: 'POST',
       keepalive,
       headers: {
-        apikey: ANALYTICS_CONFIG.supabaseAnonKey,
-        Authorization: `Bearer ${ANALYTICS_CONFIG.supabaseAnonKey}`,
+        apikey: apiKey(),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(payload)
@@ -165,7 +169,6 @@
       },
       forceKeepalive
     ).catch(() => {
-      // Silently restore delta on transient offline hiccup
       pendingSeconds = Math.min(pendingSeconds + delta, 90);
     });
   }
@@ -223,6 +226,11 @@
     rememberPinChk: document.getElementById('ownerRememberPin'),
     dashView: document.getElementById('ownerDashView'),
     refreshBtn: document.getElementById('ownerRefreshBtn'),
+    toggleChangePinBtn: document.getElementById('ownerToggleChangePinBtn'),
+    changePinBox: document.getElementById('ownerChangePinBox'),
+    changePinForm: document.getElementById('ownerChangePinForm'),
+    newPinInput: document.getElementById('ownerNewPinInput'),
+    changePinStatus: document.getElementById('ownerChangePinStatus'),
     lockOutBtn: document.getElementById('ownerLockOutBtn'),
     ignoreSelfChk: document.getElementById('ownerIgnoreSelfChk'),
     lastUpdatedText: document.getElementById('ownerLastUpdated'),
@@ -347,6 +355,21 @@
     }
     try {
       const data = await callRpc('get_owner_analytics', { p_pin: pin }, false);
+      if (!data || data.authorized === false) {
+        if (!silent) {
+          if (data && data.error === 'PIN_LOCKED') {
+            const secs = Number(data.retry_after_seconds || 120);
+            modalEl.pinError.textContent = `تم قفل المحاولات مؤقتاً للحماية. حاول بعد ${secs} ثانية.`;
+          } else {
+            modalEl.pinError.textContent = 'الرقم السري غير صحيح. حاول مرة أخرى.';
+          }
+          modalEl.pinError.classList.remove('hidden');
+        }
+        activeOwnerPin = null;
+        try { sessionStorage.removeItem(OWNER_PIN_SESSION_KEY); } catch (_) {}
+        return;
+      }
+
       activeOwnerPin = pin;
       if (modalEl.rememberPinChk && modalEl.rememberPinChk.checked) {
         try { sessionStorage.setItem(OWNER_PIN_SESSION_KEY, pin); } catch (_) {}
@@ -366,16 +389,13 @@
     } catch (err) {
       if (!silent) {
         const msg = String(err && err.message ? err.message : '');
-        if (msg.includes('INVALID_PIN')) {
-          modalEl.pinError.textContent = 'الرقم السري غير صحيح. حاول مرة أخرى.';
-        } else if (msg === 'NOT_CONFIGURED') {
+        if (msg === 'NOT_CONFIGURED') {
           modalEl.setupNotice.classList.remove('hidden');
           modalEl.lockView.classList.add('hidden');
           modalEl.dashView.classList.add('hidden');
           return;
-        } else {
-          modalEl.pinError.textContent = 'تعذر الاتصال بخادم الإحصائيات الآن. تأكد من الإنترنت وإعداد Supabase.';
         }
+        modalEl.pinError.textContent = 'تعذر الاتصال بخادم الإحصائيات الآن. تأكد من الاتصال بالإنترنت.';
         modalEl.pinError.classList.remove('hidden');
       }
     }
@@ -436,12 +456,55 @@
       if (activeOwnerPin) fetchAndShowDashboard(activeOwnerPin, false);
     });
   }
+  if (modalEl.toggleChangePinBtn && modalEl.changePinBox) {
+    modalEl.toggleChangePinBtn.addEventListener('click', () => {
+      modalEl.changePinBox.classList.toggle('hidden');
+      if (modalEl.changePinStatus) modalEl.changePinStatus.classList.add('hidden');
+      if (!modalEl.changePinBox.classList.contains('hidden') && modalEl.newPinInput) {
+        modalEl.newPinInput.value = '';
+        modalEl.newPinInput.focus();
+      }
+    });
+  }
+  if (modalEl.changePinForm) {
+    modalEl.changePinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPin = (modalEl.newPinInput ? modalEl.newPinInput.value : '').trim();
+      if (!activeOwnerPin) return;
+      if (newPin.length < 4) {
+        modalEl.changePinStatus.textContent = 'الرقم السري الجديد يجب أن يكون 4 حروف أو أرقام على الأقل.';
+        modalEl.changePinStatus.className = 'owner-pin-error';
+        return;
+      }
+      try {
+        const res = await callRpc('change_owner_pin', { p_current_pin: activeOwnerPin, p_new_pin: newPin }, false);
+        if (res && res.ok) {
+          activeOwnerPin = newPin;
+          try {
+            if (sessionStorage.getItem(OWNER_PIN_SESSION_KEY)) {
+              sessionStorage.setItem(OWNER_PIN_SESSION_KEY, newPin);
+            }
+          } catch (_) {}
+          modalEl.newPinInput.value = '';
+          modalEl.changePinStatus.textContent = '✓ تم تغيير الرقم السري وحفظه مشفّراً بنجاح!';
+          modalEl.changePinStatus.className = 'owner-pin-success';
+        } else {
+          modalEl.changePinStatus.textContent = 'تعذر تغيير الرقم السري. تأكد من إدخال 4 حروف على الأقل.';
+          modalEl.changePinStatus.className = 'owner-pin-error';
+        }
+      } catch (_) {
+        modalEl.changePinStatus.textContent = 'حدث خطأ في الاتصال. حاول مرة أخرى.';
+        modalEl.changePinStatus.className = 'owner-pin-error';
+      }
+    });
+  }
   if (modalEl.lockOutBtn) {
     modalEl.lockOutBtn.addEventListener('click', () => {
       activeOwnerPin = null;
       try { sessionStorage.removeItem(OWNER_PIN_SESSION_KEY); } catch (_) {}
       stopAutoRefresh();
       modalEl.dashView.classList.add('hidden');
+      if (modalEl.changePinBox) modalEl.changePinBox.classList.add('hidden');
       modalEl.lockView.classList.remove('hidden');
       if (modalEl.pinInput) modalEl.pinInput.value = '';
     });
