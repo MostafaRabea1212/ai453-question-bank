@@ -1,5 +1,5 @@
 {
-  "version": "20261225-13",
-  "updatedAt": "2026-12-25T20:30:00+02:00",
-  "notes": "Complete mobile responsive overhaul: fix 1fr grid horizontal overflow, sleek 56px single-row mobile topbar, horizontal question ribbon, clean MCQ options & nav bar, responsive SVGs/tables/PDF viewer, mobile sidebar close button"
+  "version": "20261225-14",
+  "updatedAt": "2026-12-25T22:40:00+02:00",
+  "notes": "Redesign theme with ruled notebook paper background, vertical margin line, Atkinson Hyperlegible + IBM Plex Arabic + handwritten accents, crisp flat ink-bordered cards, dashed dividers, and tactile HiredCamp-inspired buttons"
 }

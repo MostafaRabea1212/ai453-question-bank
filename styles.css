@@ -1,63 +1,80 @@
 /* ===========================
-   AI453 Question Bank Styles
-   Clean Academic Navy + Emerald
+   MNU AI Study Platform
+   Ruled Notebook Paper Aesthetic (HiredCamp-inspired)
    =========================== */
 
 :root {
-  --bg: #f3f6fb;
+  --bg: #ffffff;
+  --rule: #e1e8f7;
+  --margin-line: #e2c0f2;
   --surface: #ffffff;
-  --surface-alt: #f8fafd;
-  --border: #dce4f0;
-  --border-strong: #c4d2e5;
-  --text: #132238;
-  --text-muted: #52647e;
-  --primary: #144d8c;
-  --primary-hover: #0e3a6c;
-  --primary-soft: #e8f1fc;
-  --navy: #0f294a;
-  --success: #0d7a4e;
-  --success-bg: #e9f7f0;
+  --surface-alt: #f4f6fb;
+  --border: #c5cde0;
+  --border-strong: #0f1838;
+  --text: #0f1838;
+  --text-body: #2d3554;
+  --text-muted: #4b5370;
+  --primary: #0b5ce6;
+  --primary-hover: #0a47c4;
+  --primary-soft: #eaf1ff;
+  --navy: #071b55;
+  --success: #0a6640;
+  --success-bg: #e6f5ec;
   --success-border: #8ad6b4;
-  --danger: #c42b38;
-  --danger-bg: #fdecee;
-  --danger-border: #f2a4ab;
-  --explain-bg: #fffaf0;
-  --explain-border: #f0d399;
-  --explain-accent: #9a5b00;
-  --code-bg: #f0f4fa;
-  --shadow-sm: 0 2px 8px rgba(15, 41, 74, 0.05);
-  --shadow-md: 0 6px 22px rgba(15, 41, 74, 0.08);
-  --radius: 14px;
-  --radius-sm: 10px;
-  --font-ar: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-  --font-en: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --danger-border: #f3b1ab;
+  --sticky-yellow: #ffe08a;
+  --sticky-mint: #bfe8cc;
+  --sticky-pink: #ffd3dc;
+  --explain-bg: #fff9e6;
+  --explain-border: #e2c36b;
+  --explain-accent: #7a5300;
+  --code-bg: #f4f6fb;
+  --offset-shadow: -3px 4px 0 rgba(15, 24, 56, 0.08);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --font-ar: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-en: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-hand: 'Nanum Pen Script', 'Marhey', cursive;
+  --font-hand-ar: 'Marhey', 'IBM Plex Sans Arabic', cursive;
+  --font-brand: 'Outfit', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1120;
-  --surface: #131d33;
-  --surface-alt: #182541;
-  --border: #243554;
-  --border-strong: #32486e;
-  --text: #edf2fa;
-  --text-muted: #9db0ce;
-  --primary: #4c96eb;
-  --primary-hover: #6aaaf2;
-  --primary-soft: #1a2d4d;
-  --navy: #10203a;
+  --bg: #0d1426;
+  --rule: rgba(140, 174, 245, 0.1);
+  --margin-line: rgba(196, 148, 232, 0.28);
+  --surface: #121c33;
+  --surface-alt: #182542;
+  --border: #2a3b61;
+  --border-strong: #6b86bd;
+  --text: #eef3fc;
+  --text-body: #d3ddf0;
+  --text-muted: #98abc9;
+  --primary: #4d94ff;
+  --primary-hover: #70abff;
+  --primary-soft: #172b52;
+  --navy: #0a1429;
   --success: #34d399;
   --success-bg: #0d2b24;
   --success-border: #1e6b53;
   --danger: #f87171;
   --danger-bg: #32161c;
   --danger-border: #7f2934;
-  --explain-bg: #231e14;
-  --explain-border: #5c461e;
+  --sticky-yellow: #4b3a12;
+  --sticky-mint: #123626;
+  --sticky-pink: #3f1a24;
+  --explain-bg: #201b10;
+  --explain-border: #634d1d;
   --explain-accent: #fbbf24;
-  --code-bg: #0e1627;
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.35);
+  --code-bg: #0f172a;
+  --offset-shadow: -3px 4px 0 rgba(0, 0, 0, 0.35);
+  --shadow-sm: none;
+  --shadow-md: none;
 }
 
 *, *::before, *::after {
@@ -71,10 +88,37 @@ html {
 body {
   margin: 0;
   font-family: var(--font-ar);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 35px,
+    var(--rule) 35px,
+    var(--rule) 36px
+  );
+  background-attachment: local;
   color: var(--text);
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Signature Vertical Notebook Margin Line (RTL right-hand margin on desktop/tablet) */
+.notebook-margin-line {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 44px;
+  width: 2px;
+  background-color: var(--margin-line);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 2;
 }
 
 .hidden {
@@ -3611,6 +3655,535 @@ kbd {
   font-size: 0.86rem;
   font-weight: 700;
   text-align: center;
+}
+
+/* ===========================
+   HIRED-CAMP RULED NOTEBOOK DESIGN SYSTEM LAYER
+   =========================== */
+
+/* Transparent Paper-Integrated Topbar */
+.topbar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1.5px solid var(--rule);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(13, 20, 38, 0.9);
+}
+
+.brand-badge {
+  font-family: var(--font-brand);
+  font-weight: 800;
+  background: linear-gradient(100deg, #087bff 0%, #8b2cf5 100%);
+  border: 1.5px solid rgba(15, 24, 56, 0.14);
+  border-radius: 8px;
+  letter-spacing: -0.01em;
+}
+
+.brand-text h1 {
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+/* Signature Square Ink-Border Icon Buttons (exact HiredCamp Sort/Filter buttons) */
+.icon-btn {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 8px;
+  color: var(--text);
+  box-shadow: none;
+}
+
+.icon-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--border-strong);
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+}
+
+/* Signature HiredCamp Tactile Buttons (Flat + 1.5px Crisp Border + 1px Press) */
+.btn-primary,
+.btn-secondary,
+.btn-outline {
+  border-radius: 8px;
+  border-width: 1.5px;
+  box-shadow: none;
+  font-weight: 700;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  transform: none;
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-outline:active:not(:disabled),
+.tab-btn:active,
+.chip-btn:active,
+.option-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-outline:focus-visible,
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(11, 92, 230, 0.35);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--border-strong);
+}
+
+.btn-outline {
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-hover);
+}
+
+/* Signature Handwritten Notebook Kickers & Annotations */
+.home-kicker {
+  font-family: var(--font-hand-ar);
+  font-size: 1.05rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--primary);
+  padding: 2px 6px;
+  border-radius: 0;
+  border-bottom: 2px solid rgba(11, 92, 230, 0.35);
+}
+
+.dl-kicker {
+  background: transparent;
+  color: #b45309;
+  border-bottom-color: rgba(180, 83, 9, 0.4);
+}
+
+[data-theme="dark"] .dl-kicker {
+  background: transparent;
+  color: #fbbf24;
+}
+
+.ailab-kicker {
+  background: transparent;
+  color: #0a6640;
+  border-bottom-color: rgba(10, 102, 64, 0.4);
+}
+
+[data-theme="dark"] .ailab-kicker {
+  background: transparent;
+  color: #34d399;
+}
+
+.home-hero h2 {
+  color: var(--text);
+  letter-spacing: -0.015em;
+}
+
+.home-hero p {
+  color: var(--text-muted);
+}
+
+/* Crisp Flat Paper Cards with Dashed Internal Dividers (exact HiredCamp card look!) */
+.subject-card,
+.sum-card,
+.mcq-card,
+.pdf-card,
+.problem-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.subject-card::before,
+.pdf-card::before {
+  display: none;
+}
+
+.subject-card:hover,
+.pdf-card:hover {
+  transform: none;
+  border-color: var(--border-strong);
+  box-shadow: var(--offset-shadow);
+}
+
+.subject-card-dl:hover,
+.subject-card-ailab:hover,
+.subject-card-sheet:hover,
+.subject-card-pdf:hover {
+  border-color: var(--border-strong);
+}
+
+.subject-card-top {
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+/* HiredCamp "Ask for this referral" Outline-to-Solid CTA Buttons on Subject & Hub Cards */
+.subject-enter-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  border-radius: 8px;
+  padding: 11px 18px;
+}
+
+.subject-enter-btn:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.subject-enter-btn.btn-dl {
+  background: var(--surface);
+  border-color: #b45309;
+  color: #b45309;
+}
+
+.subject-enter-btn.btn-dl:hover:not(:disabled) {
+  background: #b45309;
+  border-color: #b45309;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-dl {
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-dl:hover:not(:disabled) {
+  background: #d97706;
+  color: #0f1838;
+}
+
+.subject-enter-btn.btn-ailab {
+  background: var(--surface);
+  border-color: #0a6640;
+  color: #0a6640;
+}
+
+.subject-enter-btn.btn-ailab:hover:not(:disabled) {
+  background: #0a6640;
+  border-color: #0a6640;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-ailab {
+  border-color: #34d399;
+  color: #34d399;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-ailab:hover:not(:disabled) {
+  background: #10b981;
+  color: #0f1838;
+}
+
+.subject-enter-btn.btn-sheet {
+  background: var(--surface);
+  border-color: #6d28d9;
+  color: #6d28d9;
+}
+
+.subject-enter-btn.btn-sheet:hover:not(:disabled) {
+  background: #6d28d9;
+  border-color: #6d28d9;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-sheet {
+  border-color: #a855f7;
+  color: #c084fc;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-sheet:hover:not(:disabled) {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.subject-enter-btn.btn-pdf {
+  background: var(--surface);
+  border-color: #b42318;
+  color: #b42318;
+}
+
+.subject-enter-btn.btn-pdf:hover:not(:disabled) {
+  background: #b42318;
+  border-color: #b42318;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-pdf {
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .subject-enter-btn.btn-pdf:hover:not(:disabled) {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Featured / Highlighted Ink-Bordered Cards (exact HiredCamp featured card border) */
+.lecture-hero,
+.sheet-hero,
+.pdfs-hero,
+.pdf-viewer-panel,
+.owner-modal-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+}
+
+.sheet-hero {
+  border-top: 1.5px solid var(--border-strong);
+}
+
+.pdfs-hero {
+  border-top: 1.5px solid var(--border-strong);
+}
+
+/* Dashed Notebook Dividers inside Cards */
+.sum-card-head,
+.pdf-viewer-bar,
+.sheet-quick-nav,
+.pdfs-hero-hint {
+  border-bottom-style: dashed;
+  border-bottom-width: 1.5px;
+}
+
+.sum-card-head {
+  background: #f8fafe;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+[data-theme="dark"] .sum-card-head {
+  background: var(--surface-alt);
+}
+
+/* HiredCamp Soft Flat Tag Chips (6.4px radius instead of heavy pills) */
+.subject-meta-row span,
+.chip-btn,
+.q-badge,
+.subject-progress-pill,
+.stat-pill,
+.pdf-card-meta-pill {
+  border-radius: 6.5px;
+}
+
+.subject-meta-row span {
+  background: var(--surface-alt);
+  border: 1px solid transparent;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.chip-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text-body);
+}
+
+.chip-btn.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Segmented Tabs (Clean Paper Tabs with Crisp Ink Active State) */
+.tab-btn {
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.tab-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Sidebar over Ruled Paper */
+.sidebar {
+  background: rgba(255, 255, 255, 0.94);
+  border-left: 1.5px solid var(--rule);
+}
+
+[data-theme="dark"] .sidebar {
+  background: rgba(18, 28, 51, 0.96);
+}
+
+.lec-item {
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+}
+
+.lec-item:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.lec-item.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* Sticky-Note Yellow Lightbulb Hint (exact HiredCamp sticky-note vibe!) */
+.hint-btn {
+  border-radius: 7px;
+  background: var(--sticky-yellow);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text);
+  box-shadow: -2px 3px 0 rgba(15, 24, 56, 0.08);
+}
+
+.hint-btn:hover {
+  transform: none;
+  background: #ffd66b;
+  border-color: var(--border-strong);
+  box-shadow: -3px 4px 0 rgba(15, 24, 56, 0.12);
+}
+
+[data-theme="dark"] .hint-btn:hover {
+  background: #5c4717;
+}
+
+.hint-btn.open {
+  background: var(--border-strong);
+  border-color: var(--border-strong);
+  color: var(--surface);
+  box-shadow: none;
+}
+
+.hint-panel {
+  border-radius: 9px;
+  border: 1.5px dashed var(--explain-border);
+  border-right: 4px solid #d49b00;
+  background: var(--explain-bg);
+}
+
+/* Crisp Paper MCQ Cards & Options */
+.q-text-en {
+  font-family: var(--font-en);
+  background: #f8fafe;
+  border: 1.5px solid var(--rule);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+}
+
+[data-theme="dark"] .q-text-en {
+  background: var(--surface-alt);
+}
+
+.option-btn {
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: none;
+}
+
+.opt-letter {
+  border-radius: 6.5px;
+  border: 1.5px solid var(--border);
+}
+
+.explain-toggle-btn {
+  border-radius: 7px;
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.explain-toggle-btn:hover,
+.explain-toggle-btn.open {
+  transform: none;
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.question-map,
+.single-nav-bar,
+.summary-toolbar {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+}
+
+.q-dot {
+  border-radius: 6.5px;
+  border: 1.5px solid var(--border);
+}
+
+/* Handwritten English accents for subtle notebook charm */
+.sum-slide-ref,
+.score-ring-label {
+  letter-spacing: 0.01em;
+}
+
+/* Keep margin line in its own clean notebook margin on desktop & hide on narrow phones */
+@media (min-width: 1024px) {
+  .notebook-margin-line {
+    right: 36px;
+  }
+
+  .home-screen,
+  .sheet-screen,
+  .pdfs-screen {
+    padding-right: 68px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .notebook-margin-line {
+    right: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .notebook-margin-line {
+    display: none;
+  }
 }
 
 /* ===========================
