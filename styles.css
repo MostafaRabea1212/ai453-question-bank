@@ -36,12 +36,12 @@
   --shadow-md: none;
   --radius: 10px;
   --radius-sm: 8px;
-  --font-ar: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-  --font-en: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-hand: 'Nanum Pen Script', 'Playpen Sans Arabic', cursive;
-  --font-hand-ar: 'Playpen Sans Arabic', 'IBM Plex Sans Arabic', cursive;
-  --font-brand: 'Outfit', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ar: 'Playpen Sans Arabic', cursive, sans-serif;
+  --font-en: 'Playpen Sans Arabic', cursive, sans-serif;
+  --font-hand: 'Playpen Sans Arabic', cursive, sans-serif;
+  --font-hand-ar: 'Playpen Sans Arabic', cursive, sans-serif;
+  --font-brand: 'Playpen Sans Arabic', cursive, sans-serif;
+  --font-mono: 'Playpen Sans Arabic', cursive, sans-serif;
 }
 
 [data-theme="dark"] {
@@ -83,6 +83,26 @@
 
 html {
   scroll-behavior: smooth;
+  font-family: var(--font-ar);
+}
+
+button,
+input,
+select,
+textarea,
+code,
+pre,
+kbd,
+table,
+th,
+td {
+  font-family: var(--font-ar);
+}
+
+svg,
+svg text,
+svg tspan {
+  font-family: 'Playpen Sans Arabic', cursive, sans-serif !important;
 }
 
 body {
@@ -3678,14 +3698,14 @@ kbd {
 /* Clean HiredCamp Wordmark (NO bulky box or purple SaaS gradient!) */
 .brand-badge {
   font-family: var(--font-brand);
-  font-weight: 800;
-  font-size: 1.25rem;
+  font-weight: 700;
+  font-size: 1.2rem;
   background: transparent;
   color: var(--navy);
   border: none;
   padding: 2px 4px;
   border-radius: 6px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   display: inline-flex;
   align-items: baseline;
   gap: 1px;
@@ -3710,7 +3730,7 @@ kbd {
 .brand-text h1 {
   color: var(--text);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 /* Signature Square Ink-Border Icon Buttons (exact HiredCamp Sort/Filter buttons) */
@@ -3842,7 +3862,7 @@ kbd {
 .home-hero h2 {
   color: var(--text);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 
 .home-hero p {
@@ -3922,25 +3942,25 @@ kbd {
   background: var(--primary);
 }
 
-/* Handwritten Blue-Pen Counters & Progress Labels (exact HiredCamp "30 of 49 match" look!) */
+/* Handwritten Blue-Pen Counters & Progress Labels */
 .subject-progress-pill,
 .pdf-pill {
-  font-family: var(--font-hand);
-  font-size: 1.25rem;
-  font-weight: 400;
+  font-family: var(--font-hand-ar);
+  font-size: 0.94rem;
+  font-weight: 600;
   color: var(--primary);
   background: transparent;
   border: none;
   padding: 0 2px;
-  line-height: 1.1;
+  line-height: 1.25;
 }
 
 .score-big {
-  font-family: var(--font-hand);
-  font-size: 1.9rem;
-  font-weight: 400;
+  font-family: var(--font-hand-ar);
+  font-size: 1.42rem;
+  font-weight: 700;
   color: var(--primary);
-  line-height: 1.05;
+  line-height: 1.15;
 }
 
 .single-counter,
@@ -4029,8 +4049,9 @@ kbd {
 }
 
 .sum-slide-ref {
-  font-family: var(--font-hand);
-  font-size: 1.15rem;
+  font-family: var(--font-hand-ar);
+  font-size: 0.86rem;
+  font-weight: 500;
   color: var(--primary);
 }
 
@@ -4139,17 +4160,17 @@ kbd {
 }
 
 .sum-formula-title {
-  font-family: var(--font-hand);
-  font-size: 1.25rem;
-  font-weight: 400;
+  font-family: var(--font-hand-ar);
+  font-size: 0.96rem;
+  font-weight: 600;
   color: var(--primary);
   margin-bottom: 4px;
 }
 
 .sum-formula-math,
 .katex-notebook-math {
-  font-family: 'KaTeX_Main', Georgia, 'Times New Roman', serif;
-  font-size: 1.12rem;
+  font-family: var(--font-ar);
+  font-size: 1.06rem;
   font-weight: 500;
   color: var(--text);
   direction: ltr;
@@ -4169,8 +4190,26 @@ kbd {
 }
 
 .katex-notebook-math .katex {
-  font-size: 1.16em;
+  font-family: 'Playpen Sans Arabic', 'KaTeX_Main', cursive, sans-serif;
+  font-size: 1.1em;
   color: var(--text);
+}
+
+/* Apply Playpen Sans Arabic to KaTeX letters, numbers, and text while preserving stretchy roots/delimiters/big-ops */
+.katex .mord,
+.katex .mathnormal,
+.katex .mathdefault,
+.katex .mathbf,
+.katex .mathrm,
+.katex .text,
+.katex .textrm,
+.katex .textbf,
+.katex .mbin,
+.katex .mrel,
+.katex .mpunct,
+.katex .minner,
+.katex .mop:not(.op-symbol) {
+  font-family: 'Playpen Sans Arabic', 'KaTeX_Main', 'KaTeX_Math', cursive, sans-serif !important;
 }
 
 .sum-formula-math sub,
@@ -4233,9 +4272,9 @@ kbd {
 }
 
 .sum-ex-subhead {
-  font-family: var(--font-hand);
-  font-size: 1.32rem;
-  font-weight: 400;
+  font-family: var(--font-hand-ar);
+  font-size: 0.98rem;
+  font-weight: 600;
   color: var(--primary);
   margin-bottom: 2px;
 }
@@ -4258,8 +4297,8 @@ kbd {
 }
 
 .sum-ex-final {
-  font-family: 'KaTeX_Main', Georgia, serif;
-  font-size: 1.08rem;
+  font-family: var(--font-ar);
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--text);
   background: var(--explain-bg);
@@ -4294,9 +4333,9 @@ kbd {
 }
 
 .problem-id-pill {
-  font-family: var(--font-hand);
-  font-size: 1.32rem;
-  font-weight: 400;
+  font-family: var(--font-hand-ar);
+  font-size: 0.98rem;
+  font-weight: 600;
   background: transparent;
   color: var(--primary);
   padding: 0;
@@ -4370,8 +4409,9 @@ kbd {
 }
 
 .direct-sol-item .sol-label {
-  font-family: var(--font-hand);
-  font-size: 1.3rem;
+  font-family: var(--font-hand-ar);
+  font-size: 0.98rem;
+  font-weight: 600;
   color: var(--primary);
 }
 
@@ -4429,12 +4469,12 @@ kbd {
   color: var(--text);
 }
 
-/* Inline Math Pills inside Arabic Explanations — Notebook Ink instead of Gray Boxes! */
+/* Inline Math Pills inside Arabic Explanations — Notebook Ink in Playpen Sans Arabic */
 .ltr-inline {
   background: var(--primary-soft);
   color: var(--text);
-  font-family: 'KaTeX_Main', Georgia, var(--font-en), serif;
-  font-size: 0.96em;
+  font-family: var(--font-ar);
+  font-size: 0.95em;
   padding: 0 5px;
   border-radius: 4px;
 }
@@ -4445,8 +4485,8 @@ kbd {
   max-width: 100%;
   background: var(--surface);
   color: var(--text);
-  font-family: 'KaTeX_Main', Georgia, serif;
-  font-size: 1.04em;
+  font-family: var(--font-ar);
+  font-size: 1em;
   padding: 4px 10px;
   margin: 5px 0;
   border: 1px dashed var(--border);

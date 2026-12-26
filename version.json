@@ -1,5 +1,5 @@
 {
-  "version": "20261225-15",
-  "updatedAt": "2026-12-25T23:30:00+02:00",
-  "notes": "Authentic monochrome HiredCamp notebook design (kill rainbow colors), Playpen Sans Arabic + Nanum Pen Script handwriting accents, KaTeX notebook math typesetting, and forensic math/essay accuracy fixes across all 3 subjects"
+  "version": "20261226-1",
+  "updatedAt": "2026-12-26T09:08:00+02:00",
+  "notes": "Unified every single text, heading, button, code block, SVG diagram, and formula label across the entire site to Playpen Sans Arabic"
 }

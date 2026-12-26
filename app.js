@@ -231,7 +231,7 @@
         const trimmed = line.trim();
         if (!trimmed) return '';
         if (!/[\u0600-\u06FF]/.test(trimmed) && /[0-9A-Za-z]/.test(trimmed)) {
-          return `<span class="math-line" dir="ltr">${formatRichInlineMath(trimmed)}</span>`;
+          return `<span class="math-line" dir="ltr">${formatRichInlineMath(trimmed.replace(/`([^`]+)`/g, '$1'))}</span>`;
         }
         const placeholders = [];
         let work = escapeHtml(line).replace(/`([^`]+)`/g, (_, code) => {
