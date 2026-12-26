@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles.css?v=20261226-1" />
+  <link rel="stylesheet" href="styles.css?v=20261226-2" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -51,6 +51,9 @@
             <strong id="globalCorrect">0</strong>
           </div>
         </div>
+        <button id="feedbackOpenBtn" class="icon-btn feedback-trigger-btn" type="button" aria-label="إرسال ملاحظة أو بلاغ" title="أرسل ملاحظة أو بلاغ خطأ لصاحب المنصة">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
         <button id="themeToggle" class="icon-btn" aria-label="تبديل المظهر" title="تبديل الوضع الليلي / النهاري">
           <svg id="themeIconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           <svg id="themeIconMoon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -565,13 +568,59 @@
     </div>
   </div>
 
-  <!-- Secret Owner-Only Analytics Modal (Zero visible buttons for students; opens via #owner-stats or 5 rapid taps on badge) -->
-  <div id="ownerStatsModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
-    <div class="owner-modal-card">
+  <!-- Student Feedback & Bug Report Modal (Visible to all students via subtle topbar icon) -->
+  <div id="studentFeedbackModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
+    <div class="owner-modal-card feedback-modal-card">
       <div class="owner-modal-head">
         <div>
-          <span class="owner-secret-badge">لوحة المالك السرية</span>
-          <h3 id="ownerModalTitle">إحصائيات الزوار والنشاط اللحظي</h3>
+          <span class="owner-secret-badge">تواصل مباشر مع صاحب المنصة</span>
+          <h3 id="fbModalTitle">أرسل ملاحظة أو بلاغ خطأ</h3>
+        </div>
+        <button id="fbCloseBtn" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div id="fbContextChip" class="fb-context-chip">الموقع الحالي: الشاشة الرئيسية</div>
+
+      <form id="fbForm" class="fb-form">
+        <div class="fb-field">
+          <label class="fb-label">نوع الرسالة</label>
+          <div id="fbCategoryGroup" class="fb-cat-grid" role="group" aria-label="نوع الرسالة">
+            <button class="chip-btn active" type="button" data-fb-cat="bug">بلاغ خطأ في سؤال / مسألة</button>
+            <button class="chip-btn" type="button" data-fb-cat="request">طلب إضافة محاضرة / ملف</button>
+            <button class="chip-btn" type="button" data-fb-cat="suggestion">اقتراح تحسين</button>
+            <button class="chip-btn" type="button" data-fb-cat="general">ملاحظة عامة</button>
+          </div>
+        </div>
+
+        <div class="fb-field">
+          <label class="fb-label" for="fbSenderName">اسمك (اختياري)</label>
+          <input id="fbSenderName" type="text" maxlength="80" placeholder="سيبه فاضي لو عايز تبعته كمجهول..." />
+        </div>
+
+        <div class="fb-field">
+          <label class="fb-label" for="fbMessage">رسالتك أو تفاصيل الخطأ</label>
+          <textarea id="fbMessage" rows="4" maxlength="1500" required placeholder="اكتب رقم السؤال أو الخطأ أو المحاضرة اللي محتاجها..."></textarea>
+        </div>
+
+        <div id="fbStatus" class="hidden"></div>
+
+        <div class="fb-actions">
+          <button id="fbSubmitBtn" class="btn-primary btn-full" type="submit">إرسال الملاحظة ←</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Secret Owner-Only Full-Screen Analytics Command Center (Zero visible buttons for students; opens via #owner-stats or 5 rapid taps on badge) -->
+  <div id="ownerStatsModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div id="ownerModalCard" class="owner-modal-card">
+      <div class="owner-modal-head">
+        <div class="owner-head-titles">
+          <div class="owner-head-badges">
+            <span class="owner-secret-badge">مركز تحكم المالك السري</span>
+            <span id="ownerHeadLiveBadge" class="owner-live-chip is-live hidden"><span class="live-pulse-dot"></span> <span id="ownerHeadLiveNum">0</span> متصل الآن</span>
+          </div>
+          <h3 id="ownerModalTitle">تحليلات الدفعة والنشاط اللحظي</h3>
         </div>
         <button id="ownerCloseBtn" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
       </div>
@@ -579,12 +628,12 @@
       <!-- Shown only before Supabase credentials are connected -->
       <div id="ownerSetupNotice" class="owner-setup-box hidden">
         <h4>اللوحة جاهزة تماماً وتحتاج ربط حساب Supabase المجاني فقط</h4>
-        <p>بمجرد إنشاء مشروع مجاني على Supabase وتشغيل ملف الإعداد <code>supabase_analytics_setup.sql</code> وإضافة رابط المشروع والمفتاح العام داخل <code>analytics.js</code>، ستعمل كل الإحصائيات اللحظية تلقائياً وبرقمك السري فقط.</p>
+        <p>تأكد من إعداد رابط المشروع والمفتاح العام داخل <code>analytics.js</code> لتعمل كل الإحصائيات اللحظية تلقائياً وبرقمك السري فقط.</p>
       </div>
 
       <!-- PIN Lock View -->
       <div id="ownerLockView" class="owner-lock-view">
-        <p class="owner-lock-desc">أدخل الرقم السري الخاص بك لعرض إجمالي الزيارات والزوار الفريدين والدقائق والمتصلين الآن.</p>
+        <p class="owner-lock-desc">أدخل الرقم السري الخاص بك لفتح مركز التحكم الكامل وعرض تحليلات الوقت والأسئلة والبث المباشر وملاحظات الدفعة.</p>
         <form id="ownerPinForm" class="owner-pin-form">
           <input id="ownerPinInput" type="password" autocomplete="current-password" placeholder="أدخل الرقم السري..." dir="ltr" />
           <label class="owner-check-row">
@@ -592,73 +641,116 @@
             <span>حفظ الدخول طوال هذه الجلسة فقط</span>
           </label>
           <div id="ownerPinError" class="owner-pin-error hidden"></div>
-          <button class="btn-primary btn-full" type="submit">فتح لوحة الإحصائيات 🔓</button>
+          <button class="btn-primary btn-full" type="submit">فتح مركز التحكم 🔓</button>
         </form>
       </div>
 
-      <!-- Live Owner Dashboard View -->
+      <!-- Full-Screen Tabbed Live Owner Dashboard View -->
       <div id="ownerDashView" class="owner-dash-view hidden">
+        <!-- Global Filter & Export Toolbar -->
         <div class="owner-dash-toolbar">
-          <span id="ownerLastUpdated" class="owner-updated-text">جاري التحديث...</span>
+          <div class="owner-range-wrap">
+            <div id="ownerRangeGroup" class="owner-range-group" role="group" aria-label="الفترة الزمنية">
+              <button class="chip-btn" data-owner-range="today" type="button">اليوم</button>
+              <button class="chip-btn" data-owner-range="7d" type="button">آخر 7 أيام</button>
+              <button class="chip-btn" data-owner-range="30d" type="button">آخر 30 يوماً</button>
+              <button class="chip-btn active" data-owner-range="all" type="button">كل الوقت</button>
+            </div>
+            <span id="ownerLastUpdated" class="owner-updated-text">جاري التحميل...</span>
+          </div>
+
           <div class="owner-dash-actions">
-            <button id="ownerRefreshBtn" class="btn-sm btn-outline" type="button">↻ تحديث الآن</button>
-            <button id="ownerToggleChangePinBtn" class="btn-sm btn-outline" type="button">🔑 تغيير الرقم السري</button>
+            <button id="ownerRefreshBtn" class="btn-sm btn-outline" type="button">↻ تحديث</button>
+            <button id="ownerExportCsvBtn" class="btn-sm btn-outline" type="button">⬇ تقرير CSV</button>
+            <button id="ownerExportJsonBtn" class="btn-sm btn-outline" type="button">⬇ JSON</button>
             <button id="ownerLockOutBtn" class="btn-sm btn-outline" type="button">🔒 قفل</button>
           </div>
         </div>
 
-        <div id="ownerChangePinBox" class="owner-change-pin-box hidden">
-          <form id="ownerChangePinForm" class="owner-change-pin-form">
-            <input id="ownerNewPinInput" type="password" placeholder="اكتب الرقم السري الجديد (4 حروف على الأقل)..." dir="ltr" />
-            <button class="btn-sm btn-primary" type="submit">حفظ الرقم الجديد</button>
-          </form>
-          <div id="ownerChangePinStatus" class="hidden"></div>
-        </div>
+        <!-- 6-Tab Navigation Strip -->
+        <nav id="ownerTabNav" class="owner-tab-nav" role="tablist" aria-label="أقسام لوحة التحكم">
+          <button class="owner-tab-btn active" data-owner-tab="overview" role="tab" aria-selected="true" type="button">
+            <span>الوقت والذروة</span>
+          </button>
+          <button class="owner-tab-btn" data-owner-tab="live" role="tab" aria-selected="false" type="button">
+            <span>البث المباشر</span>
+            <span id="ownerTabLivePill" class="owner-tab-pill">0</span>
+          </button>
+          <button class="owner-tab-btn" data-owner-tab="content" role="tab" aria-selected="false" type="button">
+            <span>المواد والملفات</span>
+          </button>
+          <button class="owner-tab-btn" data-owner-tab="quiz" role="tab" aria-selected="false" type="button">
+            <span>الأسئلة والمستوى</span>
+          </button>
+          <button class="owner-tab-btn" data-owner-tab="devices" role="tab" aria-selected="false" type="button">
+            <span>الأجهزة والتفضيلات</span>
+          </button>
+          <button class="owner-tab-btn" data-owner-tab="inbox" role="tab" aria-selected="false" type="button">
+            <span>الملاحظات والإعدادات</span>
+            <span id="ownerTabUnreadPill" class="owner-tab-pill">0</span>
+          </button>
+        </nav>
 
-        <div class="owner-kpi-grid">
-          <div class="owner-kpi-card kpi-live">
-            <span class="owner-kpi-label"><span class="live-pulse-dot"></span> فاتحين الموقع دلوقتي</span>
-            <strong id="kpiLiveNow" class="owner-kpi-val">0</strong>
-            <span id="kpiLiveSub" class="owner-kpi-sub">أجهزة فريدة الآن: 0</span>
-          </div>
-          <div class="owner-kpi-card kpi-visits">
-            <span class="owner-kpi-label">إجمالي الزيارات (Total)</span>
-            <strong id="kpiTotalVisits" class="owner-kpi-val">0</strong>
-            <span id="kpiTodayVisits" class="owner-kpi-sub">زيارات اليوم: 0</span>
-          </div>
-          <div class="owner-kpi-card kpi-unique">
-            <span class="owner-kpi-label">الزوار الفريدين (Unique)</span>
-            <strong id="kpiUniqueVisitors" class="owner-kpi-val">0</strong>
-            <span id="kpiTodayUnique" class="owner-kpi-sub">فريدين اليوم: 0</span>
-          </div>
-          <div class="owner-kpi-card kpi-minutes">
-            <span class="owner-kpi-label">إجمالي الدقائق في المتصفح</span>
-            <strong id="kpiTotalMinutes" class="owner-kpi-val">0</strong>
-            <span id="kpiMinutesSub" class="owner-kpi-sub">اليوم: 0 د · المتوسط: 0 د</span>
+        <!-- Tab Panels Container -->
+        <div class="owner-tab-panels">
+          <!-- Tab 1: Overview, Daily Chart, 24h Peak Hours, Retention & Session Durations -->
+          <div id="ownerPanelOverview" class="owner-tab-panel" data-panel="overview"></div>
+
+          <!-- Tab 2: Detailed Live Presence & Real-Time Last-20 Activity Stream -->
+          <div id="ownerPanelLive" class="owner-tab-panel hidden" data-panel="live"></div>
+
+          <!-- Tab 3: Subjects, Top Lectures, Section Split, PDFs & Hardest Topics -->
+          <div id="ownerPanelContent" class="owner-tab-panel hidden" data-panel="content"></div>
+
+          <!-- Tab 4: Question Bank Mastery, Accuracy, Hardest 10, Hints, Explains & Completions -->
+          <div id="ownerPanelQuiz" class="owner-tab-panel hidden" data-panel="quiz"></div>
+
+          <!-- Tab 5: OS, Devices, Browsers (WhatsApp In-App), Referrers, Theme & View Mode -->
+          <div id="ownerPanelDevices" class="owner-tab-panel hidden" data-panel="devices"></div>
+
+          <!-- Tab 6: Student Feedback Inbox + DB Storage Usage + Owner Settings -->
+          <div id="ownerPanelInbox" class="owner-tab-panel hidden" data-panel="inbox">
+            <div class="owner-section-box">
+              <div class="owner-sec-head-row">
+                <h4>صندوق ملاحظات وبلاغات الدفعة السري</h4>
+                <div id="ownerFbFilterGroup" class="owner-mini-pills">
+                  <button class="chip-btn active" data-fb-filter="all" type="button">الكل</button>
+                  <button class="chip-btn" data-fb-filter="new" type="button">جديد</button>
+                  <button class="chip-btn" data-fb-filter="read" type="button">مقروء</button>
+                  <button class="chip-btn" data-fb-filter="resolved" type="button">تم الحل</button>
+                </div>
+              </div>
+              <div id="ownerFeedbackList" class="owner-list"></div>
+            </div>
+
+            <div id="ownerDbUsageBox" class="owner-section-box"></div>
+
+            <div class="owner-section-box">
+              <h4>إعدادات الأمان والخصوصية</h4>
+              <div class="owner-settings-row">
+                <label class="owner-check-row owner-ignore-row">
+                  <input id="ownerIgnoreSelfChk" type="checkbox" />
+                  <span>استثناء جهازي أنا من حساب الزيارات والدقائق والأحداث (موصى به)</span>
+                </label>
+                <button id="ownerToggleChangePinBtn" class="btn-sm btn-outline" type="button">🔑 تغيير الرقم السري</button>
+              </div>
+              <div id="ownerChangePinBox" class="owner-change-pin-box hidden">
+                <form id="ownerChangePinForm" class="owner-change-pin-form">
+                  <input id="ownerNewPinInput" type="password" placeholder="اكتب الرقم السري الجديد (4 حروف على الأقل)..." dir="ltr" />
+                  <button class="btn-sm btn-primary" type="submit">حفظ الرقم الجديد</button>
+                </form>
+                <div id="ownerChangePinStatus" class="hidden"></div>
+              </div>
+            </div>
           </div>
         </div>
-
-        <div class="owner-section-box">
-          <h4>توزيع الزيارات والوقت حسب المادة</h4>
-          <div id="ownerSubjectBreakdown" class="owner-list"></div>
-        </div>
-
-        <div class="owner-section-box">
-          <h4>المتصلون الآن لحظياً</h4>
-          <div id="ownerLiveFeed" class="owner-list"></div>
-        </div>
-
-        <label class="owner-check-row owner-ignore-row">
-          <input id="ownerIgnoreSelfChk" type="checkbox" />
-          <span>استثناء جهازي أنا من حساب الزيارات والدقائق (موصى به)</span>
-        </label>
       </div>
     </div>
   </div>
 
   <!-- Data Registries & App Version -->
   <script>
-    window.APP_VERSION = '20261226-1';
+    window.APP_VERSION = '20261226-2';
     window.AI453_LECTURES = [];
     window.DL_LECTURES = [];
     window.AILAB_LECTURES = [];
@@ -666,34 +758,34 @@
     window.LECTURE_PDFS = {};
   </script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261226-1"></script>
-  <script src="data/lecture2.js?v=20261226-1"></script>
-  <script src="data/lecture3.js?v=20261226-1"></script>
-  <script src="data/lecture4.js?v=20261226-1"></script>
-  <script src="data/lecture5.js?v=20261226-1"></script>
-  <script src="data/lecture6.js?v=20261226-1"></script>
-  <script src="data/lecture7.js?v=20261226-1"></script>
-  <script src="data/lecture8.js?v=20261226-1"></script>
+  <script src="data/lecture1.js?v=20261226-2"></script>
+  <script src="data/lecture2.js?v=20261226-2"></script>
+  <script src="data/lecture3.js?v=20261226-2"></script>
+  <script src="data/lecture4.js?v=20261226-2"></script>
+  <script src="data/lecture5.js?v=20261226-2"></script>
+  <script src="data/lecture6.js?v=20261226-2"></script>
+  <script src="data/lecture7.js?v=20261226-2"></script>
+  <script src="data/lecture8.js?v=20261226-2"></script>
   <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–6 (Parts 1 & 2) -->
-  <script src="data/dl_lecture1.js?v=20261226-1"></script>
-  <script src="data/dl_lecture2.js?v=20261226-1"></script>
-  <script src="data/dl_lecture3.js?v=20261226-1"></script>
-  <script src="data/dl_lecture4.js?v=20261226-1"></script>
-  <script src="data/dl_lecture5.js?v=20261226-1"></script>
-  <script src="data/dl_lecture6_part1.js?v=20261226-1"></script>
-  <script src="data/dl_lecture6_part2.js?v=20261226-1"></script>
+  <script src="data/dl_lecture1.js?v=20261226-2"></script>
+  <script src="data/dl_lecture2.js?v=20261226-2"></script>
+  <script src="data/dl_lecture3.js?v=20261226-2"></script>
+  <script src="data/dl_lecture4.js?v=20261226-2"></script>
+  <script src="data/dl_lecture5.js?v=20261226-2"></script>
+  <script src="data/dl_lecture6_part1.js?v=20261226-2"></script>
+  <script src="data/dl_lecture6_part2.js?v=20261226-2"></script>
   <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
-  <script src="data/ailab_lecture1.js?v=20261226-1"></script>
-  <script src="data/ailab_lecture2.js?v=20261226-1"></script>
-  <script src="data/ailab_lecture3.js?v=20261226-1"></script>
-  <script src="data/ailab_lecture4.js?v=20261226-1"></script>
-  <script src="data/ailab_lecture5.js?v=20261226-1"></script>
-  <script src="data/ailab_lecture6.js?v=20261226-1"></script>
-  <script src="data/ailab_sheet1.js?v=20261226-1"></script>
+  <script src="data/ailab_lecture1.js?v=20261226-2"></script>
+  <script src="data/ailab_lecture2.js?v=20261226-2"></script>
+  <script src="data/ailab_lecture3.js?v=20261226-2"></script>
+  <script src="data/ailab_lecture4.js?v=20261226-2"></script>
+  <script src="data/ailab_lecture5.js?v=20261226-2"></script>
+  <script src="data/ailab_lecture6.js?v=20261226-2"></script>
+  <script src="data/ailab_sheet1.js?v=20261226-2"></script>
   <!-- Original Lecture PDFs Manifest -->
-  <script src="data/lecture_pdfs.js?v=20261226-1"></script>
+  <script src="data/lecture_pdfs.js?v=20261226-2"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="app.js?v=20261226-1"></script>
-  <script src="analytics.js?v=20261226-1"></script>
+  <script src="app.js?v=20261226-2"></script>
+  <script src="analytics.js?v=20261226-2"></script>
 </body>
 </html>

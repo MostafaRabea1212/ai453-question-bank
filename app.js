@@ -775,10 +775,10 @@
               <button class="btn-primary btn-pdf pdf-open-btn" data-open-pdf-idx="${idx}" type="button">
                 ${isActive ? '📖 معروض الآن بالمتصفح' : '📖 فتح في المتصفح'}
               </button>
-              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" target="_blank" rel="noopener">
+              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" target="_blank" rel="noopener" data-pdf-action="view" data-pdf-idx="${idx}">
                 ↗ تبويب جديد
               </a>
-              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" download="${escapeHtml(pdf.downloadName)}">
+              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" download="${escapeHtml(pdf.downloadName)}" data-pdf-action="download" data-pdf-idx="${idx}">
                 ⬇ تحميل
               </a>
             </div>
@@ -798,6 +798,20 @@
     if (subjectId === 'dl') state.dlMode = 'pdfs';
     if (subjectId === 'ailab') state.ailabMode = 'pdfs';
     state.activePdfIndex[subjectId] = clamped;
+    const pdf = list[clamped];
+    if (pdf && typeof window.trackAnalyticsEvent === 'function') {
+      window.trackAnalyticsEvent('pdf_view', {
+        subject: subjectId,
+        lectureNum: pdf.id || String(clamped + 1),
+        lectureLabel: pdf.labelAr || pdf.badgeEn || '',
+        section: 'pdfs',
+        itemKey: pdf.file || pdf.id || '',
+        itemLabel: `${pdf.badgeEn || ''} — ${pdf.labelAr || pdf.titleEn || ''}`.replace(/^ — /, '')
+      });
+    }
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     closeSidebar();
     renderAll();
     if (scrollToViewer && el.pdfViewerPanel) {
@@ -808,7 +822,7 @@
   }
 
   // Build Collapsible Detailed Arabic Topic Explanation Button & Panel
-  function buildTopicExplainHtml(secKey, detailObj) {
+  function buildTopicExplainHtml(secKey, detailObj, topicLabel = '') {
     if (!detailObj) return '';
     const isOpen = Boolean(state.openTopicExplains[secKey]);
     const bookSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
@@ -820,7 +834,7 @@
       : '';
     return `
       <div class="topic-explain-wrap">
-        <button class="topic-explain-btn ${isOpen ? 'open' : ''}" data-topic-explain-key="${escapeHtml(secKey)}" type="button" aria-expanded="${isOpen}">
+        <button class="topic-explain-btn ${isOpen ? 'open' : ''}" data-topic-explain-key="${escapeHtml(secKey)}" data-topic-label="${escapeHtml(topicLabel)}" type="button" aria-expanded="${isOpen}">
           ${bookSvg}
           <span>${isOpen ? 'إخفاء شرح التوبك بالتفصيل' : 'عرض شرح التوبك بالتفصيل بالعربي'}</span>
         </button>
@@ -882,7 +896,7 @@
       .map((q) => {
         const blocksHtml = (q.blocks || []).map(buildSummaryBlockHtml).join('');
         const refHtml = q.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(q.slideRef)}</span>` : '';
-        const explainHtml = buildTopicExplainHtml(q.id, q.detailExplainAr);
+        const explainHtml = buildTopicExplainHtml(q.id, q.detailExplainAr, `Sheet 1 · Q${q.num}: ${q.titleAr || q.titleEn}`);
         return `
           <article class="sum-card sheet-q-card" id="sheet-card-${escapeHtml(q.id)}">
             <div class="sum-card-head">
@@ -1185,7 +1199,7 @@
               : `<span class="sum-badge-orig">تلخيصك الأصلي</span>`;
         const refHtml = sec.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(sec.slideRef)}</span>` : '';
         const blocksHtml = (sec.blocks || []).map(buildSummaryBlockHtml).join('');
-        const topicExplainHtml = buildTopicExplainHtml(sec.id, sec.detailExplainAr);
+        const topicExplainHtml = buildTopicExplainHtml(sec.id, sec.detailExplainAr, sec.titleEn || sec.id);
         return `
           <article class="sum-card ${sec.isSupplement ? 'is-supplement' : ''}">
             <div class="sum-card-head">
@@ -1695,11 +1709,48 @@
     }
   }
 
+  // Deduplicated view tracker helper for lecture/section transitions
+  let lastTrackedLectureSig = '';
+  let lastTrackedSectionSig = '';
+
+  function emitViewTracking() {
+    if (typeof window.trackAnalyticsEvent !== 'function') return;
+    const ctx = getAnalyticsContextSnapshot();
+    if (!ctx.subject || ctx.subject === 'home') return;
+
+    if (ctx.section && ['summary', 'mcq', 'problems', 'sheet', 'pdfs'].includes(ctx.section)) {
+      const secSig = `${ctx.subject}|${ctx.section}|${ctx.lectureNum}`;
+      if (secSig !== lastTrackedSectionSig) {
+        lastTrackedSectionSig = secSig;
+        window.trackAnalyticsEvent('section_view', {
+          subject: ctx.subject,
+          lectureNum: ctx.lectureNum,
+          lectureLabel: ctx.lectureLabel,
+          section: ctx.section,
+          itemKey: `${ctx.subject}-${ctx.section}`,
+          itemLabel: ctx.lectureLabel || ctx.section
+        });
+      }
+    }
+
+    if (ctx.lectureNum && ['summary', 'mcq', 'problems'].includes(ctx.section)) {
+      const lecSig = `${ctx.subject}|${ctx.lectureNum}`;
+      if (lecSig !== lastTrackedLectureSig) {
+        lastTrackedLectureSig = lecSig;
+        window.trackAnalyticsEvent('lecture_view', {
+          subject: ctx.subject,
+          lectureNum: ctx.lectureNum,
+          lectureLabel: ctx.lectureLabel,
+          section: ctx.section,
+          itemKey: `${ctx.subject}-L${ctx.lectureNum}`,
+          itemLabel: ctx.lectureLabel
+        });
+      }
+    }
+  }
+
   function enterSubject(subjectId) {
     state.subjectId = subjectId;
-    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
-      window.notifyAnalyticsSubjectChange();
-    }
     const subj = SUBJECTS[subjectId];
     if (subjectId === 'dl') {
       state.dlMode = 'hub';
@@ -1718,6 +1769,10 @@
     }
     closeSidebar();
     renderAll();
+    emitViewTracking();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1735,6 +1790,10 @@
     }
     closeSidebar();
     renderAll();
+    emitViewTracking();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1752,11 +1811,17 @@
     }
     closeSidebar();
     renderAll();
+    emitViewTracking();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function goHome() {
     state.subjectId = null;
+    lastTrackedLectureSig = '';
+    lastTrackedSectionSig = '';
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
     }
@@ -1778,12 +1843,20 @@
     saveState();
     closeSidebar();
     renderAll();
+    emitViewTracking();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function switchTab(tab) {
     state.activeTab = tab;
     renderAll();
+    emitViewTracking();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1806,6 +1879,36 @@
     if (state.answers[subj.id][key]) return;
     state.answers[subj.id][key] = optionLetter;
     saveState();
+
+    if (typeof window.trackAnalyticsEvent === 'function' && lec) {
+      const qObj = lec.mcqs.find((x) => x.num === qNum);
+      const isCorrect = qObj ? optionLetter === qObj.answer : null;
+      const lecLabel = `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}`;
+      window.trackAnalyticsEvent('mcq_answer', {
+        subject: subj.id,
+        lectureNum: String(lec.number),
+        lectureLabel: lecLabel,
+        section: 'mcq',
+        itemKey: `${subj.id}-L${lec.number}-Q${qNum}`,
+        itemLabel: qObj ? `Q${qNum}: ${(qObj.questionEn || '').slice(0, 140)}` : `Q${qNum}`,
+        isCorrect
+      });
+
+      const stats = getLectureStats(subj.id, lec);
+      if (stats.answered === stats.total && stats.total > 0) {
+        window.trackAnalyticsEvent('lecture_complete', {
+          subject: subj.id,
+          lectureNum: String(lec.number),
+          lectureLabel: lecLabel,
+          section: 'mcq',
+          itemKey: `${subj.id}-L${lec.number}`,
+          itemLabel: lecLabelAr(lec),
+          scoreNum: stats.correct,
+          scoreTotal: stats.total
+        });
+      }
+    }
+
     renderSidebar();
     renderLectureHeader();
     renderMcqSection();
@@ -1907,9 +2010,63 @@
 
   if (el.pdfsGrid) {
     el.pdfsGrid.addEventListener('click', (e) => {
+      const actionLink = e.target.closest('[data-pdf-action]');
+      if (actionLink && typeof window.trackAnalyticsEvent === 'function') {
+        const list = getSubjectPdfs(state.subjectId);
+        const idx = Number(actionLink.dataset.pdfIdx);
+        const pdf = list[idx];
+        if (pdf) {
+          const evType = actionLink.dataset.pdfAction === 'download' ? 'pdf_download' : 'pdf_view';
+          window.trackAnalyticsEvent(evType, {
+            subject: state.subjectId || 'dl',
+            lectureNum: pdf.id || String(idx + 1),
+            lectureLabel: pdf.labelAr || pdf.badgeEn || '',
+            section: 'pdfs',
+            itemKey: pdf.file || pdf.id || '',
+            itemLabel: `${pdf.badgeEn || ''} — ${pdf.labelAr || pdf.titleEn || ''}`.replace(/^ — /, '')
+          });
+        }
+        return;
+      }
       const btn = e.target.closest('[data-open-pdf-idx]');
       if (!btn) return;
       openPdfAt(state.subjectId, Number(btn.dataset.openPdfIdx), true);
+    });
+  }
+
+  if (el.pdfOpenTabLink) {
+    el.pdfOpenTabLink.addEventListener('click', () => {
+      const list = getSubjectPdfs(state.subjectId);
+      const idx = state.activePdfIndex[state.subjectId];
+      const pdf = typeof idx === 'number' ? list[idx] : null;
+      if (pdf && typeof window.trackAnalyticsEvent === 'function') {
+        window.trackAnalyticsEvent('pdf_view', {
+          subject: state.subjectId || 'dl',
+          lectureNum: pdf.id || String(idx + 1),
+          lectureLabel: pdf.labelAr || pdf.badgeEn || '',
+          section: 'pdfs',
+          itemKey: pdf.file || pdf.id || '',
+          itemLabel: `${pdf.badgeEn || ''} — ${pdf.labelAr || pdf.titleEn || ''}`.replace(/^ — /, '')
+        });
+      }
+    });
+  }
+
+  if (el.pdfDownloadLink) {
+    el.pdfDownloadLink.addEventListener('click', () => {
+      const list = getSubjectPdfs(state.subjectId);
+      const idx = state.activePdfIndex[state.subjectId];
+      const pdf = typeof idx === 'number' ? list[idx] : null;
+      if (pdf && typeof window.trackAnalyticsEvent === 'function') {
+        window.trackAnalyticsEvent('pdf_download', {
+          subject: state.subjectId || 'dl',
+          lectureNum: pdf.id || String(idx + 1),
+          lectureLabel: pdf.labelAr || pdf.badgeEn || '',
+          section: 'pdfs',
+          itemKey: pdf.file || pdf.id || '',
+          itemLabel: `${pdf.badgeEn || ''} — ${pdf.labelAr || pdf.titleEn || ''}`.replace(/^ — /, '')
+        });
+      }
     });
   }
 
@@ -1995,7 +2152,20 @@
     const btn = e.target.closest('.topic-explain-btn');
     if (!btn) return;
     const key = btn.dataset.topicExplainKey;
-    state.openTopicExplains[key] = !state.openTopicExplains[key];
+    const willOpen = !state.openTopicExplains[key];
+    state.openTopicExplains[key] = willOpen;
+    if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+      const subj = currentSubject();
+      const lec = currentLecture();
+      window.trackAnalyticsEvent('topic_explain', {
+        subject: subj ? subj.id : 'home',
+        lectureNum: lec ? String(lec.number) : '',
+        lectureLabel: lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : '',
+        section: 'summary',
+        itemKey: `${subj ? subj.id : 'x'}-${key}`,
+        itemLabel: btn.dataset.topicLabel || key
+      });
+    }
     renderSummarySection();
   });
 
@@ -2004,7 +2174,18 @@
       const btn = e.target.closest('.topic-explain-btn');
       if (!btn) return;
       const key = btn.dataset.topicExplainKey;
-      state.openTopicExplains[key] = !state.openTopicExplains[key];
+      const willOpen = !state.openTopicExplains[key];
+      state.openTopicExplains[key] = willOpen;
+      if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+        window.trackAnalyticsEvent('topic_explain', {
+          subject: 'ailab',
+          lectureNum: 'sheet1',
+          lectureLabel: 'الشيت الأول المحلول',
+          section: 'sheet',
+          itemKey: `ailab-sheet1-${key}`,
+          itemLabel: btn.dataset.topicLabel || key
+        });
+      }
       renderAilabSheet();
     });
   }
@@ -2016,6 +2197,9 @@
   el.themeToggle.addEventListener('click', () => {
     const curr = document.documentElement.getAttribute('data-theme');
     applyTheme(curr === 'dark' ? 'light' : 'dark');
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
   });
 
   el.lectureNav.addEventListener('click', (e) => {
@@ -2056,12 +2240,18 @@
     state.viewMode = 'single';
     saveState();
     renderMcqSection();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
   });
 
   el.modeAllBtn.addEventListener('click', () => {
     state.viewMode = 'all';
     saveState();
     renderMcqSection();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
   });
 
   el.filterGroup.addEventListener('click', (e) => {
@@ -2091,14 +2281,51 @@
     const hintBtn = e.target.closest('.hint-btn');
     if (hintBtn) {
       const hKey = hintBtn.dataset.hintKey;
-      state.openHints[hKey] = !state.openHints[hKey];
+      const willOpen = !state.openHints[hKey];
+      state.openHints[hKey] = willOpen;
+      if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+        const subj = currentSubject();
+        const lec = currentLecture();
+        const qNum = Number(String(hKey).split('-').pop());
+        const qObj = lec ? lec.mcqs.find((x) => x.num === qNum) : null;
+        if (subj && lec) {
+          window.trackAnalyticsEvent('mcq_hint', {
+            subject: subj.id,
+            lectureNum: String(lec.number),
+            lectureLabel: `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}`,
+            section: 'mcq',
+            itemKey: `${subj.id}-L${lec.number}-Q${qNum}`,
+            itemLabel: qObj ? `Q${qNum}: ${(qObj.questionEn || '').slice(0, 140)}` : `Q${qNum}`
+          });
+        }
+      }
       renderMcqSection();
       return;
     }
     const explainBtn = e.target.closest('.explain-toggle-btn');
     if (explainBtn) {
       const eKey = explainBtn.dataset.explainKey;
-      state.openExplanations[eKey] = !state.openExplanations[eKey];
+      const willOpen = !state.openExplanations[eKey];
+      state.openExplanations[eKey] = willOpen;
+      if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+        const subj = currentSubject();
+        const lec = currentLecture();
+        const qNum = Number(String(eKey).split('-').pop());
+        const qObj = lec ? lec.mcqs.find((x) => x.num === qNum) : null;
+        const chosen = subj && lec ? state.answers[subj.id][qKey(lec.number, qNum)] : null;
+        const isCorrect = qObj && chosen ? chosen === qObj.answer : null;
+        if (subj && lec) {
+          window.trackAnalyticsEvent('mcq_explain', {
+            subject: subj.id,
+            lectureNum: String(lec.number),
+            lectureLabel: `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}`,
+            section: 'mcq',
+            itemKey: `${subj.id}-L${lec.number}-Q${qNum}`,
+            itemLabel: qObj ? `Q${qNum}: ${(qObj.questionEn || '').slice(0, 140)}` : `Q${qNum}`,
+            isCorrect
+          });
+        }
+      }
       renderMcqSection();
       return;
     }
@@ -2318,10 +2545,54 @@
     if (document.visibilityState === 'visible') checkForUpdates(false);
   });
 
-  // Expose active subject key for private analytics tracker
+  // Expose rich live analytics context snapshot for private analytics tracker & student feedback
+  function getAnalyticsContextSnapshot() {
+    const subject = state.subjectId || 'home';
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const viewMode = state.viewMode === 'all' ? 'all' : 'single';
+
+    if (!state.subjectId) {
+      return { subject: 'home', lectureNum: '', lectureLabel: 'الشاشة الرئيسية', section: 'home', item: '', theme, viewMode };
+    }
+    if ((state.subjectId === 'dl' && state.dlMode === 'hub') || (state.subjectId === 'ailab' && state.ailabMode === 'hub')) {
+      return { subject, lectureNum: '', lectureLabel: 'شاشة اختيار المادة', section: 'hub', item: '', theme, viewMode };
+    }
+    if (state.subjectId === 'ailab' && state.ailabMode === 'sheet') {
+      return { subject: 'ailab', lectureNum: 'sheet1', lectureLabel: 'الشيت الأول المحلول', section: 'sheet', item: 'Sheet 1', theme, viewMode };
+    }
+    if ((state.subjectId === 'dl' && state.dlMode === 'pdfs') || (state.subjectId === 'ailab' && state.ailabMode === 'pdfs')) {
+      const list = getSubjectPdfs(state.subjectId);
+      const idx = state.activePdfIndex[state.subjectId];
+      const pdf = typeof idx === 'number' ? list[idx] : null;
+      return {
+        subject,
+        lectureNum: pdf ? (pdf.id || String(idx + 1)) : '',
+        lectureLabel: pdf ? (pdf.labelAr || pdf.badgeEn || 'ملفات PDF') : 'مكتبة المحاضرات PDF',
+        section: 'pdfs',
+        item: pdf ? (pdf.badgeEn || pdf.titleEn || '') : '',
+        theme,
+        viewMode
+      };
+    }
+
+    const lec = currentLecture();
+    const lecNum = lec ? String(lec.number) : '';
+    const lecLabel = lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : '';
+    const section = state.activeTab || 'mcq';
+    let item = '';
+    if (section === 'mcq' && lec && state.viewMode === 'single') {
+      const q = lec.mcqs && lec.mcqs[state.currentQuestionIndex];
+      if (q) item = `سؤال ${q.num} من ${lec.mcqs.length}`;
+    } else if (section === 'mcq' && lec) {
+      item = 'عرض كل الأسئلة';
+    }
+    return { subject, lectureNum: lecNum, lectureLabel: lecLabel, section, item, theme, viewMode };
+  }
+
   window.getCurrentAnalyticsSubject = function () {
     return state.subjectId || 'home';
   };
+  window.getCurrentAnalyticsContext = getAnalyticsContextSnapshot;
 
   // Init (starts on Subject Picker Home Screen!)
   cleanCacheBustParam();

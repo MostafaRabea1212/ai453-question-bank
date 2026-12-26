@@ -1,5 +1,5 @@
 {
-  "version": "20261226-1",
-  "updatedAt": "2026-12-26T09:08:00+02:00",
-  "notes": "Unified every single text, heading, button, code block, SVG diagram, and formula label across the entire site to Playpen Sans Arabic"
+  "version": "20261226-2",
+  "updatedAt": "2026-12-26T23:45:00+02:00",
+  "notes": "Full 7-group private Owner Analytics Command Center (daily trends, 24h peak hours, retention, concurrency peaks, top lectures/PDFs/topics, quiz mastery & hardest 10 questions, detailed live feed, OS/WhatsApp/preferences, student feedback inbox, CSV/JSON export & DB usage meter)"
 }

@@ -2,8 +2,8 @@
   'use strict';
 
   // =========================================================================
-  // Supabase Private Analytics Connection (Publishable key only — zero secrets!)
-  // Your secret PIN is bcrypt-hashed inside an unexposed Postgres schema.
+  // Supabase Private Analytics & Full 7-Group Owner Command Center
+  // Publishable key only — zero secrets! PIN is bcrypt-hashed in Postgres.
   // =========================================================================
   const ANALYTICS_CONFIG = window.MNU_ANALYTICS_CONFIG || {
     supabaseUrl: 'https://zroganewqpxtxqcbwzxf.supabase.co',
@@ -16,7 +16,7 @@
   const OWNER_PIN_SESSION_KEY = 'mnu_owner_pin_session_v1';
 
   const HEARTBEAT_INTERVAL_MS = 25000;
-  const IDLE_TIMEOUT_MS = 180000; // Pause time counting after 3 min of zero interaction
+  const IDLE_TIMEOUT_MS = 180000;
   const DASHBOARD_REFRESH_MS = 15000;
 
   function isConfigured() {
@@ -87,25 +87,88 @@
     } catch (_) {}
   }
 
+  // Rich Client Environment Detection (Device, OS, Browser incl. WhatsApp In-App, Referrer)
   function detectDeviceType() {
     const ua = navigator.userAgent || '';
-    if (/iPad|Tablet/i.test(ua)) return 'tablet';
+    if (/iPad|Tablet/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'tablet';
     if (/Android|iPhone|iPod|Mobile/i.test(ua)) return 'mobile';
     return 'desktop';
   }
 
-  function currentSubjectKey() {
-    if (typeof window.getCurrentAnalyticsSubject === 'function') {
-      const s = window.getCurrentAnalyticsSubject();
-      if (s === 'cp' || s === 'dl' || s === 'ailab') return s;
-    }
-    return 'home';
+  function detectOsFamily() {
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Windows/i.test(ua)) return 'windows';
+    if (/Macintosh|Mac OS X/i.test(ua)) return 'macos';
+    if (/Linux|X11|CrOS/i.test(ua)) return 'linux';
+    return 'other';
   }
 
-  // Active time accumulator (counts ONLY while tab is visible and user was active recently)
+  function detectBrowserFamily() {
+    const ua = navigator.userAgent || '';
+    if (/WhatsApp/i.test(ua)) return 'whatsapp';
+    if (/FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) return 'facebook';
+    if (/Telegram/i.test(ua)) return 'telegram';
+    if (/Instagram/i.test(ua)) return 'instagram';
+    if (/SamsungBrowser/i.test(ua)) return 'samsung';
+    if (/EdgA?|EdgiOS/i.test(ua)) return 'edge';
+    if (/Firefox|FxiOS/i.test(ua)) return 'firefox';
+    if (/Chrome|CriOS/i.test(ua)) return 'chrome';
+    if (/Safari/i.test(ua)) return 'safari';
+    return 'other';
+  }
+
+  function detectReferrerSource(browserFamily) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const utm = (params.get('utm_source') || params.get('ref') || '').toLowerCase();
+      if (utm.includes('whatsapp') || utm === 'wa') return 'whatsapp';
+      if (utm.includes('telegram') || utm === 'tg') return 'telegram';
+      if (utm.includes('facebook') || utm === 'fb') return 'facebook';
+    } catch (_) {}
+
+    if (browserFamily === 'whatsapp') return 'whatsapp';
+    if (browserFamily === 'telegram') return 'telegram';
+    if (browserFamily === 'facebook') return 'facebook';
+
+    const ref = String(document.referrer || '').toLowerCase();
+    if (!ref) return 'direct';
+    if (ref.includes('whatsapp') || ref.includes('wa.me')) return 'whatsapp';
+    if (ref.includes('t.me') || ref.includes('telegram')) return 'telegram';
+    if (ref.includes('facebook') || ref.includes('fb.com') || ref.includes('l.messenger')) return 'facebook';
+    if (ref.includes('github.com') || ref.includes('github.io')) {
+      try {
+        if (new URL(ref).hostname === window.location.hostname) return 'direct';
+      } catch (_) {}
+      return 'github';
+    }
+    if (ref.includes('google.') || ref.includes('bing.') || ref.includes('duckduckgo.') || ref.includes('yahoo.')) return 'search';
+    return 'other';
+  }
+
+  function getContext() {
+    if (typeof window.getCurrentAnalyticsContext === 'function') {
+      return window.getCurrentAnalyticsContext();
+    }
+    const s = typeof window.getCurrentAnalyticsSubject === 'function' ? window.getCurrentAnalyticsSubject() : 'home';
+    return {
+      subject: s || 'home',
+      lectureNum: '',
+      lectureLabel: '',
+      section: s && s !== 'home' ? 'mcq' : 'home',
+      item: '',
+      theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+      viewMode: 'single'
+    };
+  }
+
   const visitorId = getOrCreateVisitorId();
   const sessionId = getOrCreateSessionId();
   const deviceType = detectDeviceType();
+  const osFamily = detectOsFamily();
+  const browserFamily = detectBrowserFamily();
+  const referrerSource = detectReferrerSource(browserFamily);
 
   let pendingSeconds = 0;
   let lastInteractionAt = Date.now();
@@ -158,14 +221,23 @@
     pendingSeconds = 0;
     hasSentInitialBeat = true;
 
+    const ctx = getContext();
     callRpc(
-      'track_visit_heartbeat',
+      'track_visit_heartbeat_v2',
       {
         p_visitor_id: visitorId,
         p_session_id: sessionId,
-        p_subject: currentSubjectKey(),
+        p_subject: ctx.subject || 'home',
         p_seconds_delta: delta,
-        p_device_type: deviceType
+        p_device_type: deviceType,
+        p_lecture: ctx.lectureLabel || '',
+        p_section: ctx.section || 'home',
+        p_item: ctx.item || '',
+        p_os_family: osFamily,
+        p_browser_family: browserFamily,
+        p_referrer_source: referrerSource,
+        p_theme_pref: ctx.theme || 'light',
+        p_view_mode_pref: ctx.viewMode || 'single'
       },
       forceKeepalive
     ).catch(() => {
@@ -173,7 +245,34 @@
     });
   }
 
-  // Trigger initial visit heartbeat cleanly + periodic presence/minutes heartbeat
+  // Public granular event API called by app.js
+  window.trackAnalyticsEvent = function (eventType, opts = {}) {
+    if (!isConfigured()) return;
+    if (isOwnerIgnored()) return;
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    markInteraction();
+
+    const ctx = getContext();
+    callRpc(
+      'track_analytics_event',
+      {
+        p_visitor_id: visitorId,
+        p_session_id: sessionId,
+        p_event_type: eventType,
+        p_subject: opts.subject || ctx.subject || 'home',
+        p_lecture_num: opts.lectureNum != null ? String(opts.lectureNum) : (ctx.lectureNum || ''),
+        p_lecture_label: opts.lectureLabel != null ? String(opts.lectureLabel) : (ctx.lectureLabel || ''),
+        p_section: opts.section != null ? String(opts.section) : (ctx.section || ''),
+        p_item_key: opts.itemKey != null ? String(opts.itemKey) : '',
+        p_item_label: opts.itemLabel != null ? String(opts.itemLabel) : '',
+        p_is_correct: typeof opts.isCorrect === 'boolean' ? opts.isCorrect : null,
+        p_score_num: typeof opts.scoreNum === 'number' ? opts.scoreNum : null,
+        p_score_total: typeof opts.scoreTotal === 'number' ? opts.scoreTotal : null
+      },
+      false
+    ).catch(() => {});
+  };
+
   if (isConfigured()) {
     setTimeout(() => sendHeartbeat(false), 1200);
     setInterval(() => {
@@ -192,15 +291,16 @@
     window.addEventListener('pagehide', () => sendHeartbeat(true));
   }
 
-  // Allow app.js to notify immediately on subject switch
+  let notifyDebounce = null;
   window.notifyAnalyticsSubjectChange = function () {
     markInteraction();
-    if (isConfigured() && !isOwnerIgnored()) sendHeartbeat(false);
+    if (!isConfigured() || isOwnerIgnored()) return;
+    if (notifyDebounce) clearTimeout(notifyDebounce);
+    notifyDebounce = setTimeout(() => sendHeartbeat(false), 260);
   };
 
   // =========================================================================
-  // SECRET OWNER ANALYTICS MODAL (Completely hidden from normal students!)
-  // Open via: URL hash `#owner-stats` OR 5 rapid taps on the topbar brand badge
+  // LABELS & FORMATTERS
   // =========================================================================
   const SUBJECT_LABELS = {
     home: 'الشاشة الرئيسية',
@@ -209,15 +309,247 @@
     ailab: 'معمل الذكاء الاصطناعي (AI Lab)'
   };
 
+  const SUBJECT_SHORT = {
+    home: 'الرئيسية',
+    cp: 'CP',
+    dl: 'Deep Learning',
+    ailab: 'AI Lab'
+  };
+
+  const SECTION_LABELS = {
+    home: 'الرئيسية',
+    hub: 'شاشة الاختيار',
+    summary: 'التلخيص المنظّم',
+    mcq: 'بنك الأسئلة MCQ',
+    problems: 'المسائل المحلولة',
+    sheet: 'الشيت الأول',
+    pdfs: 'ملفات المحاضرات PDF'
+  };
+
   const DEVICE_LABELS = {
     mobile: 'موبايل 📱',
     tablet: 'تابلت 📲',
     desktop: 'كمبيوتر 💻'
   };
 
+  const OS_LABELS = {
+    android: 'أندرويد (Android)',
+    ios: 'آيفون / آيباد (iOS)',
+    windows: 'ويندوز (Windows)',
+    macos: 'ماك (macOS)',
+    linux: 'لينكس (Linux)',
+    other: 'أخرى'
+  };
+
+  const BROWSER_LABELS = {
+    whatsapp: 'متصفح واتساب الداخلي',
+    facebook: 'متصفح فيسبوك الداخلي',
+    telegram: 'متصفح تيليجرام الداخلي',
+    instagram: 'متصفح إنستجرام الداخلي',
+    chrome: 'جوجل كروم (Chrome)',
+    safari: 'سفاري (Safari)',
+    samsung: 'متصفح سامسونج',
+    edge: 'مايكروسوفت إيدج (Edge)',
+    firefox: 'فايرفوكس (Firefox)',
+    other: 'متصفح آخر'
+  };
+
+  const REFERRER_LABELS = {
+    direct: 'دخول مباشر / مفضلة',
+    whatsapp: 'رابط من واتساب',
+    telegram: 'رابط من تيليجرام',
+    facebook: 'رابط من فيسبوك',
+    github: 'من GitHub',
+    search: 'محرك بحث (Google)',
+    other: 'رابط خارجي آخر'
+  };
+
+  const CATEGORY_LABELS = {
+    bug: 'بلاغ خطأ',
+    request: 'طلب محاضرة / ملف',
+    suggestion: 'اقتراح تحسين',
+    general: 'ملاحظة عامة'
+  };
+
+  const STATUS_LABELS = {
+    new: 'جديد',
+    read: 'مقروء',
+    resolved: 'تم الحل'
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatMinutesAr(mins) {
+    const num = Number(mins || 0);
+    if (num < 60) return `${num.toFixed(1)} د`;
+    const hrs = Math.floor(num / 60);
+    const rem = Math.round(num % 60);
+    return `${hrs} س ${rem} د`;
+  }
+
+  function formatAgoAr(secs) {
+    const s = Math.max(0, Number(secs || 0));
+    if (s <= 8) return 'الآن';
+    if (s < 60) return `منذ ${s} ث`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `منذ ${m} د`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `منذ ${h} س`;
+    const d = Math.floor(h / 24);
+    return `منذ ${d} ي`;
+  }
+
+  function formatDateTimeAr(iso) {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('ar-EG', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch (_) {
+      return String(iso);
+    }
+  }
+
+  function formatHourLabel(hr) {
+    const h = Number(hr) % 24;
+    if (h === 0) return '12 ص';
+    if (h < 12) return `${h} ص`;
+    if (h === 12) return '12 م';
+    return `${h - 12} م`;
+  }
+
+  // =========================================================================
+  // STUDENT FEEDBACK MODAL (GROUP 6)
+  // =========================================================================
+  const fbEl = {
+    openBtn: document.getElementById('feedbackOpenBtn'),
+    backdrop: document.getElementById('studentFeedbackModal'),
+    closeBtn: document.getElementById('fbCloseBtn'),
+    contextChip: document.getElementById('fbContextChip'),
+    catGroup: document.getElementById('fbCategoryGroup'),
+    senderName: document.getElementById('fbSenderName'),
+    message: document.getElementById('fbMessage'),
+    status: document.getElementById('fbStatus'),
+    submitBtn: document.getElementById('fbSubmitBtn'),
+    form: document.getElementById('fbForm')
+  };
+
+  let fbCategory = 'bug';
+
+  function closeFeedbackModal() {
+    if (fbEl.backdrop) fbEl.backdrop.classList.add('hidden');
+  }
+
+  function openFeedbackModal() {
+    if (!fbEl.backdrop) return;
+    const ctx = getContext();
+    const subjName = SUBJECT_LABELS[ctx.subject] || ctx.subject;
+    const secName = SECTION_LABELS[ctx.section] || '';
+    const pieces = [subjName];
+    if (ctx.lectureLabel && ctx.lectureLabel !== subjName) pieces.push(ctx.lectureLabel);
+    if (secName && ctx.section !== 'home' && ctx.section !== 'hub') pieces.push(secName);
+    if (ctx.item) pieces.push(ctx.item);
+    if (fbEl.contextChip) {
+      fbEl.contextChip.textContent = `مكانك الحالي: ${pieces.join(' · ')}`;
+    }
+    if (fbEl.status) {
+      fbEl.status.className = 'hidden';
+      fbEl.status.textContent = '';
+    }
+    fbEl.backdrop.classList.remove('hidden');
+    if (fbEl.message) setTimeout(() => fbEl.message.focus(), 60);
+  }
+
+  if (fbEl.openBtn) fbEl.openBtn.addEventListener('click', openFeedbackModal);
+  if (fbEl.closeBtn) fbEl.closeBtn.addEventListener('click', closeFeedbackModal);
+  if (fbEl.backdrop) {
+    fbEl.backdrop.addEventListener('click', (e) => {
+      if (e.target === fbEl.backdrop) closeFeedbackModal();
+    });
+  }
+  if (fbEl.catGroup) {
+    fbEl.catGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fb-cat]');
+      if (!btn) return;
+      fbCategory = btn.dataset.fbCat;
+      fbEl.catGroup.querySelectorAll('[data-fb-cat]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.fbCat === fbCategory);
+      });
+    });
+  }
+  if (fbEl.form) {
+    fbEl.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = (fbEl.message ? fbEl.message.value : '').trim();
+      if (msg.length < 3) {
+        fbEl.status.textContent = 'من فضلك اكتب 3 حروف على الأقل.';
+        fbEl.status.className = 'owner-pin-error';
+        return;
+      }
+      const ctx = getContext();
+      if (fbEl.submitBtn) {
+        fbEl.submitBtn.disabled = true;
+        fbEl.submitBtn.textContent = 'جاري الإرسال...';
+      }
+      try {
+        const res = await callRpc(
+          'submit_student_feedback',
+          {
+            p_visitor_id: visitorId,
+            p_session_id: sessionId,
+            p_category: fbCategory,
+            p_sender_name: fbEl.senderName ? fbEl.senderName.value.trim() : '',
+            p_message: msg,
+            p_subject: ctx.subject || 'home',
+            p_lecture_label: [ctx.lectureLabel, ctx.item].filter(Boolean).join(' · '),
+            p_section: ctx.section || 'home',
+            p_device_type: deviceType
+          },
+          false
+        );
+        if (res && res.ok) {
+          if (fbEl.message) fbEl.message.value = '';
+          fbEl.status.textContent = '✓ وصلت ملاحظتك لصاحب المنصة بنجاح، شكراً لمساهمتك!';
+          fbEl.status.className = 'owner-pin-success';
+          setTimeout(closeFeedbackModal, 1800);
+        } else if (res && res.error === 'TOO_FAST') {
+          fbEl.status.textContent = 'انتظر 25 ثانية قبل إرسال ملاحظة جديدة.';
+          fbEl.status.className = 'owner-pin-error';
+        } else {
+          fbEl.status.textContent = 'تعذر إرسال الملاحظة، تأكد من طول النص وحاول مرة أخرى.';
+          fbEl.status.className = 'owner-pin-error';
+        }
+      } catch (_) {
+        fbEl.status.textContent = 'تعذر الاتصال بالخادم الآن. تأكد من الإنترنت وحاول مرة أخرى.';
+        fbEl.status.className = 'owner-pin-error';
+      } finally {
+        if (fbEl.submitBtn) {
+          fbEl.submitBtn.disabled = false;
+          fbEl.submitBtn.textContent = 'إرسال الملاحظة ←';
+        }
+      }
+    });
+  }
+
+  // =========================================================================
+  // SECRET OWNER FULL-SCREEN ANALYTICS COMMAND CENTER (GROUPS 1–7)
+  // =========================================================================
   const modalEl = {
     backdrop: document.getElementById('ownerStatsModal'),
+    card: document.getElementById('ownerModalCard'),
     closeBtn: document.getElementById('ownerCloseBtn'),
+    headLiveBadge: document.getElementById('ownerHeadLiveBadge'),
+    headLiveNum: document.getElementById('ownerHeadLiveNum'),
     setupNotice: document.getElementById('ownerSetupNotice'),
     lockView: document.getElementById('ownerLockView'),
     pinForm: document.getElementById('ownerPinForm'),
@@ -225,45 +557,39 @@
     pinError: document.getElementById('ownerPinError'),
     rememberPinChk: document.getElementById('ownerRememberPin'),
     dashView: document.getElementById('ownerDashView'),
+    rangeGroup: document.getElementById('ownerRangeGroup'),
+    lastUpdatedText: document.getElementById('ownerLastUpdated'),
     refreshBtn: document.getElementById('ownerRefreshBtn'),
+    exportCsvBtn: document.getElementById('ownerExportCsvBtn'),
+    exportJsonBtn: document.getElementById('ownerExportJsonBtn'),
+    lockOutBtn: document.getElementById('ownerLockOutBtn'),
+    tabNav: document.getElementById('ownerTabNav'),
+    tabLivePill: document.getElementById('ownerTabLivePill'),
+    tabUnreadPill: document.getElementById('ownerTabUnreadPill'),
+    panelOverview: document.getElementById('ownerPanelOverview'),
+    panelLive: document.getElementById('ownerPanelLive'),
+    panelContent: document.getElementById('ownerPanelContent'),
+    panelQuiz: document.getElementById('ownerPanelQuiz'),
+    panelDevices: document.getElementById('ownerPanelDevices'),
+    panelInbox: document.getElementById('ownerPanelInbox'),
+    fbFilterGroup: document.getElementById('ownerFbFilterGroup'),
+    feedbackList: document.getElementById('ownerFeedbackList'),
+    dbUsageBox: document.getElementById('ownerDbUsageBox'),
     toggleChangePinBtn: document.getElementById('ownerToggleChangePinBtn'),
     changePinBox: document.getElementById('ownerChangePinBox'),
     changePinForm: document.getElementById('ownerChangePinForm'),
     newPinInput: document.getElementById('ownerNewPinInput'),
     changePinStatus: document.getElementById('ownerChangePinStatus'),
-    lockOutBtn: document.getElementById('ownerLockOutBtn'),
-    ignoreSelfChk: document.getElementById('ownerIgnoreSelfChk'),
-    lastUpdatedText: document.getElementById('ownerLastUpdated'),
-    kpiLive: document.getElementById('kpiLiveNow'),
-    kpiLiveSub: document.getElementById('kpiLiveSub'),
-    kpiTotalVisits: document.getElementById('kpiTotalVisits'),
-    kpiTodayVisits: document.getElementById('kpiTodayVisits'),
-    kpiUnique: document.getElementById('kpiUniqueVisitors'),
-    kpiTodayUnique: document.getElementById('kpiTodayUnique'),
-    kpiMinutes: document.getElementById('kpiTotalMinutes'),
-    kpiMinutesSub: document.getElementById('kpiMinutesSub'),
-    subjectList: document.getElementById('ownerSubjectBreakdown'),
-    liveFeedList: document.getElementById('ownerLiveFeed')
+    ignoreSelfChk: document.getElementById('ownerIgnoreSelfChk')
   };
 
   let activeOwnerPin = null;
+  let activeRange = 'all';
+  let activeTab = 'overview';
+  let activeDailyMetric = 'visits'; // 'visits' | 'minutes' | 'unique_visitors'
+  let activeFbFilter = 'all';
+  let latestData = null;
   let refreshTimer = null;
-
-  function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function formatMinutesAr(mins) {
-    const num = Number(mins || 0);
-    if (num < 60) return `${num.toFixed(1)} دقيقة`;
-    const hrs = Math.floor(num / 60);
-    const rem = Math.round(num % 60);
-    return `${num.toFixed(1)} دقيقة (${hrs} س ${rem} د)`;
-  }
 
   function stopAutoRefresh() {
     if (refreshTimer) {
@@ -283,80 +609,862 @@
     }
   }
 
-  function renderDashboardData(data) {
-    modalEl.kpiLive.textContent = String(data.live_online_now ?? 0);
-    modalEl.kpiLiveSub.textContent = `أجهزة فريدة الآن: ${data.live_unique_now ?? 0}`;
+  function setFullscreenMode(on) {
+    if (modalEl.card) modalEl.card.classList.toggle('is-fullscreen', Boolean(on));
+    if (modalEl.headLiveBadge) modalEl.headLiveBadge.classList.toggle('hidden', !on);
+  }
 
-    modalEl.kpiTotalVisits.textContent = String(data.total_visits ?? 0);
-    modalEl.kpiTodayVisits.textContent = `زيارات اليوم: ${data.today_visits ?? 0}`;
+  function switchOwnerTab(tab) {
+    activeTab = tab;
+    if (modalEl.tabNav) {
+      modalEl.tabNav.querySelectorAll('[data-owner-tab]').forEach((btn) => {
+        const isAct = btn.dataset.ownerTab === tab;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', String(isAct));
+      });
+    }
+    const map = {
+      overview: modalEl.panelOverview,
+      live: modalEl.panelLive,
+      content: modalEl.panelContent,
+      quiz: modalEl.panelQuiz,
+      devices: modalEl.panelDevices,
+      inbox: modalEl.panelInbox
+    };
+    Object.keys(map).forEach((k) => {
+      if (map[k]) map[k].classList.toggle('hidden', k !== tab);
+    });
+  }
 
-    modalEl.kpiUnique.textContent = String(data.unique_visitors ?? 0);
-    modalEl.kpiTodayUnique.textContent = `فريدين اليوم: ${data.today_unique ?? 0}`;
+  // Reusable Horizontal Distribution Bar List
+  function renderBarList(rows, emptyMsg) {
+    if (!rows || !rows.length) {
+      return `<div class="owner-empty">${escapeHtml(emptyMsg || 'لا توجد بيانات بعد في هذه الفترة.')}</div>`;
+    }
+    const maxVal = Math.max(1, ...rows.map((r) => Number(r.value || 0)));
+    const total = rows.reduce((acc, r) => acc + Number(r.value || 0), 0);
+    return `<div class="owner-bar-list">${rows
+      .map((r) => {
+        const val = Number(r.value || 0);
+        const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+        const barW = Math.max(val > 0 ? 4 : 0, Math.round((val / maxVal) * 100));
+        const tone = r.tone ? ` tone-${r.tone}` : '';
+        return `
+          <div class="owner-bar-row${tone}">
+            <div class="owner-bar-top">
+              <div class="owner-bar-label">
+                <strong>${escapeHtml(r.label)}</strong>
+                ${r.sub ? `<span class="owner-bar-sub">${escapeHtml(r.sub)}</span>` : ''}
+              </div>
+              <div class="owner-bar-val">${escapeHtml(r.displayVal != null ? r.displayVal : `${val} (${pct}%)`)}</div>
+            </div>
+            <div class="owner-bar-track"><div class="owner-bar-fill" style="width:${barW}%"></div></div>
+          </div>
+        `;
+      })
+      .join('')}</div>`;
+  }
 
-    const totalMins = Number(data.total_minutes ?? 0);
-    const avgMins = Number(data.avg_minutes ?? 0);
-    const todayMins = Number(data.today_minutes ?? 0);
-    modalEl.kpiMinutes.textContent = `${totalMins.toFixed(1)}`;
-    modalEl.kpiMinutesSub.textContent = `اليوم: ${todayMins.toFixed(1)} د · المتوسط: ${avgMins.toFixed(1)} د/زيارة`;
+  // Reusable Dual Split Comparison Bar (e.g., New vs Returning, Light vs Dark)
+  function renderSplitBar(leftLabel, leftVal, rightLabel, rightVal) {
+    const l = Number(leftVal || 0);
+    const r = Number(rightVal || 0);
+    const tot = l + r;
+    const lPct = tot > 0 ? Math.round((l / tot) * 100) : 50;
+    const rPct = tot > 0 ? 100 - lPct : 50;
+    return `
+      <div class="owner-split-wrap">
+        <div class="owner-split-labels">
+          <span><strong>${escapeHtml(leftLabel)}:</strong> ${l} (${tot > 0 ? lPct : 0}%)</span>
+          <span><strong>${escapeHtml(rightLabel)}:</strong> ${r} (${tot > 0 ? rPct : 0}%)</span>
+        </div>
+        <div class="owner-split-bar">
+          <div class="owner-split-left" style="width:${tot > 0 ? lPct : 50}%"></div>
+          <div class="owner-split-right" style="width:${tot > 0 ? rPct : 50}%"></div>
+        </div>
+      </div>
+    `;
+  }
 
+  // TAB 1: Overview, Daily Chart, 24h Peak Hours, Retention & Session Durations
+  function renderOverviewTab(data) {
+    if (!modalEl.panelOverview) return;
+    const daily = Array.isArray(data.daily_series) ? data.daily_series : [];
+    const hourly = Array.isArray(data.hourly_heatmap) ? data.hourly_heatmap : [];
+    const buckets = Array.isArray(data.duration_buckets) ? data.duration_buckets : [];
+
+    // Daily chart values
+    const metricKey = activeDailyMetric;
+    const maxDayVal = Math.max(1, ...daily.map((d) => Number(d[metricKey] || 0)));
+    const dailyBarsHtml = daily
+      .map((d) => {
+        const v = Number(d[metricKey] || 0);
+        const h = Math.max(v > 0 ? 8 : 2, Math.round((v / maxDayVal) * 100));
+        const isPeak = v > 0 && v === maxDayVal;
+        const valText = metricKey === 'minutes' ? v.toFixed(0) : String(v);
+        const tip = `${d.date}: ${d.visits} زيارة · ${d.unique_visitors} فريد · ${Number(d.minutes || 0).toFixed(1)} دقيقة`;
+        return `
+          <div class="owner-vbar-col${isPeak ? ' is-peak' : ''}" title="${escapeHtml(tip)}">
+            <span class="owner-vbar-num">${v > 0 ? valText : ''}</span>
+            <div class="owner-vbar-rail"><div class="owner-vbar-fill" style="height:${h}%"></div></div>
+            <span class="owner-vbar-lbl" dir="ltr">${escapeHtml(d.label)}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    // 24h Cairo peak hours
+    const maxHrVal = Math.max(1, ...hourly.map((h) => Number(h.visits || 0)));
+    let peakHr = null;
+    hourly.forEach((h) => {
+      if (!peakHr || Number(h.visits || 0) > Number(peakHr.visits || 0)) peakHr = h;
+    });
+    const sumPeriod = (from, to) =>
+      hourly.filter((h) => h.hour >= from && h.hour < to).reduce((acc, h) => acc + Number(h.visits || 0), 0);
+    const pFajr = sumPeriod(0, 6);
+    const pMorning = sumPeriod(6, 12);
+    const pNoon = sumPeriod(12, 18);
+    const pNight = sumPeriod(18, 24);
+
+    const hourlyHtml = hourly
+      .map((h) => {
+        const v = Number(h.visits || 0);
+        const ratio = v / maxHrVal;
+        const lvl = v === 0 ? 0 : ratio < 0.25 ? 1 : ratio < 0.5 ? 2 : ratio < 0.8 ? 3 : 4;
+        const tip = `الساعة ${formatHourLabel(h.hour)} (${String(h.hour).padStart(2, '0')}:00): ${v} زيارة · ${Number(h.minutes || 0).toFixed(1)} دقيقة`;
+        return `
+          <div class="owner-heat-cell heat-l${lvl}" title="${escapeHtml(tip)}">
+            <span class="owner-heat-val">${v}</span>
+            <span class="owner-heat-hr">${String(h.hour).padStart(2, '0')}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    const peakTodayTime = data.peak_concurrent_today_at ? formatDateTimeAr(data.peak_concurrent_today_at) : '—';
+    const peakAllTime = data.peak_concurrent_all_at ? formatDateTimeAr(data.peak_concurrent_all_at) : '—';
+
+    modalEl.panelOverview.innerHTML = `
+      <div class="owner-kpi-grid owner-kpi-grid-6">
+        <div class="owner-kpi-card kpi-live">
+          <span class="owner-kpi-label"><span class="live-pulse-dot"></span> متصلون الآن</span>
+          <strong class="owner-kpi-val">${data.live_online_now ?? 0}</strong>
+          <span class="owner-kpi-sub">أجهزة فريدة: ${data.live_unique_now ?? 0}</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">أعلى ذروة متزامنة</span>
+          <strong class="owner-kpi-val">${data.peak_concurrent_all ?? 0}</strong>
+          <span class="owner-kpi-sub">اليوم: ${data.peak_concurrent_today ?? 0} · الكلي: ${escapeHtml(peakAllTime)}</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">إجمالي الزيارات</span>
+          <strong class="owner-kpi-val">${data.total_visits ?? 0}</strong>
+          <span class="owner-kpi-sub">اليوم: ${data.today_visits ?? 0} زيارة</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">الزوار الفريدين</span>
+          <strong class="owner-kpi-val">${data.unique_visitors ?? 0}</strong>
+          <span class="owner-kpi-sub">اليوم: ${data.today_unique ?? 0} طالب</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">إجمالي وقت المذاكرة</span>
+          <strong class="owner-kpi-val">${Number(data.total_minutes || 0).toFixed(1)}</strong>
+          <span class="owner-kpi-sub">دقيقة · المتوسط: ${Number(data.avg_minutes || 0).toFixed(1)} د/جلسة</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">أطول جلسة متواصلة</span>
+          <strong class="owner-kpi-val">${Number(data.longest_session_minutes || 0).toFixed(1)}</strong>
+          <span class="owner-kpi-sub">دقيقة · وقت اليوم: ${Number(data.today_minutes || 0).toFixed(1)} د</span>
+        </div>
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <div class="owner-sec-head-row">
+            <h4>الزيارات والدقائق اليومية (آخر ${daily.length} يوماً)</h4>
+            <div class="owner-mini-pills" id="ownerDailyMetricGroup">
+              <button class="chip-btn ${metricKey === 'visits' ? 'active' : ''}" data-daily-metric="visits" type="button">الزيارات</button>
+              <button class="chip-btn ${metricKey === 'minutes' ? 'active' : ''}" data-daily-metric="minutes" type="button">الدقائق</button>
+              <button class="chip-btn ${metricKey === 'unique_visitors' ? 'active' : ''}" data-daily-metric="unique_visitors" type="button">الفريدين</button>
+            </div>
+          </div>
+          <div class="owner-vbar-chart">${dailyBarsHtml}</div>
+        </div>
+
+        <div class="owner-section-box">
+          <h4>الزوار الجدد مقابل العائدين ومعدل الرجوع</h4>
+          ${renderSplitBar('زوار جدد (أول مرة)', data.new_visitors ?? 0, 'زوار عائدون', data.returning_visitors ?? 0)}
+          <div class="owner-stat-strip">
+            <div class="owner-mini-stat">
+              <span>نسبة الرجوع تاني يوم (D+1)</span>
+              <strong>${Number(data.next_day_retention_pct || 0).toFixed(1)}%</strong>
+            </div>
+            <div class="owner-mini-stat">
+              <span>نسبة العودة لأكتر من يوم</span>
+              <strong>${Number(data.multi_day_return_pct || 0).toFixed(1)}%</strong>
+            </div>
+            <div class="owner-mini-stat">
+              <span>ذروة اليوم</span>
+              <strong>${data.peak_concurrent_today ?? 0} (${escapeHtml(peakTodayTime)})</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <div class="owner-sec-head-row">
+            <h4>خريطة ساعات الذروة (24 ساعة · توقيت القاهرة)</h4>
+            <span class="owner-row-meta">${peakHr && peakHr.visits > 0 ? `أعلى ساعة: ${formatHourLabel(peakHr.hour)} (${peakHr.visits} زيارة)` : 'بانتظار البيانات'}</span>
+          </div>
+          <div class="owner-heat-grid" dir="ltr">${hourlyHtml}</div>
+          <div class="owner-period-row">
+            <span>🌙 الفجر (12–6 ص): <strong>${pFajr}</strong></span>
+            <span>☀️ الصبح (6–12 م): <strong>${pMorning}</strong></span>
+            <span>🌤 الظهيرة (12–6 م): <strong>${pNoon}</strong></span>
+            <span>🌃 المساء (6–12 ص): <strong>${pNight}</strong></span>
+          </div>
+        </div>
+
+        <div class="owner-section-box">
+          <h4>توزيع مدد جلسات المذاكرة</h4>
+          ${renderBarList(
+            buckets.map((b) => ({ label: b.label, value: b.count })),
+            'لا توجد جلسات مسجلة في هذه الفترة.'
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  // TAB 2: Detailed Live Presence & Real-Time Activity Stream (Last 20 Events)
+  function describeEventAr(ev) {
+    const subj = SUBJECT_SHORT[ev.subject] || ev.subject || '';
+    const lec = ev.lecture_label || '';
+    const item = ev.item_label || '';
+    switch (ev.event_type) {
+      case 'mcq_answer':
+        return {
+          icon: ev.is_correct ? '✅' : '❌',
+          tone: ev.is_correct ? 'good' : 'bad',
+          title: ev.is_correct ? `إجابة صحيحة في ${subj}` : `إجابة خاطئة في ${subj}`,
+          detail: [lec, item].filter(Boolean).join(' · ')
+        };
+      case 'mcq_hint':
+        return {
+          icon: '💡',
+          tone: 'warn',
+          title: `فتح تلميح في ${subj}`,
+          detail: [lec, item].filter(Boolean).join(' · ')
+        };
+      case 'mcq_explain':
+        return {
+          icon: '📖',
+          tone: 'info',
+          title: `فتح شرح السؤال في ${subj} (${ev.is_correct === false ? 'بعد غلط' : ev.is_correct === true ? 'بعد صح' : 'توضيح'})`,
+          detail: [lec, item].filter(Boolean).join(' · ')
+        };
+      case 'lecture_complete':
+        return {
+          icon: '🏆',
+          tone: 'good',
+          title: `أنهى محاضرة كاملة في ${subj} بنتيجة ${ev.score_num ?? 0} / ${ev.score_total ?? 0}`,
+          detail: lec || item
+        };
+      case 'pdf_view':
+        return {
+          icon: '📄',
+          tone: 'info',
+          title: `فتح ملف PDF في ${subj}`,
+          detail: item || lec
+        };
+      case 'pdf_download':
+        return {
+          icon: '⬇️',
+          tone: 'info',
+          title: `حمّل ملف PDF في ${subj}`,
+          detail: item || lec
+        };
+      case 'topic_explain':
+        return {
+          icon: '🔍',
+          tone: 'warn',
+          title: `فتح شرح توبك تفصيلي في ${subj}`,
+          detail: [lec, item].filter(Boolean).join(' · ')
+        };
+      case 'lecture_view':
+        return {
+          icon: '📚',
+          tone: 'neutral',
+          title: `فتح محاضرة في ${subj}`,
+          detail: lec || item
+        };
+      case 'section_view':
+        return {
+          icon: '🧭',
+          tone: 'neutral',
+          title: `دخل قسم ${SECTION_LABELS[ev.section] || ev.section} (${subj})`,
+          detail: lec
+        };
+      default:
+        return {
+          icon: '•',
+          tone: 'neutral',
+          title: ev.event_type,
+          detail: [subj, lec, item].filter(Boolean).join(' · ')
+        };
+    }
+  }
+
+  function renderLiveTab(data) {
+    if (!modalEl.panelLive) return;
+    const liveList = Array.isArray(data.live_sessions) ? data.live_sessions : [];
+    const events = Array.isArray(data.recent_events) ? data.recent_events : [];
+
+    const liveHtml = !liveList.length
+      ? '<div class="owner-empty">لا يوجد طلاب متصلون حالياً في آخر 75 ثانية.</div>'
+      : liveList
+          .map((s) => {
+            const subj = SUBJECT_LABELS[s.subject] || s.subject;
+            const sec = SECTION_LABELS[s.section] || s.section || '';
+            const os = OS_LABELS[s.os_family] || DEVICE_LABELS[s.device] || s.device;
+            const br = BROWSER_LABELS[s.browser_family] || s.browser_family || '';
+            const locParts = [s.lecture, sec && s.section !== 'home' ? sec : '', s.item].filter(Boolean);
+            return `
+              <div class="owner-row-item">
+                <div class="owner-row-main">
+                  <strong>${escapeHtml(subj)} ${locParts.length ? `· ${escapeHtml(locParts.join(' · '))}` : ''}</strong>
+                  <span class="owner-row-meta">${escapeHtml(os)} · ${escapeHtml(br)} · متصل منذ ${formatMinutesAr(s.minutes)}</span>
+                </div>
+                <span class="owner-live-chip is-live">${formatAgoAr(s.seconds_ago)}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+    const eventsHtml = !events.length
+      ? '<div class="owner-empty">سيظهر هنا سجل النشاط المباشر فور تفاعل الطلاب مع الأسئلة والملفات.</div>'
+      : events
+          .map((ev) => {
+            const d = describeEventAr(ev);
+            return `
+              <div class="owner-row-item owner-ev-item ev-${d.tone}">
+                <div class="owner-row-main">
+                  <strong>${d.icon} ${escapeHtml(d.title)}</strong>
+                  ${d.detail ? `<span class="owner-row-meta">${escapeHtml(d.detail)}</span>` : ''}
+                </div>
+                <span class="owner-live-chip">${formatAgoAr(ev.seconds_ago)}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+    modalEl.panelLive.innerHTML = `
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>المتصلون الآن بالتفصيل (${liveList.length})</h4>
+          <div class="owner-list">${liveHtml}</div>
+        </div>
+        <div class="owner-section-box">
+          <h4>سجل الأحداث المباشر (آخر 20 نشاطاً)</h4>
+          <div class="owner-list">${eventsHtml}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // TAB 3: Subjects, Top Lectures, Section Split, PDFs & Hardest Topics
+  function renderContentTab(data) {
+    if (!modalEl.panelContent) return;
     const subjects = Array.isArray(data.by_subject) ? data.by_subject : [];
-    if (!subjects.length) {
-      modalEl.subjectList.innerHTML = '<div class="owner-empty">لا توجد زيارات مسجلة بعد.</div>';
-    } else {
-      modalEl.subjectList.innerHTML = subjects
-        .map((row) => {
-          const label = SUBJECT_LABELS[row.subject] || row.subject;
-          return `
+    const topLecs = Array.isArray(data.top_lectures) ? data.top_lectures : [];
+    const sections = Array.isArray(data.by_section) ? data.by_section : [];
+    const pdfs = Array.isArray(data.pdf_stats) ? data.pdf_stats : [];
+    const topics = Array.isArray(data.top_topics) ? data.top_topics : [];
+
+    const subjHtml = !subjects.length
+      ? '<div class="owner-empty">لا توجد زيارات مسجلة بعد.</div>'
+      : subjects
+          .map((r) => `
             <div class="owner-row-item">
               <div class="owner-row-main">
-                <strong>${escapeHtml(label)}</strong>
-                <span class="owner-row-meta">${row.visits} زيارة · ${row.unique_visitors} زائر فريد · ${formatMinutesAr(row.minutes)}</span>
+                <strong>${escapeHtml(SUBJECT_LABELS[r.subject] || r.subject)}</strong>
+                <span class="owner-row-meta">${r.visits} زيارة · ${r.unique_visitors} طالب فريد · ${formatMinutesAr(r.minutes)}</span>
               </div>
-              <span class="owner-live-chip ${row.live_now > 0 ? 'is-live' : ''}">
-                ${row.live_now > 0 ? `● ${row.live_now} متصل الآن` : '0 الآن'}
+              <span class="owner-live-chip ${r.live_now > 0 ? 'is-live' : ''}">
+                ${r.live_now > 0 ? `● ${r.live_now} الآن` : '0 الآن'}
               </span>
             </div>
-          `;
-        })
-        .join('');
-    }
+          `)
+          .join('');
 
-    const liveList = Array.isArray(data.live_sessions) ? data.live_sessions : [];
-    if (!liveList.length) {
-      modalEl.liveFeedList.innerHTML = '<div class="owner-empty">لا يوجد زوار متصلون حالياً في آخر 75 ثانية.</div>';
-    } else {
-      modalEl.liveFeedList.innerHTML = liveList
-        .map((s) => {
-          const subjLabel = SUBJECT_LABELS[s.subject] || s.subject;
-          const devLabel = DEVICE_LABELS[s.device] || s.device;
-          const ago = Number(s.seconds_ago || 0);
-          const agoText = ago <= 5 ? 'الآن' : `منذ ${ago} ث`;
-          return `
+    const pdfHtml = !pdfs.length
+      ? '<div class="owner-empty">لم يتم فتح أو تحميل أي ملف PDF في هذه الفترة بعد.</div>'
+      : pdfs
+          .map((p) => `
             <div class="owner-row-item">
               <div class="owner-row-main">
-                <strong>${escapeHtml(subjLabel)}</strong>
-                <span class="owner-row-meta">${escapeHtml(devLabel)} · مدة الجلسة: ${Number(s.minutes || 0).toFixed(1)} دقيقة</span>
+                <strong>${escapeHtml(p.item_label)}</strong>
+                <span class="owner-row-meta">${escapeHtml(SUBJECT_SHORT[p.subject] || p.subject)} · ${escapeHtml(p.item_key)}</span>
               </div>
-              <span class="owner-live-chip is-live">${agoText}</span>
+              <div class="owner-chip-pair">
+                <span class="owner-live-chip">👁 ${p.views} عرض</span>
+                <span class="owner-live-chip is-live">⬇ ${p.downloads} تحميل</span>
+              </div>
             </div>
-          `;
-        })
-        .join('');
+          `)
+          .join('');
+
+    modalEl.panelContent.innerHTML = `
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>توزيع الزيارات والوقت حسب المادة</h4>
+          <div class="owner-list">${subjHtml}</div>
+        </div>
+        <div class="owner-section-box">
+          <h4>مقارنة استخدام أقسام المنصة</h4>
+          ${renderBarList(
+            sections.map((s) => ({
+              label: SECTION_LABELS[s.section] || s.section,
+              sub: `${s.unique_visitors} طالب فريد`,
+              value: s.views,
+              displayVal: `${s.views} فتح`
+            })),
+            'لم تُسجل زيارات للأقسام في هذه الفترة بعد.'
+          )}
+        </div>
+      </div>
+
+      <div class="owner-section-box">
+        <h4>ترتيب المحاضرات الأكثر فتحاً داخل كل مادة</h4>
+        ${renderBarList(
+          topLecs.map((l) => ({
+            label: `${SUBJECT_SHORT[l.subject] || l.subject} · ${l.lecture_label}`,
+            sub: `${l.unique_visitors} طالب فريد`,
+            value: l.views,
+            displayVal: `${l.views} مرة`
+          })),
+          'سيظهر ترتيب المحاضرات الأكثر فتحاً بمجرد دخول الطلاب للمحاضرات.'
+        )}
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>عدّاد ملفات المحاضرات الأصلية PDF (عرض وتحميل)</h4>
+          <div class="owner-list">${pdfHtml}</div>
+        </div>
+        <div class="owner-section-box">
+          <h4>أكثر التوبكس طلباً للشرح التفصيلي بالعربي</h4>
+          ${renderBarList(
+            topics.map((t) => ({
+              label: t.item_label,
+              sub: `${SUBJECT_SHORT[t.subject] || t.subject}${t.lecture_label ? ` · ${t.lecture_label}` : ''} · ${t.unique_visitors} طالب`,
+              value: t.opens,
+              displayVal: `${t.opens} فتح`
+            })),
+            'لم يتم الضغط على أزرار الشرح التفصيلي للتوبكس بعد في هذه الفترة.'
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  // TAB 4: Question Bank Mastery, Accuracy, Hardest 10, Hints, Explains & Completions
+  function renderQuizTab(data) {
+    if (!modalEl.panelQuiz) return;
+    const qo = data.quiz_overview || {};
+    const qSubj = Array.isArray(data.quiz_by_subject) ? data.quiz_by_subject : [];
+    const qLec = Array.isArray(data.quiz_by_lecture) ? data.quiz_by_lecture : [];
+    const hardest = Array.isArray(data.hardest_questions) ? data.hardest_questions : [];
+    const hints = Array.isArray(data.top_hint_questions) ? data.top_hint_questions : [];
+
+    const accTone = (pct) => (pct >= 75 ? 'good' : pct >= 50 ? 'warn' : 'bad');
+
+    const hardestHtml = !hardest.length
+      ? '<div class="owner-empty">لا توجد إجابات خاطئة مسجلة بعد في هذه الفترة.</div>'
+      : hardest
+          .map((q, idx) => `
+            <div class="owner-row-item">
+              <div class="owner-row-main">
+                <strong>#${idx + 1} · ${escapeHtml(q.item_label)}</strong>
+                <span class="owner-row-meta">${escapeHtml(SUBJECT_SHORT[q.subject] || q.subject)} · ${escapeHtml(q.lecture_label || `محاضرة ${q.lecture_num}`)} · أخطأ ${q.wrong_count} من ${q.attempts} محاولة</span>
+              </div>
+              <span class="owner-live-chip chip-danger">${Number(q.wrong_pct || 0).toFixed(0)}% خطأ</span>
+            </div>
+          `)
+          .join('');
+
+    const hintsHtml = !hints.length
+      ? '<div class="owner-empty">لم يتم فتح أي تلميح في هذه الفترة بعد.</div>'
+      : hints
+          .map((q, idx) => `
+            <div class="owner-row-item">
+              <div class="owner-row-main">
+                <strong>#${idx + 1} · ${escapeHtml(q.item_label)}</strong>
+                <span class="owner-row-meta">${escapeHtml(SUBJECT_SHORT[q.subject] || q.subject)} · ${escapeHtml(q.lecture_label || `محاضرة ${q.lecture_num}`)}</span>
+              </div>
+              <span class="owner-live-chip">💡 ${q.hint_opens} مرة</span>
+            </div>
+          `)
+          .join('');
+
+    modalEl.panelQuiz.innerHTML = `
+      <div class="owner-kpi-grid owner-kpi-grid-4">
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">إجمالي الأسئلة المحلولة</span>
+          <strong class="owner-kpi-val">${qo.total_answers ?? 0}</strong>
+          <span class="owner-kpi-sub">صح: ${qo.total_correct ?? 0} · غلط: ${qo.total_wrong ?? 0}</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">متوسط الدقة العام</span>
+          <strong class="owner-kpi-val">${Number(qo.accuracy_pct || 0).toFixed(1)}%</strong>
+          <span class="owner-kpi-sub">نسبة الإجابات الصحيحة</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">إتمام محاضرات كاملة</span>
+          <strong class="owner-kpi-val">${qo.total_completions ?? 0}</strong>
+          <span class="owner-kpi-sub">من أول سؤال لآخر سؤال</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">مرات فتح التلميح والشرح</span>
+          <strong class="owner-kpi-val">${qo.total_hints ?? 0} / ${qo.total_explains ?? 0}</strong>
+          <span class="owner-kpi-sub">تلميح / شرح مفصل</span>
+        </div>
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>نسبة فتح زر الشرح والتوضيح بعد الإجابة</h4>
+          ${renderBarList(
+            [
+              {
+                label: 'فتح الشرح بعد الإجابة الخطأ',
+                sub: 'مؤشر اهتمام الطلاب بفهم غلطهم',
+                value: Number(qo.explain_after_wrong_pct || 0),
+                displayVal: `${Number(qo.explain_after_wrong_pct || 0).toFixed(1)}%`,
+                tone: 'bad'
+              },
+              {
+                label: 'فتح الشرح بعد الإجابة الصحيحة',
+                sub: 'لتثبيت الفهم والتأكد من السبب',
+                value: Number(qo.explain_after_right_pct || 0),
+                displayVal: `${Number(qo.explain_after_right_pct || 0).toFixed(1)}%`,
+                tone: 'good'
+              }
+            ],
+            'لا توجد بيانات بعد.'
+          )}
+        </div>
+
+        <div class="owner-section-box">
+          <h4>متوسط نسبة الصح لكل مادة</h4>
+          ${renderBarList(
+            qSubj.map((s) => ({
+              label: SUBJECT_LABELS[s.subject] || s.subject,
+              sub: `${s.correct} صح من ${s.answers} سؤال`,
+              value: Number(s.accuracy_pct || 0),
+              displayVal: `${Number(s.accuracy_pct || 0).toFixed(1)}%`,
+              tone: accTone(Number(s.accuracy_pct || 0))
+            })),
+            'لا توجد إجابات أسئلة في هذه الفترة بعد.'
+          )}
+        </div>
+      </div>
+
+      <div class="owner-section-box">
+        <h4>متوسط الدقة ومرات الإتمام لكل محاضرة</h4>
+        ${renderBarList(
+          qLec.map((l) => ({
+            label: `${SUBJECT_SHORT[l.subject] || l.subject} · ${l.lecture_label}`,
+            sub: `${l.correct} صح من ${l.answers} إجابة · إتمام كامل: ${l.completions} مرة`,
+            value: Number(l.accuracy_pct || 0),
+            displayVal: `${Number(l.accuracy_pct || 0).toFixed(1)}%`,
+            tone: accTone(Number(l.accuracy_pct || 0))
+          })),
+          'سيظهر أداء المحاضرات بمجرد بدء الطلاب في حل الأسئلة.'
+        )}
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>أصعب 10 أسئلة على مستوى الدفعة (الأكثر خطأً)</h4>
+          <div class="owner-list">${hardestHtml}</div>
+        </div>
+        <div class="owner-section-box">
+          <h4>أكثر 10 أسئلة الطلبة بتفتح فيها التلميح</h4>
+          <div class="owner-list">${hintsHtml}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // TAB 5: Devices, OS, Browsers (incl. WhatsApp), Referrers, Theme & View Mode
+  function renderDevicesTab(data) {
+    if (!modalEl.panelDevices) return;
+    const d = data.devices || {};
+    const byDevice = Array.isArray(d.by_device) ? d.by_device : [];
+    const byOs = Array.isArray(d.by_os) ? d.by_os : [];
+    const byBrowser = Array.isArray(d.by_browser) ? d.by_browser : [];
+    const byRef = Array.isArray(d.by_referrer) ? d.by_referrer : [];
+    const byTheme = Array.isArray(d.by_theme) ? d.by_theme : [];
+    const byView = Array.isArray(d.by_view_mode) ? d.by_view_mode : [];
+
+    const countKey = (arr, key) => {
+      const f = arr.find((x) => x.key === key);
+      return f ? Number(f.count || 0) : 0;
+    };
+
+    modalEl.panelDevices.innerHTML = `
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>تفضيل المظهر (النهاري مقابل الليلي)</h4>
+          ${renderSplitBar('الوضع النهاري (كشكول أبيض)', countKey(byTheme, 'light'), 'الوضع الليلي', countKey(byTheme, 'dark'))}
+        </div>
+        <div class="owner-section-box">
+          <h4>تفضيل وضع عرض الأسئلة</h4>
+          ${renderSplitBar('سؤال بسؤال', countKey(byView, 'single'), 'كل الأسئلة معاً', countKey(byView, 'all'))}
+        </div>
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>توزيع أنظمة التشغيل (أندرويد / آيفون / كمبيوتر)</h4>
+          ${renderBarList(
+            byOs.map((x) => ({ label: OS_LABELS[x.key] || x.key, value: x.count })),
+            'لا توجد بيانات بعد.'
+          )}
+        </div>
+        <div class="owner-section-box">
+          <h4>توزيع الأجهزة</h4>
+          ${renderBarList(
+            byDevice.map((x) => ({ label: DEVICE_LABELS[x.key] || x.key, value: x.count })),
+            'لا توجد بيانات بعد.'
+          )}
+        </div>
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>المتصفحات (شامل متصفح واتساب الداخلي)</h4>
+          ${renderBarList(
+            byBrowser.map((x) => ({
+              label: BROWSER_LABELS[x.key] || x.key,
+              value: x.count,
+              tone: x.key === 'whatsapp' ? 'good' : ''
+            })),
+            'لا توجد بيانات بعد.'
+          )}
+        </div>
+        <div class="owner-section-box">
+          <h4>مصادر الدخول للموقع</h4>
+          ${renderBarList(
+            byRef.map((x) => ({ label: REFERRER_LABELS[x.key] || x.key, value: x.count })),
+            'لا توجد بيانات بعد.'
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  // TAB 6: Student Feedback Inbox & Database Storage Usage
+  function renderInboxAndDbTab(data) {
+    const fb = data.feedback || { unread_count: 0, total_count: 0, items: [] };
+    const items = Array.isArray(fb.items) ? fb.items : [];
+    const filtered = activeFbFilter === 'all' ? items : items.filter((x) => x.status === activeFbFilter);
+
+    if (modalEl.feedbackList) {
+      if (!filtered.length) {
+        modalEl.feedbackList.innerHTML = `<div class="owner-empty">${
+          items.length ? 'لا توجد رسائل بهذه الحالة.' : 'لا توجد ملاحظات أو بلاغات من الطلاب حتى الآن.'
+        }</div>`;
+      } else {
+        modalEl.feedbackList.innerHTML = filtered
+          .map((item) => {
+            const cat = CATEGORY_LABELS[item.category] || item.category;
+            const st = STATUS_LABELS[item.status] || item.status;
+            const sender = item.sender_name ? item.sender_name : 'طالب مجهول';
+            const subj = SUBJECT_SHORT[item.subject] || item.subject || '';
+            const ctxStr = [subj, item.lecture_label, SECTION_LABELS[item.section] || ''].filter(Boolean).join(' · ');
+            return `
+              <div class="owner-fb-card status-${escapeHtml(item.status)}">
+                <div class="owner-fb-top">
+                  <div class="owner-fb-meta-left">
+                    <span class="owner-fb-cat cat-${escapeHtml(item.category)}">${escapeHtml(cat)}</span>
+                    <strong>${escapeHtml(sender)}</strong>
+                    <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.created_at))}</span>
+                  </div>
+                  <span class="owner-live-chip ${item.status === 'new' ? 'chip-danger' : item.status === 'resolved' ? 'is-live' : ''}">${escapeHtml(st)}</span>
+                </div>
+                <p class="owner-fb-msg">${escapeHtml(item.message)}</p>
+                <div class="owner-fb-foot">
+                  <span class="owner-row-meta">المكان: ${escapeHtml(ctxStr || 'الرئيسية')} · ${escapeHtml(DEVICE_LABELS[item.device_type] || item.device_type)}</span>
+                  <div class="owner-fb-actions">
+                    ${item.status === 'new' ? `<button class="btn-sm btn-outline" data-fb-act="mark_read" data-fb-id="${item.id}" type="button">✓ مقروء</button>` : ''}
+                    ${item.status !== 'resolved' ? `<button class="btn-sm btn-outline" data-fb-act="mark_resolved" data-fb-id="${item.id}" type="button">✅ تم الحل</button>` : `<button class="btn-sm btn-outline" data-fb-act="reopen" data-fb-id="${item.id}" type="button">↺ إعادة فتح</button>`}
+                    <button class="btn-sm btn-outline owner-fb-del" data-fb-act="delete" data-fb-id="${item.id}" type="button">🗑 حذف</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
     }
 
+    if (modalEl.dbUsageBox) {
+      const db = data.db_usage || {};
+      const usedMb = Number(db.db_mb || 0);
+      const limitMb = Number(db.free_limit_mb || 500);
+      const pct = Math.min(100, (usedMb / Math.max(1, limitMb)) * 100);
+      modalEl.dbUsageBox.innerHTML = `
+        <div class="owner-sec-head-row">
+          <h4>استهلاك مساحة قاعدة البيانات (خطة Supabase المجانية)</h4>
+          <span class="owner-row-meta" dir="ltr">${usedMb.toFixed(2)} MB / ${limitMb} MB (${pct.toFixed(1)}%)</span>
+        </div>
+        <div class="owner-bar-track owner-db-track"><div class="owner-bar-fill" style="width:${Math.max(2, pct)}%"></div></div>
+        <div class="owner-stat-strip">
+          <div class="owner-mini-stat"><span>حجم جداول التحليلات</span><strong dir="ltr">${Number(db.analytics_kb || 0).toFixed(1)} KB</strong></div>
+          <div class="owner-mini-stat"><span>صفوف الجلسات</span><strong>${db.sessions_rows ?? 0}</strong></div>
+          <div class="owner-mini-stat"><span>صفوف الأحداث</span><strong>${db.events_rows ?? 0}</strong></div>
+          <div class="owner-mini-stat"><span>صفوف الملاحظات</span><strong>${db.feedback_rows ?? 0}</strong></div>
+        </div>
+      `;
+    }
+  }
+
+  function renderDashboardData(data) {
+    latestData = data;
+    const liveNum = data.live_online_now ?? 0;
+    const unreadNum = (data.feedback && data.feedback.unread_count) || 0;
+
+    if (modalEl.headLiveNum) modalEl.headLiveNum.textContent = String(liveNum);
+    if (modalEl.tabLivePill) {
+      modalEl.tabLivePill.textContent = String(liveNum);
+      modalEl.tabLivePill.classList.toggle('is-alert', liveNum > 0);
+    }
+    if (modalEl.tabUnreadPill) {
+      modalEl.tabUnreadPill.textContent = String(unreadNum);
+      modalEl.tabUnreadPill.classList.toggle('is-danger', unreadNum > 0);
+    }
+
+    renderOverviewTab(data);
+    renderLiveTab(data);
+    renderContentTab(data);
+    renderQuizTab(data);
+    renderDevicesTab(data);
+    renderInboxAndDbTab(data);
+
     const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    modalEl.lastUpdatedText.textContent = `آخر تحديث: ${nowStr} (تحديث تلقائي كل 15 ثانية)`;
+    if (modalEl.lastUpdatedText) {
+      modalEl.lastUpdatedText.textContent = `آخر تحديث: ${nowStr} (تلقائي كل 15 ث)`;
+    }
+  }
+
+  // Export Report Utilities (CSV Excel-Ready with UTF-8 BOM + JSON)
+  function csvCell(v) {
+    const s = String(v ?? '').replace(/"/g, '""');
+    return `"${s}"`;
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }
+
+  function exportCsvReport() {
+    if (!latestData) return;
+    const d = latestData;
+    const rows = [];
+    const add = (...cols) => rows.push(cols.map(csvCell).join(','));
+
+    add('تقرير تحليلات المنصة', `الفترة: ${d.range}`, `تاريخ التصدير: ${new Date().toLocaleString('ar-EG')}`);
+    rows.push('');
+
+    add('=== 1. النظرة العامة ===');
+    add('المؤشر', 'القيمة');
+    add('متصلون الآن', d.live_online_now);
+    add('ذروة متصلين اليوم', d.peak_concurrent_today);
+    add('أعلى ذروة متصلين (الكل)', d.peak_concurrent_all);
+    add('إجمالي الزيارات', d.total_visits);
+    add('الزوار الفريدين', d.unique_visitors);
+    add('إجمالي الدقائق', d.total_minutes);
+    add('متوسط الجلسة (دقيقة)', d.avg_minutes);
+    add('أطول جلسة (دقيقة)', d.longest_session_minutes);
+    add('زوار جدد', d.new_visitors);
+    add('زوار عائدون', d.returning_visitors);
+    add('نسبة الرجوع تاني يوم %', d.next_day_retention_pct);
+    rows.push('');
+
+    add('=== 2. الزيارات اليومية ===');
+    add('التاريخ', 'الزيارات', 'الفريدين', 'الدقائق');
+    (d.daily_series || []).forEach((x) => add(x.date, x.visits, x.unique_visitors, x.minutes));
+    rows.push('');
+
+    add('=== 3. ساعات الذروة (24 ساعة - القاهرة) ===');
+    add('الساعة', 'الزيارات', 'الدقائق');
+    (d.hourly_heatmap || []).forEach((x) => add(`${String(x.hour).padStart(2, '0')}:00`, x.visits, x.minutes));
+    rows.push('');
+
+    add('=== 4. المواد ===');
+    add('المادة', 'الزيارات', 'الفريدين', 'الدقائق', 'متصلون الآن');
+    (d.by_subject || []).forEach((x) => add(SUBJECT_LABELS[x.subject] || x.subject, x.visits, x.unique_visitors, x.minutes, x.live_now));
+    rows.push('');
+
+    add('=== 5. أكثر المحاضرات فتحاً ===');
+    add('المادة', 'المحاضرة', 'مرات الفتح', 'الطلاب الفريدين');
+    (d.top_lectures || []).forEach((x) => add(SUBJECT_SHORT[x.subject] || x.subject, x.lecture_label, x.views, x.unique_visitors));
+    rows.push('');
+
+    add('=== 6. ملفات PDF ===');
+    add('المادة', 'الملف', 'العرض', 'التحميل');
+    (d.pdf_stats || []).forEach((x) => add(SUBJECT_SHORT[x.subject] || x.subject, x.item_label, x.views, x.downloads));
+    rows.push('');
+
+    add('=== 7. بنك الأسئلة ===');
+    const qo = d.quiz_overview || {};
+    add('إجمالي الإجابات', qo.total_answers, 'الدقة %', qo.accuracy_pct, 'إتمام محاضرات', qo.total_completions);
+    add('فتح الشرح بعد خطأ %', qo.explain_after_wrong_pct, 'فتح الشرح بعد صح %', qo.explain_after_right_pct);
+    rows.push('');
+
+    add('=== 8. أصعب 10 أسئلة ===');
+    add('المادة', 'المحاضرة', 'السؤال', 'الأخطاء', 'المحاولات', 'نسبة الخطأ %');
+    (d.hardest_questions || []).forEach((x) => add(SUBJECT_SHORT[x.subject] || x.subject, x.lecture_label, x.item_label, x.wrong_count, x.attempts, x.wrong_pct));
+    rows.push('');
+
+    add('=== 9. ملاحظات الطلاب ===');
+    add('التاريخ', 'النوع', 'الاسم', 'الحالة', 'المكان', 'الرسالة');
+    ((d.feedback && d.feedback.items) || []).forEach((x) =>
+      add(x.created_at, CATEGORY_LABELS[x.category] || x.category, x.sender_name || 'مجهول', STATUS_LABELS[x.status] || x.status, `${x.subject} ${x.lecture_label}`, x.message)
+    );
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadFile(`mnu-analytics-${d.range}-${stamp}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
+  }
+
+  function exportJsonReport() {
+    if (!latestData) return;
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadFile(`mnu-analytics-${latestData.range}-${stamp}.json`, JSON.stringify(latestData, null, 2), 'application/json;charset=utf-8;');
   }
 
   async function fetchAndShowDashboard(pin, silent = false) {
-    if (!silent) {
+    if (!silent && modalEl.pinError) {
       modalEl.pinError.classList.add('hidden');
       modalEl.pinError.textContent = '';
     }
     try {
-      const data = await callRpc('get_owner_analytics', { p_pin: pin }, false);
+      const data = await callRpc('get_owner_analytics_v2', { p_pin: pin, p_range: activeRange }, false);
       if (!data || data.authorized === false) {
-        if (!silent) {
+        if (!silent && modalEl.pinError) {
           if (data && data.error === 'PIN_LOCKED') {
             const secs = Number(data.retry_after_seconds || 120);
             modalEl.pinError.textContent = `تم قفل المحاولات مؤقتاً للحماية. حاول بعد ${secs} ثانية.`;
@@ -366,6 +1474,7 @@
           modalEl.pinError.classList.remove('hidden');
         }
         activeOwnerPin = null;
+        setFullscreenMode(false);
         try { sessionStorage.removeItem(OWNER_PIN_SESSION_KEY); } catch (_) {}
         return;
       }
@@ -377,6 +1486,8 @@
       modalEl.setupNotice.classList.add('hidden');
       modalEl.lockView.classList.add('hidden');
       modalEl.dashView.classList.remove('hidden');
+      setFullscreenMode(true);
+      switchOwnerTab(activeTab);
       if (modalEl.ignoreSelfChk) modalEl.ignoreSelfChk.checked = isOwnerIgnored();
       renderDashboardData(data);
 
@@ -393,10 +1504,13 @@
           modalEl.setupNotice.classList.remove('hidden');
           modalEl.lockView.classList.add('hidden');
           modalEl.dashView.classList.add('hidden');
+          setFullscreenMode(false);
           return;
         }
-        modalEl.pinError.textContent = 'تعذر الاتصال بخادم الإحصائيات الآن. تأكد من الاتصال بالإنترنت.';
-        modalEl.pinError.classList.remove('hidden');
+        if (modalEl.pinError) {
+          modalEl.pinError.textContent = 'تعذر الاتصال بخادم الإحصائيات الآن. تأكد من الاتصال بالإنترنت.';
+          modalEl.pinError.classList.remove('hidden');
+        }
       }
     }
   }
@@ -404,12 +1518,13 @@
   function openOwnerModal() {
     if (!modalEl.backdrop) return;
     modalEl.backdrop.classList.remove('hidden');
-    modalEl.pinError.classList.add('hidden');
+    if (modalEl.pinError) modalEl.pinError.classList.add('hidden');
 
     if (!isConfigured()) {
       modalEl.setupNotice.classList.remove('hidden');
       modalEl.lockView.classList.add('hidden');
       modalEl.dashView.classList.add('hidden');
+      setFullscreenMode(false);
       return;
     }
 
@@ -424,6 +1539,7 @@
     } else {
       modalEl.dashView.classList.add('hidden');
       modalEl.lockView.classList.remove('hidden');
+      setFullscreenMode(false);
       if (modalEl.pinInput) {
         modalEl.pinInput.value = '';
         setTimeout(() => modalEl.pinInput.focus(), 50);
@@ -431,9 +1547,8 @@
     }
   }
 
-  if (modalEl.closeBtn) {
-    modalEl.closeBtn.addEventListener('click', closeOwnerModal);
-  }
+  // Event bindings for Owner Command Center
+  if (modalEl.closeBtn) modalEl.closeBtn.addEventListener('click', closeOwnerModal);
   if (modalEl.backdrop) {
     modalEl.backdrop.addEventListener('click', (e) => {
       if (e.target === modalEl.backdrop) closeOwnerModal();
@@ -451,11 +1566,67 @@
       fetchAndShowDashboard(pin, false);
     });
   }
+  if (modalEl.rangeGroup) {
+    modalEl.rangeGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-owner-range]');
+      if (!btn || !activeOwnerPin) return;
+      activeRange = btn.dataset.ownerRange;
+      modalEl.rangeGroup.querySelectorAll('[data-owner-range]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.ownerRange === activeRange);
+      });
+      fetchAndShowDashboard(activeOwnerPin, false);
+    });
+  }
+  if (modalEl.tabNav) {
+    modalEl.tabNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-owner-tab]');
+      if (!btn) return;
+      switchOwnerTab(btn.dataset.ownerTab);
+    });
+  }
+  if (modalEl.panelOverview) {
+    modalEl.panelOverview.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-daily-metric]');
+      if (!btn || !latestData) return;
+      activeDailyMetric = btn.dataset.dailyMetric;
+      renderOverviewTab(latestData);
+    });
+  }
+  if (modalEl.fbFilterGroup) {
+    modalEl.fbFilterGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fb-filter]');
+      if (!btn || !latestData) return;
+      activeFbFilter = btn.dataset.fbFilter;
+      modalEl.fbFilterGroup.querySelectorAll('[data-fb-filter]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.fbFilter === activeFbFilter);
+      });
+      renderInboxAndDbTab(latestData);
+    });
+  }
+  if (modalEl.feedbackList) {
+    modalEl.feedbackList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-fb-act]');
+      if (!btn || !activeOwnerPin) return;
+      const action = btn.dataset.fbAct;
+      const id = Number(btn.dataset.fbId);
+      if (action === 'delete' && !confirm('هل تريد حذف هذه الرسالة نهائياً؟')) return;
+      btn.disabled = true;
+      try {
+        await callRpc('manage_student_feedback', { p_pin: activeOwnerPin, p_id: id, p_action: action }, false);
+        await fetchAndShowDashboard(activeOwnerPin, true);
+      } catch (_) {
+        btn.disabled = false;
+      }
+    });
+  }
   if (modalEl.refreshBtn) {
     modalEl.refreshBtn.addEventListener('click', () => {
       if (activeOwnerPin) fetchAndShowDashboard(activeOwnerPin, false);
     });
   }
+  if (modalEl.exportCsvBtn) modalEl.exportCsvBtn.addEventListener('click', exportCsvReport);
+  if (modalEl.exportJsonBtn) modalEl.exportJsonBtn.addEventListener('click', exportJsonReport);
+
   if (modalEl.toggleChangePinBtn && modalEl.changePinBox) {
     modalEl.toggleChangePinBtn.addEventListener('click', () => {
       modalEl.changePinBox.classList.toggle('hidden');
@@ -506,6 +1677,7 @@
       modalEl.dashView.classList.add('hidden');
       if (modalEl.changePinBox) modalEl.changePinBox.classList.add('hidden');
       modalEl.lockView.classList.remove('hidden');
+      setFullscreenMode(false);
       if (modalEl.pinInput) modalEl.pinInput.value = '';
     });
   }
@@ -541,10 +1713,11 @@
     });
   }
 
-  // Escape key closes modal
+  // Escape key closes whichever modal is open
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) {
-      closeOwnerModal();
+    if (e.key === 'Escape') {
+      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal();
+      else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal();
     }
   });
 })();
