@@ -12,6 +12,11 @@
 (function () {
   'use strict';
 
+  // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
+  window.APP_VERSION = '20261227-5';
+  window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
+  window.LECTURE_PDFS = window.LECTURE_PDFS || {};
+
   // Unified lecture store (backward-compatible with legacy subject arrays)
   window.SUBJECT_LECTURES = window.SUBJECT_LECTURES || {};
   window.AI453_LECTURES = window.AI453_LECTURES || [];

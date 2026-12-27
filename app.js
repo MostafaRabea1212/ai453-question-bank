@@ -66,9 +66,13 @@
         if (!raw) return;
         try {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            if (parsed.answers && typeof parsed.answers === 'object') state.answers[s.id] = parsed.answers;
-            if (typeof parsed.lectureIndex === 'number') state.lectureIndex[s.id] = parsed.lectureIndex;
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            if (parsed.answers && typeof parsed.answers === 'object' && !Array.isArray(parsed.answers)) {
+              state.answers[s.id] = parsed.answers;
+            }
+            if (Number.isInteger(parsed.lectureIndex) && parsed.lectureIndex >= 0 && parsed.lectureIndex < Math.max(1, s.lectures.length)) {
+              state.lectureIndex[s.id] = parsed.lectureIndex;
+            }
             if (!viewModeLoaded && (parsed.viewMode === 'single' || parsed.viewMode === 'all')) {
               state.viewMode = parsed.viewMode;
               viewModeLoaded = true;
@@ -459,6 +463,11 @@
   }
 
   function unloadPdfIframe() {
+    if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
+      try { pdfRenderTask.cancel(); } catch (_) {}
+      pdfRenderTask = null;
+    }
+    activeCanvasPdfDoc = null;
     if (!el.pdfIframe) return;
     if (el.pdfIframe.getAttribute('src') || el.pdfIframe.getAttribute('data-loaded-file')) {
       el.pdfIframe.src = 'about:blank';
@@ -626,6 +635,8 @@
     pdfJsPromise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.integrity = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
+      script.crossOrigin = 'anonymous';
       script.async = true;
       script.onload = () => {
         if (window.pdfjsLib) {
@@ -824,7 +835,7 @@
               <button class="btn-primary btn-pdf pdf-open-btn" data-open-pdf-idx="${idx}" type="button">
                 ${isActive ? '📖 معروض الآن بالمتصفح' : '📖 فتح في المتصفح'}
               </button>
-              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" target="_blank" rel="noopener" data-pdf-action="view" data-pdf-idx="${idx}">
+              <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" target="_blank" rel="noopener noreferrer" data-pdf-action="view" data-pdf-idx="${idx}">
                 ↗ تبويب جديد
               </a>
               <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" download="${escapeHtml(pdf.downloadName)}" data-pdf-action="download" data-pdf-idx="${idx}">
@@ -1311,7 +1322,7 @@
     el.sumNextLectureBtn.textContent =
       idx < subj.lectures.length - 1
         ? `${lecLabelAr(subj.lectures[idx + 1])}: ${subj.lectures[idx + 1].titleAr} ←`
-        : 'نهاية المحاضرات الست ✓';
+        : 'نهاية محاضرات المادة ✓';
   }
 
   // Render single MCQ or True/False card HTML
@@ -2761,6 +2772,8 @@
       }
     });
     if (firstWrongIdx >= 0) state.currentQuestionIndex = firstWrongIdx;
+    state.typeFilter = 'all';
+    state.filter = 'all';
     state.activeTab = 'mcq';
     saveState();
     renderAll();
@@ -2772,8 +2785,14 @@
     if (!confirm(`هل تريد مسح إجابات ${lecLabelAr(lec)} وإعادتها من البداية؟`)) return;
     lec.mcqs.forEach((q) => {
       delete state.answers[subj.id][qKey(lec.number, q.num)];
+      delete state.openHints[`${subj.id}-${lec.number}-${q.num}`];
       delete state.openExplanations[`${subj.id}-${lec.number}-${q.num}`];
     });
+    Object.keys(state.openProblemExplains).forEach((k) => {
+      if (k.startsWith(`${subj.id}-${lec.number}-`)) delete state.openProblemExplains[k];
+    });
+    state.typeFilter = 'all';
+    state.filter = 'all';
     state.currentQuestionIndex = 0;
     state.activeTab = 'mcq';
     saveState();
@@ -2784,9 +2803,17 @@
     const subj = currentSubject();
     if (!confirm('هل تريد مسح كل إجاباتك في هذه المادة والبدء من جديد؟')) return;
     state.answers[subj.id] = {};
+    Object.keys(state.openHints).forEach((k) => {
+      if (k.startsWith(`${subj.id}-`)) delete state.openHints[k];
+    });
     Object.keys(state.openExplanations).forEach((k) => {
       if (k.startsWith(`${subj.id}-`)) delete state.openExplanations[k];
     });
+    Object.keys(state.openProblemExplains).forEach((k) => {
+      if (k.startsWith(`${subj.id}-`)) delete state.openProblemExplains[k];
+    });
+    state.typeFilter = 'all';
+    state.filter = 'all';
     state.currentQuestionIndex = 0;
     state.activeTab = subj.defaultTab;
     saveState();
@@ -2805,9 +2832,30 @@
     if (idx < subj.lectures.length - 1) selectLecture(idx + 1, 'mcq');
   });
 
+  // Re-fit active PDF.js canvas on viewport resize / mobile orientation change
+  let pdfResizeTimer = null;
+  window.addEventListener('resize', () => {
+    if (!state.subjectId || getSubjectMode(state.subjectId) !== 'pdfs') return;
+    if (state.pdfViewerEngine !== 'canvas' || !activeCanvasPdfDoc) return;
+    if (pdfResizeTimer) clearTimeout(pdfResizeTimer);
+    pdfResizeTimer = setTimeout(() => {
+      if (activeCanvasPdfDoc && state.pdfViewerEngine === 'canvas') {
+        renderCanvasPage(state.pdfPage);
+      }
+    }, 220);
+  });
+
   // Keyboard shortcuts for Single-Question mode & PDF Canvas Viewer
   document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+
+    // Never fire quiz/PDF shortcuts behind an open modal dialog
+    const ownerModal = document.getElementById('ownerStatsModal');
+    const fbModal = document.getElementById('studentFeedbackModal');
+    if ((ownerModal && !ownerModal.classList.contains('hidden')) || (fbModal && !fbModal.classList.contains('hidden'))) {
+      return;
+    }
 
     const mode = getSubjectMode(state.subjectId);
     const inPdfs = Boolean(state.subjectId) && mode === 'pdfs';
@@ -2826,8 +2874,11 @@
     if (!inWorkspace || state.activeTab !== 'mcq' || state.viewMode !== 'single') return;
 
     const lec = currentLecture();
-    if (!lec || !lec.mcqs || !lec.mcqs.length) return;
-    const q = lec.mcqs[state.currentQuestionIndex];
+    const entries = getFilteredMcqEntries(lec);
+    if (!entries.length) return;
+    const pos = entries.findIndex((x) => x.origIdx === state.currentQuestionIndex);
+    if (pos < 0) return;
+    const q = entries[pos].q;
     if (!q) return;
     const key = e.key.toUpperCase();
     const validKeys = getOptionKeys(q);
@@ -2836,10 +2887,10 @@
       handleOptionClick(q.num, key);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      el.nextQBtn.click();
+      if (pos < entries.length - 1) el.nextQBtn.click();
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      el.prevQBtn.click();
+      if (pos > 0) el.prevQBtn.click();
     }
   });
 

@@ -6901,3 +6901,21 @@ kbd {
     justify-content: space-between;
   }
 }
+
+/* Sticky-topbar-safe scroll targets for quick-jump chips & question map */
+.nb-sheet,
+.problem-card,
+.sheet-q-card,
+.mcq-card {
+  scroll-margin-top: 78px;
+}
+
+.owner-change-pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.owner-change-pin-form input[type="password"] {
+  width: 100%;
+}

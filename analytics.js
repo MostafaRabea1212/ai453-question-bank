@@ -13,7 +13,11 @@
   const VISITOR_ID_KEY = 'mnu_vid_v1';
   const SESSION_ID_KEY = 'mnu_sid_v1';
   const IGNORE_OWNER_KEY = 'mnu_owner_ignore_v1';
-  const OWNER_PIN_SESSION_KEY = 'mnu_owner_pin_session_v1';
+
+  // Immediately purge any legacy plaintext PIN left in sessionStorage from older versions
+  try {
+    sessionStorage.removeItem('mnu_owner_pin_session_v1');
+  } catch (_) {}
 
   const HEARTBEAT_INTERVAL_MS = 25000;
   const IDLE_TIMEOUT_MS = 180000;
@@ -550,11 +554,12 @@
   }
 
   // =========================================================================
-  // SECRET OWNER FULL-SCREEN ANALYTICS COMMAND CENTER (GROUPS 1–7)
+  // PROTECTED OWNER ANALYTICS COMMAND CENTER (SERVER-TOKEN AUTH, ZERO PRE-AUTH DOM)
   // =========================================================================
   const modalEl = {
     backdrop: document.getElementById('ownerStatsModal'),
     card: document.getElementById('ownerModalCard'),
+    title: document.getElementById('ownerModalTitle'),
     closeBtn: document.getElementById('ownerCloseBtn'),
     headLiveBadge: document.getElementById('ownerHeadLiveBadge'),
     headLiveNum: document.getElementById('ownerHeadLiveNum'),
@@ -562,42 +567,45 @@
     lockView: document.getElementById('ownerLockView'),
     pinForm: document.getElementById('ownerPinForm'),
     pinInput: document.getElementById('ownerPinInput'),
+    pinSubmitBtn: document.getElementById('ownerPinSubmitBtn'),
     pinError: document.getElementById('ownerPinError'),
-    rememberPinChk: document.getElementById('ownerRememberPin'),
-    dashView: document.getElementById('ownerDashView'),
-    rangeGroup: document.getElementById('ownerRangeGroup'),
-    lastUpdatedText: document.getElementById('ownerLastUpdated'),
-    refreshBtn: document.getElementById('ownerRefreshBtn'),
-    exportCsvBtn: document.getElementById('ownerExportCsvBtn'),
-    exportJsonBtn: document.getElementById('ownerExportJsonBtn'),
-    lockOutBtn: document.getElementById('ownerLockOutBtn'),
-    tabNav: document.getElementById('ownerTabNav'),
-    tabLivePill: document.getElementById('ownerTabLivePill'),
-    tabUnreadPill: document.getElementById('ownerTabUnreadPill'),
-    panelOverview: document.getElementById('ownerPanelOverview'),
-    panelLive: document.getElementById('ownerPanelLive'),
-    panelContent: document.getElementById('ownerPanelContent'),
-    panelQuiz: document.getElementById('ownerPanelQuiz'),
-    panelDevices: document.getElementById('ownerPanelDevices'),
-    panelInbox: document.getElementById('ownerPanelInbox'),
-    fbFilterGroup: document.getElementById('ownerFbFilterGroup'),
-    feedbackList: document.getElementById('ownerFeedbackList'),
-    dbUsageBox: document.getElementById('ownerDbUsageBox'),
-    toggleChangePinBtn: document.getElementById('ownerToggleChangePinBtn'),
-    changePinBox: document.getElementById('ownerChangePinBox'),
-    changePinForm: document.getElementById('ownerChangePinForm'),
-    newPinInput: document.getElementById('ownerNewPinInput'),
-    changePinStatus: document.getElementById('ownerChangePinStatus'),
-    ignoreSelfChk: document.getElementById('ownerIgnoreSelfChk')
+    dashView: document.getElementById('ownerDynamicMount'),
+    // Dynamically mounted strictly after server authentication succeeds:
+    rangeGroup: null,
+    lastUpdatedText: null,
+    refreshBtn: null,
+    exportCsvBtn: null,
+    exportJsonBtn: null,
+    lockOutBtn: null,
+    tabNav: null,
+    tabLivePill: null,
+    tabUnreadPill: null,
+    panelOverview: null,
+    panelLive: null,
+    panelContent: null,
+    panelQuiz: null,
+    panelDevices: null,
+    panelInbox: null,
+    fbFilterGroup: null,
+    feedbackList: null,
+    dbUsageBox: null,
+    toggleChangePinBtn: null,
+    changePinBox: null,
+    changePinForm: null,
+    currentPinInput: null,
+    newPinInput: null,
+    changePinStatus: null,
+    ignoreSelfChk: null
   };
 
-  let activeOwnerPin = null;
+  let activeOwnerToken = null;
   let activeRange = 'all';
   let activeTab = 'overview';
   let activeDailyMetric = 'visits'; // 'visits' | 'minutes' | 'unique_visitors'
   let activeFbFilter = 'all';
   let latestData = null;
   let refreshTimer = null;
+  let fetchSeq = 0;
 
   function stopAutoRefresh() {
     if (refreshTimer) {
@@ -606,10 +614,61 @@
     }
   }
 
-  function closeOwnerModal() {
-    if (!modalEl.backdrop) return;
-    modalEl.backdrop.classList.add('hidden');
+  function clearDynamicRefs() {
+    modalEl.rangeGroup = null;
+    modalEl.lastUpdatedText = null;
+    modalEl.refreshBtn = null;
+    modalEl.exportCsvBtn = null;
+    modalEl.exportJsonBtn = null;
+    modalEl.lockOutBtn = null;
+    modalEl.tabNav = null;
+    modalEl.tabLivePill = null;
+    modalEl.tabUnreadPill = null;
+    modalEl.panelOverview = null;
+    modalEl.panelLive = null;
+    modalEl.panelContent = null;
+    modalEl.panelQuiz = null;
+    modalEl.panelDevices = null;
+    modalEl.panelInbox = null;
+    modalEl.fbFilterGroup = null;
+    modalEl.feedbackList = null;
+    modalEl.dbUsageBox = null;
+    modalEl.toggleChangePinBtn = null;
+    modalEl.changePinBox = null;
+    modalEl.changePinForm = null;
+    modalEl.currentPinInput = null;
+    modalEl.newPinInput = null;
+    modalEl.changePinStatus = null;
+    modalEl.ignoreSelfChk = null;
+  }
+
+  function destroyDashboardSession(revokeOnServer = true, keepalive = false) {
+    const tokenToRevoke = activeOwnerToken;
+    activeOwnerToken = null;
+    latestData = null;
+    fetchSeq++;
     stopAutoRefresh();
+
+    if (tokenToRevoke && revokeOnServer && isConfigured()) {
+      callRpc('owner_logout', { p_token: tokenToRevoke }, keepalive).catch(() => {});
+    }
+
+    if (modalEl.dashView) {
+      modalEl.dashView.innerHTML = '';
+      modalEl.dashView.classList.add('hidden');
+    }
+    clearDynamicRefs();
+
+    if (modalEl.lockView) modalEl.lockView.classList.remove('hidden');
+    if (modalEl.title) modalEl.title.textContent = 'التحقق من الهوية';
+    if (modalEl.headLiveNum) modalEl.headLiveNum.textContent = '0';
+    if (modalEl.pinInput) modalEl.pinInput.value = '';
+    setFullscreenMode(false);
+  }
+
+  function closeOwnerModal() {
+    destroyDashboardSession(true, false);
+    if (modalEl.backdrop) modalEl.backdrop.classList.add('hidden');
     if (window.location.hash === '#owner-stats') {
       try {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -644,18 +703,18 @@
     });
   }
 
-  // Reusable Horizontal Distribution Bar List
-  function renderBarList(rows, emptyMsg) {
+  // Reusable Horizontal Distribution Bar List (supports fixed maxOverride e.g. 100 for percentages)
+  function renderBarList(rows, emptyMsg, maxOverride = null) {
     if (!rows || !rows.length) {
       return `<div class="owner-empty">${escapeHtml(emptyMsg || 'لا توجد بيانات بعد في هذه الفترة.')}</div>`;
     }
-    const maxVal = Math.max(1, ...rows.map((r) => Number(r.value || 0)));
+    const maxVal = maxOverride != null ? Math.max(1, Number(maxOverride)) : Math.max(1, ...rows.map((r) => Number(r.value || 0)));
     const total = rows.reduce((acc, r) => acc + Number(r.value || 0), 0);
     return `<div class="owner-bar-list">${rows
       .map((r) => {
         const val = Number(r.value || 0);
         const pct = total > 0 ? Math.round((val / total) * 100) : 0;
-        const barW = Math.max(val > 0 ? 4 : 0, Math.round((val / maxVal) * 100));
+        const barW = Math.max(val > 0 ? 4 : 0, Math.min(100, Math.round((val / maxVal) * 100)));
         const tone = r.tone ? ` tone-${r.tone}` : '';
         return `
           <div class="owner-bar-row${tone}">
@@ -1160,7 +1219,8 @@
                 tone: 'good'
               }
             ],
-            'لا توجد بيانات بعد.'
+            'لا توجد بيانات بعد.',
+            100
           )}
         </div>
 
@@ -1174,7 +1234,8 @@
               displayVal: `${Number(s.accuracy_pct || 0).toFixed(1)}%`,
               tone: accTone(Number(s.accuracy_pct || 0))
             })),
-            'لا توجد إجابات أسئلة في هذه الفترة بعد.'
+            'لا توجد إجابات أسئلة في هذه الفترة بعد.',
+            100
           )}
         </div>
       </div>
@@ -1189,7 +1250,8 @@
             displayVal: `${Number(l.accuracy_pct || 0).toFixed(1)}%`,
             tone: accTone(Number(l.accuracy_pct || 0))
           })),
-          'سيظهر أداء المحاضرات بمجرد بدء الطلاب في حل الأسئلة.'
+          'سيظهر أداء المحاضرات بمجرد بدء الطلاب في حل الأسئلة.',
+          100
         )}
       </div>
 
@@ -1368,9 +1430,13 @@
     }
   }
 
-  // Export Report Utilities (CSV Excel-Ready with UTF-8 BOM + JSON)
+  // Export Report Utilities (CSV Excel-Ready with UTF-8 BOM + Formula Injection Protection)
   function csvCell(v) {
-    const s = String(v ?? '').replace(/"/g, '""');
+    let raw = String(v ?? '');
+    if (/^[\s]*[=+\-@\t\r]/.test(raw)) {
+      raw = `'${raw}`;
+    }
+    const s = raw.replace(/"/g, '""');
     return `"${s}"`;
   }
 
@@ -1464,98 +1530,382 @@
     downloadFile(`mnu-analytics-${latestData.range}-${stamp}.json`, JSON.stringify(latestData, null, 2), 'application/json;charset=utf-8;');
   }
 
-  async function fetchAndShowDashboard(pin, silent = false) {
-    if (!silent && modalEl.pinError) {
+  // Dynamically mount the 6-tab Command Center ONLY after server token verification succeeds
+  function mountDashboardShell() {
+    if (!modalEl.dashView) return;
+    if (modalEl.tabNav && modalEl.dashView.contains(modalEl.tabNav)) return;
+
+    modalEl.dashView.innerHTML = `
+      <div class="owner-dash-toolbar">
+        <div class="owner-range-wrap">
+          <div id="ownerRangeGroup" class="owner-range-group" role="group" aria-label="الفترة الزمنية">
+            <button class="chip-btn ${activeRange === 'today' ? 'active' : ''}" data-owner-range="today" type="button">اليوم</button>
+            <button class="chip-btn ${activeRange === '7d' ? 'active' : ''}" data-owner-range="7d" type="button">آخر 7 أيام</button>
+            <button class="chip-btn ${activeRange === '30d' ? 'active' : ''}" data-owner-range="30d" type="button">آخر 30 يوماً</button>
+            <button class="chip-btn ${activeRange === 'all' ? 'active' : ''}" data-owner-range="all" type="button">كل الوقت</button>
+          </div>
+          <span id="ownerLastUpdated" class="owner-updated-text">جاري التحميل...</span>
+        </div>
+
+        <div class="owner-dash-actions">
+          <button id="ownerRefreshBtn" class="btn-sm btn-outline" type="button">↻ تحديث</button>
+          <button id="ownerExportCsvBtn" class="btn-sm btn-outline" type="button">⬇ تقرير CSV</button>
+          <button id="ownerExportJsonBtn" class="btn-sm btn-outline" type="button">⬇ JSON</button>
+          <button id="ownerLockOutBtn" class="btn-sm btn-outline" type="button">🔒 قفل</button>
+        </div>
+      </div>
+
+      <nav id="ownerTabNav" class="owner-tab-nav" role="tablist" aria-label="أقسام لوحة التحكم">
+        <button class="owner-tab-btn active" data-owner-tab="overview" role="tab" aria-selected="true" type="button">
+          <span>الوقت والذروة</span>
+        </button>
+        <button class="owner-tab-btn" data-owner-tab="live" role="tab" aria-selected="false" type="button">
+          <span>البث المباشر</span>
+          <span id="ownerTabLivePill" class="owner-tab-pill">0</span>
+        </button>
+        <button class="owner-tab-btn" data-owner-tab="content" role="tab" aria-selected="false" type="button">
+          <span>المواد والملفات</span>
+        </button>
+        <button class="owner-tab-btn" data-owner-tab="quiz" role="tab" aria-selected="false" type="button">
+          <span>الأسئلة والمستوى</span>
+        </button>
+        <button class="owner-tab-btn" data-owner-tab="devices" role="tab" aria-selected="false" type="button">
+          <span>الأجهزة والتفضيلات</span>
+        </button>
+        <button class="owner-tab-btn" data-owner-tab="inbox" role="tab" aria-selected="false" type="button">
+          <span>الملاحظات والإعدادات</span>
+          <span id="ownerTabUnreadPill" class="owner-tab-pill">0</span>
+        </button>
+      </nav>
+
+      <div class="owner-tab-panels">
+        <div id="ownerPanelOverview" class="owner-tab-panel" data-panel="overview"></div>
+        <div id="ownerPanelLive" class="owner-tab-panel hidden" data-panel="live"></div>
+        <div id="ownerPanelContent" class="owner-tab-panel hidden" data-panel="content"></div>
+        <div id="ownerPanelQuiz" class="owner-tab-panel hidden" data-panel="quiz"></div>
+        <div id="ownerPanelDevices" class="owner-tab-panel hidden" data-panel="devices"></div>
+        <div id="ownerPanelInbox" class="owner-tab-panel hidden" data-panel="inbox">
+          <div class="owner-section-box">
+            <div class="owner-sec-head-row">
+              <h4>صندوق ملاحظات وبلاغات الدفعة السري</h4>
+              <div id="ownerFbFilterGroup" class="owner-mini-pills">
+                <button class="chip-btn active" data-fb-filter="all" type="button">الكل</button>
+                <button class="chip-btn" data-fb-filter="new" type="button">جديد</button>
+                <button class="chip-btn" data-fb-filter="read" type="button">مقروء</button>
+                <button class="chip-btn" data-fb-filter="resolved" type="button">تم الحل</button>
+              </div>
+            </div>
+            <div id="ownerFeedbackList" class="owner-list"></div>
+          </div>
+
+          <div id="ownerDbUsageBox" class="owner-section-box"></div>
+
+          <div class="owner-section-box">
+            <h4>إعدادات الأمان والخصوصية</h4>
+            <div class="owner-settings-row">
+              <label class="owner-check-row owner-ignore-row">
+                <input id="ownerIgnoreSelfChk" type="checkbox" />
+                <span>استثناء جهازي أنا من حساب الزيارات والدقائق والأحداث (موصى به)</span>
+              </label>
+              <button id="ownerToggleChangePinBtn" class="btn-sm btn-outline" type="button">🔑 تغيير الرقم السري</button>
+            </div>
+            <div id="ownerChangePinBox" class="owner-change-pin-box hidden">
+              <form id="ownerChangePinForm" class="owner-change-pin-form" autocomplete="off">
+                <input id="ownerCurrentPinInput" type="password" autocomplete="off" maxlength="64" placeholder="الرقم السري الحالي للتأكيد..." dir="ltr" />
+                <input id="ownerNewPinInput" type="password" autocomplete="off" minlength="8" maxlength="64" placeholder="الرقم السري الجديد (8 حروف أو أرقام على الأقل)..." dir="ltr" />
+                <button class="btn-sm btn-primary" type="submit">حفظ الرقم الجديد</button>
+              </form>
+              <div id="ownerChangePinStatus" class="hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    modalEl.rangeGroup = document.getElementById('ownerRangeGroup');
+    modalEl.lastUpdatedText = document.getElementById('ownerLastUpdated');
+    modalEl.refreshBtn = document.getElementById('ownerRefreshBtn');
+    modalEl.exportCsvBtn = document.getElementById('ownerExportCsvBtn');
+    modalEl.exportJsonBtn = document.getElementById('ownerExportJsonBtn');
+    modalEl.lockOutBtn = document.getElementById('ownerLockOutBtn');
+    modalEl.tabNav = document.getElementById('ownerTabNav');
+    modalEl.tabLivePill = document.getElementById('ownerTabLivePill');
+    modalEl.tabUnreadPill = document.getElementById('ownerTabUnreadPill');
+    modalEl.panelOverview = document.getElementById('ownerPanelOverview');
+    modalEl.panelLive = document.getElementById('ownerPanelLive');
+    modalEl.panelContent = document.getElementById('ownerPanelContent');
+    modalEl.panelQuiz = document.getElementById('ownerPanelQuiz');
+    modalEl.panelDevices = document.getElementById('ownerPanelDevices');
+    modalEl.panelInbox = document.getElementById('ownerPanelInbox');
+    modalEl.fbFilterGroup = document.getElementById('ownerFbFilterGroup');
+    modalEl.feedbackList = document.getElementById('ownerFeedbackList');
+    modalEl.dbUsageBox = document.getElementById('ownerDbUsageBox');
+    modalEl.toggleChangePinBtn = document.getElementById('ownerToggleChangePinBtn');
+    modalEl.changePinBox = document.getElementById('ownerChangePinBox');
+    modalEl.changePinForm = document.getElementById('ownerChangePinForm');
+    modalEl.currentPinInput = document.getElementById('ownerCurrentPinInput');
+    modalEl.newPinInput = document.getElementById('ownerNewPinInput');
+    modalEl.changePinStatus = document.getElementById('ownerChangePinStatus');
+    modalEl.ignoreSelfChk = document.getElementById('ownerIgnoreSelfChk');
+
+    if (modalEl.rangeGroup) {
+      modalEl.rangeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-owner-range]');
+        if (!btn || !activeOwnerToken) return;
+        activeRange = btn.dataset.ownerRange;
+        modalEl.rangeGroup.querySelectorAll('[data-owner-range]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.ownerRange === activeRange);
+        });
+        fetchAnalyticsWithToken(activeOwnerToken, false);
+      });
+    }
+    if (modalEl.tabNav) {
+      modalEl.tabNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-owner-tab]');
+        if (!btn) return;
+        switchOwnerTab(btn.dataset.ownerTab);
+      });
+    }
+    if (modalEl.panelOverview) {
+      modalEl.panelOverview.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-daily-metric]');
+        if (!btn || !latestData) return;
+        activeDailyMetric = btn.dataset.dailyMetric;
+        renderOverviewTab(latestData);
+      });
+    }
+    if (modalEl.fbFilterGroup) {
+      modalEl.fbFilterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-fb-filter]');
+        if (!btn || !latestData) return;
+        activeFbFilter = btn.dataset.fbFilter;
+        modalEl.fbFilterGroup.querySelectorAll('[data-fb-filter]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.fbFilter === activeFbFilter);
+        });
+        renderInboxAndDbTab(latestData);
+      });
+    }
+    if (modalEl.feedbackList) {
+      modalEl.feedbackList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-fb-act]');
+        if (!btn || !activeOwnerToken) return;
+        const action = btn.dataset.fbAct;
+        const id = Number(btn.dataset.fbId);
+        if (action === 'delete' && !confirm('هل تريد حذف هذه الرسالة نهائياً؟')) return;
+        btn.disabled = true;
+        try {
+          const res = await callRpc('manage_student_feedback_v2', { p_token: activeOwnerToken, p_id: id, p_action: action }, false);
+          if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+            return;
+          }
+          await fetchAnalyticsWithToken(activeOwnerToken, true);
+        } catch (_) {
+          btn.disabled = false;
+        }
+      });
+    }
+    if (modalEl.refreshBtn) {
+      modalEl.refreshBtn.addEventListener('click', () => {
+        if (activeOwnerToken) fetchAnalyticsWithToken(activeOwnerToken, false);
+      });
+    }
+    if (modalEl.exportCsvBtn) modalEl.exportCsvBtn.addEventListener('click', exportCsvReport);
+    if (modalEl.exportJsonBtn) modalEl.exportJsonBtn.addEventListener('click', exportJsonReport);
+    if (modalEl.lockOutBtn) {
+      modalEl.lockOutBtn.addEventListener('click', () => {
+        destroyDashboardSession(true, false);
+        if (modalEl.pinInput) setTimeout(() => modalEl.pinInput.focus(), 40);
+      });
+    }
+    if (modalEl.ignoreSelfChk) {
+      modalEl.ignoreSelfChk.checked = isOwnerIgnored();
+      modalEl.ignoreSelfChk.addEventListener('change', () => {
+        setOwnerIgnored(modalEl.ignoreSelfChk.checked);
+      });
+    }
+    if (modalEl.toggleChangePinBtn && modalEl.changePinBox) {
+      modalEl.toggleChangePinBtn.addEventListener('click', () => {
+        modalEl.changePinBox.classList.toggle('hidden');
+        if (modalEl.changePinStatus) modalEl.changePinStatus.classList.add('hidden');
+        if (!modalEl.changePinBox.classList.contains('hidden')) {
+          if (modalEl.currentPinInput) modalEl.currentPinInput.value = '';
+          if (modalEl.newPinInput) modalEl.newPinInput.value = '';
+          if (modalEl.currentPinInput) modalEl.currentPinInput.focus();
+        }
+      });
+    }
+    if (modalEl.changePinForm) {
+      modalEl.changePinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeOwnerToken) return;
+        const curPin = (modalEl.currentPinInput ? modalEl.currentPinInput.value : '').trim();
+        const newPin = (modalEl.newPinInput ? modalEl.newPinInput.value : '').trim();
+        if (!curPin) {
+          modalEl.changePinStatus.textContent = 'أدخل الرقم السري الحالي أولاً للتأكيد.';
+          modalEl.changePinStatus.className = 'owner-pin-error';
+          return;
+        }
+        if (newPin.length < 8) {
+          modalEl.changePinStatus.textContent = 'الرقم السري الجديد يجب أن يكون 8 حروف أو أرقام على الأقل.';
+          modalEl.changePinStatus.className = 'owner-pin-error';
+          return;
+        }
+        try {
+          const res = await callRpc('change_owner_pin_v2', {
+            p_token: activeOwnerToken,
+            p_current_pin: curPin,
+            p_new_pin: newPin
+          }, false);
+          if (res && res.ok) {
+            if (modalEl.currentPinInput) modalEl.currentPinInput.value = '';
+            if (modalEl.newPinInput) modalEl.newPinInput.value = '';
+            modalEl.changePinStatus.textContent = '✓ تم تغيير الرقم السري وحفظه مشفّراً وإغلاق أي جلسات أخرى بنجاح!';
+            modalEl.changePinStatus.className = 'owner-pin-success';
+          } else if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+          } else if (res && res.error === 'INVALID_CURRENT_PIN') {
+            modalEl.changePinStatus.textContent = 'الرقم السري الحالي غير صحيح.';
+            modalEl.changePinStatus.className = 'owner-pin-error';
+          } else {
+            modalEl.changePinStatus.textContent = 'تعذر تغيير الرقم السري. يجب أن يكون بين 8 و 64 حرفاً.';
+            modalEl.changePinStatus.className = 'owner-pin-error';
+          }
+        } catch (_) {
+          modalEl.changePinStatus.textContent = 'حدث خطأ في الاتصال. حاول مرة أخرى.';
+          modalEl.changePinStatus.className = 'owner-pin-error';
+        }
+      });
+    }
+  }
+
+  function handleSessionExpired() {
+    destroyDashboardSession(false, false);
+    if (modalEl.pinError) {
+      modalEl.pinError.textContent = 'انتهت صلاحية الجلسة للحماية. أدخل الرقم السري مجدداً.';
+      modalEl.pinError.classList.remove('hidden');
+    }
+    if (modalEl.pinInput) setTimeout(() => modalEl.pinInput.focus(), 40);
+  }
+
+  async function fetchAnalyticsWithToken(token, silent = false) {
+    const seq = ++fetchSeq;
+    try {
+      const data = await callRpc('get_owner_analytics_v3', { p_token: token, p_range: activeRange }, false);
+      if (seq !== fetchSeq || activeOwnerToken !== token) return false;
+      if (!data || data.authorized === false) {
+        handleSessionExpired();
+        return false;
+      }
+      mountDashboardShell();
+      modalEl.setupNotice.classList.add('hidden');
+      modalEl.lockView.classList.add('hidden');
+      modalEl.dashView.classList.remove('hidden');
+      if (modalEl.title) modalEl.title.textContent = 'تحليلات الدفعة والنشاط اللحظي';
+      setFullscreenMode(true);
+      switchOwnerTab(activeTab);
+      if (modalEl.ignoreSelfChk) modalEl.ignoreSelfChk.checked = isOwnerIgnored();
+      renderDashboardData(data);
+      return true;
+    } catch (_) {
+      if (!silent && seq === fetchSeq && modalEl.pinError && !activeOwnerToken) {
+        modalEl.pinError.textContent = 'تعذر الاتصال بخادم الإحصائيات الآن. تأكد من الاتصال بالإنترنت.';
+        modalEl.pinError.classList.remove('hidden');
+      }
+      return false;
+    }
+  }
+
+  async function loginAndOpenDashboard(pin) {
+    if (modalEl.pinError) {
       modalEl.pinError.classList.add('hidden');
       modalEl.pinError.textContent = '';
     }
+    if (modalEl.pinSubmitBtn) {
+      modalEl.pinSubmitBtn.disabled = true;
+      modalEl.pinSubmitBtn.textContent = 'جاري التحقق...';
+    }
     try {
-      const data = await callRpc('get_owner_analytics_v2', { p_pin: pin, p_range: activeRange }, false);
-      if (!data || data.authorized === false) {
-        if (!silent && modalEl.pinError) {
-          if (data && data.error === 'PIN_LOCKED') {
-            const secs = Number(data.retry_after_seconds || 120);
+      const loginRes = await callRpc('owner_login', { p_pin: pin }, false);
+      if (!loginRes || loginRes.authorized !== true || !loginRes.token) {
+        if (modalEl.pinError) {
+          if (loginRes && loginRes.error === 'PIN_LOCKED') {
+            const secs = Number(loginRes.retry_after_seconds || 180);
             modalEl.pinError.textContent = `تم قفل المحاولات مؤقتاً للحماية. حاول بعد ${secs} ثانية.`;
           } else {
             modalEl.pinError.textContent = 'الرقم السري غير صحيح. حاول مرة أخرى.';
           }
           modalEl.pinError.classList.remove('hidden');
         }
-        activeOwnerPin = null;
-        setFullscreenMode(false);
-        try { sessionStorage.removeItem(OWNER_PIN_SESSION_KEY); } catch (_) {}
+        destroyDashboardSession(false, false);
         return;
       }
 
-      activeOwnerPin = pin;
-      if (modalEl.rememberPinChk && modalEl.rememberPinChk.checked) {
-        try { sessionStorage.setItem(OWNER_PIN_SESSION_KEY, pin); } catch (_) {}
+      if (modalEl.pinInput) modalEl.pinInput.value = '';
+      activeOwnerToken = loginRes.token;
+      const loaded = await fetchAnalyticsWithToken(activeOwnerToken, false);
+      if (loaded) {
+        stopAutoRefresh();
+        refreshTimer = setInterval(() => {
+          if (activeOwnerToken && modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) {
+            fetchAnalyticsWithToken(activeOwnerToken, true);
+          }
+        }, DASHBOARD_REFRESH_MS);
       }
-      modalEl.setupNotice.classList.add('hidden');
-      modalEl.lockView.classList.add('hidden');
-      modalEl.dashView.classList.remove('hidden');
-      setFullscreenMode(true);
-      switchOwnerTab(activeTab);
-      if (modalEl.ignoreSelfChk) modalEl.ignoreSelfChk.checked = isOwnerIgnored();
-      renderDashboardData(data);
-
-      stopAutoRefresh();
-      refreshTimer = setInterval(() => {
-        if (activeOwnerPin && !modalEl.backdrop.classList.contains('hidden')) {
-          fetchAndShowDashboard(activeOwnerPin, true);
-        }
-      }, DASHBOARD_REFRESH_MS);
     } catch (err) {
-      if (!silent) {
-        const msg = String(err && err.message ? err.message : '');
-        if (msg === 'NOT_CONFIGURED') {
-          modalEl.setupNotice.classList.remove('hidden');
-          modalEl.lockView.classList.add('hidden');
-          modalEl.dashView.classList.add('hidden');
-          setFullscreenMode(false);
-          return;
-        }
-        if (modalEl.pinError) {
-          modalEl.pinError.textContent = 'تعذر الاتصال بخادم الإحصائيات الآن. تأكد من الاتصال بالإنترنت.';
-          modalEl.pinError.classList.remove('hidden');
-        }
+      const msg = String(err && err.message ? err.message : '');
+      if (msg === 'NOT_CONFIGURED') {
+        destroyDashboardSession(false, false);
+        modalEl.setupNotice.classList.remove('hidden');
+        modalEl.lockView.classList.add('hidden');
+        return;
+      }
+      if (modalEl.pinError) {
+        modalEl.pinError.textContent = 'تعذر الاتصال بخادم الإحصائيات الآن. تأكد من الاتصال بالإنترنت.';
+        modalEl.pinError.classList.remove('hidden');
+      }
+    } finally {
+      if (modalEl.pinSubmitBtn) {
+        modalEl.pinSubmitBtn.disabled = false;
+        modalEl.pinSubmitBtn.textContent = 'دخول آمن 🔓';
       }
     }
   }
 
   function openOwnerModal() {
     if (!modalEl.backdrop) return;
+    // ALWAYS require fresh password authentication — never expose stale dashboard DOM!
+    destroyDashboardSession(true, false);
     modalEl.backdrop.classList.remove('hidden');
-    if (modalEl.pinError) modalEl.pinError.classList.add('hidden');
+    if (modalEl.pinError) {
+      modalEl.pinError.classList.add('hidden');
+      modalEl.pinError.textContent = '';
+    }
+
+    if (window.location.hash === '#owner-stats') {
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (_) {}
+    }
 
     if (!isConfigured()) {
       modalEl.setupNotice.classList.remove('hidden');
       modalEl.lockView.classList.add('hidden');
-      modalEl.dashView.classList.add('hidden');
-      setFullscreenMode(false);
       return;
     }
 
     modalEl.setupNotice.classList.add('hidden');
-
-    let savedPin = activeOwnerPin;
-    if (!savedPin) {
-      try { savedPin = sessionStorage.getItem(OWNER_PIN_SESSION_KEY); } catch (_) {}
-    }
-    if (savedPin) {
-      fetchAndShowDashboard(savedPin, false);
-    } else {
-      modalEl.dashView.classList.add('hidden');
-      modalEl.lockView.classList.remove('hidden');
-      setFullscreenMode(false);
-      if (modalEl.pinInput) {
-        modalEl.pinInput.value = '';
-        setTimeout(() => modalEl.pinInput.focus(), 50);
-      }
+    modalEl.lockView.classList.remove('hidden');
+    if (modalEl.pinInput) {
+      modalEl.pinInput.value = '';
+      setTimeout(() => modalEl.pinInput.focus(), 50);
     }
   }
 
-  // Event bindings for Owner Command Center
+  // Always revoke active server-side session token if user closes tab / navigates away
+  window.addEventListener('pagehide', () => destroyDashboardSession(true, true));
+
+  // Event bindings for Protected Admin Lock Modal
   if (modalEl.closeBtn) modalEl.closeBtn.addEventListener('click', closeOwnerModal);
   if (modalEl.backdrop) {
     modalEl.backdrop.addEventListener('click', (e) => {
@@ -1571,131 +1921,11 @@
         modalEl.pinError.classList.remove('hidden');
         return;
       }
-      fetchAndShowDashboard(pin, false);
-    });
-  }
-  if (modalEl.rangeGroup) {
-    modalEl.rangeGroup.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-owner-range]');
-      if (!btn || !activeOwnerPin) return;
-      activeRange = btn.dataset.ownerRange;
-      modalEl.rangeGroup.querySelectorAll('[data-owner-range]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.ownerRange === activeRange);
-      });
-      fetchAndShowDashboard(activeOwnerPin, false);
-    });
-  }
-  if (modalEl.tabNav) {
-    modalEl.tabNav.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-owner-tab]');
-      if (!btn) return;
-      switchOwnerTab(btn.dataset.ownerTab);
-    });
-  }
-  if (modalEl.panelOverview) {
-    modalEl.panelOverview.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-daily-metric]');
-      if (!btn || !latestData) return;
-      activeDailyMetric = btn.dataset.dailyMetric;
-      renderOverviewTab(latestData);
-    });
-  }
-  if (modalEl.fbFilterGroup) {
-    modalEl.fbFilterGroup.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-fb-filter]');
-      if (!btn || !latestData) return;
-      activeFbFilter = btn.dataset.fbFilter;
-      modalEl.fbFilterGroup.querySelectorAll('[data-fb-filter]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.fbFilter === activeFbFilter);
-      });
-      renderInboxAndDbTab(latestData);
-    });
-  }
-  if (modalEl.feedbackList) {
-    modalEl.feedbackList.addEventListener('click', async (e) => {
-      const btn = e.target.closest('[data-fb-act]');
-      if (!btn || !activeOwnerPin) return;
-      const action = btn.dataset.fbAct;
-      const id = Number(btn.dataset.fbId);
-      if (action === 'delete' && !confirm('هل تريد حذف هذه الرسالة نهائياً؟')) return;
-      btn.disabled = true;
-      try {
-        await callRpc('manage_student_feedback', { p_pin: activeOwnerPin, p_id: id, p_action: action }, false);
-        await fetchAndShowDashboard(activeOwnerPin, true);
-      } catch (_) {
-        btn.disabled = false;
-      }
-    });
-  }
-  if (modalEl.refreshBtn) {
-    modalEl.refreshBtn.addEventListener('click', () => {
-      if (activeOwnerPin) fetchAndShowDashboard(activeOwnerPin, false);
-    });
-  }
-  if (modalEl.exportCsvBtn) modalEl.exportCsvBtn.addEventListener('click', exportCsvReport);
-  if (modalEl.exportJsonBtn) modalEl.exportJsonBtn.addEventListener('click', exportJsonReport);
-
-  if (modalEl.toggleChangePinBtn && modalEl.changePinBox) {
-    modalEl.toggleChangePinBtn.addEventListener('click', () => {
-      modalEl.changePinBox.classList.toggle('hidden');
-      if (modalEl.changePinStatus) modalEl.changePinStatus.classList.add('hidden');
-      if (!modalEl.changePinBox.classList.contains('hidden') && modalEl.newPinInput) {
-        modalEl.newPinInput.value = '';
-        modalEl.newPinInput.focus();
-      }
-    });
-  }
-  if (modalEl.changePinForm) {
-    modalEl.changePinForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const newPin = (modalEl.newPinInput ? modalEl.newPinInput.value : '').trim();
-      if (!activeOwnerPin) return;
-      if (newPin.length < 4) {
-        modalEl.changePinStatus.textContent = 'الرقم السري الجديد يجب أن يكون 4 حروف أو أرقام على الأقل.';
-        modalEl.changePinStatus.className = 'owner-pin-error';
-        return;
-      }
-      try {
-        const res = await callRpc('change_owner_pin', { p_current_pin: activeOwnerPin, p_new_pin: newPin }, false);
-        if (res && res.ok) {
-          activeOwnerPin = newPin;
-          try {
-            if (sessionStorage.getItem(OWNER_PIN_SESSION_KEY)) {
-              sessionStorage.setItem(OWNER_PIN_SESSION_KEY, newPin);
-            }
-          } catch (_) {}
-          modalEl.newPinInput.value = '';
-          modalEl.changePinStatus.textContent = '✓ تم تغيير الرقم السري وحفظه مشفّراً بنجاح!';
-          modalEl.changePinStatus.className = 'owner-pin-success';
-        } else {
-          modalEl.changePinStatus.textContent = 'تعذر تغيير الرقم السري. تأكد من إدخال 4 حروف على الأقل.';
-          modalEl.changePinStatus.className = 'owner-pin-error';
-        }
-      } catch (_) {
-        modalEl.changePinStatus.textContent = 'حدث خطأ في الاتصال. حاول مرة أخرى.';
-        modalEl.changePinStatus.className = 'owner-pin-error';
-      }
-    });
-  }
-  if (modalEl.lockOutBtn) {
-    modalEl.lockOutBtn.addEventListener('click', () => {
-      activeOwnerPin = null;
-      try { sessionStorage.removeItem(OWNER_PIN_SESSION_KEY); } catch (_) {}
-      stopAutoRefresh();
-      modalEl.dashView.classList.add('hidden');
-      if (modalEl.changePinBox) modalEl.changePinBox.classList.add('hidden');
-      modalEl.lockView.classList.remove('hidden');
-      setFullscreenMode(false);
-      if (modalEl.pinInput) modalEl.pinInput.value = '';
-    });
-  }
-  if (modalEl.ignoreSelfChk) {
-    modalEl.ignoreSelfChk.addEventListener('change', () => {
-      setOwnerIgnored(modalEl.ignoreSelfChk.checked);
+      loginAndOpenDashboard(pin);
     });
   }
 
-  // Secret Trigger 1: URL hash `#owner-stats`
+  // Trigger 1: URL hash `#owner-stats` (stripped immediately from URL bar)
   function checkHashTrigger() {
     if (window.location.hash === '#owner-stats') {
       openOwnerModal();
@@ -1704,13 +1934,18 @@
   window.addEventListener('hashchange', checkHashTrigger);
   setTimeout(checkHashTrigger, 120);
 
-  // Secret Trigger 2: 5 rapid taps on the topbar badge (within 2.5 seconds)
+  // Trigger 2: 5 rapid taps on topbar badge ONLY while on the Home screen (never disrupts in-subject Home navigation)
   const brandBadge = document.getElementById('brandBadge');
   if (brandBadge) {
     let tapTimes = [];
     brandBadge.addEventListener('click', (e) => {
+      const ctx = getContext();
+      if (ctx.subject !== 'home') {
+        tapTimes = [];
+        return;
+      }
       const now = Date.now();
-      tapTimes = tapTimes.filter((t) => now - t < 2500);
+      tapTimes = tapTimes.filter((t) => now - t < 2000);
       tapTimes.push(now);
       if (tapTimes.length >= 5) {
         e.stopPropagation();
@@ -1721,8 +1956,13 @@
     });
   }
 
-  // Escape key closes whichever modal is open
+  // Trigger 3: Desktop keyboard shortcut Ctrl+Shift+Alt+A & Escape closes modals
   document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.altKey && (e.key === 'A' || e.key === 'a')) {
+      e.preventDefault();
+      openOwnerModal();
+      return;
+    }
     if (e.key === 'Escape') {
       if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal();
       else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal();
