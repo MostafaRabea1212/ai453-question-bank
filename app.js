@@ -564,6 +564,7 @@
     pdfEngineCanvasBtn: document.getElementById('pdfEngineCanvasBtn'),
     pdfViewerAudioBtn: document.getElementById('pdfViewerAudioBtn'),
     pdfFullscreenBtn: document.getElementById('pdfFullscreenBtn'),
+    pdfFsExitFloatBtn: document.getElementById('pdfFsExitFloatBtn'),
     pdfOpenTabLink: document.getElementById('pdfOpenTabLink'),
     pdfDownloadLink: document.getElementById('pdfDownloadLink'),
     pdfCloseViewerBtn: document.getElementById('pdfCloseViewerBtn'),
@@ -582,6 +583,7 @@
     pdfZoomLabel: document.getElementById('pdfZoomLabel'),
     pdfCanvasStatus: document.getElementById('pdfCanvasStatus'),
     pdfCanvas: document.getElementById('pdfCanvas'),
+    pdfFsScrollPages: document.getElementById('pdfFsScrollPages'),
     pdfsGrid: document.getElementById('pdfsGrid'),
     recordingsSection: document.getElementById('recordingsSection'),
     recordingsHeading: document.getElementById('recordingsHeading'),
@@ -817,18 +819,125 @@
     else enterAppFullscreen();
   }
 
+  let pdfFsObserver = null;
+  let pdfFsBuildSeq = 0;
+
+  function teardownFullscreenCanvasPages() {
+    pdfFsBuildSeq++;
+    if (pdfFsObserver) {
+      try { pdfFsObserver.disconnect(); } catch (_) {}
+      pdfFsObserver = null;
+    }
+    if (el.pdfFsScrollPages) {
+      el.pdfFsScrollPages.innerHTML = '';
+      el.pdfFsScrollPages.classList.add('hidden');
+    }
+  }
+
+  async function buildFullscreenCanvasPages() {
+    if (!activeCanvasPdfDoc || !el.pdfFsScrollPages) return;
+    teardownFullscreenCanvasPages();
+    const buildSeq = ++pdfFsBuildSeq;
+    const total = activeCanvasPdfDoc.numPages || 1;
+    const stage = el.pdfFsScrollPages.parentElement;
+    const stageWidth = Math.max(280, stage ? stage.clientWidth : window.innerWidth);
+
+    // Estimate page aspect ratio from page 1 for smooth jump-free placeholders
+    let estHeight = Math.round(stageWidth * 0.72);
+    try {
+      const p1 = await activeCanvasPdfDoc.getPage(Math.max(1, Math.min(state.pdfPage || 1, total)));
+      if (buildSeq !== pdfFsBuildSeq || !state.pdfFullscreen) return;
+      const vp1 = p1.getViewport({ scale: 1 });
+      if (vp1.width > 0) estHeight = Math.max(180, Math.round((stageWidth / vp1.width) * vp1.height));
+    } catch (_) {}
+
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= total; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'pdf-fs-page-slot';
+      slot.dataset.fsPage = String(i);
+      slot.style.minHeight = `${estHeight}px`;
+      frag.appendChild(slot);
+    }
+    el.pdfFsScrollPages.appendChild(frag);
+    el.pdfFsScrollPages.classList.remove('hidden');
+
+    const renderedPages = new Set();
+    async function renderSlot(slot) {
+      const pageNum = Number(slot.dataset.fsPage);
+      if (!pageNum || renderedPages.has(pageNum) || buildSeq !== pdfFsBuildSeq || !activeCanvasPdfDoc) return;
+      renderedPages.add(pageNum);
+      try {
+        const page = await activeCanvasPdfDoc.getPage(pageNum);
+        if (buildSeq !== pdfFsBuildSeq || !state.pdfFullscreen) return;
+        const w = Math.max(280, stage ? stage.clientWidth : window.innerWidth);
+        const baseVp = page.getViewport({ scale: 1 });
+        const fitScale = w / baseVp.width;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vp = page.getViewport({ scale: fitScale * dpr });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
+        canvas.style.height = `${Math.floor(vp.height / dpr)}px`;
+        slot.innerHTML = '';
+        slot.style.minHeight = '';
+        slot.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      } catch (_) {
+        renderedPages.delete(pageNum);
+      }
+    }
+
+    if ('IntersectionObserver' in window && stage) {
+      pdfFsObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const pNum = Number(entry.target.dataset.fsPage);
+              if (pNum) state.pdfPage = pNum;
+              renderSlot(entry.target);
+            }
+          }
+        },
+        { root: stage, rootMargin: '900px 0px', threshold: 0.01 }
+      );
+      const slots = el.pdfFsScrollPages.querySelectorAll('.pdf-fs-page-slot');
+      slots.forEach((s) => pdfFsObserver.observe(s));
+    } else {
+      const slots = el.pdfFsScrollPages.querySelectorAll('.pdf-fs-page-slot');
+      for (let i = 0; i < Math.min(slots.length, 6); i++) renderSlot(slots[i]);
+    }
+
+    // Jump directly to the page the user was already viewing
+    const targetPage = Math.max(1, Math.min(state.pdfPage || 1, total));
+    const targetSlot = el.pdfFsScrollPages.querySelector(`.pdf-fs-page-slot[data-fs-page="${targetPage}"]`);
+    if (targetSlot) {
+      renderSlot(targetSlot);
+      if (targetPage > 1) {
+        requestAnimationFrame(() => {
+          try { targetSlot.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (_) {}
+        });
+      }
+    }
+  }
+
   function syncPdfFullscreenUI() {
     const on = Boolean(state.pdfFullscreen);
     if (el.pdfViewerPanel) {
       el.pdfViewerPanel.classList.toggle('is-fullscreen', on);
-      if (!on) el.pdfViewerPanel.classList.remove('is-fs-bars-hidden');
+      el.pdfViewerPanel.classList.remove('is-fs-bars-hidden');
+    }
+    if (el.pdfFsExitFloatBtn) {
+      el.pdfFsExitFloatBtn.classList.toggle('hidden', !on);
     }
     document.body.classList.toggle('pdf-fs-lock', on);
     if (el.pdfFullscreenBtn) {
       el.pdfFullscreenBtn.classList.toggle('is-active', on);
       el.pdfFullscreenBtn.setAttribute('aria-pressed', String(on));
-      el.pdfFullscreenBtn.textContent = on ? '✕ خروج' : '⛶ ملء الشاشة';
-      el.pdfFullscreenBtn.title = on ? 'الخروج من عرض ملء الشاشة (Esc)' : 'عرض ملف PDF بملء الشاشة الكاملة';
+      el.pdfFullscreenBtn.textContent = on ? '↙ تصغير' : '⛶ ملء الشاشة';
+      el.pdfFullscreenBtn.title = on ? 'تصغير الشاشة (Esc)' : 'عرض ملف PDF بملء الشاشة الكاملة';
     }
   }
 
@@ -836,20 +945,25 @@
     if (!el.pdfViewerPanel || el.pdfViewerPanel.classList.contains('hidden')) return;
     if (state.pdfFullscreen) return;
     state.pdfFullscreen = true;
+    // Collapse expanded audio dock into tiny unobtrusive pill so the PDF has 100% of the screen
+    if (state.activeAudioTrack && !state.audioCollapsed) {
+      state.audioCollapsed = true;
+      syncAudioPlayerUI();
+    }
     syncPdfFullscreenUI();
     if (!(window.history.state && window.history.state.mnuOverlay === 'pdf-fs')) {
       try {
         window.history.pushState({ ...buildHistorySnapshot(), mnuOverlay: 'pdf-fs' }, '', getNavUrl(false));
       } catch (_) {}
     }
-    // On desktop PCs use native Fullscreen API; on mobile touch use clean 100dvh viewport overlay (avoids Android's dark popup covering top buttons!)
+    // On desktop PCs use native Fullscreen API; on mobile touch use clean 100dvh viewport overlay (avoids Android's dark popup!)
     if (!isMobileTouch) {
       requestNativeFullscreen(el.pdfViewerPanel).then((entered) => {
         if (entered && state.pdfFullscreen) nativePdfFsActive = true;
       });
     }
     if (state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
-      setTimeout(() => renderCanvasPage(state.pdfPage), 140);
+      setTimeout(() => buildFullscreenCanvasPages(), 90);
     }
   }
 
@@ -857,6 +971,7 @@
     const wasOn = Boolean(state.pdfFullscreen);
     state.pdfFullscreen = false;
     nativePdfFsActive = false;
+    teardownFullscreenCanvasPages();
     syncPdfFullscreenUI();
     if (el.pdfViewerPanel && getNativeFsEl() === el.pdfViewerPanel) {
       exitNativeFullscreen();
@@ -865,7 +980,7 @@
       try { window.history.back(); } catch (_) {}
     }
     if (wasOn && state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
-      setTimeout(() => renderCanvasPage(state.pdfPage), 160);
+      setTimeout(() => renderCanvasPage(state.pdfPage), 120);
     }
   }
 
@@ -895,6 +1010,7 @@
 
   function unloadPdfIframe(keepFullscreen) {
     if (!keepFullscreen && state.pdfFullscreen) exitPdfFullscreen(true);
+    else if (state.pdfFullscreen) teardownFullscreenCanvasPages();
     if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
       try { pdfRenderTask.cancel(); } catch (_) {}
       pdfRenderTask = null;
@@ -2103,7 +2219,12 @@
       activeCanvasPdfDoc = doc;
       state.pdfPage = 1;
       state.pdfTotalPages = doc.numPages || 1;
-      await renderCanvasPage(1);
+      if (state.pdfFullscreen) {
+        await buildFullscreenCanvasPages();
+        el.pdfCanvasStatus.classList.add('hidden');
+      } else {
+        await renderCanvasPage(1);
+      }
     } catch (_) {
       if (seq !== pdfLoadSeq) return;
       el.pdfCanvasStatus.textContent =
@@ -4590,38 +4711,6 @@
   if (el.audioCloseBtn) el.audioCloseBtn.addEventListener('click', stopAndCloseAudioPlayer);
   if (el.audioMiniCloseBtn) el.audioMiniCloseBtn.addEventListener('click', stopAndCloseAudioPlayer);
 
-  // Mobile PDF Canvas Fullscreen: Tap to hide/show slim bars + Swipe Left/Right to flip pages
-  const pdfCanvasStage = el.pdfCanvas ? el.pdfCanvas.parentElement : null;
-  if (pdfCanvasStage) {
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchMoved = false;
-    pdfCanvasStage.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      touchMoved = false;
-    }, { passive: true });
-    pdfCanvasStage.addEventListener('touchmove', (e) => {
-      if (e.touches.length !== 1) return;
-      if (Math.abs(e.touches[0].clientX - touchStartX) > 12 || Math.abs(e.touches[0].clientY - touchStartY) > 12) {
-        touchMoved = true;
-      }
-    }, { passive: true });
-    pdfCanvasStage.addEventListener('touchend', (e) => {
-      if (!state.pdfFullscreen || state.pdfViewerEngine !== 'canvas') return;
-      if (!e.changedTouches || !e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6 && state.pdfZoom <= 1.25) {
-        if (dx < 0 && state.pdfPage < state.pdfTotalPages) renderCanvasPage(state.pdfPage + 1);
-        else if (dx > 0 && state.pdfPage > 1) renderCanvasPage(state.pdfPage - 1);
-      } else if (!touchMoved) {
-        el.pdfViewerPanel.classList.toggle('is-fs-bars-hidden');
-      }
-    }, { passive: true });
-  }
-
   if (el.pdfOpenTabLink) {
     el.pdfOpenTabLink.addEventListener('click', () => {
       const list = getSubjectPdfs(state.subjectId);
@@ -4674,6 +4763,9 @@
 
   if (el.pdfFullscreenBtn) {
     el.pdfFullscreenBtn.addEventListener('click', togglePdfFullscreen);
+  }
+  if (el.pdfFsExitFloatBtn) {
+    el.pdfFsExitFloatBtn.addEventListener('click', () => exitPdfFullscreen(false));
   }
 
   if (el.pdfCloseViewerBtn) {
@@ -5291,6 +5383,6 @@
   renderAll();
   replaceNavHistory(true);
   setInterval(updateLiveExamCountdowns, 1000);
-  setTimeout(() => checkForUpdates(true), 2500);
+  setTimeout(() => checkForUpdates(true), 600);
   setInterval(() => checkForUpdates(false), 120000);
 })();

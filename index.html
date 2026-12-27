@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227-13" />
+  <link rel="stylesheet" href="styles.css?v=20261227-14" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -147,6 +147,12 @@
 
       <!-- Inline Browser PDF Viewer Panel -->
       <div id="pdfViewerPanel" class="pdf-viewer-panel hidden">
+        <!-- Single Floating Minimize/Shrink Button (ONLY UI element visible in PDF Fullscreen!) -->
+        <button id="pdfFsExitFloatBtn" class="pdf-fs-exit-float hidden" type="button" aria-label="تصغير الشاشة" title="تصغير الشاشة (Esc)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>تصغير</span>
+        </button>
+
         <div class="pdf-viewer-bar">
           <div class="pdf-viewer-info">
             <span class="pdf-viewer-badge" id="pdfViewerBadge" dir="ltr">Week 01</span>
@@ -201,6 +207,7 @@
           <div id="pdfCanvasStatus" class="pdf-canvas-status hidden">جاري تحميل صفحات الملف...</div>
           <div class="pdf-canvas-stage">
             <canvas id="pdfCanvas"></canvas>
+            <div id="pdfFsScrollPages" class="pdf-fs-scroll-pages hidden" aria-label="صفحات المحاضرة بملء الشاشة"></div>
           </div>
         </div>
 
@@ -611,17 +618,17 @@
         </div>
       </div>
       <div class="exam-image-stage">
-        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261227-13" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
+        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261227-14" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
       </div>
     </div>
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data & KaTeX lazy-loaded on demand + prefetched on hover/hub!) -->
-  <script defer src="data/subjects_config.js?v=20261227-13"></script>
-  <script defer src="data/exam_schedule.js?v=20261227-13"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261227-13"></script>
-  <script defer src="data/lecture_recordings.js?v=20261227-13"></script>
-  <script defer src="app.js?v=20261227-13"></script>
-  <script defer src="analytics.js?v=20261227-13"></script>
+  <script defer src="data/subjects_config.js?v=20261227-14"></script>
+  <script defer src="data/exam_schedule.js?v=20261227-14"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261227-14"></script>
+  <script defer src="data/lecture_recordings.js?v=20261227-14"></script>
+  <script defer src="app.js?v=20261227-14"></script>
+  <script defer src="analytics.js?v=20261227-14"></script>
 </body>
 </html>
