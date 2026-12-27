@@ -945,20 +945,28 @@
     if (!el.pdfViewerPanel || el.pdfViewerPanel.classList.contains('hidden')) return;
     if (state.pdfFullscreen) return;
     state.pdfFullscreen = true;
-    // Collapse expanded audio dock into tiny unobtrusive pill so the PDF has 100% of the screen
-    if (state.activeAudioTrack && !state.audioCollapsed) {
-      state.audioCollapsed = true;
-      syncAudioPlayerUI();
+    // Keep any active recording visible at the bottom of fullscreen (NEVER force-collapse!),
+    // and if no recording is loaded yet but this PDF has a matching lecture recording, load it ready at the bottom!
+    if (!state.activeAudioTrack && state.subjectId) {
+      const list = getSubjectPdfs(state.subjectId);
+      const idx = state.activePdfIndex[state.subjectId];
+      const pdf = typeof idx === 'number' ? list[idx] : null;
+      const matches = pdf ? findRecordingsForPdf(state.subjectId, pdf) : [];
+      if (matches.length) {
+        prepareRecordingReady(matches[0]);
+      }
     }
     syncPdfFullscreenUI();
+    syncAudioPlayerUI();
     if (!(window.history.state && window.history.state.mnuOverlay === 'pdf-fs')) {
       try {
         window.history.pushState({ ...buildHistorySnapshot(), mnuOverlay: 'pdf-fs' }, '', getNavUrl(false));
       } catch (_) {}
     }
-    // On desktop PCs use native Fullscreen API; on mobile touch use clean 100dvh viewport overlay (avoids Android's dark popup!)
-    if (!isMobileTouch) {
-      requestNativeFullscreen(el.pdfViewerPanel).then((entered) => {
+    // On desktop PCs fullscreen documentElement so #globalAudioPlayer remains visible inside hardware fullscreen!
+    // On mobile touch use clean 100dvh viewport overlay (avoids Android's dark toast popup!).
+    if (!isMobileTouch && !getNativeFsEl()) {
+      requestNativeFullscreen(document.documentElement).then((entered) => {
         if (entered && state.pdfFullscreen) nativePdfFsActive = true;
       });
     }
@@ -969,11 +977,13 @@
 
   function exitPdfFullscreen(skipHistoryPop) {
     const wasOn = Boolean(state.pdfFullscreen);
+    const hadNativePdfFs = nativePdfFsActive;
     state.pdfFullscreen = false;
     nativePdfFsActive = false;
     teardownFullscreenCanvasPages();
     syncPdfFullscreenUI();
-    if (el.pdfViewerPanel && getNativeFsEl() === el.pdfViewerPanel) {
+    syncAudioPlayerUI();
+    if (hadNativePdfFs && !state.appFullscreen && getNativeFsEl()) {
       exitNativeFullscreen();
     }
     if (wasOn && skipHistoryPop !== true && window.history.state && window.history.state.mnuOverlay === 'pdf-fs') {
@@ -999,7 +1009,7 @@
         nativeAppFsActive = false;
         exitAppFullscreen();
       }
-    } else if (fsEl === el.pdfViewerPanel) {
+    } else if (state.pdfFullscreen) {
       nativePdfFsActive = true;
     } else if (fsEl === document.documentElement) {
       nativeAppFsActive = true;
@@ -1728,12 +1738,12 @@
     }
     if (el.audioOpenPdfBtn) {
       const pdfIdx = findPdfIndexForRecording(rec);
-      el.audioOpenPdfBtn.classList.toggle('hidden', pdfIdx < 0);
+      el.audioOpenPdfBtn.classList.toggle('hidden', pdfIdx < 0 || Boolean(state.pdfFullscreen));
     }
     if (el.audioPlayPauseBtn) el.audioPlayPauseBtn.textContent = playGlyph;
     if (el.audioMiniPlayBtn) el.audioMiniPlayBtn.textContent = playGlyph;
     if (el.audioSpeedBtn) el.audioSpeedBtn.textContent = `${state.audioSpeed}x`;
-    if (el.audioMiniTitle) el.audioMiniTitle.textContent = `🎧 ${rec.labelAr}`;
+    if (el.audioMiniTitle) el.audioMiniTitle.textContent = `🎧 إظهار الريكورد · ${rec.labelAr}`;
 
     // Refresh active states on recording cards & PDF viewer audio button
     document.querySelectorAll('[data-play-rec-id]').forEach((btn) => {
@@ -1791,6 +1801,42 @@
     if (idx < 0) return;
     const next = list[idx + delta];
     if (next) playRecording(next, false);
+  }
+
+  // Load a matching lecture recording into the bottom dock (paused, ready to play/seek) without auto-playing
+  function prepareRecordingReady(rec) {
+    if (!rec || !el.globalAudioEl) return;
+    const audio = el.globalAudioEl;
+    state.activeAudioTrack = rec;
+    state.audioCollapsed = false;
+    if (el.audioStatusMsg) el.audioStatusMsg.classList.add('hidden');
+    if (el.audioSeekBar) el.audioSeekBar.value = '0';
+    if (el.audioCurrTime) el.audioCurrTime.textContent = '0:00';
+    if (el.audioDurTime) el.audioDurTime.textContent = '--:--';
+
+    audio.src = rec.streamUrl;
+    audio.playbackRate = state.audioSpeed;
+
+    const savedPositions = loadAudioPositions();
+    const resumeSec = Number(savedPositions[rec.id] || 0);
+    const onLoadedMeta = () => {
+      audio.removeEventListener('loadedmetadata', onLoadedMeta);
+      if (resumeSec > 5 && Number.isFinite(audio.duration) && resumeSec < audio.duration - 10) {
+        try { audio.currentTime = resumeSec; } catch (_) {}
+      }
+      if (el.audioDurTime && Number.isFinite(audio.duration)) {
+        el.audioDurTime.textContent = formatAudioTime(audio.duration);
+      }
+      if (el.audioCurrTime && Number.isFinite(audio.currentTime)) {
+        el.audioCurrTime.textContent = formatAudioTime(audio.currentTime);
+      }
+      if (el.audioSeekBar && Number.isFinite(audio.duration) && audio.duration > 0) {
+        el.audioSeekBar.value = String((audio.currentTime / audio.duration) * 100);
+      }
+    };
+    audio.addEventListener('loadedmetadata', onLoadedMeta);
+    updateMediaSession(rec);
+    syncAudioPlayerUI();
   }
 
   function playRecording(rec, alsoOpenPdf) {

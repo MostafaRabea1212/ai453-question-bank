@@ -9353,3 +9353,70 @@ button.exam-row-card:hover {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
   background: #ffffff;
 }
+
+/* Keep Persistent Audio Dock visible & controllable ABOVE PDF Fullscreen (Mobile & Desktop)
+   with clear Hide/Show toggle and automatic bottom scroll clearance! */
+.audio-player-dock {
+  z-index: 2660;
+}
+
+.audio-hide-btn {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.audio-collapsed-pill {
+  padding: 6px 11px;
+  max-width: calc(100vw - 24px);
+}
+
+.audio-mini-info-btn {
+  max-width: 66vw;
+}
+
+#audioMiniTitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.pdf-fs-lock.has-audio-dock .pdf-fs-scroll-pages {
+  padding-bottom: 148px;
+}
+
+body.pdf-fs-lock.has-audio-pill .pdf-fs-scroll-pages {
+  padding-bottom: 64px;
+}
+
+body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-frame {
+  height: calc(100dvh - 116px) !important;
+}
+
+@media (max-width: 720px) {
+  .audio-dock-inner {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .audio-dock-top-actions .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.74rem;
+  }
+
+  .audio-play-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 0.88rem;
+  }
+
+  .audio-ctrl-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 0.74rem;
+  }
+
+  body.pdf-fs-lock.has-audio-dock .pdf-fs-scroll-pages {
+    padding-bottom: 162px;
+  }
+}
