@@ -1819,7 +1819,7 @@
                   : ''
               }
               <a class="btn-sm btn-outline" href="${escapeHtml(rec.downloadUrl)}" download="${escapeHtml(rec.downloadName)}">⬇ تحميل</a>
-              <a class="btn-sm btn-outline" href="${escapeHtml(rec.driveViewUrl)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>
+              ${rec.driveViewUrl ? `<a class="btn-sm btn-outline" href="${escapeHtml(rec.driveViewUrl)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>` : ''}
             </div>
           </article>
         `;

@@ -21,41 +21,42 @@
       sizeMb,
       streamUrl: fileUrl,
       downloadUrl: fileUrl,
-      driveViewUrl: `https://drive.google.com/file/d/${driveFileId}/view?usp=drivesdk`,
+      driveViewUrl: driveFileId ? `https://drive.google.com/file/d/${driveFileId}/view?usp=drivesdk` : null,
       downloadName
     };
   }
 
   window.LECTURE_RECORDINGS = {
     pattern: [
-      localRec('pr-rec-1', 'pattern', 1, 'pattern-l1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة في التعرف على الأنماط — د. مينا يونان', '16.8 MB', 'pr_lec01', '1BeJdbx5fjnl9AjJK2bxxa9R9Jw7WSvhv', 'Pattern_Lec01.mp3'),
-      localRec('pr-rec-2', 'pattern', 2, 'pattern-l1', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'استكمال المقدمة وتقسيم البيانات — د. مينا يونان', '11.5 MB', 'pr_lec02', '1W0sZUuppsxvBl9T4foocWZUR1IDcIQfQ', 'Pattern_Lec02.mp3'),
-      localRec('pr-rec-3', 'pattern', 3, 'pattern-l3', 'Lec 03 · Audio', 'ريكورد المحاضرة الثالثة', 'مراجعة الاحتمالات ومصنّف بايز — د. مينا يونان', '9.8 MB', 'pr_lec03', '1QgbzMnsQSApexB0MNGkfM7gX1_wHXmr-', 'Pattern_Lec03.mp3'),
-      localRec('pr-rec-4', 'pattern', 4, 'pattern-l4', 'Lec 04 · Audio', 'ريكورد المحاضرة الرابعة', 'مصنّف بايز الساذج (Naive Bayes) — د. مينا يونان', '5.8 MB', 'pr_lec04', '1SfZTY7bEs8FdYRzjbFfw8uL2ML_z-vfn', 'Pattern_Lec04.mp3'),
-      localRec('pr-rec-8', 'pattern', 8, 'pattern-l8-9', 'Lec 08 · Audio', 'ريكورد المحاضرة الثامنة', 'مشروع التعرف على الوجوه (الجزء الأول) — د. مينا يونان', '11.1 MB', 'pr_lec08', '1j2ffUHp0e2cfhPidrRck1OxgchFwDixk', 'Pattern_Lec08.mp3'),
-      localRec('pr-rec-9', 'pattern', 9, 'pattern-l8-9', 'Lec 09 · Audio', 'ريكورد المحاضرة التاسعة', 'آخر محاضرة في المنهج — د. مينا يونان', '11.9 MB', 'pr_lec09', '10XJGdVuQy4aoR9guLjgUKVOk3vTJdsp0', 'Pattern_Lec09.mp3')
+      localRec('pr-rec-1', 'pattern', 1, 'pattern-lec-1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة في التعرف على الأنماط — د. مينا يونان', '16.8 MB', 'pr_lec01', '1BeJdbx5fjnl9AjJK2bxxa9R9Jw7WSvhv', 'Pattern_Lec01.mp3'),
+      localRec('pr-rec-2', 'pattern', 2, 'pattern-lec-1', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'استكمال المقدمة وتقسيم البيانات — د. مينا يونان', '11.5 MB', 'pr_lec02', '1W0sZUuppsxvBl9T4foocWZUR1IDcIQfQ', 'Pattern_Lec02.mp3'),
+      localRec('pr-rec-3', 'pattern', 3, 'pattern-lec-3', 'Lec 03 · Audio', 'ريكورد المحاضرة الثالثة', 'مراجعة الاحتمالات ومصنّف بايز — د. مينا يونان', '9.8 MB', 'pr_lec03', '1QgbzMnsQSApexB0MNGkfM7gX1_wHXmr-', 'Pattern_Lec03.mp3'),
+      localRec('pr-rec-4', 'pattern', 4, 'pattern-lec-4', 'Lec 04 · Audio', 'ريكورد المحاضرة الرابعة', 'مصنّف بايز الساذج (Naive Bayes) — د. مينا يونان', '5.8 MB', 'pr_lec04', '1SfZTY7bEs8FdYRzjbFfw8uL2ML_z-vfn', 'Pattern_Lec04.mp3'),
+      localRec('pr-rec-8', 'pattern', 8, 'pattern-lec-8-9', 'Lec 08 · Audio', 'ريكورد المحاضرة الثامنة', 'مشروع التعرف على الوجوه (الجزء الأول) — د. مينا يونان', '11.1 MB', 'pr_lec08', '1j2ffUHp0e2cfhPidrRck1OxgchFwDixk', 'Pattern_Lec08.mp3'),
+      localRec('pr-rec-9', 'pattern', 9, 'pattern-lec-8-9', 'Lec 09 · Audio', 'ريكورد المحاضرة التاسعة', 'آخر محاضرة في المنهج — د. مينا يونان', '11.9 MB', 'pr_lec09', '10XJGdVuQy4aoR9guLjgUKVOk3vTJdsp0', 'Pattern_Lec09.mp3')
     ],
     ailab: [
-      localRec('ailab-rec-1', 'ailab', 1, 'ailab-l1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة الحوسبة المرنة (Soft Computing)', '9.9 MB', 'ailab_lec01', '1ZeapCAvbMod_0o24r8SAa040i44I-ysO', 'AI_Lab_Lec01.mp3'),
-      localRec('ailab-rec-2', 'ailab', 2, 'ailab-l2', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'مقدمة الخوارزميات الجينية (Genetic Algorithms)', '12.9 MB', 'ailab_lec02', '15m5OFVu3k0DJpr1PYcQpcGBXAyVs3a3K', 'AI_Lab_Lec02.mp3'),
-      localRec('ailab-rec-3', 'ailab', 3, 'ailab-l3', 'Lec 03 · Audio', 'ريكورد المحاضرة الثالثة', 'حل المسألة التطبيقية وكود البايثون', '11.8 MB', 'ailab_lec03', '1XHCTEIXD2vFk8TjZ_8vWoPsEkEe4wTm_', 'AI_Lab_Lec03.mp3'),
-      localRec('ailab-rec-4', 'ailab', 4, 'ailab-l4', 'Lec 04 · Audio', 'ريكورد المحاضرة الرابعة', 'طرق التشفير (Encoding Schemes)', '12.2 MB', 'ailab_lec04', '1NO5KUA3IsOGUKE9kblF9MYQczfH9xJrW', 'AI_Lab_Lec04.mp3')
+      localRec('ailab-rec-1', 'ailab', 1, 'ailab-lec-1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة الحوسبة المرنة (Soft Computing)', '9.9 MB', 'ailab_lec01', '1ZeapCAvbMod_0o24r8SAa040i44I-ysO', 'AI_Lab_Lec01.mp3'),
+      localRec('ailab-rec-2', 'ailab', 2, 'ailab-lec-2', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'مقدمة الخوارزميات الجينية (Genetic Algorithms)', '12.9 MB', 'ailab_lec02', '15m5OFVu3k0DJpr1PYcQpcGBXAyVs3a3K', 'AI_Lab_Lec02.mp3'),
+      localRec('ailab-rec-3', 'ailab', 3, 'ailab-lec-3', 'Lec 03 · Audio', 'ريكورد المحاضرة الثالثة', 'حل المسألة التطبيقية وكود البايثون', '11.8 MB', 'ailab_lec03', '1XHCTEIXD2vFk8TjZ_8vWoPsEkEe4wTm_', 'AI_Lab_Lec03.mp3'),
+      localRec('ailab-rec-4', 'ailab', 4, 'ailab-lec-4', 'Lec 04 · Audio', 'ريكورد المحاضرة الرابعة', 'طرق التشفير (Encoding Schemes)', '12.2 MB', 'ailab_lec04', '1NO5KUA3IsOGUKE9kblF9MYQczfH9xJrW', 'AI_Lab_Lec04.mp3')
     ],
     cp: [
-      localRec('cp-rec-1', 'cp', 1, 'cp-l1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة الإدراك الحاسوبي وسلسلة الأخطاء', '11.9 MB', 'cp_lec01', '1MBYRwyimx1R4EQO2X9IgkX9aHJAidwXL', 'CP_Lec01.mp3'),
-      localRec('cp-rec-2', 'cp', 2, 'cp-l2', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'الإشارات والخصائص وأول مصنّف (Foundations II)', '13.7 MB', 'cp_lec02', '1dtwmdNQnZ7vNaSo1nIGeWrjQFfIxq-Xe', 'CP_Lec02.mp3'),
-      localRec('cp-rec-3', 'cp', 3, 'cp-l3', 'Lec 03 · Audio', 'ريكورد المحاضرة الثالثة', 'رؤية الأشخاص والخصائص البصرية (Seeing People I)', '13.8 MB', 'cp_lec03', '12YD9f2RFIlTWNxobtcBxOa_M2wGq6ZJs', 'CP_Lec03.mp3'),
-      localRec('cp-rec-6', 'cp', 6, 'cp-l6', 'Lec 06 · Audio', 'ريكورد المحاضرة السادسة', 'النشاط والنماذج الزمنية (Activity & Temporal Models)', '11.5 MB', 'cp_lec06', '1S5WNEFYsZtP4PhJa2ByQGc7SyJmwSSZb', 'CP_Lec06.mp3')
+      localRec('cp-rec-1', 'cp', 1, 'cp-lec-1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة الإدراك الحاسوبي وسلسلة الأخطاء', '11.9 MB', 'cp_lec01', '1MBYRwyimx1R4EQO2X9IgkX9aHJAidwXL', 'CP_Lec01.mp3'),
+      localRec('cp-rec-2', 'cp', 2, 'cp-lec-2', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'الإشارات والخصائص وأول مصنّف (Foundations II)', '13.7 MB', 'cp_lec02', '1dtwmdNQnZ7vNaSo1nIGeWrjQFfIxq-Xe', 'CP_Lec02.mp3'),
+      localRec('cp-rec-3', 'cp', 3, 'cp-lec-3', 'Lec 03 · Audio', 'ريكورد المحاضرة الثالثة', 'رؤية الأشخاص والخصائص البصرية (Seeing People I)', '13.8 MB', 'cp_lec03', '12YD9f2RFIlTWNxobtcBxOa_M2wGq6ZJs', 'CP_Lec03.mp3'),
+      localRec('cp-rec-6', 'cp', 6, 'cp-lec-6', 'Lec 06 · Audio', 'ريكورد المحاضرة السادسة', 'النشاط والنماذج الزمنية (Activity & Temporal Models)', '11.5 MB', 'cp_lec06', '1S5WNEFYsZtP4PhJa2ByQGc7SyJmwSSZb', 'CP_Lec06.mp3')
     ],
     dl: [
-      localRec('dl-rec-1', 'dl', 1, 'dl-w1', 'Week 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة التعلم العميق — د. بلال حامد', '6.8 MB', 'dl_lec01', '1mB2qB073w41-dd0JZsVL3R88MTcBjpp3', 'DeepLearning_Lec01.mp3'),
-      localRec('dl-rec-2', 'dl', 2, 'dl-w2', 'Week 02 · Audio', 'ريكورد المحاضرة الثانية', 'أساسيات التعلم العميق — د. بلال حامد', '8.8 MB', 'dl_lec02', '15oidHUlpQCcLiRrbMYfzSBZUH-HWXaBc', 'DeepLearning_Lec02.mp3'),
-      localRec('dl-rec-4', 'dl', 4, 'dl-w4', 'Week 04 · Audio', 'ريكورد المحاضرة الرابعة', 'الشبكات العصبية (الجزء الأول) — د. بلال حامد', '4.8 MB', 'dl_lec04', '1fFsocgplrUleu1AWdMX_Z1tE_-Xwqwaz', 'DeepLearning_Lec04.mp3'),
-      localRec('dl-rec-6', 'dl', 6, 'dl-w6p1', 'Week 06 · Audio', 'ريكورد المحاضرة السادسة', 'الشبكات متعددة الطبقات والانتشار الخلفي — د. بلال حامد', '11.8 MB', 'dl_lec06', '1W7HS_pGsZ12ZTbLMIFeiBW7gCxlxITxo', 'DeepLearning_Lec06.mp3')
+      localRec('dl-rec-1', 'dl', 1, 'dl-lec-1', 'Week 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة التعلم العميق — د. بلال حامد', '6.8 MB', 'dl_lec01', '1mB2qB073w41-dd0JZsVL3R88MTcBjpp3', 'DeepLearning_Lec01.mp3'),
+      localRec('dl-rec-2', 'dl', 2, 'dl-lec-2', 'Week 02 · Audio', 'ريكورد المحاضرة الثانية', 'أساسيات التعلم العميق — د. بلال حامد', '8.8 MB', 'dl_lec02', '15oidHUlpQCcLiRrbMYfzSBZUH-HWXaBc', 'DeepLearning_Lec02.mp3'),
+      localRec('dl-rec-4', 'dl', 4, 'dl-lec-4', 'Week 04 · Audio', 'ريكورد المحاضرة الرابعة', 'الشبكات العصبية (الجزء الأول) — د. بلال حامد', '4.8 MB', 'dl_lec04', '1fFsocgplrUleu1AWdMX_Z1tE_-Xwqwaz', 'DeepLearning_Lec04.mp3'),
+      localRec('dl-rec-6', 'dl', 6, 'dl-lec-6-1', 'Week 06 · Audio', 'ريكورد المحاضرة السادسة', 'الشبكات متعددة الطبقات والانتشار الخلفي — د. بلال حامد', '11.8 MB', 'dl_lec06', '1W7HS_pGsZ12ZTbLMIFeiBW7gCxlxITxo', 'DeepLearning_Lec06.mp3')
     ],
     embedded: [
-      localRec('es-rec-1', 'embedded', 1, 'es-l1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة الأنظمة المدمجة والتحسين — د. إيناس الجلداوي', '11.8 MB', 'es_lec01', '112sNF4j1Xvavh2oOEGE86oIPV-cplaQp', 'Embedded_Lec01.mp3'),
-      localRec('es-rec-2', 'embedded', 2, 'es-l2', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'خوارزميات البحث والـ Hill Climbing — د. إيناس الجلداوي', '12.2 MB', 'es_lec02', '1oam_BPpguk6PgauAflfHP3LX4QGUv6ew', 'Embedded_Lec02.mp3')
+      localRec('es-rec-1', 'embedded', 1, 'embedded-lec-1', 'Lec 01 · Audio', 'ريكورد المحاضرة الأولى', 'مقدمة الأنظمة المدمجة والتحسين — د. إيناس الجلداوي', '11.8 MB', 'es_lec01', '112sNF4j1Xvavh2oOEGE86oIPV-cplaQp', 'Embedded_Lec01.mp3'),
+      localRec('es-rec-2', 'embedded', 2, 'embedded-lec-2', 'Lec 02 · Audio', 'ريكورد المحاضرة الثانية', 'خوارزميات البحث والـ Hill Climbing — د. إيناس الجلداوي', '12.2 MB', 'es_lec02', '1oam_BPpguk6PgauAflfHP3LX4QGUv6ew', 'Embedded_Lec02.mp3'),
+      localRec('es-rec-6', 'embedded', 6, 'embedded-lec-6', 'Lec 06 · Audio', 'ريكورد المحاضرة السادسة', 'التواصل التسلسلي وبروتوكول UART (المحاضرة الأخيرة) — د. إيناس الجلداوي', '8.5 MB', 'es_lec06', null, 'Embedded_Lec06.mp3')
     ]
   };
 })();
