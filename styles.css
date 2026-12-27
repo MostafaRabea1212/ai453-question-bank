@@ -6207,3 +6207,142 @@ kbd {
     font-size: 0.75rem;
   }
 }
+
+/* ===========================
+   SCALABLE QUIZ EXTENSIONS: TRUE/FALSE + QUESTION TYPE FILTER + DIRECT PDF BUTTON
+   Monochrome Notebook Paper + Cobalt Pen Blue + Playpen Sans Arabic
+   =========================== */
+
+.mcq-card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.q-type-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.q-type-tag.q-type-tf {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.mcq-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.type-filter-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* True / False 2-column Notebook Option Cards */
+.options-list.options-list-tf {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.options-list.options-list-tf .option-btn {
+  justify-content: flex-start;
+  padding: 14px 16px;
+  font-weight: 700;
+  font-size: 1rem;
+  min-height: 58px;
+}
+
+.options-list.options-list-tf .opt-letter {
+  width: 34px;
+  height: 34px;
+  font-size: 0.96rem;
+}
+
+.options-list.options-list-tf .opt-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tf-ar-sub {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.option-btn.is-correct .tf-ar-sub {
+  color: var(--success);
+}
+
+.option-btn.is-wrong .tf-ar-sub {
+  color: var(--danger);
+}
+
+/* Question map subtle indicator for T/F dots */
+.q-dot.is-tf {
+  border-style: dashed;
+}
+
+.q-dot.is-tf.current,
+.q-dot.is-tf.correct,
+.q-dot.is-tf.wrong {
+  border-style: solid;
+}
+
+@media (max-width: 640px) {
+  .options-list.options-list-tf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .options-list.options-list-tf .option-btn {
+    padding: 11px 10px;
+    gap: 8px;
+    min-height: 52px;
+    font-size: 0.88rem;
+  }
+
+  .options-list.options-list-tf .opt-mark {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-top: 4px;
+  }
+
+  .q-type-tag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+  }
+
+  .mcq-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .type-filter-group {
+    width: 100%;
+  }
+
+  .type-filter-group .chip-btn {
+    flex: 1;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
+}

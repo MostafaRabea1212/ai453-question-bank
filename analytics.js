@@ -300,7 +300,7 @@
   };
 
   // =========================================================================
-  // LABELS & FORMATTERS
+  // LABELS & FORMATTERS (Auto-synced with window.SUBJECT_REGISTRY for scalability)
   // =========================================================================
   const SUBJECT_LABELS = {
     home: 'الشاشة الرئيسية',
@@ -315,6 +315,14 @@
     dl: 'Deep Learning',
     ailab: 'AI Lab'
   };
+
+  if (Array.isArray(window.SUBJECT_REGISTRY)) {
+    window.SUBJECT_REGISTRY.forEach((s) => {
+      if (!s || !s.id) return;
+      SUBJECT_LABELS[s.id] = s.shortLabelAr || s.titleAr || s.titleEn || s.id;
+      SUBJECT_SHORT[s.id] = s.shortCode || s.badge || s.titleEn || s.id;
+    });
+  }
 
   const SECTION_LABELS = {
     home: 'الرئيسية',

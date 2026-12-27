@@ -1,53 +1,21 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'ai453_qbank_state_v1';
-  const DL_STORAGE_KEY = 'dl_qbank_state_v1';
-  const AILAB_STORAGE_KEY = 'ailab_qbank_state_v1';
   const THEME_KEY = 'ai453_qbank_theme_v1';
 
-  const SUBJECTS = {
-    cp: {
-      id: 'cp',
-      badge: 'AI453 · CP',
-      titleAr: 'بنك أسئلة الإدراك الحاسوبي',
-      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + مسائل بالحل والشرح',
-      sidebarTitle: 'المحاضرات (1 – 8)',
-      storageKey: STORAGE_KEY,
-      lectures: (window.AI453_LECTURES || []).slice().sort((a, b) => a.number - b.number),
-      hasSummary: false,
-      hasProblems: true,
-      defaultTab: 'mcq'
-    },
-    dl: {
-      id: 'dl',
-      badge: 'DL · ANN',
-      titleAr: 'مادة التعلم العميق — د. بلال أ. حامد',
-      subtitleAr: 'التلخيص المنظّم (Weeks 1–6) + ملفات المحاضرات الأصلية PDF + أسئلة بالإنجليزية بشرح عربي مفصل',
-      sidebarTitle: 'المحاضرات (1 – 6)',
-      storageKey: DL_STORAGE_KEY,
-      lectures: (window.DL_LECTURES || []).slice().sort((a, b) => a.number - b.number),
-      hasSummary: true,
-      hasProblems: false,
-      hasHub: true,
-      hasPdfs: true,
-      defaultTab: 'summary'
-    },
-    ailab: {
-      id: 'ailab',
-      badge: 'AI Lab · SC',
-      titleAr: 'مادة معمل الذكاء الاصطناعي — الحوسبة المرنة',
-      subtitleAr: '6 محاضرات كاملة + ملفات المحاضرات الأصلية PDF + الشيت الأول المحلول + أسئلة MCQ',
-      sidebarTitle: 'المحاضرات (1 – 6)',
-      storageKey: AILAB_STORAGE_KEY,
-      lectures: (window.AILAB_LECTURES || []).slice().sort((a, b) => a.number - b.number),
-      hasSummary: true,
-      hasProblems: false,
-      hasHub: true,
-      hasPdfs: true,
-      defaultTab: 'summary'
-    }
-  };
+  // Build dynamic subject catalog from data/subjects_config.js
+  const SUBJECT_LIST = (Array.isArray(window.SUBJECT_REGISTRY) ? window.SUBJECT_REGISTRY : []).map((cfg) => {
+    const rawLectures = (window.SUBJECT_LECTURES && window.SUBJECT_LECTURES[cfg.id]) || [];
+    return Object.assign({}, cfg, {
+      storageKey: cfg.storageKey || `mnu_qbank_state_${cfg.id}_v1`,
+      lectures: rawLectures.slice().sort((a, b) => (a.number || 0) - (b.number || 0))
+    });
+  });
+
+  const SUBJECTS = {};
+  SUBJECT_LIST.forEach((s) => {
+    SUBJECTS[s.id] = s;
+  });
 
   const isMobileTouch =
     typeof window !== 'undefined' &&
@@ -55,85 +23,71 @@
       /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
 
   const state = {
-    subjectId: null, // null = home screen | 'cp' | 'dl' | 'ailab'
-    dlMode: 'hub', // 'hub' | 'curriculum' | 'pdfs'
-    ailabMode: 'hub', // 'hub' | 'curriculum' | 'sheet' | 'pdfs'
-    activePdfIndex: { dl: null, ailab: null },
+    subjectId: null, // null = home screen | any registered subject id
+    subjectMode: {}, // { [subjectId]: 'hub' | 'curriculum' | 'pdfs' | 'sheet' }
+    activePdfIndex: {}, // { [subjectId]: number | null }
     pdfViewerEngine: isMobileTouch ? 'canvas' : 'native', // 'native' | 'canvas'
     pdfZoom: 1.15,
     pdfPage: 1,
     pdfTotalPages: 1,
-    lectureIndex: { cp: 0, dl: 0, ailab: 0 },
+    lectureIndex: {}, // { [subjectId]: number }
     activeTab: 'mcq', // 'summary' | 'mcq' | 'problems'
     summaryFilter: 'all', // 'all' | 'original' | 'supplement'
+    typeFilter: 'all', // 'all' | 'mcq' | 'tf'
     viewMode: 'single', // 'single' | 'all'
     filter: 'all', // 'all' | 'unanswered' | 'wrong' | 'correct'
     currentQuestionIndex: 0,
     openHints: {}, // { "cp-1-1": true }
     openExplanations: {}, // { "cp-1-1": true }
     openTopicExplains: {}, // { "ail1-ps": true, "sh1-q1": true }
-    answers: {
-      cp: {}, // { "1-1": "C" }
-      dl: {}, // { "1-1": "B" }
-      ailab: {} // { "1-1": "A" }
-    }
+    answers: {} // { [subjectId]: { "1-1": "C" | "T" | "F" } }
   };
 
-  // Load saved progress for both subjects (preserving existing CP localStorage key!)
+  SUBJECT_LIST.forEach((s) => {
+    state.subjectMode[s.id] = s.hasHub ? 'hub' : 'curriculum';
+    state.activePdfIndex[s.id] = null;
+    state.lectureIndex[s.id] = 0;
+    state.answers[s.id] = {};
+  });
+
+  function getSubjectMode(subjectId) {
+    if (!subjectId || !SUBJECTS[subjectId]) return 'curriculum';
+    const subj = SUBJECTS[subjectId];
+    return state.subjectMode[subjectId] || (subj.hasHub ? 'hub' : 'curriculum');
+  }
+
+  // Load saved progress dynamically for ALL registered subjects (preserving legacy keys!)
   function loadState() {
     try {
-      const cpRaw = localStorage.getItem(STORAGE_KEY);
-      if (cpRaw) {
-        const parsed = JSON.parse(cpRaw);
-        if (parsed && typeof parsed === 'object') {
-          if (parsed.answers && typeof parsed.answers === 'object') state.answers.cp = parsed.answers;
-          if (typeof parsed.lectureIndex === 'number') state.lectureIndex.cp = parsed.lectureIndex;
-          if (parsed.viewMode === 'single' || parsed.viewMode === 'all') state.viewMode = parsed.viewMode;
-        }
-      }
-      const dlRaw = localStorage.getItem(DL_STORAGE_KEY);
-      if (dlRaw) {
-        const parsed = JSON.parse(dlRaw);
-        if (parsed && typeof parsed === 'object') {
-          if (parsed.answers && typeof parsed.answers === 'object') state.answers.dl = parsed.answers;
-          if (typeof parsed.lectureIndex === 'number') state.lectureIndex.dl = parsed.lectureIndex;
-        }
-      }
-      const ailabRaw = localStorage.getItem(AILAB_STORAGE_KEY);
-      if (ailabRaw) {
-        const parsed = JSON.parse(ailabRaw);
-        if (parsed && typeof parsed === 'object') {
-          if (parsed.answers && typeof parsed.answers === 'object') state.answers.ailab = parsed.answers;
-          if (typeof parsed.lectureIndex === 'number') state.lectureIndex.ailab = parsed.lectureIndex;
-        }
-      }
+      let viewModeLoaded = false;
+      SUBJECT_LIST.forEach((s) => {
+        const raw = localStorage.getItem(s.storageKey);
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.answers && typeof parsed.answers === 'object') state.answers[s.id] = parsed.answers;
+            if (typeof parsed.lectureIndex === 'number') state.lectureIndex[s.id] = parsed.lectureIndex;
+            if (!viewModeLoaded && (parsed.viewMode === 'single' || parsed.viewMode === 'all')) {
+              state.viewMode = parsed.viewMode;
+              viewModeLoaded = true;
+            }
+          }
+        } catch (_) {}
+      });
     } catch (_) {}
   }
 
   function saveState() {
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          answers: state.answers.cp,
-          lectureIndex: state.lectureIndex.cp,
-          viewMode: state.viewMode
-        })
-      );
-      localStorage.setItem(
-        DL_STORAGE_KEY,
-        JSON.stringify({
-          answers: state.answers.dl,
-          lectureIndex: state.lectureIndex.dl
-        })
-      );
-      localStorage.setItem(
-        AILAB_STORAGE_KEY,
-        JSON.stringify({
-          answers: state.answers.ailab,
-          lectureIndex: state.lectureIndex.ailab
-        })
-      );
+      SUBJECT_LIST.forEach((s) => {
+        const payload = {
+          answers: state.answers[s.id] || {},
+          lectureIndex: state.lectureIndex[s.id] || 0
+        };
+        if (s.id === 'cp') payload.viewMode = state.viewMode;
+        localStorage.setItem(s.storageKey, JSON.stringify(payload));
+      });
     } catch (_) {}
   }
 
@@ -280,12 +234,52 @@
     return subj.lectures[idx];
   }
 
+  function getQuestionType(q) {
+    if (!q) return 'mcq';
+    if (q.type === 'tf' || q.type === 'true_false') return 'tf';
+    const keys = q.options ? Object.keys(q.options) : [];
+    if (keys.length === 2 && keys.includes('T') && keys.includes('F')) return 'tf';
+    return 'mcq';
+  }
+
+  function getOptionKeys(q) {
+    if (!q) return ['A', 'B', 'C', 'D'];
+    if (getQuestionType(q) === 'tf') return ['T', 'F'];
+    const standard = ['A', 'B', 'C', 'D'].filter((k) => q.options && q.options[k] !== undefined);
+    return standard.length ? standard : Object.keys(q.options || {});
+  }
+
+  function getFilteredMcqEntries(lec) {
+    const list = (lec && lec.mcqs) || [];
+    return list
+      .map((q, origIdx) => ({ q, origIdx }))
+      .filter(({ q }) => {
+        if (state.typeFilter === 'tf') return getQuestionType(q) === 'tf';
+        if (state.typeFilter === 'mcq') return getQuestionType(q) === 'mcq';
+        return true;
+      });
+  }
+
+  function findLecturePdfIndex(subjectId, lec) {
+    const pdfList = getSubjectPdfs(subjectId);
+    if (!pdfList.length || !lec) return -1;
+    if (lec.pdfId) {
+      const byId = pdfList.findIndex((p) => p.id === lec.pdfId);
+      if (byId >= 0) return byId;
+    }
+    return pdfList.findIndex((p) => p.lectureNum === lec.number);
+  }
+
   function getLectureStats(subjectId, lec) {
     const ansMap = state.answers[subjectId] || {};
     let answered = 0;
     let correct = 0;
     let wrong = 0;
+    let mcq = 0;
+    let tf = 0;
     for (const q of lec.mcqs || []) {
+      if (getQuestionType(q) === 'tf') tf++;
+      else mcq++;
       const chosen = ansMap[qKey(lec.number, q.num)];
       if (chosen) {
         answered++;
@@ -293,21 +287,26 @@
         else wrong++;
       }
     }
-    return { total: (lec.mcqs || []).length, answered, correct, wrong };
+    return { total: (lec.mcqs || []).length, mcq, tf, answered, correct, wrong };
   }
 
   function getSubjectStats(subjectId) {
     const subj = SUBJECTS[subjectId];
     let total = 0;
+    let mcq = 0;
+    let tf = 0;
     let answered = 0;
     let correct = 0;
+    if (!subj) return { total: 0, mcq: 0, tf: 0, answered: 0, correct: 0 };
     for (const lec of subj.lectures) {
       const s = getLectureStats(subjectId, lec);
       total += s.total;
+      mcq += s.mcq;
+      tf += s.tf;
       answered += s.answered;
       correct += s.correct;
     }
-    return { total, answered, correct };
+    return { total, mcq, tf, answered, correct };
   }
 
   // DOM Elements
@@ -326,24 +325,13 @@
     themeToggle: document.getElementById('themeToggle'),
 
     homeScreen: document.getElementById('homeScreen'),
-    homeCpProgress: document.getElementById('homeCpProgress'),
-    homeCpBar: document.getElementById('homeCpBar'),
-    homeDlProgress: document.getElementById('homeDlProgress'),
-    homeDlBar: document.getElementById('homeDlBar'),
-    homeDlMcqCount: document.getElementById('homeDlMcqCount'),
-    homeAilabProgress: document.getElementById('homeAilabProgress'),
-    homeAilabBar: document.getElementById('homeAilabBar'),
-    homeAilabMcqCount: document.getElementById('homeAilabMcqCount'),
+    subjectGrid: document.getElementById('subjectGrid'),
 
-    dlHubScreen: document.getElementById('dlHubScreen'),
-    dlHubGrid: document.getElementById('dlHubGrid'),
-    hubDlProgress: document.getElementById('hubDlProgress'),
-    hubDlMcqCount: document.getElementById('hubDlMcqCount'),
-
-    ailabHubScreen: document.getElementById('ailabHubScreen'),
-    ailabHubGrid: document.getElementById('ailabHubGrid'),
-    hubAilabProgress: document.getElementById('hubAilabProgress'),
-    hubAilabMcqCount: document.getElementById('hubAilabMcqCount'),
+    subjectHubScreen: document.getElementById('subjectHubScreen'),
+    subjectHubKicker: document.getElementById('subjectHubKicker'),
+    subjectHubTitle: document.getElementById('subjectHubTitle'),
+    subjectHubDesc: document.getElementById('subjectHubDesc'),
+    subjectHubGrid: document.getElementById('subjectHubGrid'),
 
     pdfsScreen: document.getElementById('pdfsScreen'),
     pdfsKicker: document.getElementById('pdfsKicker'),
@@ -431,7 +419,10 @@
     problemsSection: document.getElementById('problemsSection'),
     modeSingleBtn: document.getElementById('modeSingleBtn'),
     modeAllBtn: document.getElementById('modeAllBtn'),
+    quizOpenPdfBtn: document.getElementById('quizOpenPdfBtn'),
+    typeFilterGroup: document.getElementById('typeFilterGroup'),
     filterGroup: document.getElementById('filterGroup'),
+    mcqKbdHint: document.getElementById('mcqKbdHint'),
     questionMap: document.getElementById('questionMap'),
     lectureDoneBanner: document.getElementById('lectureDoneBanner'),
     completionTitle: document.getElementById('completionTitle'),
@@ -469,18 +460,17 @@
     }
   }
 
-  // Render Home Screen
+  // Render Home Screen dynamically from window.SUBJECT_REGISTRY
   function renderHome() {
     unloadPdfIframe();
     el.homeScreen.classList.remove('hidden');
-    if (el.dlHubScreen) el.dlHubScreen.classList.add('hidden');
-    el.ailabHubScreen.classList.add('hidden');
+    if (el.subjectHubScreen) el.subjectHubScreen.classList.add('hidden');
     if (el.pdfsScreen) el.pdfsScreen.classList.add('hidden');
-    el.ailabSheetScreen.classList.add('hidden');
+    if (el.ailabSheetScreen) el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
-    el.ailabModeToggleBtn.classList.add('hidden');
+    if (el.ailabModeToggleBtn) el.ailabModeToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.add('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
@@ -488,30 +478,63 @@
     el.brandTitle.textContent = 'منصة المراجعة والأسئلة التفاعلية';
     el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + ملفات المحاضرات PDF + بنوك أسئلة بشرح عربي مفصل';
 
-    const cpStats = getSubjectStats('cp');
-    el.homeCpProgress.textContent = `${cpStats.answered} / ${cpStats.total}`;
-    el.homeCpBar.style.width = `${cpStats.total ? Math.round((cpStats.answered / cpStats.total) * 100) : 0}%`;
+    if (!el.subjectGrid) return;
+    el.subjectGrid.innerHTML = SUBJECT_LIST.map((s) => {
+      const st = getSubjectStats(s.id);
+      const pdfs = getSubjectPdfs(s.id);
+      const pct = st.total ? Math.round((st.answered / st.total) * 100) : 0;
 
-    const dlStats = getSubjectStats('dl');
-    el.homeDlProgress.textContent = `${dlStats.answered} / ${dlStats.total}`;
-    el.homeDlBar.style.width = `${dlStats.total ? Math.round((dlStats.answered / dlStats.total) * 100) : 0}%`;
-    el.homeDlMcqCount.textContent = `${dlStats.total} سؤال MCQ`;
+      const metaTags = [];
+      if (s.lectures.length > 0) {
+        metaTags.push(s.id === 'dl' ? '6 محاضرات (7 أجزاء)' : `${s.lectures.length} محاضرات`);
+      }
+      if (pdfs.length > 0) {
+        metaTags.push(`${pdfs.length} ملفات PDF`);
+      }
+      if (st.tf > 0) {
+        metaTags.push(`${st.total} سؤال (${st.mcq} MCQ + ${st.tf} صح وغلط)`);
+      } else if (st.total > 0) {
+        metaTags.push(`${st.total} سؤال MCQ`);
+      }
+      if (Array.isArray(s.extraMetaTags)) {
+        s.extraMetaTags.forEach((tag) => {
+          if (st.tf > 0 && tag === 'MCQ + صح وغلط') return;
+          metaTags.push(tag);
+        });
+      }
 
-    const ailabStats = getSubjectStats('ailab');
-    if (el.homeAilabProgress) {
-      el.homeAilabProgress.textContent = `${ailabStats.answered} / ${ailabStats.total}`;
-      el.homeAilabBar.style.width = `${ailabStats.total ? Math.round((ailabStats.answered / ailabStats.total) * 100) : 0}%`;
-      el.homeAilabMcqCount.textContent = `${ailabStats.total} سؤال MCQ`;
-    }
+      return `
+        <article class="subject-card ${escapeHtml(s.cardClass || '')}" data-subject="${escapeHtml(s.id)}">
+          <div class="subject-card-top">
+            <span class="subject-code ${escapeHtml(s.codeClass || '')}" dir="ltr">${escapeHtml(s.badge)}</span>
+            <span class="subject-progress-pill">${st.answered} / ${st.total}</span>
+          </div>
+          <h3 class="subject-title-en" dir="ltr">${escapeHtml(s.titleEn)}</h3>
+          <p class="subject-title-ar">${escapeHtml(s.cardSubtitleAr || s.titleAr)}</p>
+          <p class="subject-desc">${escapeHtml(s.descAr)}</p>
+          <div class="subject-meta-row">
+            ${metaTags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <div class="subject-bar"><div class="subject-bar-fill ${escapeHtml(s.barClass || '')}" style="width:${pct}%"></div></div>
+          <button class="btn-primary ${escapeHtml(s.btnClass || '')} subject-enter-btn" data-enter-subject="${escapeHtml(s.id)}" type="button">
+            ${escapeHtml(s.enterBtnAr || `ادخل ${s.titleAr} ←`)}
+          </button>
+        </article>
+      `;
+    }).join('');
   }
 
-  // Render Deep Learning Entry Chooser Hub
-  function renderDlHub() {
+  // Render Generic Subject Entry Chooser Hub dynamically from subj.hub
+  function renderSubjectHub() {
     unloadPdfIframe();
-    const subj = SUBJECTS.dl;
+    const subj = currentSubject();
+    if (!subj || !subj.hub) {
+      setSubjectMode(subj ? subj.id : null, 'curriculum');
+      return;
+    }
+
     el.homeScreen.classList.add('hidden');
-    el.dlHubScreen.classList.remove('hidden');
-    el.ailabHubScreen.classList.add('hidden');
+    el.subjectHubScreen.classList.remove('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
@@ -525,38 +548,46 @@
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = subj.subtitleAr;
 
-    const dlStats = getSubjectStats('dl');
-    if (el.hubDlProgress) {
-      el.hubDlProgress.textContent = `${dlStats.answered} / ${dlStats.total}`;
-      el.hubDlMcqCount.textContent = `${dlStats.total} سؤال MCQ`;
-    }
-  }
+    const hub = subj.hub;
+    el.subjectHubKicker.className = `home-kicker ${hub.kickerClass || ''}`.trim();
+    el.subjectHubKicker.textContent = hub.kickerAr || subj.titleEn;
+    el.subjectHubTitle.textContent = hub.titleAr || 'اختار عايز تبدأ بإيه';
+    el.subjectHubDesc.textContent = hub.descAr || '';
+    el.subjectHubGrid.className = `ailab-hub-grid ${hub.gridClass || ''}`.trim();
 
-  // Render AI Lab Entry Chooser Hub
-  function renderAilabHub() {
-    unloadPdfIframe();
-    const subj = SUBJECTS.ailab;
-    el.homeScreen.classList.add('hidden');
-    el.dlHubScreen.classList.add('hidden');
-    el.ailabHubScreen.classList.remove('hidden');
-    el.pdfsScreen.classList.add('hidden');
-    el.ailabSheetScreen.classList.add('hidden');
-    el.workspaceLayout.classList.add('hidden');
-    el.menuToggle.classList.add('hidden');
-    el.pdfsModeToggleBtn.classList.add('hidden');
-    el.ailabModeToggleBtn.classList.add('hidden');
-    el.switchSubjectBtn.classList.remove('hidden');
-    el.globalStatsWrap.classList.add('hidden');
+    const st = getSubjectStats(subj.id);
+    const qSummaryTag = st.tf > 0
+      ? `${st.total} سؤال (${st.mcq} MCQ + ${st.tf} صح وغلط)`
+      : `${st.total} سؤال MCQ`;
 
-    setBrandBadge(subj.badge);
-    el.brandTitle.textContent = subj.titleAr;
-    el.brandSubtitle.textContent = subj.subtitleAr;
-
-    const ailabStats = getSubjectStats('ailab');
-    if (el.hubAilabProgress) {
-      el.hubAilabProgress.textContent = `${ailabStats.answered} / ${ailabStats.total}`;
-      el.hubAilabMcqCount.textContent = `${ailabStats.total} سؤال MCQ`;
-    }
+    el.subjectHubGrid.innerHTML = (hub.cards || [])
+      .map((card) => {
+        const pillHtml = card.showProgress
+          ? `<span class="subject-progress-pill">${st.answered} / ${st.total}</span>`
+          : card.pillText
+            ? `<span class="subject-progress-pill ${escapeHtml(card.pillClass || '')}">${escapeHtml(card.pillText)}</span>`
+            : '';
+        const tags = (card.metaTags || []).slice();
+        if (card.showQuestionCountTag && st.total > 0) tags.push(qSummaryTag);
+        return `
+          <article class="subject-card ${escapeHtml(card.cardClass || '')}" data-hub-mode="${escapeHtml(card.mode)}">
+            <div class="subject-card-top">
+              <span class="subject-code ${escapeHtml(card.codeClass || '')}" dir="ltr">${escapeHtml(card.codeEn)}</span>
+              ${pillHtml}
+            </div>
+            <h3 class="subject-title-en" dir="ltr">${escapeHtml(card.titleEn)}</h3>
+            <p class="subject-title-ar">${escapeHtml(card.titleAr)}</p>
+            <p class="subject-desc">${escapeHtml(card.descAr)}</p>
+            <div class="subject-meta-row">
+              ${tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
+            </div>
+            <button class="btn-primary ${escapeHtml(card.btnClass || '')} subject-enter-btn" data-enter-hub-mode="${escapeHtml(card.mode)}" type="button">
+              ${escapeHtml(card.btnAr)}
+            </button>
+          </article>
+        `;
+      })
+      .join('');
   }
 
   // ===========================
@@ -713,10 +744,10 @@
     const subj = currentSubject();
     const list = getSubjectPdfs(subj.id);
     const activeIdx = state.activePdfIndex[subj.id];
+    const hdr = subj.pdfsHeader || {};
 
     el.homeScreen.classList.add('hidden');
-    el.dlHubScreen.classList.add('hidden');
-    el.ailabHubScreen.classList.add('hidden');
+    el.subjectHubScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.pdfsScreen.classList.remove('hidden');
@@ -726,28 +757,29 @@
     el.globalStatsWrap.classList.add('hidden');
 
     el.pdfsModeToggleBtn.classList.remove('hidden');
-    el.pdfsModeToggleBtn.textContent = '📚 التلخيص والأسئلة';
+    el.pdfsModeToggleBtn.textContent = subj.curriculumBtnAr || (subj.hasSummary ? '📚 التلخيص والأسئلة' : '📝 بنك الأسئلة');
 
-    if (subj.id === 'ailab') {
+    if (subj.hasSheet) {
       el.ailabModeToggleBtn.classList.remove('hidden');
       el.ailabModeToggleBtn.textContent = '📝 الشيت الأول';
       el.pdfsGoSheetBtn.classList.remove('hidden');
-      el.pdfsGoCurriculumBtn.className = 'btn-primary btn-ailab';
-      el.pdfsGoCurriculumBtn.textContent = '📚 الذهاب للتلخيص والمنهج (6 محاضرات) ←';
-      el.pdfsKicker.textContent = 'AI Lab · Soft Computing · المحاضرات الأصلية PDF';
-      el.pdfsTitleEn.textContent = 'AI Lab — Original Lecture Slides (6 PDFs)';
-      el.pdfsTitleAr.textContent = 'ملفات المحاضرات الستة الأصلية — فتح مباشر من المتصفح';
-      el.pdfsBackHubBtn.textContent = '⇄ شاشة اختيار AI Lab';
     } else {
       el.ailabModeToggleBtn.classList.add('hidden');
       el.pdfsGoSheetBtn.classList.add('hidden');
-      el.pdfsGoCurriculumBtn.className = 'btn-primary btn-dl';
-      el.pdfsGoCurriculumBtn.textContent = '📚 الذهاب للتلخيص والأسئلة (6 محاضرات / 7 أجزاء) ←';
-      el.pdfsKicker.textContent = 'Deep Learning · د. بلال أ. حامد · المحاضرات الأصلية PDF';
-      el.pdfsTitleEn.textContent = 'Deep Learning — Original Lecture Slides (7 PDFs)';
-      el.pdfsTitleAr.textContent = 'ملفات المحاضرات الأصلية (الأسابيع 1 إلى 6 شاملة Week 6 الجزأين) — فتح مباشر من المتصفح';
-      el.pdfsBackHubBtn.textContent = '⇄ شاشة اختيار Deep Learning';
     }
+
+    el.pdfsGoCurriculumBtn.className = `btn-primary ${subj.btnClass || ''}`.trim();
+    el.pdfsGoCurriculumBtn.textContent =
+      hdr.goCurriculumBtnAr ||
+      (subj.hasSummary
+        ? `📚 الذهاب للتلخيص والأسئلة (${subj.lectures.length} محاضرات) ←`
+        : `📝 الذهاب لبنك الأسئلة (${subj.lectures.length} محاضرات) ←`);
+
+    el.pdfsKicker.textContent = hdr.kickerAr || `${subj.titleEn} · المحاضرات الأصلية PDF`;
+    el.pdfsTitleEn.textContent = hdr.titleEn || `${subj.titleEn} — Original Lecture Slides (${list.length} PDFs)`;
+    el.pdfsTitleAr.textContent = hdr.titleAr || 'ملفات المحاضرات الأصلية — فتح مباشر من المتصفح';
+    el.pdfsBackHubBtn.textContent = hdr.backHubBtnAr || `⇄ شاشة اختيار ${subj.shortCode || subj.titleEn}`;
+    el.pdfsBackHubBtn.classList.toggle('hidden', !subj.hasHub);
 
     setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
@@ -795,8 +827,7 @@
     if (!list.length) return;
     const clamped = Math.max(0, Math.min(idx, list.length - 1));
     state.subjectId = subjectId;
-    if (subjectId === 'dl') state.dlMode = 'pdfs';
-    if (subjectId === 'ailab') state.ailabMode = 'pdfs';
+    state.subjectMode[subjectId] = 'pdfs';
     state.activePdfIndex[subjectId] = clamped;
     const pdf = list[clamped];
     if (pdf && typeof window.trackAnalyticsEvent === 'function') {
@@ -858,8 +889,7 @@
     const subj = SUBJECTS.ailab;
     const sheet = window.AILAB_SHEET1;
     el.homeScreen.classList.add('hidden');
-    el.dlHubScreen.classList.add('hidden');
-    el.ailabHubScreen.classList.add('hidden');
+    el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.remove('hidden');
     el.workspaceLayout.classList.add('hidden');
@@ -926,10 +956,17 @@
     el.globalAnswered.textContent = `${g.answered} / ${g.total}`;
     el.globalCorrect.textContent = String(g.correct);
 
-    el.sidebarTitle.textContent = subj.sidebarTitle;
-    el.sidebarSub.textContent = subj.hasProblems
-      ? `${g.total} سؤال · 24 مسألة`
-      : `تلخيص كامل · ${g.total} سؤال`;
+    el.sidebarTitle.textContent = subj.sidebarTitle || `المحاضرات (${subj.lectures.length})`;
+    const pdfCount = getSubjectPdfs(subj.id).length;
+    if (subj.hasProblems) {
+      el.sidebarSub.textContent = `${g.total} سؤال · 24 مسألة`;
+    } else if (subj.hasSummary) {
+      el.sidebarSub.textContent = `تلخيص كامل · ${g.total} سؤال`;
+    } else if (g.tf > 0) {
+      el.sidebarSub.textContent = `${g.mcq} MCQ + ${g.tf} صح وغلط${pdfCount ? ` · ${pdfCount} PDF` : ''}`;
+    } else {
+      el.sidebarSub.textContent = `${g.total} سؤال${pdfCount ? ` · ${pdfCount} PDF` : ''}`;
+    }
 
     const activeIdx = state.lectureIndex[subj.id];
     el.lectureNav.innerHTML = subj.lectures
@@ -982,10 +1019,14 @@
           : 'ملخص المحاضرة المنظّم + المستكمل';
       }
       el.tabMcqNum.textContent = '2';
-      el.tabMcqLabel.textContent = `أسئلة المحاضرة (${s.total} سؤال)`;
+      el.tabMcqLabel.textContent = s.tf > 0
+        ? `أسئلة المحاضرة (${s.mcq} MCQ + ${s.tf} صح وغلط)`
+        : `أسئلة المحاضرة (${s.total} سؤال)`;
     } else {
       el.tabMcqNum.textContent = '1';
-      el.tabMcqLabel.textContent = `أسئلة الاختيار من متعدد (${s.total} سؤال)`;
+      el.tabMcqLabel.textContent = s.tf > 0
+        ? `بنك أسئلة المحاضرة (${s.mcq} اختيار من متعدد + ${s.tf} صح وغلط)`
+        : `أسئلة الاختيار من متعدد (${s.total} سؤال)`;
     }
 
     el.tabSummary.classList.toggle('active', state.activeTab === 'summary');
@@ -1217,10 +1258,7 @@
 
     // Quick link to this lecture's original PDF (when available)
     if (el.summaryOpenPdfBtn) {
-      const pdfList = getSubjectPdfs(subj.id);
-      const matchIdx = lec.pdfId
-        ? pdfList.findIndex((p) => p.id === lec.pdfId)
-        : pdfList.findIndex((p) => p.lectureNum === lec.number);
+      const matchIdx = findLecturePdfIndex(subj.id, lec);
       if (matchIdx >= 0) {
         el.summaryOpenPdfBtn.classList.remove('hidden');
         el.summaryOpenPdfBtn.dataset.pdfIdx = String(matchIdx);
@@ -1245,8 +1283,10 @@
         : 'نهاية المحاضرات الست ✓';
   }
 
-  // Render single MCQ card HTML
-  function buildMcqCardHtml(subjectId, lec, q, idx) {
+  // Render single MCQ or True/False card HTML
+  function buildMcqCardHtml(subjectId, lec, q, idx, hasMixedTypes = false) {
+    const qType = getQuestionType(q);
+    const isTf = qType === 'tf';
     const chosen = (state.answers[subjectId] || {})[qKey(lec.number, q.num)] || null;
     const isAnswered = Boolean(chosen);
     const isCorrect = chosen === q.answer;
@@ -1263,7 +1303,7 @@
           ${
             rawHint.questionExplain
               ? `<div class="hint-subblock hint-sub-q">
-                  <div class="hint-sub-title">معنى وفهم السؤال</div>
+                  <div class="hint-sub-title">${isTf ? 'معنى وفهم العبارة' : 'معنى وفهم السؤال'}</div>
                   <p class="hint-panel-text">${formatArabicText(rawHint.questionExplain)}</p>
                 </div>`
               : ''
@@ -1315,10 +1355,16 @@
         : `<span class="q-status-tag wrong">إجابة خاطئة ✗</span>`;
     }
 
-    const letters = ['A', 'B', 'C', 'D'];
+    const typeTagHtml = isTf
+      ? `<span class="q-type-tag q-type-tf">صح وغلط · True / False</span>`
+      : hasMixedTypes
+        ? `<span class="q-type-tag q-type-mcq">اختيار من متعدد · MCQ</span>`
+        : '';
+
+    const letters = getOptionKeys(q);
     const optionsHtml = letters
       .map((letter) => {
-        const text = q.options[letter];
+        const text = (q.options && q.options[letter]) || (letter === 'T' ? 'True' : letter === 'F' ? 'False' : '');
         let cls = '';
         let mark = '';
         if (isAnswered) {
@@ -1332,6 +1378,9 @@
             cls = 'is-dimmed';
           }
         }
+        const optTextHtml = isTf
+          ? `<span>${letter === 'T' ? 'True' : 'False'}</span><span class="tf-ar-sub" dir="rtl">${letter === 'T' ? 'صح ✓' : 'غلط ✗'}</span>`
+          : formatRichInlineMath(text);
         return `
           <button
             class="option-btn ${cls}"
@@ -1341,7 +1390,7 @@
             type="button"
           >
             <span class="opt-letter">${letter}</span>
-            <span class="opt-text">${formatRichInlineMath(text)}</span>
+            <span class="opt-text">${optTextHtml}</span>
             ${mark}
           </button>
         `;
@@ -1351,9 +1400,10 @@
     let explanationHtml = '';
     if (isAnswered) {
       const verdictClass = isCorrect ? 'correct' : 'wrong';
+      const fmtChoice = (k) => (isTf ? (k === 'T' ? 'True — صح' : 'False — غلط') : k);
       const verdictMsg = isCorrect
-        ? `✓ إجابتك صحيحة! الاختيار (${q.answer}) هو الإجابة السليمة.`
-        : `✗ إجابتك (${chosen}) غير صحيحة — الإجابة الصحيحة هي (${q.answer}).`;
+        ? `✓ إجابتك صحيحة! الإجابة السليمة هي (${fmtChoice(q.answer)}).`
+        : `✗ إجابتك (${fmtChoice(chosen)}) غير صحيحة — الإجابة الصحيحة هي (${fmtChoice(q.answer)}).`;
 
       const exp = q.explanationAr || {};
       const qExplainText = exp.questionExplain || (rawHint && typeof rawHint === 'object' ? rawHint.questionExplain : '');
@@ -1361,7 +1411,7 @@
         ? `<div class="explain-q-card">
             <div class="explain-step-head explain-step-q">
               <span class="explain-step-badge">1</span>
-              <span>أولاً: شرح وفهم السؤال</span>
+              <span>${isTf ? 'أولاً: شرح وفهم العبارة' : 'أولاً: شرح وفهم السؤال'}</span>
             </div>
             <p class="explain-q-text">${formatArabicText(qExplainText)}</p>
           </div>`
@@ -1382,11 +1432,14 @@
               .map((l) => `<li>${formatArabicText(l.replace(/^[•\-–]\s*/, ''))}</li>`)
               .join('')}</ul>`
           : `<p class="explain-others-text">${formatArabicText(exp.whyOthersWrong)}</p>`;
+        const othersTitle = isTf
+          ? (qExplainText ? 'ثالثاً: لماذا الخيار الآخر خاطئ (وتصحيح الفكرة)؟' : 'لماذا الخيار الآخر خاطئ؟')
+          : (qExplainText ? 'ثالثاً: ليه باقي الاختيارات غلط؟' : 'ليه باقي الاختيارات غلط؟');
         othersHtml = `
           <div class="explain-others">
             <div class="explain-step-head explain-step-wrong">
               <span class="explain-step-badge">${qExplainText ? '3' : '2'}</span>
-              <span>${qExplainText ? 'ثالثاً: ليه باقي الاختيارات غلط؟' : 'ليه باقي الاختيارات غلط؟'}</span>
+              <span>${othersTitle}</span>
             </div>
             ${othersBody}
           </div>
@@ -1431,26 +1484,62 @@
     }
 
     return `
-      <article class="mcq-card" id="mcq-card-${q.num}" data-qidx="${idx}">
+      <article class="mcq-card ${isTf ? 'is-tf-card' : ''}" id="mcq-card-${q.num}" data-qidx="${idx}">
         <div class="mcq-card-header">
-          <span class="q-badge">سؤال ${q.num} من ${lec.mcqs.length}</span>
+          <div class="mcq-card-header-right">
+            <span class="q-badge">سؤال ${q.num} من ${lec.mcqs.length}</span>
+            ${typeTagHtml}
+          </div>
           ${statusTag}
         </div>
         <p class="q-text-en">${q.num}. ${formatRichInlineMath(q.questionEn)}</p>
         ${hintHtml}
-        <div class="options-list">${optionsHtml}</div>
+        <div class="options-list ${isTf ? 'options-list-tf' : ''}">${optionsHtml}</div>
         ${explanationHtml}
       </article>
     `;
   }
 
-  // Render MCQ Section
+  // Render MCQ & True/False Section
   function renderMcqSection() {
     const subj = currentSubject();
     const lec = currentLecture();
     const s = getLectureStats(subj.id, lec);
     const ansMap = state.answers[subj.id] || {};
     const lecIdx = state.lectureIndex[subj.id];
+    const hasMixedTypes = s.mcq > 0 && s.tf > 0;
+
+    if (!hasMixedTypes && state.typeFilter !== 'all') {
+      state.typeFilter = 'all';
+    }
+
+    // Quick direct PDF button inside quiz toolbar
+    if (el.quizOpenPdfBtn) {
+      const pdfMatchIdx = subj.hasPdfs ? findLecturePdfIndex(subj.id, lec) : -1;
+      if (pdfMatchIdx >= 0) {
+        el.quizOpenPdfBtn.classList.remove('hidden');
+        el.quizOpenPdfBtn.dataset.pdfIdx = String(pdfMatchIdx);
+        el.quizOpenPdfBtn.textContent = `📄 فتح PDF ${lecLabelAr(lec)}`;
+      } else {
+        el.quizOpenPdfBtn.classList.add('hidden');
+      }
+    }
+
+    // Question type filter bar (auto-shown when lecture contains both MCQ & True/False)
+    if (el.typeFilterGroup) {
+      el.typeFilterGroup.classList.toggle('hidden', !hasMixedTypes);
+      if (hasMixedTypes) {
+        el.typeFilterGroup.querySelectorAll('[data-tfilter]').forEach((btn) => {
+          const tfv = btn.dataset.tfilter;
+          btn.classList.toggle('active', tfv === state.typeFilter);
+          if (tfv === 'all') btn.textContent = `الكل (${s.total})`;
+          else if (tfv === 'mcq') btn.textContent = `اختيار من متعدد (${s.mcq})`;
+          else if (tfv === 'tf') btn.textContent = `صح وغلط (${s.tf})`;
+        });
+      }
+    }
+
+    const entries = getFilteredMcqEntries(lec);
 
     el.modeSingleBtn.classList.toggle('active', state.viewMode === 'single');
     el.modeAllBtn.classList.toggle('active', state.viewMode === 'all');
@@ -1461,17 +1550,18 @@
       btn.classList.toggle('active', btn.dataset.filter === state.filter);
     });
 
-    // Dynamic grid columns for question map
+    // Dynamic grid for question map (scoped to type filter)
     el.questionMap.style.gridTemplateColumns = '';
-    el.questionMap.innerHTML = lec.mcqs
-      .map((q, idx) => {
+    el.questionMap.innerHTML = entries
+      .map(({ q, origIdx }) => {
         const chosen = ansMap[qKey(lec.number, q.num)];
-        let cls = '';
-        if (chosen) cls = chosen === q.answer ? 'correct' : 'wrong';
-        if (state.viewMode === 'single' && idx === state.currentQuestionIndex) {
+        const isTf = getQuestionType(q) === 'tf';
+        let cls = isTf ? 'is-tf' : '';
+        if (chosen) cls += chosen === q.answer ? ' correct' : ' wrong';
+        if (state.viewMode === 'single' && origIdx === state.currentQuestionIndex) {
           cls += ' current';
         }
-        return `<button class="q-dot ${cls}" data-qidx="${idx}" type="button" title="سؤال ${q.num}">${q.num}</button>`;
+        return `<button class="q-dot ${cls.trim()}" data-qidx="${origIdx}" type="button" title="سؤال ${q.num}${isTf ? ' (صح وغلط)' : ''}">${q.num}</button>`;
       })
       .join('');
 
@@ -1495,23 +1585,42 @@
         el.goToNextAfterQuiz.textContent = `انتقل إلى ${lecLabelAr(subj.lectures[lecIdx + 1])} ←`;
         el.goToNextAfterQuiz.classList.remove('hidden');
       } else {
-        el.completionDesc.textContent = subj.id === 'ailab'
-          ? 'مبروك! أنهيت كل أسئلة المحاضرات الست في مادة AI Lab!'
-          : 'مبروك! أنهيت كل أسئلة المحاضرات الست في مادة التعلم العميق!';
+        el.completionDesc.textContent = `مبروك! أنهيت كل أسئلة المحاضرات في ${subj.shortLabelAr || subj.titleAr}!`;
         el.goToNextAfterQuiz.textContent = 'العودة لاختيار المادة ←';
         el.goToNextAfterQuiz.classList.remove('hidden');
       }
     }
 
     if (state.viewMode === 'single') {
-      const idx = Math.max(0, Math.min(state.currentQuestionIndex, lec.mcqs.length - 1));
-      state.currentQuestionIndex = idx;
-      const q = lec.mcqs[idx];
-      el.mcqContainer.innerHTML = buildMcqCardHtml(subj.id, lec, q, idx);
+      if (!entries.length) {
+        el.mcqContainer.innerHTML = `<div class="empty-state">لا توجد أسئلة مطابقة لهذا النوع في هذه المحاضرة.</div>`;
+        el.singleCounter.textContent = '0 / 0';
+        el.prevQBtn.disabled = true;
+        el.nextQBtn.disabled = true;
+        return;
+      }
 
-      el.prevQBtn.disabled = idx === 0;
-      el.singleCounter.textContent = `سؤال ${q.num} من ${lec.mcqs.length}`;
-      if (idx === lec.mcqs.length - 1) {
+      let pos = entries.findIndex((e) => e.origIdx === state.currentQuestionIndex);
+      if (pos < 0) {
+        pos = 0;
+        state.currentQuestionIndex = entries[0].origIdx;
+      }
+      const currentEntry = entries[pos];
+      const q = currentEntry.q;
+      const isTf = getQuestionType(q) === 'tf';
+
+      if (el.mcqKbdHint) {
+        el.mcqKbdHint.innerHTML = isTf
+          ? 'اختصارات: <kbd>T</kbd> صح · <kbd>F</kbd> غلط · <kbd>←</kbd> <kbd>→</kbd> للتنقل'
+          : 'اختصارات: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> للإجابة · <kbd>←</kbd> <kbd>→</kbd> للتنقل';
+      }
+
+      el.mcqContainer.innerHTML = buildMcqCardHtml(subj.id, lec, q, currentEntry.origIdx, hasMixedTypes);
+
+      el.prevQBtn.disabled = pos === 0;
+      const filterLabel = state.typeFilter === 'tf' ? 'صح وغلط · ' : state.typeFilter === 'mcq' ? 'MCQ · ' : '';
+      el.singleCounter.textContent = `${filterLabel}سؤال ${pos + 1} من ${entries.length}`;
+      if (pos === entries.length - 1) {
         if (subj.hasProblems) {
           el.nextQBtn.textContent = 'انتقل لمسائل المحاضرة بالحل والشرح ←';
           el.nextQBtn.disabled = false;
@@ -1527,15 +1636,19 @@
         el.nextQBtn.disabled = false;
       }
     } else {
-      const filtered = lec.mcqs
-        .map((q, idx) => ({ q, idx }))
-        .filter(({ q }) => {
-          const chosen = ansMap[qKey(lec.number, q.num)];
-          if (state.filter === 'unanswered') return !chosen;
-          if (state.filter === 'correct') return chosen && chosen === q.answer;
-          if (state.filter === 'wrong') return chosen && chosen !== q.answer;
-          return true;
-        });
+      if (el.mcqKbdHint) {
+        el.mcqKbdHint.innerHTML = hasMixedTypes
+          ? 'اختصارات: <kbd>A</kbd>–<kbd>D</kbd> أو <kbd>T</kbd>/<kbd>F</kbd> في وضع سؤال بسؤال'
+          : 'اختصارات: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> للإجابة · <kbd>←</kbd> <kbd>→</kbd> للتنقل';
+      }
+
+      const filtered = entries.filter(({ q }) => {
+        const chosen = ansMap[qKey(lec.number, q.num)];
+        if (state.filter === 'unanswered') return !chosen;
+        if (state.filter === 'correct') return chosen && chosen === q.answer;
+        if (state.filter === 'wrong') return chosen && chosen !== q.answer;
+        return true;
+      });
 
       if (filtered.length === 0) {
         el.mcqContainer.innerHTML = `<div class="empty-state">لا توجد أسئلة مطابقة لهذا الفلتر حالياً.</div>`;
@@ -1546,7 +1659,7 @@
             ? `انتقل إلى ${lecLabelAr(subj.lectures[lecIdx + 1])}: ${subj.lectures[lecIdx + 1].titleAr} ←`
             : 'العودة لاختيار المادة ←';
         el.mcqContainer.innerHTML =
-          filtered.map(({ q, idx }) => buildMcqCardHtml(subj.id, lec, q, idx)).join('') +
+          filtered.map(({ q, origIdx }) => buildMcqCardHtml(subj.id, lec, q, origIdx, hasMixedTypes)).join('') +
           `<div class="single-nav-bar" style="justify-content:center;">
             <button id="allModeGoNextBtn" class="btn-primary" type="button">${escapeHtml(footerBtnLabel)}</button>
           </div>`;
@@ -1637,32 +1750,28 @@
       return;
     }
     const subj = currentSubject();
+    if (!subj) {
+      renderHome();
+      return;
+    }
+    const mode = getSubjectMode(subj.id);
 
-    if (subj.id === 'dl' && state.dlMode === 'hub') {
-      renderDlHub();
+    if (subj.hasHub && mode === 'hub') {
+      renderSubjectHub();
       return;
     }
-    if (subj.id === 'dl' && state.dlMode === 'pdfs') {
+    if (subj.hasPdfs && mode === 'pdfs') {
       renderPdfsScreen();
       return;
     }
-    if (subj.id === 'ailab' && state.ailabMode === 'hub') {
-      renderAilabHub();
-      return;
-    }
-    if (subj.id === 'ailab' && state.ailabMode === 'sheet') {
+    if (subj.hasSheet && mode === 'sheet') {
       renderAilabSheet();
-      return;
-    }
-    if (subj.id === 'ailab' && state.ailabMode === 'pdfs') {
-      renderPdfsScreen();
       return;
     }
 
     unloadPdfIframe();
     el.homeScreen.classList.add('hidden');
-    el.dlHubScreen.classList.add('hidden');
-    el.ailabHubScreen.classList.add('hidden');
+    el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.remove('hidden');
@@ -1679,7 +1788,7 @@
       el.sidebarPdfsBtn.classList.add('hidden');
     }
 
-    if (subj.id === 'ailab') {
+    if (subj.hasSheet) {
       el.ailabModeToggleBtn.classList.remove('hidden');
       el.ailabModeToggleBtn.textContent = '📝 الشيت الأول المحلول';
       el.sidebarAilabSheetBtn.classList.remove('hidden');
@@ -1750,16 +1859,13 @@
   }
 
   function enterSubject(subjectId) {
-    state.subjectId = subjectId;
     const subj = SUBJECTS[subjectId];
-    if (subjectId === 'dl') {
-      state.dlMode = 'hub';
-    }
-    if (subjectId === 'ailab') {
-      state.ailabMode = 'hub';
-    }
-    state.activeTab = subj.defaultTab;
+    if (!subj) return;
+    state.subjectId = subjectId;
+    state.subjectMode[subjectId] = subj.hasHub ? 'hub' : 'curriculum';
+    state.activeTab = subj.defaultTab || 'mcq';
     state.summaryFilter = 'all';
+    state.typeFilter = 'all';
     state.filter = 'all';
     const lec = currentLecture();
     if (lec) {
@@ -1776,35 +1882,18 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function setDlMode(mode) {
-    state.subjectId = 'dl';
-    state.dlMode = mode;
+  function setSubjectMode(subjectId, mode) {
+    const subj = SUBJECTS[subjectId];
+    if (!subj) return;
+    state.subjectId = subjectId;
+    state.subjectMode[subjectId] = mode;
     if (mode === 'curriculum') {
-      state.activeTab = 'summary';
+      state.activeTab = subj.defaultTab || 'mcq';
+      state.typeFilter = 'all';
+      state.filter = 'all';
       const lec = currentLecture();
       if (lec) {
-        const ansMap = state.answers.dl || {};
-        const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
-        state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
-      }
-    }
-    closeSidebar();
-    renderAll();
-    emitViewTracking();
-    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
-      window.notifyAnalyticsSubjectChange();
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function setAilabMode(mode) {
-    state.subjectId = 'ailab';
-    state.ailabMode = mode;
-    if (mode === 'curriculum') {
-      state.activeTab = 'summary';
-      const lec = currentLecture();
-      if (lec) {
-        const ansMap = state.answers.ailab || {};
+        const ansMap = state.answers[subjectId] || {};
         const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
         state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
       }
@@ -1833,8 +1922,9 @@
   function selectLecture(idx, tab) {
     const subj = currentSubject();
     state.lectureIndex[subj.id] = idx;
-    state.activeTab = tab || subj.defaultTab;
+    state.activeTab = tab || subj.defaultTab || 'mcq';
     state.summaryFilter = 'all';
+    state.typeFilter = 'all';
     state.filter = 'all';
     const lec = currentLecture();
     const ansMap = state.answers[subj.id] || {};
@@ -1926,78 +2016,78 @@
     if (sid && SUBJECTS[sid]) enterSubject(sid);
   });
 
-  if (el.dlHubGrid) {
-    el.dlHubGrid.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-enter-dl]') || e.target.closest('[data-dl-mode]');
-      if (!target) return;
-      const mode = target.dataset.enterDl || target.dataset.dlMode;
-      if (mode === 'curriculum' || mode === 'pdfs') setDlMode(mode);
-    });
-  }
-
-  if (el.ailabHubGrid) {
-    el.ailabHubGrid.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-enter-ailab]') || e.target.closest('[data-ailab-mode]');
-      if (!target) return;
-      const mode = target.dataset.enterAilab || target.dataset.ailabMode;
-      if (mode === 'curriculum' || mode === 'sheet' || mode === 'pdfs') setAilabMode(mode);
+  if (el.subjectHubGrid) {
+    el.subjectHubGrid.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-enter-hub-mode]') || e.target.closest('[data-hub-mode]');
+      if (!target || !state.subjectId) return;
+      const mode = target.dataset.enterHubMode || target.dataset.hubMode;
+      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet') {
+        setSubjectMode(state.subjectId, mode);
+      }
     });
   }
 
   if (el.pdfsModeToggleBtn) {
     el.pdfsModeToggleBtn.addEventListener('click', () => {
-      if (state.subjectId === 'dl') {
-        setDlMode(state.dlMode === 'pdfs' ? 'curriculum' : 'pdfs');
-      } else if (state.subjectId === 'ailab') {
-        setAilabMode(state.ailabMode === 'pdfs' ? 'curriculum' : 'pdfs');
-      }
+      if (!state.subjectId) return;
+      const curr = getSubjectMode(state.subjectId);
+      setSubjectMode(state.subjectId, curr === 'pdfs' ? 'curriculum' : 'pdfs');
     });
   }
 
   if (el.ailabModeToggleBtn) {
     el.ailabModeToggleBtn.addEventListener('click', () => {
-      setAilabMode(state.ailabMode === 'sheet' ? 'curriculum' : 'sheet');
+      if (!state.subjectId) return;
+      const curr = getSubjectMode(state.subjectId);
+      setSubjectMode(state.subjectId, curr === 'sheet' ? 'curriculum' : 'sheet');
     });
   }
 
   if (el.sidebarPdfsBtn) {
     el.sidebarPdfsBtn.addEventListener('click', () => {
-      if (state.subjectId === 'dl') setDlMode('pdfs');
-      else if (state.subjectId === 'ailab') setAilabMode('pdfs');
+      if (state.subjectId) setSubjectMode(state.subjectId, 'pdfs');
     });
   }
 
   if (el.sidebarAilabSheetBtn) {
-    el.sidebarAilabSheetBtn.addEventListener('click', () => setAilabMode('sheet'));
+    el.sidebarAilabSheetBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'sheet');
+    });
   }
 
   if (el.sheetGoCurriculumBtn) {
-    el.sheetGoCurriculumBtn.addEventListener('click', () => setAilabMode('curriculum'));
+    el.sheetGoCurriculumBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'curriculum');
+    });
   }
 
   if (el.sheetGoPdfsBtn) {
-    el.sheetGoPdfsBtn.addEventListener('click', () => setAilabMode('pdfs'));
+    el.sheetGoPdfsBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'pdfs');
+    });
   }
 
   if (el.sheetBackHubBtn) {
-    el.sheetBackHubBtn.addEventListener('click', () => setAilabMode('hub'));
+    el.sheetBackHubBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
+    });
   }
 
   if (el.pdfsGoCurriculumBtn) {
     el.pdfsGoCurriculumBtn.addEventListener('click', () => {
-      if (state.subjectId === 'dl') setDlMode('curriculum');
-      else if (state.subjectId === 'ailab') setAilabMode('curriculum');
+      if (state.subjectId) setSubjectMode(state.subjectId, 'curriculum');
     });
   }
 
   if (el.pdfsGoSheetBtn) {
-    el.pdfsGoSheetBtn.addEventListener('click', () => setAilabMode('sheet'));
+    el.pdfsGoSheetBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'sheet');
+    });
   }
 
   if (el.pdfsBackHubBtn) {
     el.pdfsBackHubBtn.addEventListener('click', () => {
-      if (state.subjectId === 'dl') setDlMode('hub');
-      else if (state.subjectId === 'ailab') setAilabMode('hub');
+      if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
     });
   }
 
@@ -2005,6 +2095,27 @@
     el.summaryOpenPdfBtn.addEventListener('click', () => {
       const idx = Number(el.summaryOpenPdfBtn.dataset.pdfIdx || 0);
       openPdfAt(state.subjectId, idx, true);
+    });
+  }
+
+  if (el.quizOpenPdfBtn) {
+    el.quizOpenPdfBtn.addEventListener('click', () => {
+      const idx = Number(el.quizOpenPdfBtn.dataset.pdfIdx || 0);
+      openPdfAt(state.subjectId, idx, true);
+    });
+  }
+
+  if (el.typeFilterGroup) {
+    el.typeFilterGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tfilter]');
+      if (!btn) return;
+      state.typeFilter = btn.dataset.tfilter;
+      const lec = currentLecture();
+      const entries = getFilteredMcqEntries(lec);
+      if (entries.length && !entries.some((x) => x.origIdx === state.currentQuestionIndex)) {
+        state.currentQuestionIndex = entries[0].origIdx;
+      }
+      renderMcqSection();
     });
   }
 
@@ -2339,8 +2450,11 @@
   });
 
   el.prevQBtn.addEventListener('click', () => {
-    if (state.currentQuestionIndex > 0) {
-      state.currentQuestionIndex--;
+    const lec = currentLecture();
+    const entries = getFilteredMcqEntries(lec);
+    const pos = entries.findIndex((e) => e.origIdx === state.currentQuestionIndex);
+    if (pos > 0) {
+      state.currentQuestionIndex = entries[pos - 1].origIdx;
       renderMcqSection();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2348,8 +2462,10 @@
 
   el.nextQBtn.addEventListener('click', () => {
     const lec = currentLecture();
-    if (state.currentQuestionIndex < lec.mcqs.length - 1) {
-      state.currentQuestionIndex++;
+    const entries = getFilteredMcqEntries(lec);
+    const pos = entries.findIndex((e) => e.origIdx === state.currentQuestionIndex);
+    if (pos >= 0 && pos < entries.length - 1) {
+      state.currentQuestionIndex = entries[pos + 1].origIdx;
       renderMcqSection();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
@@ -2418,9 +2534,8 @@
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
-    const inPdfs =
-      (state.subjectId === 'dl' && state.dlMode === 'pdfs') ||
-      (state.subjectId === 'ailab' && state.ailabMode === 'pdfs');
+    const mode = getSubjectMode(state.subjectId);
+    const inPdfs = Boolean(state.subjectId) && mode === 'pdfs';
     if (inPdfs && state.pdfViewerEngine === 'canvas' && state.activePdfIndex[state.subjectId] !== null) {
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -2432,18 +2547,17 @@
       return;
     }
 
-    const inWorkspace =
-      state.subjectId === 'cp' ||
-      (state.subjectId === 'dl' && state.dlMode === 'curriculum') ||
-      (state.subjectId === 'ailab' && state.ailabMode === 'curriculum');
+    const inWorkspace = Boolean(state.subjectId) && mode === 'curriculum';
     if (!inWorkspace || state.activeTab !== 'mcq' || state.viewMode !== 'single') return;
 
     const lec = currentLecture();
-    if (!lec) return;
+    if (!lec || !lec.mcqs || !lec.mcqs.length) return;
     const q = lec.mcqs[state.currentQuestionIndex];
+    if (!q) return;
     const key = e.key.toUpperCase();
+    const validKeys = getOptionKeys(q);
 
-    if (['A', 'B', 'C', 'D'].includes(key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (validKeys.includes(key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       handleOptionClick(q.num, key);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -2554,13 +2668,14 @@
     if (!state.subjectId) {
       return { subject: 'home', lectureNum: '', lectureLabel: 'الشاشة الرئيسية', section: 'home', item: '', theme, viewMode };
     }
-    if ((state.subjectId === 'dl' && state.dlMode === 'hub') || (state.subjectId === 'ailab' && state.ailabMode === 'hub')) {
+    const mode = getSubjectMode(state.subjectId);
+    if (mode === 'hub') {
       return { subject, lectureNum: '', lectureLabel: 'شاشة اختيار المادة', section: 'hub', item: '', theme, viewMode };
     }
-    if (state.subjectId === 'ailab' && state.ailabMode === 'sheet') {
-      return { subject: 'ailab', lectureNum: 'sheet1', lectureLabel: 'الشيت الأول المحلول', section: 'sheet', item: 'Sheet 1', theme, viewMode };
+    if (mode === 'sheet') {
+      return { subject, lectureNum: 'sheet1', lectureLabel: 'الشيت الأول المحلول', section: 'sheet', item: 'Sheet 1', theme, viewMode };
     }
-    if ((state.subjectId === 'dl' && state.dlMode === 'pdfs') || (state.subjectId === 'ailab' && state.ailabMode === 'pdfs')) {
+    if (mode === 'pdfs') {
       const list = getSubjectPdfs(state.subjectId);
       const idx = state.activePdfIndex[state.subjectId];
       const pdf = typeof idx === 'number' ? list[idx] : null;

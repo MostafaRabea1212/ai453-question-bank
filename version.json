@@ -1,5 +1,5 @@
 {
-  "version": "20261226-2",
-  "updatedAt": "2026-12-26T23:45:00+02:00",
-  "notes": "Full 7-group private Owner Analytics Command Center (daily trends, 24h peak hours, retention, concurrency peaks, top lectures/PDFs/topics, quiz mastery & hardest 10 questions, detailed live feed, OS/WhatsApp/preferences, student feedback inbox, CSV/JSON export & DB usage meter)"
+  "version": "20261227-1",
+  "updatedAt": "2026-12-27T02:00:00+02:00",
+  "notes": "Scalable config-driven architecture (data/subjects_config.js + dynamic Supabase slugs), True/False (صح وغلط) + MCQ quiz engine with pre-answer question hints & post-answer explanations, plus full Embedded Systems (6 lectures + 6 PDFs) and Pattern Recognition (6 lecture decks + 6 PDFs) banks"
 }

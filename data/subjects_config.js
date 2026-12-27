@@ -1,0 +1,370 @@
+/* ============================================================================
+   Central Scalable Subject Registry — MNU AI Study Platform
+   ============================================================================
+   Adding or editing a subject requires ONLY:
+     1) Adding/updating its entry in window.SUBJECT_REGISTRY below.
+     2) Adding lecture data files calling window.registerLecture('<id>', {...}).
+     3) Adding optional PDF entries in data/lecture_pdfs.js under '<id>'.
+     4) Including the <script> tags in index.html.
+   No changes needed in app.js, analytics.js, styles.css, or Supabase SQL!
+   ============================================================================ */
+
+(function () {
+  'use strict';
+
+  // Unified lecture store (backward-compatible with legacy subject arrays)
+  window.SUBJECT_LECTURES = window.SUBJECT_LECTURES || {};
+  window.AI453_LECTURES = window.AI453_LECTURES || [];
+  window.DL_LECTURES = window.DL_LECTURES || [];
+  window.AILAB_LECTURES = window.AILAB_LECTURES || [];
+
+  window.SUBJECT_LECTURES.cp = window.AI453_LECTURES;
+  window.SUBJECT_LECTURES.dl = window.DL_LECTURES;
+  window.SUBJECT_LECTURES.ailab = window.AILAB_LECTURES;
+  window.SUBJECT_LECTURES.embedded = window.SUBJECT_LECTURES.embedded || [];
+  window.SUBJECT_LECTURES.pattern = window.SUBJECT_LECTURES.pattern || [];
+
+  window.registerLecture = function (subjectId, lectureObj) {
+    if (!subjectId || !lectureObj) return;
+    if (!window.SUBJECT_LECTURES[subjectId]) {
+      window.SUBJECT_LECTURES[subjectId] = [];
+    }
+    window.SUBJECT_LECTURES[subjectId].push(lectureObj);
+  };
+
+  window.SUBJECT_REGISTRY = [
+    {
+      id: 'cp',
+      badge: 'AI453 · CP',
+      titleEn: 'Computational Perception',
+      titleAr: 'بنك أسئلة الإدراك الحاسوبي',
+      cardSubtitleAr: 'مادة الإدراك الحاسوبي (المحاضرات 1 – 8)',
+      shortLabelAr: 'الإدراك الحاسوبي (CP)',
+      shortCode: 'CP',
+      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + مسائل بالحل والشرح',
+      descAr:
+        'بنك الأسئلة الكامل لأول 8 محاضرات: أسئلة اختيار من متعدد بتصحيح فوري وشرح عربي مفصل، وورا كل محاضرة الـ 3 مسائل بتاعتها بالحل المباشر والشرح خطوة بخطوة.',
+      enterBtnAr: 'ادخل مادة الإدراك الحاسوبي ←',
+      sidebarTitle: 'المحاضرات (1 – 8)',
+      storageKey: 'ai453_qbank_state_v1',
+      cardClass: 'subject-card-cp',
+      codeClass: '',
+      btnClass: '',
+      barClass: '',
+      hasSummary: false,
+      hasProblems: true,
+      hasPdfs: false,
+      hasSheet: false,
+      hasHub: false,
+      defaultTab: 'mcq',
+      curriculumBtnAr: '📚 بنك الأسئلة والمسائل',
+      extraMetaTags: ['24 مسألة محلولة']
+    },
+    {
+      id: 'dl',
+      badge: 'DL · ANN',
+      titleEn: 'Deep Learning',
+      titleAr: 'مادة التعلم العميق — د. بلال أ. حامد',
+      cardSubtitleAr: 'مادة التعلم العميق — د. بلال أ. حامد (التلخيص + المحاضرات PDF)',
+      shortLabelAr: 'التعلم العميق (Deep Learning)',
+      shortCode: 'Deep Learning',
+      subtitleAr: 'التلخيص المنظّم (Weeks 1–6) + ملفات المحاضرات الأصلية PDF + أسئلة بالإنجليزية بشرح عربي مفصل',
+      descAr:
+        'اختار تدخل على التلخيص المنظّم وبنك الأسئلة (المحاضرات 1 إلى 6 كاملة شاملة الأسبوع السادس بجزأيه + أسئلة MCQ بشرح عربي مفصل) أو تفتح ملفات المحاضرات الأصلية PDF مباشرة من المتصفح.',
+      enterBtnAr: 'ادخل مادة التعلم العميق ←',
+      sidebarTitle: 'المحاضرات (1 – 6)',
+      storageKey: 'dl_qbank_state_v1',
+      cardClass: 'subject-card-dl',
+      codeClass: 'subject-code-dl',
+      btnClass: 'btn-dl',
+      barClass: 'subject-bar-fill-dl',
+      hasSummary: true,
+      hasProblems: false,
+      hasPdfs: true,
+      hasSheet: false,
+      hasHub: true,
+      defaultTab: 'summary',
+      curriculumBtnAr: '📚 التلخيص والأسئلة',
+      pdfsHeader: {
+        kickerAr: 'Deep Learning · د. بلال أ. حامد · المحاضرات الأصلية PDF',
+        titleEn: 'Deep Learning — Original Lecture Slides (7 PDFs)',
+        titleAr: 'ملفات المحاضرات الأصلية (الأسابيع 1 إلى 6 شاملة Week 6 الجزأين) — فتح مباشر من المتصفح',
+        backHubBtnAr: '⇄ شاشة اختيار Deep Learning',
+        goCurriculumBtnAr: '📚 الذهاب للتلخيص والأسئلة (6 محاضرات / 7 أجزاء) ←'
+      },
+      hub: {
+        kickerAr: 'Deep Learning · د. بلال أ. حامد',
+        kickerClass: 'dl-kicker',
+        titleAr: 'اختار عايز تدخل التلخيص ولا المحاضرات نفسها',
+        descAr:
+          'تقدر تذاكر من التلخيص المنظّم وبنك الأسئلة التفاعلي، أو تفتح ملفات المحاضرات الأصلية PDF وتقرأها مباشرة داخل المتصفح.',
+        cards: [
+          {
+            mode: 'curriculum',
+            cardClass: 'subject-card-dl',
+            codeClass: 'subject-code-dl',
+            btnClass: 'btn-dl',
+            codeEn: 'Summary · Weeks 1 – 6',
+            showProgress: true,
+            titleEn: 'Summary & Question Bank',
+            titleAr: 'التلخيص المنظّم وبنك الأسئلة (6 محاضرات / 7 أجزاء)',
+            descAr:
+              'تلخيصك المنظّم لأول 4 محاضرات بدون تغيير كلام نهائياً مع استكمال النقاط الناقصة من السلايدز + ترجمات عربية، بالإضافة لتلخيص المحاضرة الخامسة والمحاضرة السادسة بجزأيها كاملة بدون تفويت سلايد مع رسومات توضيحية وبنك أسئلة شامل ورا كل محاضرة.',
+            metaTags: ['6 محاضرات كاملة (7 أجزاء)', 'رسومات وترجمة كاملة'],
+            showQuestionCountTag: true,
+            btnAr: 'ادخل على التلخيص والأسئلة ←'
+          },
+          {
+            mode: 'pdfs',
+            cardClass: 'subject-card-pdf',
+            codeClass: 'subject-code-pdf',
+            btnClass: 'btn-pdf',
+            codeEn: 'PDF · 7 Lectures',
+            pillText: 'Weeks 1 – 6',
+            pillClass: 'pdf-pill',
+            titleEn: 'Original Lecture Slides (PDF)',
+            titleAr: 'المحاضرات نفسها — فتح مباشر من المتصفح',
+            descAr:
+              'ملفات المحاضرات الأصلية كاملة بصيغة PDF (الأسابيع 1 إلى 5 بالإضافة إلى الأسبوع السادس الجزء الأول والثاني) مع عرض مباشر داخل المتصفح أو فتح في تبويب جديد أو تحميل.',
+            metaTags: ['7 ملفات PDF أصلية', 'شامل Week 6 Part 1 & 2', 'عرض مباشر بالمتصفح'],
+            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+          }
+        ]
+      }
+    },
+    {
+      id: 'ailab',
+      badge: 'AI Lab · SC',
+      titleEn: 'AI Lab (Soft Computing)',
+      titleAr: 'مادة معمل الذكاء الاصطناعي — الحوسبة المرنة',
+      cardSubtitleAr: 'مادة معمل الذكاء الاصطناعي — الحوسبة المرنة (التلخيص + الشيت + المحاضرات PDF)',
+      shortLabelAr: 'معمل الذكاء الاصطناعي (AI Lab)',
+      shortCode: 'AI Lab',
+      subtitleAr: '6 محاضرات كاملة + ملفات المحاضرات الأصلية PDF + الشيت الأول المحلول + أسئلة MCQ',
+      descAr:
+        'اختار تدخل على المنهج كامل (6 محاضرات وافية بزرار شرح تفصيلي بالعربي تحت كل توبك + أسئلة MCQ) أو الشيت الأول المحلول بالكامل أو ملفات المحاضرات الستة الأصلية PDF مباشرة من المتصفح.',
+      enterBtnAr: 'ادخل مادة AI Lab ←',
+      sidebarTitle: 'المحاضرات (1 – 6)',
+      storageKey: 'ailab_qbank_state_v1',
+      cardClass: 'subject-card-ailab',
+      codeClass: 'subject-code-ailab',
+      btnClass: 'btn-ailab',
+      barClass: 'subject-bar-fill-ailab',
+      hasSummary: true,
+      hasProblems: false,
+      hasPdfs: true,
+      hasSheet: true,
+      hasHub: true,
+      defaultTab: 'summary',
+      curriculumBtnAr: '📚 التلخيص والأسئلة',
+      extraMetaTags: ['الشيت الأول محلول'],
+      pdfsHeader: {
+        kickerAr: 'AI Lab · Soft Computing · المحاضرات الأصلية PDF',
+        titleEn: 'AI Lab — Original Lecture Slides (6 PDFs)',
+        titleAr: 'ملفات المحاضرات الستة الأصلية — فتح مباشر من المتصفح',
+        backHubBtnAr: '⇄ شاشة اختيار AI Lab',
+        goCurriculumBtnAr: '📚 الذهاب للتلخيص والمنهج (6 محاضرات) ←'
+      },
+      hub: {
+        kickerAr: 'AI Lab · Soft Computing & Genetic Algorithms',
+        kickerClass: 'ailab-kicker',
+        titleAr: 'اختار عايز تبدأ بإيه في مادة AI Lab',
+        descAr:
+          'تقدر تدخل على التلخيص والأسئلة، أو الشيت الأول المحلول بالكامل، أو تفتح ملفات المحاضرات الأصلية الستة PDF مباشرة داخل المتصفح.',
+        gridClass: 'hub-grid-3',
+        cards: [
+          {
+            mode: 'curriculum',
+            cardClass: 'subject-card-ailab',
+            codeClass: 'subject-code-ailab',
+            btnClass: 'btn-ailab',
+            codeEn: 'Lectures 1 – 6',
+            showProgress: true,
+            titleEn: 'Full Curriculum (6 Lectures)',
+            titleAr: 'التلخيص والمنهج كامل (6 محاضرات + أسئلة MCQ)',
+            descAr:
+              'مقدمة Soft Computing، مقدمة Genetic Algorithms، المسألة المحلولة وكود البايثون كامل، طرق التشفير، تقييم الصلاحية والاختيار، وتقنيات التزاوج — مع زرار شرح تفصيلي بالعربي تحت كل توبك وبنك أسئلة ورا كل محاضرة.',
+            metaTags: ['6 محاضرات شاملة', 'زرار شرح لكل توبك'],
+            showQuestionCountTag: true,
+            btnAr: 'ادخل على التلخيص والمنهج ←'
+          },
+          {
+            mode: 'sheet',
+            cardClass: 'subject-card-sheet',
+            codeClass: 'subject-code-sheet',
+            btnClass: 'btn-sheet',
+            codeEn: 'Sheet 1 · Exam Key',
+            pillText: '4 أسئلة محلولة',
+            titleEn: 'Sheet 1 — Model Answers',
+            titleAr: 'الشيت الأول محلول بالكامل من المحاضرات',
+            descAr:
+              'حل نموذجي دقيق للأسئلة الأربعة بناءً على ملف المحاضرات الرسمي: مقارنة Hard vs Soft Computing، التعريفات السبعة، الـ GA مع الـ Flowchart كامل، وحل المسألة الرابعة للجيل الأول خطوة بخطوة.',
+            metaTags: ['مقارنة + 7 تعريفات', 'رسم GA Flowchart', 'مسألة الجيل الأول كاملة'],
+            btnAr: 'ادخل على الشيت المحلول ←'
+          },
+          {
+            mode: 'pdfs',
+            cardClass: 'subject-card-pdf',
+            codeClass: 'subject-code-pdf',
+            btnClass: 'btn-pdf',
+            codeEn: 'PDF · 6 Lectures',
+            pillText: 'Lectures 1 – 6',
+            pillClass: 'pdf-pill',
+            titleEn: 'Original Lecture Slides (PDF)',
+            titleAr: 'المحاضرات نفسها — فتح مباشر من المتصفح',
+            descAr:
+              'ملفات محاضرات AI Lab الأصلية الستة مقسّمة محاضرة بمحاضرة بصيغة PDF، جاهزة للفتح والتصفح مباشرة داخل المتصفح أو الفتح بملء الشاشة في تبويب جديد أو التحميل.',
+            metaTags: ['6 ملفات PDF أصلية', 'من المحاضرة 1 إلى 6', 'عرض مباشر بالمتصفح'],
+            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+          }
+        ]
+      }
+    },
+    {
+      id: 'embedded',
+      badge: 'ES · MCU',
+      titleEn: 'Embedded Systems',
+      titleAr: 'مادة الأنظمة المدمجة — د. إيناس الجلداوي',
+      cardSubtitleAr: 'مادة الأنظمة المدمجة — د. إيناس الجلداوي (بنك أسئلة MCQ وصح وغلط + المحاضرات PDF)',
+      shortLabelAr: 'الأنظمة المدمجة (Embedded Systems)',
+      shortCode: 'Embedded',
+      subtitleAr: '6 محاضرات كاملة · بنك أسئلة اختيار من متعدد + صح وغلط مع شرح وتلميح + ملفات PDF',
+      descAr:
+        'بنك أسئلة شامل لكل سلايد ومعلومة في المحاضرات الستة (اختيار من متعدد + صح وغلط) مع تلميح وشرح للسؤال قبل الإجابة وشرح تفصيلي بالعربي بعد الإجابة، بالإضافة لفتح ملفات المحاضرات الأصلية PDF مباشرة من المتصفح.',
+      enterBtnAr: 'ادخل مادة الأنظمة المدمجة ←',
+      sidebarTitle: 'المحاضرات (1 – 6)',
+      storageKey: 'mnu_qbank_state_embedded_v1',
+      cardClass: 'subject-card-embedded',
+      codeClass: '',
+      btnClass: '',
+      barClass: '',
+      hasSummary: false,
+      hasProblems: false,
+      hasPdfs: true,
+      hasSheet: false,
+      hasHub: true,
+      defaultTab: 'mcq',
+      curriculumBtnAr: '📝 بنك الأسئلة',
+      extraMetaTags: ['MCQ + صح وغلط'],
+      pdfsHeader: {
+        kickerAr: 'Embedded Systems · د. إيناس الجلداوي · المحاضرات الأصلية PDF',
+        titleEn: 'Embedded Systems — Original Lecture Slides (6 PDFs)',
+        titleAr: 'ملفات المحاضرات الستة الأصلية — فتح مباشر من المتصفح',
+        backHubBtnAr: '⇄ شاشة اختيار الأنظمة المدمجة',
+        goCurriculumBtnAr: '📝 الذهاب لبنك الأسئلة (6 محاضرات) ←'
+      },
+      hub: {
+        kickerAr: 'Embedded Systems · د. إيناس الجلداوي',
+        kickerClass: '',
+        titleAr: 'اختار عايز تدخل بنك الأسئلة ولا المحاضرات الأصلية PDF',
+        descAr:
+          'تقدر تبدأ حل أسئلة الاختيار من متعدد وصح وغلط المغطية لكل معلومة في المحاضرات الستة، أو تفتح ملفات المحاضرات الأصلية PDF مباشرة داخل المتصفح.',
+        cards: [
+          {
+            mode: 'curriculum',
+            cardClass: 'subject-card-embedded',
+            codeClass: '',
+            btnClass: '',
+            codeEn: 'Q-Bank · Lectures 1 – 6',
+            showProgress: true,
+            titleEn: 'Question Bank (MCQ + True/False)',
+            titleAr: 'بنك الأسئلة الشامل (اختيار من متعدد + صح وغلط)',
+            descAr:
+              'أسئلة شاملة لكل فكرة ومسألة ودائرة وكود في المحاضرات الستة (من مقدمة الأنظمة المدمجة والـ TSP و Hill Climbing والـ PCB والـ LDR والمعمارية والساعات لحد UART والتواصل التسلسلي) مع تلميح قبل الحل وشرح مفصل بعد الحل.',
+            metaTags: ['6 محاضرات شاملة', 'MCQ + صح وغلط', 'تلميح + شرح بعد الإجابة'],
+            showQuestionCountTag: true,
+            btnAr: 'ادخل على بنك الأسئلة ←'
+          },
+          {
+            mode: 'pdfs',
+            cardClass: 'subject-card-pdf',
+            codeClass: 'subject-code-pdf',
+            btnClass: 'btn-pdf',
+            codeEn: 'PDF · 6 Lectures',
+            pillText: 'Lectures 1 – 6',
+            pillClass: 'pdf-pill',
+            titleEn: 'Original Lecture Slides (PDF)',
+            titleAr: 'المحاضرات الأصلية — فتح مباشر من المتصفح',
+            descAr:
+              'ملفات المحاضرات الستة الأصلية للدكتورة إيناس الجلداوي بصيغة PDF جاهزة للتصفح مباشرة داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
+            metaTags: ['6 ملفات PDF أصلية', 'من المحاضرة 1 إلى 6', 'عرض مباشر بالمتصفح'],
+            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+          }
+        ]
+      }
+    },
+    {
+      id: 'pattern',
+      badge: 'PR · ML',
+      titleEn: 'Pattern Recognition',
+      titleAr: 'مادة التعرف على الأنماط — د. مينا س. يونان',
+      cardSubtitleAr: 'مادة التعرف على الأنماط — HU103 / BIT482 (بنك أسئلة MCQ وصح وغلط + المحاضرات PDF)',
+      shortLabelAr: 'التعرف على الأنماط (Pattern Recognition)',
+      shortCode: 'Pattern',
+      subtitleAr: '6 محاضرات كاملة (Lec 1, 3, 4, 5, 6–7, 8–9) · أسئلة MCQ وصح وغلط + ملفات PDF',
+      descAr:
+        'بنك أسئلة شامل يغطي كل قانون ومسألة ومفهوم وكود بايثون في المحاضرات الستة (المقدمة، Bayes، Naive Bayes، KNN، الـ Discriminants و SVM، ومشروع الحضور بـ Face Recognition) مع أسئلة صح وغلط وملفات المحاضرات PDF.',
+      enterBtnAr: 'ادخل مادة التعرف على الأنماط ←',
+      sidebarTitle: 'المحاضرات (6 ملفات)',
+      storageKey: 'mnu_qbank_state_pattern_v1',
+      cardClass: 'subject-card-pattern',
+      codeClass: '',
+      btnClass: '',
+      barClass: '',
+      hasSummary: false,
+      hasProblems: false,
+      hasPdfs: true,
+      hasSheet: false,
+      hasHub: true,
+      defaultTab: 'mcq',
+      curriculumBtnAr: '📝 بنك الأسئلة',
+      extraMetaTags: ['MCQ + صح وغلط'],
+      pdfsHeader: {
+        kickerAr: 'Pattern Recognition · د. مينا س. يونان · المحاضرات الأصلية PDF',
+        titleEn: 'Pattern Recognition — Original Lecture Slides (6 PDFs)',
+        titleAr: 'ملفات المحاضرات الأصلية (Lec 1, 3, 4, 5, 6–7, 8–9) — فتح مباشر من المتصفح',
+        backHubBtnAr: '⇄ شاشة اختيار التعرف على الأنماط',
+        goCurriculumBtnAr: '📝 الذهاب لبنك الأسئلة (6 محاضرات) ←'
+      },
+      hub: {
+        kickerAr: 'Pattern Recognition (HU103 / BIT482) · د. مينا س. يونان',
+        kickerClass: '',
+        titleAr: 'اختار عايز تدخل بنك الأسئلة ولا المحاضرات الأصلية PDF',
+        descAr:
+          'تقدر تحل بنك الأسئلة الشامل (اختيار من متعدد + صح وغلط) لكل محاضرة مع التلميح والشرح التفصيلي بالعربي، أو تفتح ملفات المحاضرات الأصلية PDF مباشرة داخل المتصفح.',
+        cards: [
+          {
+            mode: 'curriculum',
+            cardClass: 'subject-card-pattern',
+            codeClass: '',
+            btnClass: '',
+            codeEn: 'Q-Bank · Lec 1 – 9',
+            showProgress: true,
+            titleEn: 'Question Bank (MCQ + True/False)',
+            titleAr: 'بنك الأسئلة الشامل (اختيار من متعدد + صح وغلط)',
+            descAr:
+              'تغطية كاملة لكل نقطة وقانون ومسألة محلولة وكود OpenCV/Scikit-learn في المحاضرات: المقدمة، Bayes، Naive Bayes، KNN، الدوال الخطية والـ Perceptron و SVM، ومشروع التعرف على الوجوه.',
+            metaTags: ['6 مجموعات محاضرات', 'MCQ + صح وغلط', 'تلميح + شرح بعد الإجابة'],
+            showQuestionCountTag: true,
+            btnAr: 'ادخل على بنك الأسئلة ←'
+          },
+          {
+            mode: 'pdfs',
+            cardClass: 'subject-card-pdf',
+            codeClass: 'subject-code-pdf',
+            btnClass: 'btn-pdf',
+            codeEn: 'PDF · 6 Decks',
+            pillText: 'Lec 1, 3, 4, 5, 6–7, 8–9',
+            pillClass: 'pdf-pill',
+            titleEn: 'Original Lecture Slides (PDF)',
+            titleAr: 'المحاضرات الأصلية — فتح مباشر من المتصفح',
+            descAr:
+              'ملفات محاضرات مادة Pattern Recognition الأصلية للدكتور مينا يونان بصيغة PDF جاهزة للعرض المباشر داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
+            metaTags: ['6 ملفات PDF أصلية', 'شامل SVM ومشروع الوجوه', 'عرض مباشر بالمتصفح'],
+            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+          }
+        ]
+      }
+    }
+  ];
+})();

@@ -158,5 +158,153 @@ window.LECTURE_PDFS = {
       file: 'pdfs/ailab/ailab_lec6.pdf',
       downloadName: '6_AI_Lab_Crossover_Techniques.pdf'
     }
+  ],
+  embedded: [
+    {
+      id: 'embedded-lec-1',
+      lectureNum: 1,
+      badgeEn: 'Lecture 01',
+      labelAr: 'المحاضرة الأولى',
+      titleEn: 'Embedded Systems & Metaheuristic Optimization',
+      titleAr: 'مقدمة الأنظمة المدمجة والتحسين وخوارزميات Metaheuristics و TSP',
+      pages: 39,
+      sizeMb: '2.29 MB',
+      file: 'pdfs/embedded/embedded_lec1.pdf',
+      downloadName: 'ES_Lec_1_Embedded_Systems.pdf'
+    },
+    {
+      id: 'embedded-lec-2',
+      lectureNum: 2,
+      badgeEn: 'Lecture 02',
+      labelAr: 'المحاضرة الثانية',
+      titleEn: 'Hill Climbing Algorithm',
+      titleAr: 'خوارزمية تسلق التل وتطبيقها على الدوال و TSP',
+      pages: 14,
+      sizeMb: '0.93 MB',
+      file: 'pdfs/embedded/embedded_lec2.pdf',
+      downloadName: 'ES_Lec_2_Hill_Climbing_Algorithm.pdf'
+    },
+    {
+      id: 'embedded-lec-3',
+      lectureNum: 3,
+      badgeEn: 'Lecture 03',
+      labelAr: 'المحاضرة الثالثة',
+      titleEn: 'From Breadboard to Production',
+      titleAr: 'من الـ Breadboard إلى الـ PCB والإنتاج الكمي',
+      pages: 19,
+      sizeMb: '2.01 MB',
+      file: 'pdfs/embedded/embedded_lec3.pdf',
+      downloadName: 'ES_Lec_3_From_Breadboard_to_Production.pdf'
+    },
+    {
+      id: 'embedded-lec-4',
+      lectureNum: 4,
+      badgeEn: 'Lecture 04',
+      labelAr: 'المحاضرة الرابعة',
+      titleEn: 'Hill Climbing Project (LDR & Smart Lighting)',
+      titleAr: 'مشروع Hill Climbing العملي وحساس الضوء LDR والتحكم بالـ LED',
+      pages: 15,
+      sizeMb: '1.81 MB',
+      file: 'pdfs/embedded/embedded_lec4.pdf',
+      downloadName: 'ES_Lec_4_Hill_Climbing_Project.pdf'
+    },
+    {
+      id: 'embedded-lec-5',
+      lectureNum: 5,
+      badgeEn: 'Lecture 05',
+      labelAr: 'المحاضرة الخامسة',
+      titleEn: 'Inside the Microcontroller: Architecture, Timing, and Communication',
+      titleAr: 'داخل الميكروكنترولر: المعمارية وإشارات الساعة والـ Polling والمقاطعات',
+      pages: 19,
+      sizeMb: '1.65 MB',
+      file: 'pdfs/embedded/embedded_lec5.pdf',
+      downloadName: 'ES_Lec_5_Inside_the_Microcontroller.pdf'
+    },
+    {
+      id: 'embedded-lec-6',
+      lectureNum: 6,
+      badgeEn: 'Lecture 06',
+      labelAr: 'المحاضرة السادسة',
+      titleEn: 'Serial Communication (Parallel vs Serial & UART)',
+      titleAr: 'التواصل التسلسلي مقابل المتوازي وبروتوكول UART والتوقيت',
+      pages: 23,
+      sizeMb: '1.17 MB',
+      file: 'pdfs/embedded/embedded_lec6.pdf',
+      downloadName: 'ES_Lec_6_Serial_Communication.pdf'
+    }
+  ],
+  pattern: [
+    {
+      id: 'pattern-lec-1',
+      lectureNum: 1,
+      badgeEn: 'Lecture 01',
+      labelAr: 'المحاضرة الأولى',
+      titleEn: 'Introduction to Pattern Recognition',
+      titleAr: 'مقدمة التعرف على الأنماط ومراحل النظام وتقسيم البيانات واستخراج الخصائص',
+      pages: 33,
+      sizeMb: '1.84 MB',
+      file: 'pdfs/pattern/pattern_lec1.pdf',
+      downloadName: 'PR_Lec_01_Introduction.pdf'
+    },
+    {
+      id: 'pattern-lec-3',
+      lectureNum: 3,
+      badgeEn: 'Lecture 03',
+      labelAr: 'المحاضرة الثالثة',
+      titleEn: 'Bayes Classifier (Probability Review & Decision Rule)',
+      titleAr: 'مراجعة الاحتمالات ونظرية بايز وقاعدة قرار بايز',
+      pages: 24,
+      sizeMb: '0.73 MB',
+      file: 'pdfs/pattern/pattern_lec3.pdf',
+      downloadName: 'PR_Lec_03_Bayes_Classifier.pdf'
+    },
+    {
+      id: 'pattern-lec-4',
+      lectureNum: 4,
+      badgeEn: 'Lecture 04',
+      labelAr: 'المحاضرة الرابعة',
+      titleEn: 'Naive Bayes Classifier',
+      titleAr: 'مصنف بايز الساذج وتنعيم لابلاس والاحتمال الغاوسي',
+      pages: 28,
+      sizeMb: '0.71 MB',
+      file: 'pdfs/pattern/pattern_lec4.pdf',
+      downloadName: 'PR_Lec_04_Naive_Bayes_Classifier.pdf'
+    },
+    {
+      id: 'pattern-lec-5',
+      lectureNum: 5,
+      badgeEn: 'Lecture 05',
+      labelAr: 'المحاضرة الخامسة',
+      titleEn: 'Distance-Based Pattern Recognition: K-Nearest Neighbors',
+      titleAr: 'التصنيف القائم على المسافة وخوارزمية أقرب الجيران KNN',
+      pages: 25,
+      sizeMb: '0.71 MB',
+      file: 'pdfs/pattern/pattern_lec5.pdf',
+      downloadName: 'PR_Lec_05_KNN.pdf'
+    },
+    {
+      id: 'pattern-lec-6-7',
+      lectureNum: 6,
+      badgeEn: 'Lecture 06 – 07',
+      labelAr: 'المحاضرة السادسة والسابعة',
+      titleEn: 'Discriminant Functions, Perceptron & Support Vector Machine (SVM)',
+      titleAr: 'الدوال المميّزة الخطية والبيرسبترون وآلة متجهات الدعم SVM',
+      pages: 64,
+      sizeMb: '1.45 MB',
+      file: 'pdfs/pattern/pattern_lec6_7.pdf',
+      downloadName: 'PR_Lec_06_07_Discriminant_Functions_and_SVM.pdf'
+    },
+    {
+      id: 'pattern-lec-8-9',
+      lectureNum: 8,
+      badgeEn: 'Lecture 08 – 09',
+      labelAr: 'المحاضرة الثامنة والتاسعة',
+      titleEn: 'Practical Project: Intelligent Student Attendance System Using Face Recognition',
+      titleAr: 'مشروع نظام حضور الطلاب الذكي بالتعرف على الوجوه (ORL, PCA, Haar, SVM)',
+      pages: 91,
+      sizeMb: '2.21 MB',
+      file: 'pdfs/pattern/pattern_lec8_9.pdf',
+      downloadName: 'PR_Lec_08_09_Face_Recognition_Project.pdf'
+    }
   ]
 };
