@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-15';
+  window.APP_VERSION = '20261227-16';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -44,12 +44,12 @@
       badge: 'AI453 · CP',
       titleEn: 'Computational Perception',
       titleAr: 'بنك أسئلة الإدراك الحاسوبي',
-      cardSubtitleAr: 'مادة الإدراك الحاسوبي (المحاضرات 1 – 8 + ملفات PDF 1 – 7)',
+      cardSubtitleAr: 'مادة الإدراك الحاسوبي (المحاضرات 1 – 8 + ملفات PDF 1 – 8)',
       shortLabelAr: 'الإدراك الحاسوبي (CP)',
       shortCode: 'CP',
-      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + 24 مسألة محلولة + 7 ملفات PDF أصلية',
+      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + 24 مسألة محلولة + 8 ملفات PDF أصلية',
       descAr:
-        'بنك الأسئلة الكامل لأول 8 محاضرات (أسئلة اختيار من متعدد بتصحيح فوري وشرح عربي مفصل + 24 مسألة بالحل المباشر والشرح خطوة بخطوة) بالإضافة إلى فتح ملفات المحاضرات الأصلية PDF (من 1 إلى 7) مباشرة من المتصفح.',
+        'بنك الأسئلة الكامل لأول 8 محاضرات (أسئلة اختيار من متعدد بتصحيح فوري وشرح عربي مفصل + 24 مسألة بالحل المباشر والشرح خطوة بخطوة) بالإضافة إلى فتح ملفات المحاضرات الأصلية PDF (من 1 إلى 8) مباشرة من المتصفح.',
       enterBtnAr: 'ادخل مادة الإدراك الحاسوبي ←',
       sidebarTitle: 'المحاضرات (1 – 8)',
       storageKey: 'ai453_qbank_state_v1',
@@ -80,8 +80,8 @@
       ],
       pdfsHeader: {
         kickerAr: 'AI453 · Computational Perception · المحاضرات الأصلية PDF',
-        titleEn: 'Computational Perception — Original Lecture Slides (7 PDFs)',
-        titleAr: 'ملفات المحاضرات الأصلية (من المحاضرة 1 إلى المحاضرة 7) — فتح مباشر من المتصفح',
+        titleEn: 'Computational Perception — Original Lecture Slides (8 PDFs)',
+        titleAr: 'ملفات المحاضرات الأصلية (من المحاضرة 1 إلى المحاضرة 8) — فتح مباشر من المتصفح',
         backHubBtnAr: '⇄ شاشة اختيار الإدراك الحاسوبي',
         goCurriculumBtnAr: '📚 الذهاب لبنك الأسئلة والمسائل (8 محاضرات) ←'
       },
@@ -90,7 +90,7 @@
         kickerClass: '',
         titleAr: 'اختار عايز تدخل بنك الأسئلة والمسائل ولا المحاضرات الأصلية PDF',
         descAr:
-          'تقدر تدخل على بنك الأسئلة التفاعلي والـ 24 مسألة المحلولة لأول 8 محاضرات، أو تفتح ملفات المحاضرات الأصلية PDF (من 1 إلى 7) وتقرأها مباشرة من المتصفح.',
+          'تقدر تدخل على بنك الأسئلة التفاعلي والـ 24 مسألة المحلولة لأول 8 محاضرات، أو تفتح ملفات المحاضرات الأصلية PDF (من 1 إلى 8) وتقرأها مباشرة من المتصفح.',
         cards: [
           {
             mode: 'curriculum',
@@ -112,14 +112,14 @@
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 7 Lectures',
+            codeEn: 'PDF · 8 Lectures',
             pillText: 'Lectures 1 – 7',
             pillClass: 'pdf-pill',
             titleEn: 'Original Lecture Slides (PDF)',
             titleAr: 'ملفات المحاضرات الأصلية — فتح مباشر من المتصفح',
             descAr:
-              'ملفات المحاضرات السبعة الأصلية لمادة Computational Perception بصيغة PDF جاهزة للتصفح المباشر داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
-            metaTags: ['7 ملفات PDF أصلية', 'من المحاضرة 1 إلى 7', 'عرض مباشر بالمتصفح'],
+              'ملفات المحاضرات الثمانية الأصلية لمادة Computational Perception بصيغة PDF جاهزة للتصفح المباشر داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
+            metaTags: ['8 ملفات PDF أصلية', 'من المحاضرة 1 إلى 8', 'عرض مباشر بالمتصفح'],
             btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
           }
         ]
@@ -195,7 +195,7 @@
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 7 Lectures',
+            codeEn: 'PDF · 8 Lectures',
             pillText: 'Weeks 1 – 6',
             pillClass: 'pdf-pill',
             titleEn: 'Original Lecture Slides (PDF)',
@@ -430,8 +430,8 @@
       ],
       pdfsHeader: {
         kickerAr: 'Pattern Recognition · د. مينا س. يونان · المحاضرات الأصلية PDF',
-        titleEn: 'Pattern Recognition — Original Lecture Slides (6 PDFs)',
-        titleAr: 'ملفات المحاضرات الأصلية (Lec 1, 3, 4, 5, 6–7, 8–9) — فتح مباشر من المتصفح',
+        titleEn: 'Pattern Recognition — Original Lecture Slides (7 PDFs)',
+        titleAr: 'ملفات المحاضرات الأصلية (Lec 1, 2, 3, 4, 5, 6–7, 8–9) — فتح مباشر من المتصفح',
         backHubBtnAr: '⇄ شاشة اختيار التعرف على الأنماط',
         goCurriculumBtnAr: '📝 الذهاب لبنك الأسئلة والمسائل (6 محاضرات) ←'
       },
@@ -462,14 +462,14 @@
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 6 Decks',
-            pillText: 'Lec 1, 3, 4, 5, 6–7, 8–9',
+            codeEn: 'PDF · 7 Decks',
+            pillText: 'Lec 1 – 9 (Complete)',
             pillClass: 'pdf-pill',
             titleEn: 'Original Lecture Slides (PDF)',
             titleAr: 'المحاضرات الأصلية — فتح مباشر من المتصفح',
             descAr:
               'ملفات محاضرات مادة Pattern Recognition الأصلية للدكتور مينا يونان بصيغة PDF جاهزة للعرض المباشر داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
-            metaTags: ['6 ملفات PDF أصلية', 'شامل SVM ومشروع الوجوه', 'عرض مباشر بالمتصفح'],
+            metaTags: ['7 ملفات PDF أصلية', 'شامل SVM ومشروع الوجوه', 'عرض مباشر بالمتصفح'],
             btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
           }
         ]

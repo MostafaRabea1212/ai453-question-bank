@@ -83,6 +83,18 @@ window.LECTURE_PDFS = {
       sizeMb: '1.74 MB',
       file: 'pdfs/cp/cp_lec7.pdf',
       downloadName: 'AI453_Lecture_07_Hearing_People.pdf'
+    },
+    {
+      id: 'cp-lec-8',
+      lectureNum: 8,
+      badgeEn: 'Lecture 08',
+      labelAr: 'المحاضرة الثامنة',
+      titleEn: 'Beyond Camera and Microphone',
+      titleAr: 'ما وراء الكاميرا والميكروفون — الحساسات والعمق والموجات والاهتزازات',
+      pages: 25,
+      sizeMb: '1.73 MB',
+      file: 'pdfs/cp/cp_lec8.pdf',
+      downloadName: 'AI453_Lecture_08_Beyond_Camera_and_Microphone.pdf'
     }
   ],
   dl: [
@@ -331,6 +343,18 @@ window.LECTURE_PDFS = {
       sizeMb: '1.84 MB',
       file: 'pdfs/pattern/pattern_lec1.pdf',
       downloadName: 'PR_Lec_01_Introduction.pdf'
+    },
+    {
+      id: 'pattern-lec-2',
+      lectureNum: 2,
+      badgeEn: 'Lecture 02',
+      labelAr: 'المحاضرة الثانية',
+      titleEn: 'Introduction to Pattern Recognition & Project Setup (Cont.)',
+      titleAr: 'استكمال المقدمة وإعداد بيئة بايثون ومشروع التعرف على الأرقام المكتوبة بخط اليد',
+      pages: 68,
+      sizeMb: '2.53 MB',
+      file: 'pdfs/pattern/pattern_lec2.pdf',
+      downloadName: 'PR_Lec_02_Introduction_Cont.pdf'
     },
     {
       id: 'pattern-lec-3',
