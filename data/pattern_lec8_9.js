@@ -913,416 +913,1476 @@ window.registerLecture('pattern', {
     },
     {
       num: 33,
-      type: "tf",
-      questionEn: "True or False: If Haar Cascade detects 4 faces in a classroom photograph containing 5 students, this confirms that 4 students have been successfully recognized and marked present.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتقول إن لو كاشف `Haar Cascade` اكتشف `4` وجوه في صورة فيها `5` طلاب، فده معناه تلقائياً إن `4` طلاب تم التعرّف عليهم وتسجيل حضورهم.",
-        conceptClue: "افتكر المسألة المحلولة في `Slide 58` والقاعدة الذهبية في `Slide 5`: هل «اكتشاف وجود وجه» (`Detection`) معناه «معرفة هوية صاحبه» (`Recognition`)؟",
-        watchOut: "ده اختبار مباشر للخلط بين مرحلتين منفصلتين تماماً في خط الأنابيب!"
+      type: "mcq",
+      questionEn: "In the Haar Cascade classroom solved problem (`Slide 58`), a photograph contains `5` students and OpenCV outputs `Number of detected faces: 4`. Which interpretation is completely accurate?",
+      options: {
+        A: "Four students have already been recognized and marked present, and the 5th student must be unregistered (`Unknown`)",
+        B: "Only `4` face bounding boxes were located (recognition has NOT occurred yet), and the 5th face may have been missed due to being turned sideways, poor lighting, partial occlusion, or appearing too small",
+        C: "Haar Cascade automatically rejected the 5th student because `minNeighbors=5` caps detections at 4 faces",
+        D: "The 4 detected faces were already transformed by PCA, while the 5th face failed normalization"
       },
-      whyEn: "False. Slide 58 explicitly answers 'No': detecting 4 faces only locates 4 bounding boxes; identifying who those people are (and checking if they are registered or Unknown) is a separate classification problem.",
+      answer: "B",
+      hintAr: {
+        questionExplain: "في المسألة المحلولة بـ `Slide 58`، صورة القاعة فيها `5` طلاب لكن `Haar Cascade` رجّع `Number of detected faces: 4`. السؤال بيسأل عن التفسير الدقيق للنتيجة دي وأسباب ضياع الوجه الخامس.",
+        conceptClue: "افتكر المبدأ المحوري: `Face Detection` بيحدد أماكن الوجوه بس ومش بيعرف هويات الطلاب، وراجع الأسباب الأربعة اللي ذكرتها `Slide 58` لعدم اكتشاف أحد الوجوه.",
+        watchOut: "اوعى تخلط بين الوجه اللي فشل الكاشف في رصده (`Missed detection`) وبين الشخص غير المسجّل (`Unknown`) في مرحلة التصنيف اللاحقة!"
+      },
+      whyEn: "Slide 58 answers: (1) 4 faces were detected, (2) NO, this does not mean 4 students were recognized because detection only locates faces while identification is a separate classification problem, and (3) a face may be missed due to being turned sideways, poor lighting, partial coverage, or being too small.",
       explanationAr: {
-        questionExplain: "العبارة تختبر الفهم الجوهري للفرق بين الاكتشاف `Face Detection` والتعرّف `Face Recognition` كما في المسألة المحلولة بـ `Slide 58`.",
-        summary: "العبارة خاطئة (False — غلط): اكتشاف `4` وجوه بواسطة `Haar Cascade` يعني فقط تحديد `4` مستطيلات لوجوه في الصورة، ولا يعني أبداً التعرّف على هوية `4` طلاب أو تسجيل حضورهم.",
+        questionExplain: "السؤال بيختبر المسألة المحلولة في `Slide 58` حول مخرجات كاشف `Haar Cascade` وأسباب فشل الاكتشاف (`False negatives`).",
+        summary: "الاختيار الصحيح هو (B): الرقم `4` يعني فقط اكتشاف `4` مربعات لوجوه في الصورة (دون التعرّف على هوية أي طالب بعد)، وقد يفوت الوجه الخامس بسبب التفات الرأس جانبياً أو ضعف الإضاءة أو التغطية الجزئية أو صِغَر حجمه في الصورة.",
         details: [
-          "في المسألة المحلولة (`Slide 58`): عدد الوجوه المكتشفة = `4`، والإجابة الصريحة على سؤال «هل يعني ذلك التعرّف على `4` طلاب؟» هي `No`.",
-          "بعد الاكتشاف لا بد من قص الوجوه ومعالجتها وتطبيق `PCA` ثم المصنّف ثم عتبة رفض الغرباء؛ فقد يكون أحد الوجوه الـ `4` لشخص `Unknown` لا يُسجَّل حضوره.",
-          "أما الوجه الخامس الذي فشل الكاشف في رصده، فقد يغيب بسبب التفات الوجه جانبياً (`Turned sideways`) أو ضعف الإضاءة (`Poor lighting`) أو تغطية جزئية (`Partially covered`) أو صغر حجمه."
+          "السؤال الأول في `Slide 58`: كم وجهاً تم اكتشافه؟ `4` وجوه فقط (مما يعني وجود وجه واحد مفقود `5 − 4 = 1`).",
+          "السؤال الثاني: هل يعني ذلك التعرّف على `4` طلاب؟ الإجابة الصريحة `No`؛ لأن `Detection` مرحلة تحديد المواقع فقط بينما `Recognition` مسألة تصنيف منفصلة.",
+          "السؤال الثالث — الأسباب الأربعة المذكورة لفقدان الوجه الخامس: `Face turned sideways` (الالتفات جانبياً)، `Poor lighting` (ضعف الإضاءة)، `Face partially covered` (تغطية جزئية)، و `Face too small in the image` (صغر حجم الوجه عن حدّ الكشف)."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأن `Haar Cascade` يقوم بتحديد مواقع الوجوه فقط ولا يمتلك أي قدرة على تحديد هويات الطلاب المسجّلين."
+        whyOthersWrong: "• الاختيار (A): خلط بين الاكتشاف والتعرّف، كما أن الكاشف لا يعرف إن كان الشخص مسجّلاً أم `Unknown`.\n• الاختيار (C): المعامل `minNeighbors=5` يضبط عدد الجيران المؤيّدين لكل وجه ولا يضع حداً أقصى لعدد الوجوه في الصورة.\n• الاختيار (D): مرحلتا `Normalization` و `PCA` تأتيان بعد الاكتشاف والقص لا قبلهما."
       }
     },
     {
       num: 34,
-      type: "tf",
-      questionEn: "True or False: Because the Intelligent Student Attendance System works as a sequential pipeline where each stage's output feeds the next, an error in face detection or preprocessing can degrade the final face recognition result.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتقول إن نظام الحضور الذكي شغّال كـ `Pipeline` متسلسل (مخرج كل مرحلة هو مدخل اللي بعدها)، وبالتالي أي خطأ في `Face Detection` أو `Preprocessing` ممكن يأثر بالسلب على نتيجة التعرّف النهائية.",
-        conceptClue: "تخيّل لو الكاشف قص نص الوش بس أو المعالجة المسبقة نسيت التطبيع أو غيّرت المقاس غلط؛ هل مصنّف الـ `SVM` في الآخر هيقدر يتعرّف على الطالب بدقة؟",
-        watchOut: "راجع الملاحظتين أسفل جدول المراحل السبع في `Slide 10`!"
+      type: "mcq",
+      questionEn: "Because the Intelligent Student Attendance System operates as a sequential pipeline (`Slides 10, 12–13`), how do errors propagate across stages and how does the Training Phase differ from the Recognition Phase?",
+      options: {
+        A: "Each stage runs independently in parallel, so preprocessing errors cannot affect final classification; both phases fit PCA fresh on every captured image",
+        B: "The classifier automatically repairs bad bounding-box crops; Training Phase captures live classroom frames while Recognition Phase loads ORL folders",
+        C: "Training Phase applies only Haar Cascade and CSV logging; Recognition Phase fits SVM and saves the model",
+        D: "Each stage's output becomes the next stage's input so detection or preprocessing errors can degrade final recognition; Training fits PCA and the classifier strictly on labeled training data and saves the model, whereas Recognition captures a new face, applies identical preprocessing, transforms with the trained PCA, predicts identity, and records attendance if accepted"
       },
-      whyEn: "True. Slide 10 explicitly states: 'The system is a pipeline: the output of one stage becomes the input of the next stage. An error in face detection or preprocessing may affect the final recognition result.'",
+      answer: "D",
+      hintAr: {
+        questionExplain: "السؤال بيجمع بين طبيعة النظام كـ `Pipeline` متسلسل (`Slide 10`) والفرق الدقيق بين مرحلة التدريب (`Training phase`) ومرحلة التعرّف (`Recognition phase`) في `Slide 13`.",
+        conceptClue: "تتبّع مسار البيانات: مخرج كل خطوة بيدخل للخطوة اللي بعدها، وفي `Slide 13` قارن بين العمودين: في أنهي مرحلة بنعمل `fit PCA` و `train SVM`، وفي أنهي مرحلة بنعمل `transform using the trained PCA` ونسجّل الحضور؟",
+        watchOut: "ابعد تماماً عن أي اختيار بيقول إن الأخطاء المبكرة مبتأثرش على التصنيف أو إننا بنعيد تدريب `PCA` في مرحلة التعرّف!"
+      },
+      whyEn: "Slide 10 states the system is a sequential pipeline where an error in detection or preprocessing affects final recognition. Slide 13 contrasts Training (load labeled images → preprocess → extract features & fit PCA → train SVM/K-NN → save model) against Recognition (capture new face → same preprocessing → transform with trained PCA → predict identity → record attendance if accepted).",
       explanationAr: {
-        questionExplain: "العبارة تختبر فهمك لطبيعة خط الأنابيب المتسلسل (`Pipeline architecture`) وتراكم الأخطاء بين المراحل في `Slide 10`.",
-        summary: "العبارة صحيحة (True — صح): يعمل النظام كخط أنابيب متسلسل حيث يصبح مخرج كل مرحلة مدخلاً للمرحلة التالية، ولذلك فإن أي خطأ في اكتشاف الوجه أو المعالجة المسبقة يمتد أثره ويؤثر على دقة التعرّف النهائية.",
+        questionExplain: "السؤال بيختبر فهمك لمعمارية خط الأنابيب (`Pipeline`) وتراكم الأخطاء (`Slide 10`) والفصل الصارم بين مرحلتي التدريب والتعرّف (`Slide 13`).",
+        summary: "الاختيار الصحيح هو (D): النظام خط أنابيب متسلسل حيث يُغذّي مخرج كل مرحلة المرحلة التالية فتمتد أخطاء الاكتشاف أو المعالجة المسبقة إلى النتيجة النهائية؛ وتختص مرحلة التدريب بتدريب `PCA` والمصنّف على بيانات التدريب المتوسّمة فقط وحفظ النموذج، بينما تطبق مرحلة التعرّف نفس المعالجة وتستخدم `PCA` المدرَّب للتنبؤ وتسجيل الحضور عند القبول.",
         details: [
-          "تنص `Slide 10` حرفياً على أن مخرج كل مرحلة هو مدخل المرحلة التالية (`Output of one stage becomes the input of the next stage`).",
-          "إذا أخطأ `Haar Cascade` في حدود المستطيل `ROI` (أدخل خلفية كثيرة أو اقتطع جزءاً من الوجه)، أو اختلّ التطبيع (`Normalization`) أو المقاس، ستتغير قيم متجه الخصائص و `PCA` فيفشل المصنّف.",
-          "لذلك يؤكّد `Slide 67` على توحيد المعالجة والاكتشاف والقص والتطبيع بين التدريب والاختبار بدقة تامة."
+          "طبيعة الـ `Pipeline` (`Slide 10`): مخرج كل مرحلة هو مدخل المرحلة التالية (`Output of one stage becomes the input of the next stage`)، لذا فأي خلل في قص الوجه أو تطبيعه يضرّ بالتصنيف النهائي.",
+          "خطوات مرحلة التدريب (`Slide 13`): تحميل صور التدريب المتوسّمة ← المعالجة المسبقة ← استخلاص الخصائص وتدريب `PCA` ← تدريب `SVM` أو `K-NN` ← حفظ النموذج المدرَّب.",
+          "خطوات مرحلة التعرّف (`Slide 13`): التقاط وجه جديد ← تطبيق نفس المعالجة المسبقة ← التحويل باستخدام `PCA` المدرَّب (`transform` فقط) ← التنبؤ بالهوية ← تسجيل الحضور إذا قُبِلت الهوية."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن مراحل النظام مترابطة تسلسلياً وليست معزولة، وبالتالي لا يمكن للمصنّف تعويض قصّ فاسد أو تطبيع خاطئ."
+        whyOthersWrong: "• الاختيار (A): المراحل متسلسلة وليست مستقلة متوازية، ولا يُعاد تدريب `PCA` على الصور الجديدة.\n• الاختيار (B): المصنّف لا يستطيع إصلاح قصّ خاطئ أو خلفية مقتطعة، كما أنه عكس وظيفة المرحلتين.\n• الاختيار (C): عكسَ مهام المرحلتين؛ فحفظ `CSV` يتم في مرحلة التشغيل/التعرّف لا في تدريب النموذج."
       }
     },
     {
       num: 35,
-      type: "tf",
-      questionEn: "True or False: Loading all 400 ORL face images (each of width 92 pixels and height 112 pixels) into a NumPy array `X` produces `X.shape == (400, 92, 112)`, where 92 is the number of rows and 112 is the number of columns.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتدّعي إن تحميل صور `ORL` الـ `400` في مصفوفة `NumPy` اسمها `X` هينتج `X.shape == (400, 92, 112)` بحيث `92` صف و `112` عمود.",
-        conceptClue: "افتكر الفرق بين كتابة أبعاد الصورة كـ `Width × Height = 92 × 112` وبين ترتيب مصفوفة `NumPy` اللي دايماً بتكون `(عدد الصور، الصفوف/الارتفاع، الأعمدة/العرض)`!",
-        watchOut: "فخّ شهير جداً في `Slides 19 & 22` — ركّز في مين الصفوف ومين الأعمدة!"
+      type: "mcq",
+      questionEn: "The ORL database specifies image dimensions of `92 × 112` pixels (width × height) (`Slides 15, 19, 22, 28, 65`). How do NumPy array shapes and OpenCV/PIL resize arguments represent these dimensions?",
+      options: {
+        A: "NumPy stores `(rows, cols) = (height, width)` giving `X.shape = (400, 112, 92)` and `X[0].shape = (112, 92)`, whereas `PIL` `img.resize((92, 112))` and OpenCV `cv2.resize(face, (92, 112))` take `(width, height)`",
+        B: "NumPy stores `(width, height)` giving `X.shape = (400, 92, 112)`, whereas `cv2.resize` takes `(height, width) = (112, 92)`",
+        C: "Both NumPy and OpenCV always use `(92, 112)` as `(rows, columns)` with 92 rows and 112 columns",
+        D: "NumPy stores `(112, 92, 400)` with 400 color channels, while `cv2.resize` ignores the second argument"
       },
-      whyEn: "False. In NumPy, images follow (N, height, width) = (N, rows, columns), so X.shape is (400, 112, 92) — 112 rows (height) and 92 columns (width) (Slides 19 & 22).",
+      answer: "A",
+      hintAr: {
+        questionExplain: "السؤال بيختبر نقطة برمجية حساسة جداً اتكررت في `Slides 15, 19, 22, 28, 65`: الفرق بين ترتيب أبعاد الصورة في مصفوفات `NumPy` وبين ترتيب المعاملات اللي بتتبعت لدوال `img.resize` في `PIL` و `cv2.resize` في `OpenCV`.",
+        conceptClue: "راجع مخرجات `Slide 19` (`Images shape: (400, 112, 92)`) ومقارنتها بسطر `Slide 28` (`img.resize((92, 112))`) وسطر `Slide 65` (`cv2.resize(face, (92, 112))`).",
+        watchOut: "ركز كويس في مين بياخد `(width, height)` ومين بيعرض `(rows, cols) = (height, width)` — ده أشهر سبب لأخطاء الأبعاد في مشاريع الرؤية الحاسوبية!"
+      },
+      whyEn: "Slides 19 & 22 show NumPy arrays follow (rows, columns) = (height, width), yielding X.shape = (400, 112, 92) and X[0].shape = (112, 92) (112 rows, 92 columns), while Slides 28 & 65 pass (width, height) = (92, 112) to PIL img.resize((92, 112)) and OpenCV cv2.resize(face, (92, 112)).",
       explanationAr: {
-        questionExplain: "العبارة تختبر دقّتك في ترتيب أبعاد مصفوفة الصور داخل `NumPy` (`Slides 19 & 22`).",
-        summary: "العبارة خاطئة (False — غلط): الشكل الفعلي لمصفوفة `ORL` في `NumPy` هو `(400, 112, 92)` وليس `(400, 92, 112)`، لأن `112` هو الارتفاع (عدد الصفوف) و `92` هو العرض (عدد الأعمدة).",
+        questionExplain: "السؤال بيختبر التمييز البرمجي الدقيق بين تمثيل الأبعاد في `NumPy` مقابل `PIL` و `OpenCV` (`Slides 15, 19, 22, 28, 65`).",
+        summary: "الاختيار الصحيح هو (A): مصفوفات `NumPy` تتبع الترتيب `(الصفوف، الأعمدة) = (الارتفاع، العرض)` فتُخرج `X.shape = (400, 112, 92)` و `X[0].shape = (112, 92)`، بينما تستقبل دالتا `img.resize((92, 112))` و `cv2.resize(face, (92, 112))` الأبعاد بترتيب `(العرض، الارتفاع)`.",
         details: [
-          "في مخرجات `Slide 19`: `Images shape: (400, 112, 92)` و `Labels shape: (400,)` و `Number of classes: 40`.",
-          "في `Slide 22`: كل صورة `ORL` تتكون من `112 rows` (الارتفاع) و `92 columns` (العرض) بمجموع `112 × 92 = 10,304` بكسل.",
-          "ملاحظة للامتحان: في `PIL` و `cv2.resize` نكتب `(width, height) = (92, 112)`، بينما في مصفوفات `NumPy` نرى دائماً `(height, width) = (112, 92)`."
+          "في `Slide 19` و `Slide 22`: كل صورة `ORL` في `NumPy` تحتوي على `112` صفاً (`Height`) و `92` عموداً (`Width`) بمجموع `10,304` بكسل ← `X.shape = (400, 112, 92)`.",
+          "في `Slide 28` (`PIL`) و `Slide 65` (`OpenCV`): نمرّر `(92, 112)` أي `(width, height)`، فتُنتج مصفوفة `NumPy` أبعادها `(112, 92)` مطابقة تماماً لمجموعة التدريب.",
+          "عكس المعاملين داخل `cv2.resize` إلى `(112, 92)` سينتج صورة مشوّهة الأبعاد `(92, 112)` تختلف هندسياً عن صور `ORL` وتُفسد المطابقة مع `PCA`!"
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأنه عكسَ ترتيب الصفوف والأعمدة في `NumPy` فجعل `92` صفاً و `112` عموداً بدلاً من العكس."
+        whyOthersWrong: "• الاختيار (B): عكسَ الاتفاقية تماماً لكل من `NumPy` و `OpenCV`.\n• الاختيار (C): `NumPy` فيها `112` صفاً و `92` عموداً لا العكس.\n• الاختيار (D): الرقم `400` هو عدد الصور (البعد الأول) وليس عدد قنوات ألوان."
       }
     },
     {
       num: 36,
-      type: "tf",
-      questionEn: "True or False: In an 8-bit digital grayscale image with intensities from 0 to 255, higher numerical values represent brighter pixels (255 = White) and lower values represent darker pixels (0 = Black, 128 = Medium gray).",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتتأكد من فهمك لمقياس شدة البكسل في الصورة الرمادية الـ `8-bit` من `0` لـ `255` (`Slides 21–22`): هل الأرقام الأكبر تعني سطوعاً أعلى والأقل تعني إظلاماً أكبر؟",
-        conceptClue: "راجع جدول الدرجات الخمس في `Slide 21`: `0` أسود، `64` رمادي غامق، `128` رمادي متوسط، `192` رمادي فاتح، و `255` أبيض.",
-        watchOut: "تأكّد إن الاتجاه غير معكوس (`0` أسود و `255` أبيض)!"
+      type: "mcq",
+      questionEn: "Under digital grayscale image discretization (`Slides 21–23`), what do spatial discretization and numerical discretization represent, how are intensities mapped from `0` to `255`, and what does `plt.colorbar(label=\"Pixel Intensity\")` display?",
+      options: {
+        A: "Pixels represent numerical discretization and intensities represent spatial discretization; `0` is White and `255` is Black",
+        B: "Grayscale images are 1D strings of hex colors; `128` represents pure White and `64` represents Light gray",
+        C: "Pixels represent spatial discretization and integer intensity values (`0 = Black`, `64 = Dark gray`, `128 = Medium gray`, `192 = Light gray`, `255 = White`, where higher = brighter) represent numerical discretization; `plt.colorbar(...)` shows the numerical intensity scale mapped to each grayscale shade",
+        D: "All 8-bit pixels are restricted to binary values `0` and `1`; `plt.colorbar(...)` counts the number of detected students"
       },
-      whyEn: "True. Slides 21–22 state explicitly: 0 = Black, 64 = Dark gray, 128 = Medium gray, 192 = Light gray, 255 = White; higher pixel values mean brighter pixels and lower values mean darker pixels.",
+      answer: "C",
+      hintAr: {
+        questionExplain: "السؤال بيختبر مفاهيم تمثيل الصورة الرقمية الرمادية في `Slides 21–23`: الفرق بين `Spatial discretization` و `Numerical discretization`، وجدول الدرجات الخمس من `0` لـ `255`، ووظيفة `plt.colorbar` في `Slide 23`.",
+        conceptClue: "افتكر الرسم التوضيحي للعدسة المكبّرة في `Slide 21` (`Pixels = spatial discretization` و `Values = numerical discretization`) والقاعدة: القيم الأعلى أفتح (`Brighter`) والقيم الأقل أغمق (`Darker`).",
+        watchOut: "تأكد إنك مبدّلتش بين `0` (الأسود) و `255` (الأبيض)، ولا بين `Spatial` (المكاني/البكسلات) و `Numerical` (القيم الرقمية)!"
+      },
+      whyEn: "Slides 21–23 show pixels as spatial discretization and pixel values as numerical discretization, with 0=Black, 64=Dark gray, 128=Medium gray, 192=Light gray, 255=White (higher = brighter, lower = darker), and `plt.colorbar(label=\"Pixel Intensity\")` showing the numerical intensity associated with each grayscale level.",
       explanationAr: {
-        questionExplain: "العبارة تختبر المبدأ الأساسي لتمثيل الصور الرقمية الرمادية كـ `2D matrix` من قيم الشدة (`Slides 21–22`).",
-        summary: "العبارة صحيحة (True — صح): في الصور الرمادية `8-bit` التي تتراوح بين `0` و `255`، تدل القيم الأكبر على بكسلات أكثر سطوعاً (`255 = White`)، والقيم الأصغر على بكسلات أغمق (`0 = Black`) و `128 = Medium gray`.",
+        questionExplain: "السؤال بيختبر أساسيات تمثيل الصورة الرقمية الرمادية كـ `2D matrix` في `Slides 21–23`.",
+        summary: "الاختيار الصحيح هو (C): تمثّل البكسلات التقطيع المكاني (`Spatial discretization`) وتمثّل قيم الشدة التقطيع الرقمي (`Numerical discretization`) على مقياس `0–255` حيث الأعلى أفتح (`0` أسود ← `64` رمادي غامق ← `128` رمادي متوسط ← `192` رمادي فاتح ← `255` أبيض)، ويعرض `plt.colorbar` مقياس الشدة الرقمي المناظر لكل درجة رمادية.",
         details: [
-          "سُلّم الشدّات القياسي (`Slide 21`): `0` = أسود (`Black`)، `64` = رمادي غامق (`Dark gray`)، `128` = رمادي متوسط (`Medium gray`)، `192` = رمادي فاتح (`Light gray`)، `255` = أبيض (`White`).",
-          "كل عنصر في المصفوفة ثنائية الأبعاد يمثل بكسل واحداً (`Picture element`) ويُخزَّن في `8 bits` (`2^8 = 256` مستوى شدة من `0` حتى `255`).",
-          "هذا الأساس يفسّر لماذا `np.min(I)` يعطينا أغمق بكسل و `np.max(I)` يعطينا أفتح بكسل في `Slide 24`."
+          "في رسم `Slide 21` (`Discretization Under a Magnifying Glass`): الشبكة المكانية للبكسلات هي `Spatial discretization`، والأرقام داخل الخلايا هي `Numerical discretization`.",
+          "جدول الشدات القياسي (`Slides 21–22`): `0 = Black`، `64 = Dark gray`، `128 = Medium gray`، `192 = Light gray`، `255 = White`.",
+          "في كود `Slide 23`: السطر `plt.colorbar(label=\"Pixel Intensity\")` يضيف شريط ألوان جانبي يوضح القيمة الرقمية المناظرة لكل درجة رمادي في الصورة المعروضة بـ `plt.imshow(X[0], cmap=\"gray\")`."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن كل القيم والاتجاه (الأعلى أفتح والأدنى أغمق) مطابقة تماماً لـ `Slides 21–22`."
+        whyOthersWrong: "• الاختيار (A): عكسَ معنى التقطيع المكاني والرقمي، وعكسَ اتجاه الأسود والأبيض.\n• الاختيار (B): الصورة الرمادية مصفوفة أرقام ثنائية الأبعاد وليست نصاً سداسي عشرياً، كما أخطأ في معاني `128` و `64`.\n• الاختيار (D): الصورة الـ `8-bit` لها `256` مستوى شدة (`0..255`) وليست ثنائية `0/1` فقط."
       }
     },
     {
       num: 37,
-      type: "tf",
-      questionEn: "True or False: Even though ORL dataset images are already grayscale and uniformly sized at 92 × 112, grayscale conversion and resizing are still included in the preprocessing pipeline to prepare images from other sources such as webcam captures.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتقول إن رغم إن صور `ORL` جاهزة أصلاً كصور رمادية وبمقاس ثابت `92 × 112`، لكننا بنسيب خطوتي التحويل للرمادي وتغيير الحجم في الـ `Preprocessing pipeline` عشان نتعامل مع الصور اللي جاية من مصادر تانية زي الكاميرا.",
-        conceptClue: "افتكر الملاحظة المباشرة في `Slide 29`: ليه كتبنا `.convert(\"L\")` و `.resize((92, 112))` في كود `Slide 28` رغم إن ملف `att_faces/s1/1.pgm` أصلاً رمادي ومقاسه `92 × 112`؟",
-        watchOut: "فكّر في صورة الكاميرا الحقيقية: بتيجي ألوان (`BGR/RGB`) والوجوه المقصوصة منها مقاساتها مختلفة (`100×80`، `120×95`)!"
+      type: "mcq",
+      questionEn: "Why does the project's preprocessing stage (`Slides 25, 28–29`) still include grayscale conversion (`.convert(\"L\")`) and resizing (`.resize((92, 112))`) even though all 400 ORL images are already grayscale and `92 × 112`?",
+      options: {
+        A: "Because PIL refuses to load `.pgm` files unless they are resized at least twice",
+        B: "Because grayscale conversion increases image resolution and removes the need for PCA",
+        C: "Because ORL images actually have random widths ranging from 30 to 400 pixels",
+        D: "Because images from other sources (such as live webcam captures) differ in dimensions/resolutions, color formats, intensity ranges, and lighting conditions, so keeping the same preprocessing pipeline ensures consistent numerical input across training and new images"
       },
-      whyEn: "True. Slide 29 explicitly notes: 'The ORL dataset is already grayscale and has consistent image dimensions. Therefore, grayscale conversion and resizing are mainly included to prepare images from other sources, such as webcam captures.'",
+      answer: "D",
+      hintAr: {
+        questionExplain: "السؤال بيسأل ليه رغم إن صور قاعدة `ORL` أصلاً رمادية وبمقاس موحّد `92 × 112`، لسه بنحط خطوتي التحويل للرمادي وتغيير الحجم داخل دالة المعالجة المسبقة (`Slides 25, 28–29`).",
+        conceptClue: "راجع الملاحظة المؤطّرة في `Slide 29` وأسباب المعالجة المسبقة الأربعة في `Slide 25`: النظام الحقيقي هيستقبل صور من فين غير `ORL`؟",
+        watchOut: "ابعد عن الادعاء إن صور `ORL` نفسها مقاساتها عشوائية أو إن التحويل للرمادي بيلغي الحاجة لـ `PCA`!"
+      },
+      whyEn: "Slide 25 explains images from different sources vary in dimensions/resolutions, color formats, intensity ranges, and lighting; Slide 29 explicitly notes that although ORL is already grayscale and uniformly sized, grayscale conversion and resizing are included to prepare images from other sources such as webcam captures and maintain identical preprocessing across training and new images.",
       explanationAr: {
-        questionExplain: "العبارة تختبر فهمك لسبب شمول خطوتي `Grayscale` و `Resizing` في دالة المعالجة المسبقة رغم جاهزية صور `ORL` (`Slide 29` و `Slide 65`).",
-        summary: "العبارة صحيحة (True — صح): رغم أن صور `ORL` رمادية وموحّدة المقاس بالفعل (`92 × 112`)، فإن إدراج التحويل للرمادي وتغيير الحجم ضروري لتجهيز الصور القادمة من مصادر خارجية ككاميرا الويب وضمان اتساق خط الأنابيب.",
+        questionExplain: "السؤال بيختبر فهمك لسبب الاحتفاظ بخطوات المعالجة المسبقة كاملة (`Slides 25 & 29`) عند بناء نظام حضور عملي.",
+        summary: "الاختيار الصحيح هو (D): لأن الصور القادمة من مصادر أخرى مثل لقطات كاميرا الويب تختلف في الأبعاد والدقة وتنسيقات الألوان ومدى الشدة وظروف الإضاءة، وبالتالي فإن الإبقاء على نفس خطوات المعالجة المسبقة يضمن دخلاً عددياً متسقاً بين التدريب والصور الجديدة.",
         details: [
-          "تنص `Slide 29` صراحةً على أن `Grayscale conversion` و `Resizing` أُدرجتا أساساً لتجهيز الصور من مصادر أخرى مثل لقطات كاميرا الويب (`Webcam captures`).",
-          "في `Slide 65`: دالة `preprocess_face(face)` تفحص `if len(face.shape) == 3:` لتحويل الصورة الملونة إلى رمادي، ثم تستدعي `cv2.resize(face, (92, 112))` لتوحيد جميع الوجوه المقصوصة إلى `10,304` خاصية.",
-          "وجود نفس دالة المعالجة للجميع يمنع أي تعارض في الأبعاد أو عدد القنوات بين التدريب والتشغيل الفعلي."
+          "أسباب المعالجة المسبقة (`Slide 25`): اختلاف `Dimensions and resolutions`، `Color formats`، `Pixel intensity ranges`، و `Lighting conditions`.",
+          "تنبيه `Slide 29`: صور `ORL` رمادية وموحّدة المقاس بالفعل (`92 × 112`)، لذا فإن التحويل للرمادي وتغيير الحجم أُدرجا أساساً لتجهيز الصور من مصادر خارجية مثل كاميرا الويب.",
+          "شرط الاتساق (`Slide 29`): يجب تطبيق نفس خطوات المعالجة والتطبيع على صور التدريب والصور الجديدة طوال خط الأنابيب."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن إزالة هاتين الخطوتين سيتسبب في انهيار النظام بمجرد دخول صورة ملونة أو وجه مقصوص بمقاس مختلف من الكاميرا."
+        whyOthersWrong: "• الاختيار (A): مكتبة `PIL` تفتح ملفات `.pgm` مباشرة بدون أي اشتراط لإعادة التحجيم مرتين.\n• الاختيار (B): التحويل للرمادي يقلّل عدد القنوات لا يزيد الدقة، ولا يُغني عن `PCA`.\n• الاختيار (C): جميع صور `ORL` الـ `400` موحّدة المقاس تماماً عند `92 × 112`."
       }
     },
     {
       num: 38,
-      type: "tf",
-      questionEn: "True or False: Adding 50 new 64 × 64 grayscale face images to a flattened feature matrix of shape `(100, 4096)` changes the matrix shape to `(100, 4146)`.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتدّعي إن إضافة `50` صورة رمادية جديدة مقاسها `64 × 64` إلى مصفوفة خصائص مسطّحة شكلها `(100, 4096)` هتحوّل شكلها لـ `(100, 4146)`.",
-        conceptClue: "اسأل نفسك: أنهي رقم في `(100, 4096)` بيمثّل عدد الصور (`Rows / Samples`) وأنهي رقم بيمثّل عدد البكسلات في كل صورة (`Columns / Features`)؟",
-        watchOut: "المسألة دي حرفياً من `Slide 32` — ركّز `50` بتتضاف على الصفوف ولا الأعمدة!"
+      type: "mcq",
+      questionEn: "When flattening the `3 × 3` grayscale matrix `I = [[10, 20, 30], [40, 50, 60], [70, 80, 90]]` (`Slide 30`) and inspecting an ORL flattened matrix `X_flat` (`Slides 31–32`), which statement is completely accurate?",
+      options: {
+        A: "Flattening `I` produces the 1D vector `[10, 20, 30, 40, 50, 60, 70, 80, 90]` (`9` features); in `X_flat`, each row is one face image, each column is one pixel feature, `X_flat[0][:10]` prints the first 10 pixel features of the first image, and adding new images increases rows rather than columns",
+        B: "Flattening `I` produces a 3-element vector `[10, 50, 90]` using only the diagonal; adding new images increases columns rather than rows",
+        C: "Flattening `I` converts it to shape `(9, 9)`; `X_flat[0][:10]` prints the first 10 student folders",
+        D: "Flattening is only possible after SVM training because `reshape` requires class labels `y`"
       },
-      whyEn: "False. Adding 50 new images increases the number of rows (samples) from 100 to 150 while keeping the number of feature columns fixed at 64 × 64 = 4,096, yielding shape (150, 4096) (Slide 32).",
+      answer: "A",
+      hintAr: {
+        questionExplain: "السؤال بيختبر عملية التسطيح `Flattening` على مثال المصفوفة `3 × 3` في `Slide 30` وعلى مصفوفة `X_flat` لبيانات `ORL` في `Slides 31–32`.",
+        conceptClue: "بُص على ناتج تسطيح `I` صفّاً تلو الآخر في `Slide 30`، وماذا يطبع السطر `print(X_flat[0][:10])` في `Slide 31`، وتأثير إضافة صور جديدة في `Slide 32`.",
+        watchOut: "تذكّر إن التسطيح بيحافظ على كل البكسلات الـ `9` (مش القطر بس!)، وإن `X_flat[0]` بيمثّل الصورة الأولى كلها، و `[:10]` أول `10` خصائص فيها!"
+      },
+      whyEn: "Slide 30 flattens the 3×3 matrix row-by-row into the 9-feature 1D vector [10, 20, 30, 40, 50, 60, 70, 80, 90]; Slide 31 shows each row of X_flat is one face image, each column is one pixel position, and X_flat[0][:10] displays the first 10 features of the first image; Slide 32 stresses that adding images increases rows, not feature columns.",
       explanationAr: {
-        questionExplain: "العبارة تختبر قاعدة تمثيل مصفوفة البيانات `(samples, features)` في المسألة المحلولة بـ `Slide 32`.",
-        summary: "العبارة خاطئة (False — غلط): إضافة `50` صورة جديدة تزيد عدد الصفوف (العينات) من `100` إلى `150` بينما يظل عدد الأعمدة (الخصائص لكل صورة) ثابتاً عند `4,096`، فيصبح الشكل `(150, 4096)` لا `(100, 4146)`.",
+        questionExplain: "السؤال بيختبر فهمك لعملية التسطيح `Flattening` وفهرسة مصفوفة الخصائص `X_flat` في `Slides 30–32`.",
+        summary: "الاختيار الصحيح هو (A): تسطيح `I` يعطي المتجه أحادي البعد `[10, 20, 30, 40, 50, 60, 70, 80, 90]` (`9` خصائص)، وفي `X_flat` يمثل كل صف صورة وجه وكل عمود موضع بكسل، ويعرض `X_flat[0][:10]` أول `10` بكسلات في الصورة الأولى، وإضافة صور جديدة تزيد عدد الصفوف فقط.",
         details: [
-          "في مصفوفة الخصائص المسطّحة (`Slides 31–32`): كل صف يمثّل صورة وجه واحدة (`1 sample`)، وكل عمود يمثّل موضع بكسل واحد (`1 feature`).",
-          "بما أن كل صورة جديدة مقاسها `64 × 64 = 4,096` بكسل، فهي تضيف صفّاً جديداً بنفس الطول `4,096`.",
-          "إذن إضافة `50` صورة تغيّر الشكل من `(100, 4096)` إلى `(150, 4096)` — كما تنبّه `Slide 32`: «إضافة الصور تزيد عدد الصفوف، لا عدد الخصائص»."
+          "في `Slide 30`: تتحول المصفوفة ثنائية الأبعاد `(3 × 3)` إلى متجه واحد بطول `9` بترتيب الصفوف (`Row-major`): `[10, 20, 30, 40, 50, 60, 70, 80, 90]`.",
+          "في `Slide 31`: تطبيق `X_flat = X.reshape(X.shape[0], -1)` يحوّل `(400, 112, 92)` إلى `(400, 10304)`، ويطبع `X_flat[0][:10]` أول `10` قيم بكسلات للصورة الأولى.",
+          "في `Slide 32`: إضافة عينات/صور جديدة بنفس الأبعاد يضيف صفوفاً جديدة في `X_flat` بينما يبقى عدد الأعمدة (الخصائص) ثابتاً."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأنه أضاف عدد الصور الجديدة (`50`) إلى عدد الأعمدة (`4096 + 50 = 4146`) بدلاً من عدد الصفوف."
+        whyOthersWrong: "• الاختيار (B): التسطيح لا يأخذ القطر فقط بل جميع البكسلات الـ `9`، وإضافة الصور تزيد الصفوف لا الأعمدة.\n• الاختيار (C): الشكل بعد التسطيح هو `(9,)` وليس `(9, 9)`، و `X_flat[0][:10]` يعرض قيماً بكسلية لا أسماء مجلدات.\n• الاختيار (D): التسطيح خطوة تجهيز تسبق التدريب ولا تحتاج أي تسميات `y`."
       }
     },
     {
       num: 39,
-      type: "tf",
-      questionEn: "True or False: Principal Component Analysis (PCA) is a supervised dimensionality reduction technique that relies on student identity labels (`y_train`) to separate different students.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتقول إن `PCA` تقنية تعلّم مُوجَّه (`Supervised`) لتقليل الأبعاد وتعتمد على تسميات هويات الطلاب `y_train` عشان تفصل بينهم.",
-        conceptClue: "بُص على سطر الكود في `Slide 46` و `Slide 91`: هل كتبنا `pca.fit_transform(X_train, y_train)` ولا `pca.fit_transform(X_train)` بس؟ وافتكر التنبيه المكتوب في `Slide 36`!",
-        watchOut: "راجع بدقة الفرق بين الخوارزميات غير المُوجَّهة (`Unsupervised`) التي تستخدم `X` فقط وبين المصنّفات المُوجَّهة (`Supervised`) التي تحتاج `y`!"
+      type: "mcq",
+      questionEn: "Which statement accurately describes the mathematical nature and four core properties of Principal Component Analysis (PCA) as presented on `Slide 36`?",
+      options: {
+        A: "PCA is a supervised classifier that uses `y_train` to choose pixels that best separate student names",
+        B: "PCA keeps only the original raw pixel columns with the smallest variance and forces them to remain strongly correlated",
+        C: "PCA is an unsupervised mathematical technique that uses only numerical variation in the images (never identity labels) to build new features that are combinations of original features, capture directions of maximum variance, are ordered by variance explained, and are uncorrelated with one another in the training data",
+        D: "PCA requires an RBF kernel and a regularization parameter `C` to maximize the class margin"
       },
-      whyEn: "False. Slide 36 explicitly emphasizes that PCA is an UNSUPERVISED mathematical technique: it does not know which images belong to which person and uses only numerical variance in X_train, never identity labels y_train.",
+      answer: "C",
+      hintAr: {
+        questionExplain: "السؤال بيختبر التعريف الرسمي للـ `PCA` والخصائص الأربع للمكوّنات الرئيسية في `Slide 36`.",
+        conceptClue: "اسأل نفسك: هل `PCA` بتحتاج `Labels` (`y_train`)؟ وهل المكوّنات الجديدة بتلتقط أقصى تباين ولا أقل تباين؟ وهل هي مترابطة ولا غير مترابطة (`Uncorrelated`) في بيانات التدريب؟",
+        watchOut: "ابعد عن أي اختيار ينسب لـ `PCA` استخدام التسميات `y_train` أو معاملات `SVM` مثل `RBF kernel` و `C`!"
+      },
+      whyEn: "Slide 36 defines PCA as an unsupervised technique (ignores identity labels, uses only numerical variance) whose principal components: (1) combine original features, (2) capture maximum-variance directions, (3) are ordered by explained variance, and (4) are uncorrelated with each other in the training data.",
       explanationAr: {
-        questionExplain: "العبارة تختبر حقيقة أساسية حول طبيعة `PCA` في `Slide 36` وكود التطبيق في `Slide 46`.",
-        summary: "العبارة خاطئة (False — غلط): تقنية `PCA` هي طريقة رياضية غير مُوجَّهة (`Unsupervised`) لا تستخدم تسميات هويات الطلاب `y_train` إطلاقاً، بل تعتمد فقط على التباين العددي في الصور `X_train`.",
+        questionExplain: "السؤال بيقيس حفظك وفهمك للتعريف والخصائص الأربع للمكوّنات الرئيسية في `Slide 36`.",
+        summary: "الاختيار الصحيح هو (C): تقنية `PCA` غير مُوجَّهة (`Unsupervised`) تعتمد فقط على التباين العددي في الصور دون معرفة الهويات، وتُنتج مكوّنات رئيسية مركَّبة من الخصائص الأصلية، تلتقط اتجاهات أقصى تباين، مرتّبة تنازلياً حسب التباين المُفسَّر، وغير مترابطة (`Uncorrelated`) في بيانات التدريب.",
         details: [
-          "تنص `Slide 36` بوضوح: `PCA is an unsupervised mathematical technique` و «`PCA` لا تعرف أي صورة تخص أي شخص، فهي تستخدم التباين العددي في الصور لا تسميات الهوية».",
-          "في الكود (`Slide 46` و `Slide 91`): نمرّر `X_train` فقط عند التدريب (`pca.fit_transform(X_train)`) بدون `y_train` نهائياً.",
-          "المسؤول عن استخدام تسميات الطلاب `y_train` لتعلّم الفصل بين الهويات هو مرحلة التصنيف المُوجَّه اللاحقة (`SVM`, `K-NN`, `Naive Bayes`)."
+          "طبيعة التعلّم (`Slide 36`): غير مُوجَّهة (`Unsupervised`) — لا تعرف أي صورة تخص أي طالب (`pca.fit_transform(X_train)` دون `y_train`).",
+          "الخصائص الأربع للمكوّنات الرئيسية: (1) تركيبات من الخصائص الأصلية، (2) تلتقط اتجاهات أقصى تباين، (3) مرتّبة حسب مقدار التباين الذي تفسّره، (4) غير مترابطة فيما بينها في بيانات التدريب.",
+          "التمييز العملي: مهمتها ضغط التمثيل العددي واستخلاص الخصائص قبل تمريرها لمصنّف مُوجَّه مثل `SVM` أو `K-NN` أو `Naive Bayes`."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأن `PCA` لا تقرأ `y_train` ولا تهدف مباشرة لتعظيم الفصل بين الفئات، بل لتعظيم التباين الكلي للبيانات."
+        whyOthersWrong: "• الاختيار (A): `PCA` ليست مصنّفاً مُوجَّهاً ولا تقرأ `y_train`.\n• الاختيار (B): عكسَ كل خصائص `PCA`؛ فهي تُنشئ تركيبات جديدة بأقصى تباين وغير مترابطة.\n• الاختيار (D): الـ `RBF kernel` والمعامل `C` وتعظيم الهامش تخص `SVM` لا `PCA`."
       }
     },
     {
       num: 40,
-      type: "tf",
-      questionEn: "True or False: Reducing the ORL dataset from 10,304 pixel features to 100 PCA components guarantees higher classification accuracy and automatically preserves 99.03% of the original variance.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتدّعي حاجتين عن تقليل `10,304` بكسل إلى `100` مكوّن `PCA`: (1) إنه يضمن دقة تصنيف أعلى، و (2) إنه يحفظ `99.03%` من التباين الأصلي تلقائياً.",
-        conceptClue: "راجع الرقم `99.03%` في `Slide 46` جه منين بالضبط (`(10304 - 100) / 10304`)، وافتكر سؤال `Slide 37` حول ضمان دقة أعلى!",
-        watchOut: "تأكّد من صحة كل جزء في الجملة على حدة (سواء ضمان الدقة أو معنى نسبة `99.03%`)؛ ففي أسئلة صح وغلط لو أي جزء مش دقيق بتتغيّر صحة العبارة كلها!"
+      type: "mcq",
+      questionEn: "In the `Slide 37` worked calculation, a dataset has `1,000` features per sample and PCA retains `50` components. What is the percentage reduction in feature count, and what critical caution accompanies this result?",
+      options: {
+        A: "Reduction = `5%`; retaining 50 components automatically guarantees 95% classification accuracy",
+        B: "Reduction = `(1000 − 50) / 1000 × 100 = 95%`; however, reducing feature count by `95%` does NOT mean we retain `95%` of the information (which depends on explained variance) and does NOT guarantee better classification accuracy without testing on unseen data",
+        C: "Reduction = `95%`; this mathematically proves that `95%` of the original variance is retained and SVM accuracy will always rise",
+        D: "Reduction = `50%`; PCA always eliminates overfitting regardless of component count"
       },
-      whyEn: "False. 99.03% is the reduction in the number of features ((10304 − 100) / 10304), NOT retained variance; furthermore, PCA does not guarantee higher classification accuracy and component counts must be evaluated experimentally (Slides 37, 46–47).",
+      answer: "B",
+      hintAr: {
+        questionExplain: "في المسألة الحسابية بـ `Slide 37`، قلّلنا عدد الخصائص من `1,000` خاصية إلى `50` مكوّن `PCA`. احسب نسبة التخفيض في عدد الخصائص، وحدّد التحذيرين المهمين اللي الدكتور نبّه عليهم في نفس السلايد.",
+        conceptClue: "طبّق قانون نسبة التخفيض `(الأصلي − الجديد) / الأصلي × 100`، وافتكر إجابة سؤالين مهمين: هل `95%` معناها إننا حافظنا على `95%` من المعلومات؟ وهل `PCA` يضمن دايماً دقة أعلى؟",
+        watchOut: "الفخ موجود في الاختيار اللي جاب الرقم `95%` صح لكنه استنتج منه إن التباين المحفوظ `95%` وإن الدقة مضمونة!"
+      },
+      whyEn: "Slide 37 computes Reduction = ((1000 − 50) / 1000) × 100 = 95%, and warns explicitly: (1) reducing the number of features by 95% does NOT automatically mean we retain 95% of the information (that depends on explained variance), and (2) PCA does NOT guarantee better accuracy — we must experiment on unseen test data.",
       explanationAr: {
-        questionExplain: "العبارة تختبر فخّين شهيرين جداً نبهت عليهما المحاضرة في `Slide 37` و `Slide 46` و `Slide 47`.",
-        summary: "العبارة خاطئة (False — غلط): نسبة `99.03%` هي نسبة تقليل عدد الخصائص وليست نسبة التباين المحفوظ، كما أن استخدام `PCA` لا يضمن تلقائياً ارتفاع دقة التصنيف دون تجربة واختبار.",
+        questionExplain: "السؤال بيختبر الحساب العددي والتحذيرين المنهجيين في `Slide 37` حول تقليل الأبعاد بـ `PCA`.",
+        summary: "الاختيار الصحيح هو (B): نسبة تخفيض عدد الخصائص هي `(1000 − 50) / 1000 × 100 = 95%`، ولكن هذا لا يعني أبداً الاحتفاظ بـ `95%` من المعلومات (فذلك يقاس بالتباين المُفسَّر `Explained variance`)، كما لا يضمن ارتفاع دقة التصنيف دون تجربة على بيانات اختبار غير مرئية.",
         details: [
-          "الخطأ الأول: `(10,304 − 100) / 10,304 × 100 = 99.03%` تمثل نسبة النقص في عدد الخصائص (`99.03% fewer features`)، بينما نسبة التباين المحفوظة تُحسب عبر `np.sum(pca.explained_variance_ratio_)` وهي أقل بكثير من `99%` عند `100` مكوّن.",
-          "الخطأ الثاني (`Slide 37`): أجابت المحاضرة صراحةً بـ `No` على سؤال «هل تقليل الخصائص بـ `PCA` يضمن دقة تصنيف أفضل؟»؛ فقد يُفقد التمادي في التقليل معلومات مفيدة للتمييز.",
-          "الممارسة الصحيحة (`Slides 43 & 50`): تجربة قيم مختلفة (مثل `50` و `100` و `150`) ومقارنة الدقة و `Macro F1` على بيانات غير مرئية."
+          "القانون (`Slide 37`): `Reduction = (1000 − 50) / 1000 × 100 = 950 / 1000 × 100 = 95%`.",
+          "التحذير الأول: نسبة تقليل عدد الخصائص تقيس ضغط الحجم فقط، أما مقدار المعلومات المحفوظة فيُحدَّد من مجموع `pca.explained_variance_ratio_`.",
+          "التحذير الثاني: عندما سألت `Slide 37` «هل يضمن `PCA` دقة تصنيف أفضل؟» كانت الإجابة الصريحة `No`؛ يجب تجربة أعداد مختلفة من المكوّنات وتقييمها على بيانات غير مرئية."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأن كلاً من الادعاءين (ضمان دقة أعلى ومساواة نسبة التخفيض بالتباين المحفوظ) غير صحيح."
+        whyOthersWrong: "• الاختيار (A): حسب نسبة المكوّنات المتبقية (`50/1000 = 5%`) بدلاً من نسبة التخفيض (`95%`) وادّعى ضمان الدقة.\n• الاختيار (C): وقعَ بالضبط في الفخ الذي حذّرت منه `Slide 37` بمساواة نسبة التخفيض بنسبة التباين المحفوظ وضمان تحسّن `SVM`.\n• الاختيار (D): خطأ حسابي (`50%` بدل `95%`) وتعميم خاطئ عن إزالة فرط التخصيص دائماً."
       }
     },
     {
       num: 41,
-      type: "tf",
-      questionEn: "True or False: To ensure consistent features across all 400 ORL images, it is best practice to call `pca.fit_transform(X_flat)` on the entire dataset before calling `train_test_split`.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتقول إن الأفضل نطبّق `pca.fit_transform(X_flat)` على الـ `400` صورة كلها الأول قبل ما نقسّم البيانات بـ `train_test_split` عشان الخصائص تبقى متسقة.",
-        conceptClue: "افتكر أول وأهم ملاحظة عملية في `Slide 50` و `Slide 13`: إيه اللي بيحصل لما `PCA` تشوف صور الاختبار أثناء الـ `fit`؟",
-        watchOut: "اسأل نفسك قبل ما تختار: هل تطبيق `fit_transform` قبل التقسيم بيحفظ العزل بين بيانات التدريب والاختبار ولا بيسبّب `Data Leakage`؟"
+      type: "mcq",
+      questionEn: "A student runs `X_pca = pca.fit_transform(X_flat)` on all `400` ORL images BEFORE calling `train_test_split`, arguing this makes training and test features consistent. According to the five practical rules on `Slide 50`, why is this wrong and what is the correct practice?",
+      options: {
+        A: "It is actually recommended whenever `stratify=y` is enabled in `train_test_split`",
+        B: "It is wrong only because Scikit-learn throws a runtime crash if `PCA` receives 400 rows",
+        C: "It is wrong only if `n_components` exceeds 50, otherwise fitting before splitting has zero effect",
+        D: "It violates Rule 1 ('Never fit PCA on the complete dataset before splitting it') by leaking statistical information from test images into PCA; the correct practice is to split first, call `fit_transform()` on training data only, call `transform()` on test data, test multiple component counts, and compare Accuracy and Macro F1 rather than explained variance alone"
       },
-      whyEn: "False. Slide 50's #1 practical rule is: 'Never fit PCA on the complete dataset before splitting it.' Fitting PCA before splitting causes data leakage; always split first, then call fit_transform(X_train) and transform(X_test).",
+      answer: "D",
+      hintAr: {
+        questionExplain: "طالب طبّق `pca.fit_transform(X_flat)` على الـ `400` صورة كلها قبل التقسيم عشان يوحّد الخصائص. السؤال عايزك تحدّد ليه ده غلط حسب القواعد العملية الخمس في `Slide 50` وإيه البديل الصح.",
+        conceptClue: "راجع قائمة `Important practical notes` المرقّمة من `1` لـ `5` في أسفل `Slide 50`: القاعدة الأولى بتمنع إيه، والتانية والتالتة بيحددوا استخدام `fit_transform` ضد `transform`، والخامسة بتقارن بإيه غير التباين؟",
+        watchOut: "مكتبة `Scikit-learn` مش هتطلّع خطأ برمجي (`Crash`) لو عملت `fit` قبل التقسيم — لكن ده بيسبّب خطأ علمي خطير اسمه تسريب البيانات (`Data leakage`)!"
+      },
+      whyEn: "Slide 50 lists 5 practical notes: (1) Never fit PCA on the complete dataset before splitting (prevents data leakage), (2) Use fit_transform() on training data, (3) Use only transform() on test data, (4) Experiment with different component counts, and (5) Compare classification accuracy and macro F1, not explained variance alone.",
       explanationAr: {
-        questionExplain: "العبارة تختبر القاعدة الذهبية لمنع تسريب البيانات `Data Leakage` (`Slides 13, 43, 46, 50`).",
-        summary: "العبارة خاطئة (False — غلط): تطبيق `pca.fit_transform(X_flat)` على كامل البيانات قبل التقسيم يسبّب تسريب بيانات (`Data leakage`)؛ الصواب هو التقسيم أولاً ثم `pca.fit_transform(X_train)` للتدريب و `pca.transform(X_test)` للاختبار.",
+        questionExplain: "السؤال بيختبر القواعد العملية الخمس الذهبية لتطبيق `PCA` بدون تسريب بيانات في `Slide 50`.",
+        summary: "الاختيار الصحيح هو (D): تدريب `PCA` قبل التقسيم يخالف القاعدة الأولى في `Slide 50` ويسبّب تسريب بيانات (`Data leakage`) من صور الاختبار إلى متوسط ومحاور `PCA`؛ والمنهج الصحيح هو التقسيم أولاً ثم `fit_transform()` للتدريب و `transform()` للاختبار مع تجربة عدة أعداد مكوّنات ومقارنة `Accuracy` و `Macro F1`.",
         details: [
-          "القاعدة رقم `1` في `Slide 50`: `Never fit PCA on the complete dataset before splitting it.`",
-          "إذا استعملنا `X_test` في حساب المتوسط والمكوّنات الرئيسية أثناء `fit`، نكون قد سرّبنا معلومات إحصائية من بيانات الاختبار إلى خط الأنابيب المدرَّب.",
-          "لضمان اتساق الخصائص دون تسريب، نُدرّب `PCA` على `X_train` وحدها (`fit_transform`) ثم نُسقط `X_test` على نفس المحاور المدرَّبة باستخدام `transform` فقط."
+          "القاعدة `1`: لا تدرّب `PCA` أبداً على كامل مجموعة البيانات قبل تقسيمها (`Never fit PCA on the complete dataset before splitting it`).",
+          "القاعدتان `2` و `3`: استخدم `fit_transform()` على `X_train` فقط، واستخدم `transform()` فقط على `X_test` لضمان اتساق الفضاء دون تسريب.",
+          "القاعدتان `4` و `5`: جرّب أعداداً مختلفة من المكوّنات (مثل `50` و `100` و `150`)، وقارن `Accuracy` و `Macro F1` وليس `Explained variance` وحدها."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأنه ينتهك مبدأ عزل بيانات الاختبار ويؤدي إلى تسريب بيانات وتقييم غير أمين لأداء النموذج."
+        whyOthersWrong: "• الاختيار (A): المعامل `stratify=y` لا يمنع تسريب البيانات إذا حدث `PCA.fit` قبل التقسيم.\n• الاختيار (B): `Scikit-learn` لن تنهار برمجياً، بل ستعمل بصمت وتنتج تقييماً مضلّلاً بسبب التسريب.\n• الاختيار (C): التسريب يحدث عند أي قيمة لـ `n_components` متى دخلت صور الاختبار في مرحلة `fit`."
       }
     },
     {
       num: 42,
-      type: "tf",
-      questionEn: "True or False: In Principal Component Analysis (PCA), the first principal component (`PC1`) captures the direction of maximum variance in the data, while `PC2` is perpendicular (orthogonal) to `PC1` and captures the next largest variance.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتوصف العلاقة الهندسية والإحصائية بين المكوّن الرئيسي الأول `PC1` والمكوّن الرئيسي التاني `PC2` في `PCA` (`Slides 36 & 39`).",
-        conceptClue: "افتكر رسم القطع الناقص في `Slide 39` اللي عليه السهمين المتعامدين `PC1` (التباين `λ1`) و `PC2` (التباين `λ2`).",
-        watchOut: "اتأكد من الترتيب (`PC1` أقصى تباين، `PC2` عمودي عليه ويلي في التباين) ومن صفة التعامد (`Perpendicular / Orthogonal`)."
+      type: "mcq",
+      questionEn: "Geometrically (`Slide 39`), how are `PC1` and `PC2` oriented relative to each other, and in the `Slide 42` solved problem (`PC1 = 60%`, `PC2 = 25%`, `PC3 = 10%`, `PC4 = 5%`), what are the cumulative explained variances for keeping the first `2` and first `3` components?",
+      options: {
+        A: "`PC1` captures maximum variance (`λ₁`) and `PC2` is perpendicular (orthogonal) to `PC1` capturing the next largest variance (`λ₂`); cumulative variance is `85%` for 2 components and `95%` for 3 components",
+        B: "`PC1` and `PC2` are parallel axes capturing identical variance; cumulative variance is `35%` for 2 components and `25%` for 3 components",
+        C: "`PC1` captures the smallest variance and `PC2` is at a 45° angle; cumulative variance is `60%` for 2 components and `85%` for 3 components",
+        D: "`PC2` captures more variance than `PC1`; cumulative variance is `15%` for 2 components and `5%` for 3 components"
       },
-      whyEn: "True. Slide 36 and Slide 39 define PC1 as the direction of maximum variance (λ₁) and PC2 as a perpendicular (orthogonal/uncorrelated) direction capturing the next largest variance (λ₂).",
+      answer: "A",
+      hintAr: {
+        questionExplain: "السؤال بيربط بين العلاقة الهندسية بين `PC1` و `PC2` في `Slide 39` وبين حساب التباين التراكمي (`Cumulative explained variance`) في المسألة المحلولة بـ `Slide 42` (`PC1=60%, PC2=25%, PC3=10%, PC4=5%`).",
+        conceptClue: "افتكر شكل المحورين المتعامدين في `Slide 39` (`λ₁` و `λ₂`)، واجمع نسب أول مكوّنين (`60% + 25%`) ثم أول ثلاثة مكوّنات (`60% + 25% + 10%`).",
+        watchOut: "تأكّد إنك بتجمع النسب مش بتطرحها، وإن `PC1` هو دايماً الاتجاه صاحب أكبر تباين و `PC2` عمودي عليه!"
+      },
+      whyEn: "Slide 39 defines PC1 as the direction of maximum variance (λ₁) and PC2 as perpendicular (orthogonal) capturing the next largest variance (λ₂). Slide 42 computes cumulative explained variance: 60% + 25% = 85% for 2 components, and 60% + 25% + 10% = 95% for 3 components.",
       explanationAr: {
-        questionExplain: "العبارة تختبر الخصائص الهندسية الأساسية للمكوّنات الرئيسية في `PCA` (`Slides 36 & 39`).",
-        summary: "العبارة صحيحة (True — صح): يمثّل `PC1` الاتجاه ذا أقصى تباين في البيانات (`λ₁`)، بينما يكون `PC2` عمودياً (`Orthogonal / Perpendicular`) على `PC1` ويلتقط أكبر تباين متبقٍّ (`λ₂`).",
+        questionExplain: "السؤال بيختبر العلاقة الهندسية بين المكوّنات الرئيسية (`Slide 39`) وحساب التباين المُفسَّر التراكمي (`Slide 42`).",
+        summary: "الاختيار الصحيح هو (A): يلتقط `PC1` اتجاه أقصى تباين (`λ₁`) ويكون `PC2` عمودياً عليه (`Perpendicular / Orthogonal`) ليلتقط أكبر تباين متبقٍّ (`λ₂`)، وفي مسألة `Slide 42` يكون التباين التراكمي `85%` لأول مكوّنين و `95%` لأول ثلاثة مكوّنات.",
         details: [
-          "في `Slide 39`: يُرسم `PC1` على طول المحور الأطول لسحابة البيانات (`Amount of variability explained by λ₁`)، ويُرسم `PC2` عمودياً عليه (`Amount of variability explained by λ₂`).",
-          "تُرتَّب المكوّنات الرئيسية دائماً تنازلياً حسب مقدار التباين الذي تفسّره (`λ₁ ≥ λ₂ ≥ ...`) وتكون غير مترابطة (`Uncorrelated`) في بيانات التدريب (`Slide 36`).",
-          "هذا التعامد والترتيب هو ما يتيح لنا الاحتفاظ بأول `k` مكوّنات فقط لالتقاط معظم المعلومات بأقل عدد من الأبعاد."
+          "العلاقة الهندسية (`Slide 39`): `PC1 ⟂ PC2` (متعامدان)، وترتيب التباين دائماً `λ₁ ≥ λ₂ ≥ ...`.",
+          "التباين التراكمي لأول مكوّنين (`Slide 42`): `60% + 25% = 85%`.",
+          "التباين التراكمي لأول ثلاثة مكوّنات (`Slide 42`): `60% + 25% + 10% = 95%` (وجميع الأربعة تساوي `100%`)."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن الوصف مطابق تماماً للتعريف الرياضي والهندسي لـ `PC1` و `PC2` في `Slides 36 & 39`."
+        whyOthersWrong: "• الاختيار (B): المحوران متعامدان وليسا متوازيين، وحسبَ فرق النسب (`60 − 25 = 35`) بدل جمعها.\n• الاختيار (C): `PC1` يلتقط أكبر تباين لا أصغره، والزاوية `90°` لا `45°`، والقيمتان مزاحتان.\n• الاختيار (D): الترتيب تنازلي دائماً (`PC1 ≥ PC2`)، والقيمتان تمثلان التباين المفقود لا المحتفظ به."
       }
     },
     {
       num: 43,
-      type: "tf",
-      questionEn: "True or False: In the Viola–Jones Haar Cascade framework, integral images enable efficient calculation of Haar-like features, while a cascade of classifiers quickly rejects non-face background regions.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتختبر وظيفة ركيزتين من ركائز `Viola–Jones` (`Haar Cascade`) في `Slide 52`: الصور التكاملية `Integral images` وسلسلة المصنّفات المتتالية `Cascade of classifiers`.",
-        conceptClue: "افتكر دور كل مكون في تسريع اكتشاف الوجه بالزمن الحقيقي: الصور التكاملية لحساب فروق المستطيلات بسرعة، والـ `Cascade` لطرد الخلفية في المراحل الأولى بسرعة.",
-        watchOut: "راجع بدقة هل الأدوار متبدّلة ولا كل واحد متوصف صح!"
+      type: "mcq",
+      questionEn: "When running Haar Cascade face detection in OpenCV (`Slides 53, 55–56`), how is the pre-trained model loaded and verified, how does the cascade reject background regions, and what does `cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)` draw?",
+      options: {
+        A: "Loads `orl_svm.xml`, checks `face_cascade.full()`, runs PCA on every pixel, and draws a red filled circle of radius 2",
+        B: "Loads `cv2.data.haarcascades + \"haarcascade_frontalface_default.xml\"` via `cv2.CascadeClassifier(...)` and verifies with `face_cascade.empty()`; a sequence of classifiers evaluates Haar-like features and rejects non-face background regions early; `cv2.rectangle` draws a green (`BGR=(0,255,0)`) bounding box of thickness `2` from top-left `(x, y)` to bottom-right `(x+w, y+h)`",
+        C: "Loads `att_faces.csv`, verifies with `len(faces) == 40`, and draws a blue box using `(x+h, y+w)` as the bottom-right corner",
+        D: "Trains a new Viola–Jones detector from scratch on `classroom.jpg` and saves green rectangles into `y_train`"
       },
-      whyEn: "True. Slide 52 explicitly lists integral images to calculate Haar-like features efficiently, AdaBoost to select useful features, and a cascade of classifiers to reject non-face regions quickly.",
+      answer: "B",
+      hintAr: {
+        questionExplain: "السؤال بيختبر تفاصيل تنفيذ `Haar Cascade` في `OpenCV` (`Slides 53, 55–56`): اسم ملف الـ `XML` الجاهز ودالة التأكد من تحميله، وطريقة عمل سلسلة المصنّفات، ومعنى معاملات `cv2.rectangle`.",
+        conceptClue: "راجع كود `Slide 55` (اسم الملف `haarcascade_frontalface_default.xml` وفحص `empty()`) وكود `Slide 56` (الركن العلوي الأيسر `(x, y)` والسفلي الأيمن `(x+w, y+h)` واللون `(0, 255, 0)` في نظام `BGR` والسُمك `2`).",
+        watchOut: "افتكر إن `OpenCV` بتشتغل بنظام `BGR` يعني `(0, 255, 0)` هو اللون الأخضر (`Green`)، وإن الإحداثي السفلي الأيمن هو `(x + w, y + h)` مش `(x + h, y + w)`!"
+      },
+      whyEn: "Slides 53 and 55–56 load `cv2.data.haarcascades + \"haarcascade_frontalface_default.xml\"` with `cv2.CascadeClassifier` and check `face_cascade.empty()`, evaluate Haar-like features through a sequence of classifiers that reject non-face regions quickly, and draw a green (BGR 0,255,0) rectangle of border thickness 2 from (x, y) to (x+w, y+h).",
       explanationAr: {
-        questionExplain: "العبارة تختبر دقة معرفتك بوظائف مكونات خوارزمية `Haar Cascade` (`Viola–Jones`) في `Slides 52–53`.",
-        summary: "العبارة صحيحة (True — صح): تُمكّن الصور التكاملية (`Integral images`) من حساب خصائص `Haar-like` بكفاءة عالية، بينما تستبعد سلسلة المصنّفات (`Cascade of classifiers`) مناطق الخلفية غير الشبيهة بالوجوه بسرعة.",
+        questionExplain: "السؤال بيختبر الإلمام العملي بتحميل واستخدام كاشف `Haar Cascade` ورسم مربعات الوجوه في `OpenCV` (`Slides 53, 55–56`).",
+        summary: "الاختيار الصحيح هو (B): يتم تحميل الملف الجاهز `haarcascade_frontalface_default.xml` عبر `cv2.CascadeClassifier` والتحقق بـ `face_cascade.empty()`، ثم تفحص سلسلة المصنّفات خصائص `Haar-like` وترفض مناطق الخلفية بسرعة، وترسم `cv2.rectangle` مستطيلاً أخضر (`BGR = (0, 255, 0)`) بسُمك `2` من `(x, y)` إلى `(x + w, y + h)`.",
         details: [
-          "الركائز الأربع لإطار `Viola–Jones` (`Slide 52`): (1) `Haar-like features` لوصف أنماط الحواف والخطوط والمستطيلات الأربعة، (2) `Integral images` لتسريع حسابها، (3) `AdaBoost` لاختيار الخصائص الفعّالة، (4) `Cascade of classifiers` لرفض غير الوجوه بسرعة.",
-          "لأن معظم مناطق صورة القاعة الدراسية هي خلفية وليست وجوهاً، فإن الرفض المبكّر في المراحل الأولى من الـ `Cascade` يجعل الكشف سريعاً جداً.",
-          "المناطق القليلة التي تنجح في اجتياز جميع مراحل السلسلة فقط هي التي تُعاد كوجوه محتملة (`Bounding boxes`)."
+          "التحميل والتحقق (`Slide 55`): `face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + \"haarcascade_frontalface_default.xml\")` مع فحص `if face_cascade.empty():` للتأكد من نجاح التحميل.",
+          "آلية عمل الـ `Cascade` (`Slide 53`): فحص مناطق الصورة وحساب خصائص `Haar-like` وتمريرها عبر سلسلة مصنّفات تستبعد فوراً مناطق الخلفية غير الشبيهة بالوجه.",
+          "رسم الإطار (`Slide 56`): `cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)` ثم التحويل عبر `cv2.COLOR_BGR2RGB` قبل العرض في `Matplotlib`."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن كلتا الوظيفتين مذكورتان نصاً في `Slide 52`."
+        whyOthersWrong: "• الاختيار (A): لا يوجد ملف `orl_svm.xml` ولا دالة `full()`، ولا ترسم `cv2.rectangle` دائرة حمراء.\n• الاختيار (C): أخطأ في اسم الملف ولون `BGR` (الأزرق هو `(255,0,0)` وليس `(0,255,0)`) وقلب `w` و `h` في الركن السفلي.\n• الاختيار (D): نحن نستخدم كاشفاً مدرّباً مسبقاً (`Pre-trained`) لا ندرّبه من الصفر على صورة فصل واحدة."
       }
     },
     {
       num: 44,
-      type: "tf",
-      questionEn: "True or False: After OpenCV's `detectMultiScale` returns a face bounding box `(x, y, w, h)`, the face Region of Interest (ROI) should be cropped from the grayscale NumPy image using `face = gray[x:x+w, y:y+h]`.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتقترح سطر الكود `face = gray[x:x+w, y:y+h]` لقص منطقة الوجه (`ROI`) من الصورة الرمادية `gray` بعد ما `detectMultiScale` ترجّع `(x, y, w, h)`.",
-        conceptClue: "افتكر ترتيب الفهرسة في `NumPy`: هل البعد الأول في مصفوفة الصورة هو المحور الأفقي `x` (الأعمدة) ولا المحور الرأسي `y` (الصفوف)؟",
-        watchOut: "تأكّد كويس من ترتيب الفهرسة في `OpenCV + NumPy` بين `(x, y)` وبين `[rows, cols]` قبل ما تقرر إن سطر القص سليم!"
+      type: "mcq",
+      questionEn: "When extracting and saving individual face ROIs from a classroom photo (`Slides 59–61`), what are the four corners of a bounding box `(x, y, w, h)`, which NumPy slice extracts the ROI, and how does the script save the crops to disk?",
+      options: {
+        A: "Slice `face = gray[x:x+w, y:y+h]`; saved via `pd.to_csv(\"detected_faces/face.jpg\")`",
+        B: "Corners are `(y, x)` to `(w, h)`; slice `face = gray[y:h, x:w]`; saved only after PCA transformation",
+        C: "Corners are `(x, y)`, `(x+w, y)`, `(x, y+h)`, and `(x+w, y+h)`; ROI slice is `face = gray[y:y+h, x:x+w]` (`[rows, cols]`); folders are created with `os.makedirs(\"detected_faces\", exist_ok=True)` and saved via `cv2.imwrite(f\"{output_folder}/face_{i+1}.jpg\", face)`",
+        D: "Slice `face = img[0:92, 0:112]` for every student; saved via `plt.savefig` without cropping"
       },
-      whyEn: "False. NumPy indexes images as [rows, columns] = [y:y+h, x:x+w], NOT [x:x+w, y:y+h]. The correct ROI crop is `face = gray[y:y+h, x:x+w]` (Slides 59–62).",
+      answer: "C",
+      hintAr: {
+        questionExplain: "السؤال بيختبر تفاصيل قصّ وحفظ مناطق الوجوه المكتشفة (`ROI`) في `Slides 59–61`: الإحداثيات الأربعة لأركان المربع، وسطر `NumPy slicing` الصحيح، وكود إنشاء مجلد `detected_faces` وحفظ الصور `face_1.jpg..`.",
+        conceptClue: "راجع الرسم التوضيحي في `Slide 59` (الأركان الأربعة وسطر `gray[y:y+h, x:x+w]`) وكود الحفظ في `Slide 61` (`os.makedirs` و `cv2.imwrite`).",
+        watchOut: "احذر من خطأين متكررين: عكس `[y:y+h, x:x+w]` إلى `[x:x+w, y:y+h]`، أو كتابة `[y:h, x:w]` بدون إضافة `y` و `x`!"
+      },
+      whyEn: "Slide 59 diagrams the four corners (x, y), (x+w, y), (x, y+h), and (x+w, y+h) and specifies `face = gray[y:y+h, x:x+w]`; Slide 61 creates `detected_faces` via `os.makedirs(output_folder, exist_ok=True)` and writes each crop with `cv2.imwrite(f\"{output_folder}/face_{i+1}.jpg\", face)`.",
       explanationAr: {
-        questionExplain: "العبارة تختبر سطر قصّ منطقة الاهتمام `ROI` الصحيح في `NumPy / OpenCV` (`Slides 59–62`).",
-        summary: "العبارة خاطئة (False — غلط): القص الصحيح في `NumPy` هو `face = gray[y:y+h, x:x+w]` وليس `gray[x:x+w, y:y+h]`، لأن الفهرس الأول يمثّل الصفوف (المحور الرأسي `y`) والثاني يمثّل الأعمدة (المحور الأفقي `x`).",
+        questionExplain: "السؤال بيختبر إتقانك لاستخلاص وحفظ الوجوه المقصوصة (`ROI`) في `OpenCV` و `NumPy` (`Slides 59–61`).",
+        summary: "الاختيار الصحيح هو (C): أركان المستطيل الأربعة هي `(x, y)` و `(x+w, y)` و `(x, y+h)` و `(x+w, y+h)`، والقص الصحيح في `NumPy` هو `face = gray[y:y+h, x:x+w]`، ويتم إنشاء مجلد الحفظ بـ `os.makedirs(\"detected_faces\", exist_ok=True)` وحفظ الصور بـ `cv2.imwrite` بأسماء `face_1.jpg`، `face_2.jpg`، إلخ.",
         details: [
-          "في `Slide 59` و `Slide 60` و `Slide 61`: الكود المعتمد دائماً هو `face = gray[y:y+h, x:x+w]`.",
-          "في مثال `Slide 62` (`x=100, y=50, w=80, h=100`): القص الصحيح هو `gray[50:150, 100:180]` وشكله `(100, 80)`.",
-          "لو عكستها وكتبت `gray[x:x+w, y:y+h]` فستقص منطقة مختلفة تماماً من الصورة (خلفية أو جسم آخر) أو قد تتجاوز حدود المصفوفة وتُفسد التعرف تماماً!"
+          "الأركان الأربعة (`Slide 59`): علوي أيسر `(x, y)`، علوي أيمن `(x+w, y)`، سفلي أيسر `(x, y+h)`، وسفلي أيمن `(x+w, y+h)`.",
+          "قاعدة القص (`Slides 59–62`): `face = gray[y:y+h, x:x+w]` لأن `NumPy` تفهرس الصور بـ `[rows, columns] = [height, width]`.",
+          "حفظ الصور (`Slide 61`): `os.makedirs(output_folder, exist_ok=True)` يمنع حدوث خطأ إذا كان المجلد موجوداً مسبقاً، ثم `cv2.imwrite(f\"{output_folder}/face_{i+1}.jpg\", face)` ينتج `detected_faces/face_1.jpg`..`face_4.jpg`."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأنه خلط بين ترتيب الإحداثيات الهندسية `(x, y)` وبين ترتيب مصفوفة `NumPy` `[row, col] = [y, x]`."
+        whyOthersWrong: "• الاختيار (A): عكسَ فهرسة `NumPy` (`[x:x+w, y:y+h]` خطأ) واستخدم `pd.to_csv` لحفظ صورة `JPG`!\n• الاختيار (B): سطر `gray[y:h, x:w]` خاطئ تماماً (قد يخرج مصفوفة فارغة إذا كانت `x > w`)، والحفظ يتم للصور المقصوصة قبل `PCA`.\n• الاختيار (D): قصّ الزاوية `[0:92, 0:112]` يتجاهل إحداثيات الوجه المكتشف تماماً."
       }
     },
     {
       num: 45,
-      type: "tf",
-      questionEn: "True or False: A face recognition classifier trained exclusively on pre-cropped ORL images should NOT be assumed to recognize live webcam Haar Cascade crops accurately without representative camera training data and matching detection/cropping preprocessing.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتحذّر إننا منقدرش نفترض إن مصنّف مدرَّب على صور `ORL` الجاهزة المقصوصة مسبقاً هيشتغل بدقة على صور مقصوصة بـ `Haar Cascade` من كاميرا ويب حقيقية بدون تدريب وتحقق على صور كاميرا مشابهة وبنفس طريقة القص.",
-        conceptClue: "افتكر ملاحظة `Important practical consideration` في `Slide 63` والـ `Technical note` في `Slide 67` عن الفرق بين صور `ORL` وصور الكاميرا!",
-        watchOut: "اقرأ النفي `should NOT be assumed` في الجملة كويس عشان متتخدعش بـ `NOT`!"
+      type: "mcq",
+      questionEn: "Inspect the `preprocess_face(face)` helper function on `Slide 65` and the practical notes on `Slides 63 & 67`. What exact sequence does `preprocess_face(face)` perform, and why does `Slide 67` emphasize matching training and camera pipelines?",
+      options: {
+        A: "If `len(face.shape) == 3`, it converts BGR to grayscale; then resizes via `cv2.resize(face, (92, 112))`, normalizes via `face.astype(\"float32\") / 255.0`, and flattens to shape `(10304,)` before applying the previously fitted PCA — and training images should undergo the same detection, cropping, and normalization pipeline as webcam images for reliable real-world recognition",
+        B: "It checks `len(face.shape) == 1` to convert grayscale to RGB, multiplies pixel intensities by `255.0`, and calls `pca.fit_transform()` on every single webcam face",
+        C: "It skips resizing so each face keeps its original Haar bounding-box width and height, and assumes an ORL-trained model always works identically on live webcam frames",
+        D: "It applies `K-Means` inside `preprocess_face`, converts values to integers `0..255`, and returns a `(92, 112, 3)` tensor"
       },
-      whyEn: "True. Slide 63 explicitly warns that Haar Cascade webcam crops differ significantly from already-cropped ORL images and a model trained on ORL should not be assumed to work accurately on webcam faces without representative camera data and matching detection/cropping preprocessing (Slide 67).",
+      answer: "A",
+      hintAr: {
+        questionExplain: "السؤال بيختبر تفاصيل دالة `preprocess_face(face)` في `Slide 65` مع التحذير العملي في `Slides 63 & 67` حول تطابق خطوات التدريب مع صور الكاميرا.",
+        conceptClue: "تتبّع السطور الأربعة جوا `preprocess_face(face)` في `Slide 65` بالترتيب: فحص `len(face.shape) == 3` ← `cv2.resize` ← القسمة على `255.0` بـ `float32` ← `flatten()`، ثم تذكّر ملاحظة `Slide 67` التقنية.",
+        watchOut: "انتبه لنوع البيانات (`float32 / 255.0`) والشكل النهائي `(10304,)` وضرورة استخدام `PCA` المدرَّب مسبقاً (`transform`) وليس `fit_transform` على كل وجه جديد!"
+      },
+      whyEn: "Slide 65 implements preprocess_face(face): (1) convert BGR2GRAY if len(face.shape)==3, (2) cv2.resize(face, (92, 112)), (3) face.astype(\"float32\") / 255.0, (4) face.flatten() yielding shape (10304,), followed by the fitted PCA transformation; Slides 63 & 67 stress matching detection, cropping, and normalization between training and camera images.",
       explanationAr: {
-        questionExplain: "العبارة تختبر وعيك بمشكلة اختلاف التوزيع بين بيانات التدريب والبيئة الحقيقية (`Domain shift`) المذكورة في `Slide 63` و `Slide 67`.",
-        summary: "العبارة صحيحة (True — صح): لا ينبغي افتراض نجاح نموذج مدرَّب على صور `ORL` المقصوصة مسبقاً في التعرّف بدقة على لقطات كاميرا الويب المقصوصة بـ `Haar Cascade` ما لم يُدرَّب ويُتحقّق منه على صور كاميرا تمثيلية تمرّ بنفس خطوات الاكتشاف والقص والتطبيع.",
+        questionExplain: "السؤال بيختبر خطوات تجهيز الوجه المكتشف في دالة `preprocess_face(face)` (`Slide 65`) وتوافقها مع مرحلة `PCA` والتشغيل الواقعي (`Slides 63 & 67`).",
+        summary: "الاختيار الصحيح هو (A): تفحص الدالة إن كانت الصورة ثلاثية القنوات (`len(face.shape) == 3`) لتحويلها للرمادي، ثم تغيّر حجمها إلى `(92, 112)` وتطبّعها كـ `float32 / 255.0` وتسطّحها إلى `(10304,)` قبل تمريرها إلى `PCA` المدرَّب، وتؤكّد `Slide 67` على توحيد خطوات الاكتشاف والقص والتطبيع بين صور التدريب والكاميرا.",
         details: [
-          "تنص `Slide 63` صراحةً على أن قصّ `Haar Cascade` من كاميرا الويب قد يختلف بشكل كبير عن صور `ORL` المقصوصة مسبقاً (من حيث الإضاءة والخلفية وحدود القص ونسبة الوجه داخل الإطار).",
-          "وتؤكّد `Slide 67`: لكي يكون النظام موثوقاً في الواقع، يجب معالجة صور التدريب أيضاً بنفس آلية اكتشاف الوجه والقص والتطبيع المستخدمة مع صور الكاميرا.",
-          "إهمال هذا الاختلاف يفسّر لماذا قد يحقق النموذج `95%` على اختبار `ORL` بينما ينهار أداؤه عملياً أمام كاميرا الفصل!"
+          "التحويل الشرطي (`Slide 65`): `if len(face.shape) == 3: face = cv2.cvtColor(face, cv2.COLOR_BGR2GRAY)` لمعالجة الصور الملونة بأمان دون كسر الصور الرمادية.",
+          "الخطوات الثلاث التالية: `cv2.resize(face, (92, 112))` ← `face.astype(\"float32\") / 255.0` ← `face_vector = face.flatten()` فينتج متجه شكله `(10304,)`.",
+          "الربط مع الواقع (`Slides 63 & 67`): يُمرَّر المتجه على نفس `PCA` المدرَّب (`Apply the previously fitted PCA`)، ولضمان أداء واقعي موثوق يجب معالجة صور التدريب بنفس آلية الاكتشاف والقص والتطبيع المستخدمة في الكاميرا."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأنه يتجاهل التحذير العملي الصريح في `Slides 63 & 67` حول اختلاف توزيع صور الكاميرا عن `ORL`."
+        whyOthersWrong: "• الاختيار (B): عكسَ كل العمليات (حوّل للـ `RGB` وضرب في `255` وعمل `fit_transform` على وجه واحد جديد، وهذا خاطئ تماماً).\n• الاختيار (C): عدم توحيد المقاس يكسّر طول متجه الخصائص (`10,304`)، وافتراض نجاح نموذج `ORL` على الكاميرا مباشرةً يناقض `Slide 63`.\n• الاختيار (D): لا يوجد `K-Means` داخل `preprocess_face` ولا تُرجع مصفوفة ملونة ثلاثية القنوات."
       }
     },
     {
       num: 46,
-      type: "tf",
-      questionEn: "True or False: When tuning hyperparameters such as the number of neighbors `K` in K-NN or `C` in SVM, the best practice is to select the value that maximizes accuracy directly on the final test set.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتدّعي إن أفضل ممارسة عند ضبط معاملات مثل `K` في `K-NN` أو `C` في `SVM` هي اختيار القيمة اللي تدي أعلى دقة مباشرة على مجموعة الاختبار النهائية (`Test set`).",
-        conceptClue: "راجع الملاحظة الصريحة في `Slide 74` وفي آخر `Slide 83`: بنستخدم أنهي مجموعة بيانات لضبط المعاملات (`Hyperparameters`)؟",
-        watchOut: "فرّق بدقة بين دور الـ `Validation set` ودور الـ `Test set` في ضبط المعاملات (`Hyperparameter tuning`) مقابل التقييم النهائي!"
+      type: "mcq",
+      questionEn: "When tuning hyperparameters such as `K in [1, 3, 5, 7, 9]` for K-NN (`Slide 74`) or `C` and `gamma` for SVM (`Slide 83`), which dataset split MUST be used to choose the best hyperparameter values, and why?",
+      options: {
+        A: "The final test set (`X_test_pca, y_test`), because maximizing test accuracy guarantees unbiased generalization",
+        B: "A single student's folder (`s1`), because tuning on one class generalizes automatically to all 40 classes",
+        C: "Unlabeled webcam frames without ground-truth identities, because hyperparameter tuning is always unsupervised",
+        D: "A validation set or cross-validation on the training data — NEVER the final test set — so the test set remains an unbiased benchmark of performance on truly unseen faces"
       },
-      whyEn: "False. Slides 74 and 83 explicitly state: 'The best K should be selected using validation data, not the test set' and 'Use validation or cross-validation to tune parameters. Do not use the test set to select the best model.'",
+      answer: "D",
+      hintAr: {
+        questionExplain: "السؤال بيختبر قاعدة منهجية أساسية اتكررت في `Slide 74` (ضبط `K` في `K-NN`) وفي `Slide 83` (مقارنة المصنّفات): أنهي بيانات لازم نستخدمها لاختيار أفضل قيم للمعاملات الفائقة (`Hyperparameters`) وليه؟",
+        conceptClue: "فرّق بين التلات مجموعات في تعلّم الآلة: التدريب (`Training`) لتعلّم الأوزان، والتحقق (`Validation / Cross-validation`) لضبط المعاملات واختيار النموذج، والاختبار النهائي (`Test set`) للتقييم المحايد فقط!",
+        watchOut: "رغم إن كود `Slide 74` التوضيحي البسيط جرب `k` على `X_test_pca` كمثال سريع، إلا إن مربع `Discussion` جنبه مباشرة و `Slide 83` حذّروا صراحةً من اختيار أفضل `K` أو نموذج بناءً على الـ `Test set`!"
+      },
+      whyEn: "Slide 74 explicitly notes 'The best K should be selected using validation data, not the test set', and Slide 83 repeats 'Use validation or cross-validation to tune parameters. Do not use the test set to select the best model' so the test set stays an unbiased evaluation of unseen performance.",
       explanationAr: {
-        questionExplain: "العبارة تختبر قاعدة أساسية في منهجية تقييم نماذج تعلّم الآلة (`Slides 74 & 83`): الفرق بين دور `Validation set` ودور `Test set`.",
-        summary: "العبارة خاطئة (False — غلط): يجب اختيار أفضل قيمة لـ `K` أو `C` باستخدام بيانات التحقق (`Validation data`) أو التحقق المتقاطع (`Cross-validation`)، ولا يجوز أبداً استخدام مجموعة الاختبار النهائية (`Test set`) لضبط المعاملات أو اختيار النموذج الأفضل.",
+        questionExplain: "السؤال بيختبر الالتزام الصارم بمنهجية ضبط المعاملات الفائقة (`Hyperparameter tuning`) في `Slides 74 & 83`.",
+        summary: "الاختيار الصحيح هو (D): يجب ضبط المعاملات مثل `K` و `C` و `gamma` باستخدام مجموعة تحقق (`Validation set`) أو التحقق المتقاطع (`Cross-validation`) على بيانات التدريب، وعدم استخدام `Test set` أبداً لاختيار أفضل نموذج حتى تبقى مقياساً محايداً للتعميم على بيانات غير مرئية.",
         details: [
-          "في `Slide 74` (ضبط `K` في `K-NN`): «يجب اختيار أفضل `K` باستخدام `Validation data`، لا الـ `Test set`».",
-          "في `Slide 83` (مقارنة المصنّفات): «استخدم `Validation` أو `Cross-validation` لضبط المعاملات؛ لا تستخدم الـ `Test set` لاختيار أفضل نموذج».",
-          "استخدام `Test set` في ضبط المعاملات يجعل النموذج «يتكيّف» معها بشكل غير مباشر فيفقد الاختبار مصداقيته كقياس للأداء على بيانات غير مرئية حقاً."
+          "تحذير `Slide 74`: «يجب اختيار أفضل قيمة لـ `K` باستخدام بيانات التحقق (`Validation data`)، لا مجموعة الاختبار (`Test set`)».",
+          "تحذير `Slide 83`: «استخدم `Validation` أو `Cross-validation` لضبط المعاملات؛ لا تستخدم الـ `Test set` لاختيار أفضل نموذج».",
+          "لماذا؟ لأن تكرار تعديل المعاملات حتى ترتفع الدقة على `Test set` يسرّب معلومات الاختبار لقرار اختيار النموذج ويجعل النتيجة متفائلة بشكل زائف."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأنه يخلط بين مرحلة ضبط المعاملات (`Validation`) ومرحلة التقييم النهائي المحايد (`Testing`)."
+        whyOthersWrong: "• الاختيار (A): تعظيم الدقة على الـ `Test set` يفسد حياديتها وممنوع صراحةً في `Slides 74 & 83`.\n• الاختيار (B): مجلد طالب واحد (`s1`) لا يحتوي إلا على فئة واحدة ويستحيل ضبط مصنّف من `40` فئة عليه.\n• الاختيار (C): ضبط دقة التصنيف و `Macro F1` يتطلب تسميات حقيقية (`Ground-truth labels`) في بيانات التحقق."
       }
     },
     {
       num: 47,
-      type: "tf",
-      questionEn: "True or False: Although pixel intensities in real face images are often correlated—making Naive Bayes' conditional independence assumption unrealistic—Gaussian Naive Bayes can still serve as a fast and useful baseline classifier.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتقول إن رغم إن قيم البكسلات في صور الوجوه الحقيقية مترابطة (وده بيخالف افتراض الاستقلال الشرطي بتاع `Naive Bayes`)، إلا إن `Gaussian Naive Bayes` لسه بيصلح كمصنّف أساسي (`Baseline`) سريع ومفيد.",
-        conceptClue: "افتكر الكلام الحرفي في `Slide 76` عن واقعية الافتراض، وفي `Slide 83` عن السرعة الحسابية لـ `Naive Bayes`!",
-        watchOut: "فكّر: هل وجود افتراض غير مثالي `100%` معناه إن الخوارزمية ملهاش أي فائدة ولا بتفضل خط أساس (`Baseline`) سريع وممتاز للمقارنة؟"
+      type: "mcq",
+      questionEn: "In Bayes' theorem for probabilistic face classification (`Slides 75–78`), `P(y | X) = (P(X | y) × P(y)) / P(X)`, why can the evidence term `P(X)` be ignored when selecting the most probable student (`argmax`), and what class parameters does `GaussianNB` estimate for each feature?",
+      options: {
+        A: "`P(X)` is always equal to `0`; `GaussianNB` estimates the Manhattan distance and margin width",
+        B: "`P(X)` changes dramatically across student classes; `GaussianNB` estimates only the K nearest neighbors",
+        C: "`P(X)` is constant across all student classes for a given input face `X` so it does not change which class maximizes the posterior; `GaussianNB` estimates the per-class mean `μ_C` and variance `σ_C²` to evaluate the Gaussian PDF `P(x | C)`",
+        D: "`P(X)` equals the confusion matrix trace; `GaussianNB` estimates Haar-like integral features"
       },
-      whyEn: "True. Slide 76 states directly: 'In real face images, pixel values are often correlated. Therefore, this assumption is not completely realistic. Nevertheless, Naive Bayes can be a useful baseline classifier' (and Slide 83 highlights its computational efficiency).",
+      answer: "C",
+      hintAr: {
+        questionExplain: "في نظرية بايز (`Slide 75`) وصيغة `GaussianNB` (`Slide 77`)، السؤال بيسأل حاجتين: ليه بنقدر نتجاهل المقام `P(X)` لما نختار الطالب صاحب أعلى احتمال (`argmax`)، وإيه المعاملات الإحصائية اللي `GaussianNB` بيقدّرها لكل فئة؟",
+        conceptClue: "بُص على الملاحظة الصفراء الصغيرة في رسم `Slide 75` فوق سهم `Multiply prior × likelihood`: `P(X) is constant across classes → ignore for argmax`! وبُص على رموز قانون `Gaussian PDF` في `Slide 77`.",
+        watchOut: "افتكر الفرق بين حساب الاحتمال الحقيقي (بنقسّم/نطبّع على المجموع عشان الاحتمالات تساوي `1`) وبين مجرد اختيار أكبر فئة (`argmax`) حيث المقام الثابت `P(X)` لا يغيّر الترتيب!"
+      },
+      whyEn: "Slide 75 notes that P(X) (evidence) is constant across classes for a fixed face X and can be ignored for argmax (while normalizing across classes produces probabilities via predict_proba). Slide 77 defines GaussianNB's PDF P(x|C) = (1/√(2πσ_C²)) exp(−(x−μ_C)²/(2σ_C²)), parameterized by per-class mean μ_C and variance σ_C².",
       explanationAr: {
-        questionExplain: "العبارة تختبر الفهم المتوازن لمزايا وقيود `Gaussian Naive Bayes` في `Slides 76 & 83`.",
-        summary: "العبارة صحيحة (True — صح): رغم أن ترابط بكسلات الوجه يجعل افتراض الاستقلال الشرطي غير واقعي تماماً، يظل `Gaussian Naive Bayes` مصنّفاً سريعاً للغاية وكفؤاً حسابياً ويصلح كخط أساس (`Baseline`) مفيد للمقارنة.",
+        questionExplain: "السؤال بيختبر فهمك لتفاصيل نظرية بايز في `Slide 75` ومعادلة الكثافة الغاوسية في `Slide 77`.",
+        summary: "الاختيار الصحيح هو (C): الحد `P(X)` (الدليل `Evidence`) ثابت عبر جميع فئات الطلاب لنفس الوجه المدخل `X` ولذلك لا يغيّر الفئة صاحبة القيمة العظمى (`argmax`)، ويقدّر `GaussianNB` المتوسط `μ_C` والتباين `σ_C²` لكل خاصية داخل كل فئة لحساب `P(x | C)`.",
         details: [
-          "تنص `Slide 76` على أن البكسلات المتجاورة في الوجه مترابطة فعلياً، ولذا فافتراض الاستقلال الشرطي ليس واقعياً بالكامل، «ومع ذلك يمكن أن يكون `Naive Bayes` مصنّف خط أساس (`Baseline`) مفيداً».",
-          "علاوةً على ذلك، عندما نطبّق `PCA` أولاً تصبح المكوّنات الرئيسية غير مترابطة (`Uncorrelated`) في بيانات التدريب، مما يناسب `GaussianNB` بشكل أفضل من البكسلات الخام!",
-          "وفي `Slide 83`: يتميز `Naive Bayes` بتدريب سريع جداً وتنبؤ سريع وكفاءة حسابية عالية."
+          "في رسم `Slide 75`: المراحل هي حساب `Prior P(y)` ← حساب `Likelihood P(X|y)` ← ضرب `Prior × Likelihood` (حيث `P(X)` ثابت لكل الفئات فيُتجاهل في الـ `argmax`) ← التطبيع عبر الفئات لإخراج `predict_proba()`.",
+          "في معادلة `Slide 77`: لكل خاصية مستمرة `x` وفئة `C` يُحسب `P(x | C) = (1 / sqrt(2π σ_C²)) * exp(-(x - μ_C)² / (2 σ_C²))` باستخدام المتوسط `μ_C` والتباين `σ_C²` المقدّرين من بيانات التدريب.",
+          "ورغم أن البكسلات مترابطة في الوجوه الحقيقية (`Slide 76`)، يظل `GaussianNB` مصنّفاً أساسياً (`Baseline`) سريعاً ومفيداً للمقارنة."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن المحاضرة أكدت نصاً في `Slide 76` على فائدته كـ `Baseline` سريع رغم عدم مثالية افتراض الاستقلال."
+        whyOthersWrong: "• الاختيار (A): لو كان `P(X) = 0` لكانت القسمة غير معرّفة، ومسافة مانهاتن والهامش لا تخصان `GaussianNB`.\n• الاختيار (B): `P(X)` لا يعتمد على الفئة `y` أصلاً (فهو ثابت عبر كل الفئات)، و `K nearest neighbors` تخص `K-NN`.\n• الاختيار (D): لا علاقة لـ `P(X)` بقطر مصفوفة الالتباس ولا لـ `GaussianNB` بخصائص `Haar-like`."
       }
     },
     {
       num: 48,
-      type: "tf",
-      questionEn: "True or False: In an RBF-kernel SVM (`SVC(kernel=\"rbf\", C=10, gamma=\"scale\")`), choosing a large value of `C` penalizes training classification errors more strongly and may increase the risk of overfitting.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتسألك عن تأثير المعامل `C` في `SVM` (`Slide 82`): هل قيمة `C` الكبيرة بتشدّد العقوبة على أخطاء التدريب وممكن تزود احتمال الـ `Overfitting`؟",
-        conceptClue: "افتكر المقارنة الثنائية في آخر `Slide 82`: `Small C` (تسمح بأخطاء تدريب أكتر وتنظيم أقوى) مقابل `Large C` (عقوبة أشد على أخطاء التدريب).",
-        watchOut: "تأكّد من اتجاه تأثير `C` في `SVM`: هل `C` الكبيرة معناها عقوبة أشد على أخطاء التدريب ولا تنظيم أقوى وهامش أوسع؟"
+      type: "mcq",
+      questionEn: "Comparing Linear SVM versus Nonlinear RBF-kernel SVM and tuning the penalty parameter `C` (`Slides 81–82`), which statement is accurate?",
+      options: {
+        A: "Linear SVM uses a curved boundary through a kernel, while RBF SVM forces a straight hyperplane; small `C` causes overfitting",
+        B: "Linear SVM uses a straight decision boundary, whereas Nonlinear RBF SVM (`kernel=\"rbf\"`) creates a flexible nonlinear boundary suitable when face features and identities are not linearly separable; small `C` allows more training errors with stronger regularization, whereas large `C` penalizes training errors more strongly and may overfit",
+        C: "Both Linear SVM and RBF SVM ignore training errors completely when `C = 10`, and `gamma=\"scale\"` disables the RBF kernel",
+        D: "Large `C` produces stronger regularization and wider margins, whereas small `C` forces zero training errors on every face"
       },
-      whyEn: "True. Slide 82 explicitly states: 'Small C: Allows more training errors and stronger regularization. Large C: Penalizes training errors more strongly and may overfit.'",
+      answer: "B",
+      hintAr: {
+        questionExplain: "السؤال بيختبر المقارنة بين `Linear SVM` و `Nonlinear SVM (RBF kernel)` في `Slide 81` وتأثير المعامل `C` (صغير مقابل كبير) في `Slide 82`.",
+        conceptClue: "افتكر الرسمين جنباً إلى جنب في `Slide 81` (خط مستقيم ضد دائرة مرنة بـ `RBF`) والنقطتين في أسفل `Slide 82` عن `Small C` و `Large C`.",
+        watchOut: "ركز جداً في اتجاه `C`: كل ما `C` كبرت كل ما العقوبة على أخطاء التدريب اشتدّت (تنظيم أضعف وخطر `Overfitting` أعلى)، وكل ما `C` صغرت كل ما التنظيم بقى أقوى!"
+      },
+      whyEn: "Slide 81 contrasts Linear SVM (straight decision boundary) with Nonlinear SVM (flexible boundary via RBF kernel for non-linearly separable face features). Slide 82 defines Small C as allowing more training errors with stronger regularization, and Large C as penalizing training errors more strongly with overfitting risk.",
       explanationAr: {
-        questionExplain: "العبارة تختبر تأثير معامل العقوبة والتنظيم `C` في مصنّف `SVM` (`Slide 82`).",
-        summary: "العبارة صحيحة (True — صح): رفع قيمة `C` يشدّد العقوبة على أخطاء تصنيف بيانات التدريب فيُجبر النموذج على مطابقة عينات التدريب بصرامة أكبر، مما قد يزيد خطر فرط التخصيص (`Overfitting`).",
+        questionExplain: "السؤال بيختبر فهمك لدور نواة `RBF` ومعامل العقوبة `C` في مصنّف `SVM` (`Slides 81–82`).",
+        summary: "الاختيار الصحيح هو (B): يستخدم `Linear SVM` حدّاً مستقيماً، بينما يتيح `RBF kernel` حدّ قرار غير خطي مرن لخصائص الوجوه التي قد لا تكون قابلة للفصل الخطي؛ وتسمح `C` الصغيرة بمزيد من أخطاء التدريب مع تنظيم أقوى، بينما تشدّد `C` الكبيرة العقوبة على أخطاء التدريب وقد تؤدي إلى `Overfitting`.",
         details: [
-          "المقارنة المباشرة من `Slide 82`: `Small C` تسمح بمزيد من أخطاء التدريب وتمنح تنظيماً أقوى (`Stronger regularization`) وهامشاً أوسع.",
-          "أما `Large C` فتعاقب كل خطأ على بيانات التدريب بشدة (`Penalizes training errors more strongly`) مما قد يجعل حد القرار معقّداً جداً ومفرط التخصيص (`May overfit`).",
-          "لذلك يُختار `C` تجريبياً عبر `Validation / Cross-validation` لتحقيق أفضل توازن على البيانات غير المرئية."
+          "في `Slide 81`: نبدأ بنواة `RBF` (`kernel=\"rbf\"`) لأن العلاقة بين خصائص الوجوه والهويات قد لا تكون قابلة للفصل الخطي بخط أو مستوى مستقيم.",
+          "في `Slide 82`: `Small C` ← أخطاء تدريب مسموحة أكثر + تنظيم أقوى (`Stronger regularization`)؛ `Large C` ← عقوبة أشد على أخطاء التدريب + احتمال أعلى لفرط التخصيص (`May overfit`).",
+          "المعامل `gamma=\"scale\"`: يحدّد قيمة `gamma` تلقائياً بناءً على تباين الخصائص وعددها."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن العبارة تطابق تماماً التفسير الرسمي لدور المعامل `C` في `Slide 82`."
+        whyOthersWrong: "• الاختيار (A): عكسَ تماماً تعريف `Linear SVM` و `RBF SVM` وتأثير `Small C`.\n• الاختيار (C): `C = 10` يفرض عقوبة معتبرة على أخطاء التدريب لا يتجاهلها، و `gamma=\"scale\"` يضبط نواة `RBF` لا يعطّلها.\n• الاختيار (D): عكسَ تأثير `Large C` و `Small C` تماماً."
       }
     },
     {
       num: 49,
-      type: "tf",
-      questionEn: "True or False: In a face recognition confusion matrix where rows represent actual students and columns represent predicted students, large values located OFF the main diagonal indicate strong correct classification performance.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "F",
-      hintAr: {
-        questionExplain: "العبارة بتقول إن في مصفوفة الالتباس (`Confusion Matrix`)، وجود أرقام كبيرة خارج القطر الرئيسي (`Off-diagonal`) معناه إن التصنيف ممتاز وصحيح!",
-        conceptClue: "فرّق بين القطر الرئيسي (`Diagonal` حيث `Actual == Predicted`) وبين الخلايا اللي خارج القطر (`Off-diagonal` حيث `Actual != Predicted`).",
-        watchOut: "انتبه لكلمة `OFF the main diagonal` في العبارة، واسأل نفسك: أين تقع التنبؤات الصحيحة وأين تقع أخطاء التصنيف في مصفوفة الالتباس؟"
+      type: "mcq",
+      questionEn: "When visualizing a face recognition classifier's `confusion_matrix(y_test, y_pred)` via `sns.heatmap(cm, annot=True, fmt=\"d\", cmap=\"Blues\")` (`Slides 86–87`), what do the main diagonal, off-diagonal cells, a row with many off-diagonal values, and `fmt=\"d\"` respectively indicate?",
+      options: {
+        A: "Main diagonal = classification errors; off-diagonal = correct predictions; `fmt=\"d\"` prints percentages with decimals",
+        B: "Rows = predicted students; columns = actual students; `fmt=\"d\"` deletes empty rows from the matrix",
+        C: "Main diagonal = PCA eigenvalues; off-diagonal = Euclidean distances to Unknown faces; `fmt=\"d\"` draws bounding boxes",
+        D: "Strong main diagonal = many correct predictions (`Actual == Predicted`); large off-diagonal values = confusion between students; a row with many off-diagonal values = a student whose images are frequently misclassified; `fmt=\"d\"` formats each annotated cell count as an integer"
       },
-      whyEn: "False. Main diagonal values represent correct predictions (Actual == Predicted), whereas large off-diagonal values represent misclassifications and confusion between different students (Slides 86–87).",
+      answer: "D",
+      hintAr: {
+        questionExplain: "السؤال بيسأل عن قراءة الخريطة الحرارية لمصفوفة الالتباس (`Confusion Matrix Heatmap`) في `Slides 86–87` ومعنى المعامل `fmt=\"d\"` في `seaborn.heatmap`.",
+        conceptClue: "راجع النقاط التلاتة في `Slide 87` تحت الرسم (`Strong diagonal`، و `Large values outside the diagonal`، و `A row with many off-diagonal values`)، وافتكر إن حرف `d` في تنسيق `Python` اختصار لعدد صحيح (`Decimal integer`).",
+        watchOut: "تأكّد من محور الصفوف والأعمدة في كود `Slide 87`: `ylabel=\"Actual Student\"` (الصفوف) و `xlabel=\"Predicted Student\"` (الأعمدة)!"
+      },
+      whyEn: "Slides 86–87 specify: rows = actual students, columns = predicted students, strong main diagonal = many correct predictions, large off-diagonal values = confusion between students, a row with many off-diagonal values = a frequently misclassified student, and `fmt=\"d\"` annotates integer counts.",
       explanationAr: {
-        questionExplain: "العبارة تختبر قراءة مصفوفة الالتباس والخريطة الحرارية (`Heatmap`) في `Slides 86–87`.",
-        summary: "العبارة خاطئة (False — غلط): القيم الكبيرة على القطر الرئيسي (`Main diagonal`) هي التي تدل على الأداء الصحيح القوي، بينما تدل القيم الكبيرة خارج القطر (`Off-diagonal`) على كثرة الأخطاء والالتباس بين الطلاب.",
+        questionExplain: "السؤال بيختبر فهمك لتفسير مصفوفة الالتباس والخريطة الحرارية `sns.heatmap` في `Slides 86–87`.",
+        summary: "الاختيار الصحيح هو (D): القطر الرئيسي القوي يدل على كثرة التنبؤات الصحيحة، والقيم الكبيرة خارج القطر تدل على الالتباس بين الطلاب، والصف الممتلئ بقيم خارج القطر يكشف طالباً تتكرر أخطاء تصنيف صوره، ويعرض المعامل `fmt=\"d\"` الأعداد داخل الخلايا كأعداد صحيحة.",
         details: [
-          "في `Slide 86`: `Diagonal values represent correct predictions` و `Off-diagonal values represent incorrect predictions`.",
-          "وفي `Slide 87`: «القطر القوي (`Strong diagonal`) يدل على كثرة التنبؤات الصحيحة، بينما القيم الكبيرة خارج القطر تدل على التباس (`Confusion`) بين الطلاب، والصف ذو القيم الكثيرة خارج القطر يكشف طالباً يُخطئ النظام كثيراً في التعرّف على صوره».",
-          "في الحالة المثالية (`100%` دقة)، تكون جميع الخلايا خارج القطر أصفاراً وتتركز جميع الأعداد على القطر الرئيسي فقط."
+          "دلالات الخريطة الحرارية (`Slide 87`): `Strong diagonal` = تنبؤات صحيحة كثيرة؛ `Off-diagonal values` = التباس (`Confusion`) بين طالب وآخر؛ `Row with many off-diagonal values` = طالب يُخطئ النظام كثيراً في التعرّف عليه.",
+          "تسمية المحاور في الكود (`Slide 87`): `plt.ylabel(\"Actual Student\")` للصفوف و `plt.xlabel(\"Predicted Student\")` للأعمدة.",
+          "تنسيق العرض: `annot=True` يكتب الرقم داخل كل خلية، و `fmt=\"d\"` يعرضه كعدد صحيح (`Integer`) دون كسور عشرية، و `cmap=\"Blues\"` يلوّنه بتدرج أزرق."
         ],
-        whyOthersWrong: "الاختيار (True — صح) خاطئ لأنه عكسَ دلالة القطر الرئيسي وما خارجه في مصفوفة الالتباس."
+        whyOthersWrong: "• الاختيار (A): عكسَ دلالة القطر الرئيسي وما خارجه، و `fmt=\"d\"` للأعداد الصحيحة لا النسب العشرية.\n• الاختيار (B): عكسَ الصفوف والأعمدة (`Rows = Actual`, `Columns = Predicted`) وأخطأ في وظيفة `fmt=\"d\"`.\n• الاختيار (C): مصفوفة الالتباس تحتوي على أعداد تنبؤات الفئات لا قيم `PCA` الذاتية ولا مسافات `Unknown`."
       }
     },
     {
       num: 50,
-      type: "tf",
-      questionEn: "True or False: Under the distance-based unknown face rejection rule in PCA space, if a newly captured face has a minimum Euclidean distance `d_min` strictly greater than the rejection threshold `T` (`d_min > T`), the system rejects it as `Unknown` and does not record attendance.",
-      options: { T: "True (صح)", F: "False (غلط)" },
-      answer: "T",
-      hintAr: {
-        questionExplain: "العبارة بتختبر قاعدة قرار رفض الوجوه المجهولة في `Slide 88` ومتطلب عدم تسجيل الشخص المجهول في `Slides 6 & 11`: لو `d_min > T`، هل النظام بيرفض الوجه كـ `Unknown` ومبيسجلوش حضور؟",
-        conceptClue: "افتكر إن `d_min` هي المسافة لأقرب وجه مسجّل في فضاء `PCA`: لما المسافة تكون أكبر من العتبة `T` يعني الوجه بعيد عن كل الطلاب المسجّلين!",
-        watchOut: "راجع اتجاه علامة المقارنة بين `d_min` والعتبة `T` بدقة (`>` مقابل `<=`)، وتأكّد من سياسة النظام مع الوجه المجهول في سجل الحضور!"
+      type: "mcq",
+      questionEn: "Using the distance-based unknown face rejection rule in PCA feature space (`Slide 88`) with rejection threshold `T = 10.0`, two newly captured faces have minimum Euclidean distances to the training set of `d_min = 6.2` (predicted `s05`) and `d_min = 14.5` (closest class `s19`). What should the attendance system do for each face?",
+      options: {
+        A: "Reject `s05` as `Unknown` (`6.2 ≤ 10.0`) and mark `s19` as `Present` (`14.5 > 10.0`)",
+        B: "Mark BOTH `s05` and `s19` as `Present` because the SVM assigned every face to one of the 40 classes",
+        C: "Accept `s05` (`6.2 ≤ 10.0`) and record Student `s05` as `Present` (once, preventing duplicates), while rejecting the second face (`14.5 > 10.0`) as `Unknown` and NOT recording it in attendance",
+        D: "Reject BOTH faces as `Unknown` because neither distance equals `0.0`"
       },
-      whyEn: "True. Slide 88 defines Prediction = Known identity if d_min ≤ T, and Unknown if d_min > T; Slides 6 and 11 state that an Unknown face must NOT be recorded in the attendance report.",
+      answer: "C",
+      hintAr: {
+        questionExplain: "تطبيق رقمي مباشر على قاعدة الرفض بالمسافة في فضاء `PCA` (`Slide 88`) بعتبة `T = 10.0`: وجه أول مسافته `d_min = 6.2` (أقرب لـ `s05`)، ووجه تاني مسافته `d_min = 14.5` (أقرب لـ `s19`). النظام يعمل إيه مع كل وجه؟",
+        conceptClue: "طبّق الشرطين حرفياً: `Known identity` لما `d_min ≤ T`، و `Unknown` لما `d_min > T`، وافتكر سياسة الحضور مع الـ `Unknown` (`Not recorded`)!",
+        watchOut: "لا يشترط أن تكون المسافة صفراً (`0.0`) لقبول الطالب المسجّل — يكفي أنها تكون أقل من أو تساوي العتبة `T`!"
+      },
+      whyEn: "By Slide 88's rule (Known if d_min ≤ T, Unknown if d_min > T) with T = 10.0: 6.2 ≤ 10.0 → accept Known identity s05 and mark Present (preventing duplicates), whereas 14.5 > 10.0 → reject as Unknown and do NOT record attendance (Slides 6, 11, 88).",
       explanationAr: {
-        questionExplain: "العبارة تختبر قاعدة القرار الرياضية لرفض الغرباء في `Slide 88` وتطبيقها في مرحلة إدارة الحضور (`Slides 6 & 11`).",
-        summary: "العبارة صحيحة (True — صح): عندما تتجاوز أقصر مسافة إقليدية `d_min` في فضاء `PCA` عتبة الرفض `T` (`d_min > T`)، يرفض النظام الوجه باعتباره `Unknown` ولا يسجّله حاضراً.",
+        questionExplain: "السؤال بيختبر التطبيق العددي المباشر لقاعدة رفض الوجوه غير المسجّلة في `Slide 88` وسياسة سجل الحضور في `Slides 6 & 11`.",
+        summary: "الاختيار الصحيح هو (C): الوجه الأول يحقق `6.2 ≤ 10.0` فيُقبل كهوية معروفة `s05` ويُسجّل حاضراً مرة واحدة دون تكرار، بينما الوجه الثاني يحقق `14.5 > 10.0` فيُرفض باعتباره `Unknown` ولا يُسجّل في كشف الحضور.",
         details: [
-          "صيغة القرار (`Slide 88`): `Known identity` إذا كان `d_min <= T`، و `Unknown` إذا كان `d_min > T`.",
-          "المعنى الهندسي: كِبَر `d_min` يعني أن الوجه الجديد لا يشبه بشكل كافٍ أي عيّنة تدريب للطلاب الـ `40` المسجّلين، وبالتالي يُرجَّح أنه شخص غير مسجّل.",
-          "سياسة تسجيل الحضور (`Slides 6 & 11`): يُسجَّل الطلاب المعروفون فقط كـ `Present`، بينما يُستبعد أي وجه مصنّف `Unknown` (`Not recorded`) لمنع حضور أشخاص غير مسجّلين."
+          "قاعدة `Slide 88`: `Known identity` عند `d_min <= T`، و `Unknown` عند `d_min > T`.",
+          "الوجه الأول: `d_min = 6.2 <= 10.0` ← مقبول (`s05`) ويُسجّل `Present` مع التاريخ والوقت ومنع التكرار.",
+          "الوجه الثاني: `d_min = 14.5 > 10.0` ← مرفوض (`Unknown`) ولا يُضاف لملف الـ `CSV` (`Not recorded`) حتى لا يُسجّل الطالب `s19` حاضراً بالخطأ."
         ],
-        whyOthersWrong: "الاختيار (False — غلط) خاطئ لأن الشرط `d_min > T` يطابق حرفياً حالة الرفض `Unknown` وعدم التسجيل في `Slides 6, 11, 88`."
+        whyOthersWrong: "• الاختيار (A): عكسَ شرط المتباينة تماماً فقبل الوجه البعيد ورفض القريب.\n• الاختيار (B): تجاهلَ عتبة الرفض `T` ووقع في مشكلة المصنّف التقليدي التي تحذّر منها `Slide 88`.\n• الاختيار (D): المسافة `0.0` لا تحدث عملياً إلا لصورة مطابقة بكسل ببكسل؛ أي مسافة `<= T` مقبولة."
+      }
+    },
+    {
+      num: 51,
+      type: "mcq",
+      questionEn: "In the system requirements example (`Slide 6`) and 3-student walkthrough (`Slide 11`), `Face 1 → Student A`, `Face 2 → Student B`, `Face 3 → Student C`, `Face 4 → Unknown`, and `Face 5 → Student E`. Which set lists ALL core attendance requirements enforced by the system?",
+      options: {
+        A: "Capture classroom image, detect all visible faces, extract facial features, classify registered students, identify unknown faces (marked `Not recorded`), log attendance with date and time, and prevent duplicate attendance records",
+        B: "Mark every detected bounding box (including `Unknown`) as `Present` and overwrite previous students' records on each frame",
+        C: "Skip face detection when more than 3 students appear and assign `Unknown` faces to `Student D` automatically",
+        D: "Store only raw 10,304-pixel arrays in the CSV report without student IDs, dates, or timestamps"
+      },
+      answer: "A",
+      hintAr: {
+        questionExplain: "السؤال بيختبر قائمة متطلبات النظام السبعة في `Slide 6` وجدول الحضور المصاحب (`Face 1..5`) بالإضافة لسيناريو الـ `3` طلاب في `Slide 11`.",
+        conceptClue: "راجع جدول `Slide 6`: ماذا كُتب في عمود `Attendance` قصاد `Face 4 (Unknown)`؟ وما البيانات التي يجب حفظها لكل طالب معترف به (`Date`, `Time`, منع التكرار)؟",
+        watchOut: "ابعد عن أي اختيار يسجّل `Unknown` كحاضر أو ينسب الوجه المجهول لطالب غائب مثل `Student D`!"
+      },
+      whyEn: "Slide 6 lists all 7 system requirements (capture image, detect all visible faces, extract useful features, classify registered students, identify unknown faces without recording them, record attendance with date & time, prevent duplicates), illustrated by Face 4 → Unknown → Not recorded (and Slide 11 Face 3 → Unknown → not recorded).",
+      explanationAr: {
+        questionExplain: "السؤال بيختبر استيعابك لمتطلبات نظام الحضور السبعة في `Slide 6` وتطبيقها في `Slide 11`.",
+        summary: "الاختيار الصحيح هو (A): يلتقط النظام صورة القاعة، ويكتشف الوجوه الظاهرة، ويستخلص الخصائص، ويصنّف المسجّلين، ويكشف المجهولين دون تسجيلهم (`Not recorded`)، ويسجّل الحضور بالتاريخ والوقت مع منع التكرار.",
+        details: [
+          "في جدول `Slide 6`: `Face 1, 2, 3, 5` صُنّفت كطلاب مسجّلين (`Student A, B, C, E`) فسُجّلت `Present`، أما `Face 4` فصُنّف `Unknown` فقُيّد `Not recorded`.",
+          "في سيناريو `Slide 11`: التقطت الكاميرا `3` طلاب، وبعد القص والتوحيد لـ `92 × 112` (`10,304` خاصية) والتصنيف بـ `SVM` سُجّل `Student A` و `Student B` فقط واستُبعد `Face 3 (Unknown)`.",
+          "المتطلبان الإداريان الأساسيان: تسجيل التاريخ والوقت (`Date and time`) ومنع تكرار تسجيل نفس الطالب (`Prevent duplicate attendance records`)."
+        ],
+        whyOthersWrong: "• الاختيار (B): تسجيل `Unknown` كـ `Present` أو مسح سجلات الآخرين يناقض متطلبات النظام مباشرة.\n• الاختيار (C): إجبار الوجه المجهول على `Student D` هو بالضبط الخطأ الذي نحاربه.\n• الاختيار (D): ملف الحضور `CSV` يحتوي على `Student ID + Date + Time` وليس مصفوفات بكسلات خام."
+      }
+    },
+    {
+      num: 52,
+      type: "mcq",
+      questionEn: "In the Complete Project implementation (`Slides 49, 89, 91`), what is the exact end-to-end execution order on the ORL dataset, and how do the two diagnostic plots on `Slide 49` assist PCA configuration?",
+      options: {
+        A: "Fit `SVC` on raw `.pgm` filenames → split 80/20 → apply `PCA` on test set only → normalize by `100.0`; both plots show SVM accuracy per student",
+        B: "Load `.pgm` images via `Image.open(...).convert(\"L\")` and flatten to `(400, 10304)` → stratified 80/20 `train_test_split(..., random_state=42, stratify=y)` → normalize `X_train/255.0` and `X_test/255.0` → `PCA(n_components=100)` (`fit_transform` on train, `transform` on test) → train `SVC(kernel=\"rbf\", C=10, gamma=\"scale\")` → compute `accuracy_score`; the Cumulative Variance Plot shows how many components reach targets like `90%` or `95%`, while the Scree Plot shows each individual component's explained variance ratio",
+        C: "Run `Haar Cascade` on `fetch_lfw_people` → apply `K-Means` → normalize by `255.0` → flatten to `(40, 10)`; the Scree Plot shows the number of students per classroom",
+        D: "Normalize pixels → fit `PCA(n_components=100)` on all 400 images → split into train and test → train `GaussianNB(kernel=\"rbf\")`; the Cumulative Variance Plot displays confusion matrix counts"
+      },
+      answer: "B",
+      hintAr: {
+        questionExplain: "السؤال بيراجع خطوات السكربت الكامل للمشروع من أوله لآخره في `Slides 89 & 91`، ودور الرسمين البيانيين للـ `PCA` في `Slide 49` (`Cumulative Variance Plot` و `Scree Plot`).",
+        conceptClue: "امشِ مع كود `Slide 89` ثم `Slide 91` بالترتيب: تحميل وتسطيح ← `train_test_split` ← القسمة على `255.0` ← `PCA` (`fit_transform` ثم `transform`) ← `SVC` ← `accuracy_score`؛ وقارن محور `Y` في الرسمين في `Slide 49`!",
+        watchOut: "انتبه لترتيب التطبيع والتقسيم و `PCA` في `Slide 91` (التقسيم الأول، بعدين التطبيع، بعدين `PCA` على التدريب فقط)، وكمان `GaussianNB` معندهاش `kernel=\"rbf\"`!"
+      },
+      whyEn: "Slides 89 & 91 execute: load/flatten ORL to (400, 10304) → stratified 80/20 train_test_split(random_state=42, stratify=y) → normalize by /255.0 → PCA(n_components=100) fit_transform(X_train) & transform(X_test) → SVC(kernel=\"rbf\", C=10, gamma=\"scale\") → accuracy_score. Slide 49 shows the Cumulative Variance Plot (components needed for 90%/95%) and Scree Plot (per-component explained variance ratio).",
+      explanationAr: {
+        questionExplain: "السؤال بيختبر التسلسل النهائي الكامل لمشروع التعرّف على الوجوه (`Slides 89 & 91`) وقراءة رسومات تشخيص `PCA` (`Slide 49`).",
+        summary: "الاختيار الصحيح هو (B): يبدأ الكود بتحميل صور `ORL` وتسطيحها إلى `(400, 10304)`، ثم التقسيم الطبقي `80/20`، ثم التطبيع بالقسمة على `255.0`، ثم `PCA(n_components=100)` بـ `fit_transform` للتدريب و `transform` للاختبار، ثم تدريب `SVC(kernel=\"rbf\", C=10, gamma=\"scale\")` وحساب `accuracy_score`؛ ويُظهر `Cumulative Variance Plot` عدد المكوّنات اللازم لبلوغ `90%` أو `95%` بينما يعرض `Scree Plot` نسبة التباين لكل مكوّن على حدة.",
+        details: [
+          "خطوات الكود النهائي (`Slides 89 & 91`): (1) تحميل وتسطيح `400` صورة إلى `(400, 10304)`، (2) تقسيم `80/20` بـ `stratify=y` و `random_state=42`، (3) تطبيع `X_train / 255.0` و `X_test / 255.0`، (4) `PCA(n_components=100)` (`fit_transform` على التدريب و `transform` على الاختبار)، (5) تدريب `SVC(kernel=\"rbf\", C=10, gamma=\"scale\")` وتقييمه بـ `accuracy_score`.",
+          "الرسمان في `Slide 49`: على اليسار `Cumulative Variance Plot` (المنحنى التراكمي التصاعدي نحو `1.0` لتحديد عدد المكوّنات اللازم لـ `90%` أو `95%`)، وعلى اليمين `Scree Plot` (المنحنى التنازلي لنسبة التباين لكل مكوّن فردي)."
+        ],
+        whyOthersWrong: "• الاختيار (A): الترتيب معكوس تماماً، وتدريب `PCA` على الاختبار فقط خطأ فادح.\n• الاختيار (C): `Scree Plot` خاص بـ `PCA` لا بعدد الطلاب، والشكل المسطّح لـ `ORL` هو `(400, 10304)` لا `(40, 10)`.\n• الاختيار (D): تدريب `PCA` قبل التقسيم يسبّب تسريب بيانات، و `GaussianNB` لا يأخذ `kernel=\"rbf\"`."
+      }
+    }
+  ],
+  problems: [
+    {
+      id: "8.1",
+      kind: "notebook",
+      slideRef: "Slides 5, 11 & 14",
+      shortLabelAr: "سيناريو القاعة وتقسيم ORL",
+      titleEn: "Classroom Attendance Pipeline Walkthrough & ORL Dataset Split Calculation",
+      titleAr: "حسابات سيناريو القاعة الدراسية وخط الأنابيب وتقسيم قاعدة بيانات ORL",
+      givenEn: "Consider three core project scenarios from Lectures 08–09: (A) Classroom Problem (Slide 5): A classroom has 30 students; the camera captures 20 visible students; the system detects 18 faces and recognizes 15 registered students. (B) 3-Student Pipeline Walkthrough (Slide 11): A camera captures 3 students processed through detection, resizing to 92 × 112, feature extraction, SVM classification (Face 1 → Student A, Face 2 → Student B, Face 3 → Unknown), and attendance logging. (C) ORL Dataset Split (Slide 14): 40 registered students with 10 images each, split using 8 training images and 2 testing images per student.",
+      requiredEn: "(A) Compute the number of non-visible students, missed detections, and unrecognized detected faces, and answer whether an unknown face should be marked present. (B) Trace all 5 pipeline stages for the 3-student photo including the raw feature vector size. (C) Compute the total dataset images, N_train, and N_test.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Scenario (Slide 5)", "Count"],
+          rows: [
+            ["Students in classroom", "30"],
+            ["Visible students in frame", "20"],
+            ["Detected faces (Haar Cascade)", "18"],
+            ["Recognized registered students", "15"],
+            ["Unrecognized detected faces", "3"]
+          ]
+        },
+        {
+          type: "table",
+          headers: ["ORL Parameter (Slide 14)", "Value"],
+          rows: [
+            ["Registered students (classes)", "40"],
+            ["Total images per student", "10"],
+            ["Training images per student (80%)", "8"],
+            ["Testing images per student (20%)", "2"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Classroom Detection vs. Recognition Gaps (Slide 5)",
+          math: "Unrecognized detected = Detected − Recognized; Missed detections = Visible − Detected",
+          latex: "\\text{Unrecognized} = N_{\\text{detected}} - N_{\\text{recognized}}, \\qquad \\text{Missed} = N_{\\text{visible}} - N_{\\text{detected}}",
+          noteAr: "الفرق بين الظاهرين والمكتشفين هو أخطاء الكاشف، والفرق بين المكتشفين والمتعرّف عليهم يثبت أن الاكتشاف ليس تعرّفاً."
+        },
+        {
+          labelEn: "ORL Dataset Size & Train/Test Split (Slides 11 & 14)",
+          math: "N_total = S × m, N_train = S × m_train, N_test = S × m_test, D = H × W",
+          latex: "N_{\\text{total}} = S \\times m, \\qquad N_{\\text{train}} = S \\times m_{\\text{train}}, \\qquad N_{\\text{test}} = S \\times m_{\\text{test}}",
+          noteAr: "يُضرب عدد الطلاب المسجّلين (40) في عدد صور كل طالب للحصول على إجمالي الصور وحجم مجموعتي التدريب والاختبار."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1 (Slide 5): Analyze the 30-Student Classroom Scenario",
+          textEn: "Compute each gap between classroom attendance, visibility, detection, and recognition:",
+          math: "Not visible = 30 − 20 = 10; Missed detections = 20 − 18 = 2; Unrecognized detected = 18 − 15 = 3",
+          latex: "\\text{Not visible} = 30 - 20 = 10, \\quad \\text{Missed detections} = 20 - 18 = 2, \\quad \\text{Unrecognized detected} = 18 - 15 = 3",
+          table: null
+        },
+        {
+          titleEn: "Step 2 (Slide 5): Answer the Three Conceptual Questions",
+          textEn: "1) Only 18 of 20 visible faces were detected due to pose/side-view, poor lighting, occlusion, or small face size. 2) Three detected faces remained unidentified because they may belong to unregistered people (Unknown) or have poor image quality. 3) Should an unknown face be recorded as present? NO — unknown faces must never be marked present.",
+          math: "",
+          latex: "",
+          table: null
+        },
+        {
+          titleEn: "Step 3 (Slide 11): Trace the 3-Student Pipeline Walkthrough",
+          textEn: "Step 1 Detection → 3 detected faces. Step 2 Preprocessing → crop, grayscale, resize to 92 × 112. Step 3 Feature Extraction → flatten each face into a 1D vector of 10,304 features. Step 4 SVM Classification → Face 1 → Student A, Face 2 → Student B, Face 3 → Unknown. Step 5 Attendance → Student A & Student B recorded Present; Unknown is NOT recorded.",
+          math: "Features per face = 92 × 112 = 10,304",
+          latex: "\\text{Features per face} = 92 \\times 112 = 10{,}304",
+          table: {
+            type: "table",
+            headers: ["Detected Face", "Predicted Identity", "Attendance Action"],
+            rows: [
+              ["Face 1", "Student A", "Recorded as Present"],
+              ["Face 2", "Student B", "Recorded as Present"],
+              ["Face 3", "Unknown", "Not recorded"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 4 (Slide 14): Compute ORL Total, Training, and Testing Image Counts",
+          textEn: "With 40 registered students and 10 images per student (8 train, 2 test):",
+          math: "Total = 40 × 10 = 400; N_train = 40 × 8 = 320 (80%); N_test = 40 × 2 = 80 (20%)",
+          latex: "N_{\\text{total}} = 40 \\times 10 = 400, \\qquad N_{\\text{train}} = 40 \\times 8 = 320 \\; (80\\%), \\qquad N_{\\text{test}} = 40 \\times 2 = 80 \\; (20\\%)",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Slide 5: 3 unrecognized detected faces (Unknown is NOT recorded). Slide 11: 10,304 features/face; only Student A & Student B marked Present. Slide 14: Total = 400 images, N_train = 320, N_test = 80.",
+      finalAnswerLatex: "\\text{Unrecognized} = 3, \\quad D = 92 \\times 112 = 10{,}304, \\quad N_{\\text{total}} = 400, \\quad N_{\\text{train}} = 320, \\quad N_{\\text{test}} = 80",
+      finalAnswerAr: "في القاعة 3 وجوه مكتشفة غير متعرّف عليها ولا يُسجَّل الـ Unknown حاضراً؛ وفي مثال الـ 3 طلاب كل وجه يعطي 10,304 خاصية ويُسجّل الطالب A و B فقط؛ وفي ORL الإجمالي 400 صورة منها 320 للتدريب (80%) و 80 للاختبار (20%).",
+      explanationAr: {
+        overview: "المسألة دي بتجمع تلات حسابات أساسية في بداية المشروع: تحليل فجوات القاعة الدراسية في `Slide 5`، تتبّع مراحل خط الأنابيب على صورة فيها 3 طلاب في `Slide 11`، وحساب حجم وتقسيم قاعدة بيانات `ORL` في `Slide 14`.",
+        steps: [
+          "الخطوة 1 (`Slide 5`): طرحنا عدد الوجوه المتعرّف عليها (`15`) من عدد الوجوه المكتشفة (`18`) فطلع `3` وجوه مكتشفة غير متعرّف عليها، وطرحنا `18` من `20` فطلع وجهان فشل الكاشف في رصدهما، مما يثبت إن `Detection != Recognition`.",
+          "الخطوة 2 (`Slide 11`): مشينا على الـ `3` وجوه بالترتيب: اكتشاف ← قص وتحويل لرمادي وتغيير حجم إلى `92 × 112` ← استخلاص `10,304` خاصية ← تصنيف بـ `SVM` ← تسجيل `Student A` و `Student B` فقط ورفض `Unknown`.",
+          "الخطوة 3 (`Slide 14`): ضربنا `40` طالب × `10` صور = `400` صورة إجمالية، ثم `40 × 8 = 320` صورة تدريب (`80%`) و `40 × 2 = 80` صورة اختبار (`20%`)."
+        ],
+        examTip: "في الكود بنستخدم `stratify=y` مع `test_size=0.20` عشان نضمن إن كل واحد من الـ `40` طالب ياخد بالظبط `8` صور في التدريب و `2` في الاختبار!"
+      }
+    },
+    {
+      id: "8.2",
+      kind: "notebook",
+      slideRef: "Slides 23 & 24",
+      shortLabelAr: "ذاكرة الصورة ومصفوفة 3×3",
+      titleEn: "Digital Image Raw Memory Calculation (112×92 ORL) & 3×3 Grayscale Matrix Statistics",
+      titleAr: "حساب حجم الذاكرة الخام لصورة ORL وتحليل إحصائيات مصفوفة رمادية 3×3",
+      givenEn: "Part A (Slide 23): An uncompressed grayscale ORL face image has 112 rows and 92 columns, and each pixel requires 8 bits (1 byte). Part B (Slide 24): Consider the 3 × 3 grayscale image matrix I = [[10, 20, 30], [40, 50, 60], [70, 80, 90]].",
+      requiredEn: "Part A: Calculate the total number of pixels, raw memory in bits, memory in bytes, and approximate size in kilobytes (KB). Part B: Find the total number of pixels, darkest pixel value (np.min), brightest pixel value (np.max), and average pixel intensity (np.mean).",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Row \\ Col", "Col 1", "Col 2", "Col 3"],
+          rows: [
+            ["Row 1", "10", "20", "30"],
+            ["Row 2", "40", "50", "60"],
+            ["Row 3", "70", "80", "90"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Uncompressed Grayscale Image Memory (Slide 23)",
+          math: "Pixels = H × W; Bits = Pixels × b; Bytes = Bits / 8; KB = Bytes / 1024",
+          latex: "\\text{Pixels} = H \\times W, \\qquad \\text{Bits} = \\text{Pixels} \\times 8, \\qquad \\text{Bytes} = \\frac{\\text{Bits}}{8}, \\qquad \\text{KB} = \\frac{\\text{Bytes}}{1024}",
+          noteAr: "كل بكسل رمادي 8-bit يحتاج 1 بايت تماماً؛ وللتحويل إلى كيلوبايت نقسم عدد البايتات على 1024."
+        },
+        {
+          labelEn: "Image Matrix Statistics (Slide 24)",
+          math: "Mean = (1 / N) Σ I_ij, Darkest = min(I), Brightest = max(I)",
+          latex: "\\bar{I} = \\frac{1}{H \\cdot W}\\sum_{r=1}^{H}\\sum_{c=1}^{W} I_{r,c}, \\qquad I_{\\text{darkest}} = \\min(I), \\qquad I_{\\text{brightest}} = \\max(I)",
+          noteAr: "في الصور الرمادية القيمة الأصغر تمثل البكسل الأغمق (`0 = Black`) والقيمة الأكبر تمثل البكسل الأفتح (`255 = White`)."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1 (Slide 23): Compute Total Pixels & Memory in Bits",
+          textEn: "Multiply the 112 rows by 92 columns, then multiply by 8 bits per pixel:",
+          math: "Pixels = 112 × 92 = 10,304; Memory in bits = 10,304 × 8 = 82,432 bits",
+          latex: "\\text{Pixels} = 112 \\times 92 = 10{,}304, \\qquad \\text{Memory}_{\\text{bits}} = 10{,}304 \\times 8 = 82{,}432\\text{ bits}",
+          table: null
+        },
+        {
+          titleEn: "Step 2 (Slide 23): Convert Memory to Bytes and Kilobytes (KB)",
+          textEn: "Divide bits by 8 to obtain bytes, then divide bytes by 1024 for kilobytes (excluding headers/metadata):",
+          math: "Bytes = 82,432 / 8 = 10,304 bytes; KB = 10,304 / 1024 = 10.0625 KB ≈ 10.06 KB",
+          latex: "\\text{Memory}_{\\text{bytes}} = \\frac{82{,}432}{8} = 10{,}304\\text{ bytes}, \\qquad \\text{Size}_{\\text{KB}} = \\frac{10{,}304}{1024} = 10.0625\\text{ KB} \\approx 10.06\\text{ KB}",
+          table: null
+        },
+        {
+          titleEn: "Step 3 (Slide 24): Inspect the 3×3 Matrix Dimensions, Darkest & Brightest Pixels",
+          textEn: "For I = [[10, 20, 30], [40, 50, 60], [70, 80, 90]]:",
+          math: "Total pixels = 3 × 3 = 9; Darkest = np.min(I) = 10; Brightest = np.max(I) = 90",
+          latex: "I = \\begin{bmatrix} 10 & 20 & 30 \\\\ 40 & 50 & 60 \\\\ 70 & 80 & 90 \\end{bmatrix} \\implies N = 3 \\times 3 = 9, \\quad \\min(I) = 10, \\quad \\max(I) = 90",
+          table: null
+        },
+        {
+          titleEn: "Step 4 (Slide 24): Compute the Average Pixel Intensity",
+          textEn: "Sum all 9 pixel values and divide by 9 (np.mean(I)):",
+          math: "Mean = (10 + 20 + 30 + 40 + 50 + 60 + 70 + 80 + 90) / 9 = 450 / 9 = 50",
+          latex: "\\bar{I} = \\frac{10 + 20 + 30 + 40 + 50 + 60 + 70 + 80 + 90}{9} = \\frac{450}{9} = 50",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Part A: 10,304 pixels = 82,432 bits = 10,304 bytes ≈ 10.06 KB. Part B: 9 pixels, darkest = 10, brightest = 90, average intensity = 50.",
+      finalAnswerLatex: "\\text{Part A: } 10{,}304\\text{ bytes} \\approx 10.06\\text{ KB}; \\qquad \\text{Part B: } N=9,\\; \\min=10,\\; \\max=90,\\; \\text{mean}=50",
+      finalAnswerAr: "الجزء (A): الصورة تحتوي على 10,304 بكسل وتستهلك 82,432 بت أي 10,304 بايت (حوالي 10.06 KB). الجزء (B): المصفوفة فيها 9 بكسلات، أغمق بكسل = 10، أفتح بكسل = 90، والمتوسط = 50.",
+      explanationAr: {
+        overview: "المسألة دي بتغطي المسألتين الحسابيتين في `Slide 23` و `Slide 24` على فهم الصورة الرقمية الرمادية وحساب مساحتها في الذاكرة وإحصائياتها الأساسية بـ `NumPy`.",
+        steps: [
+          "الخطوة 1 (`Slide 23`): ضربنا `112 × 92 = 10,304` بكسل، ثم ضربنا في `8` بت للبكسل = `82,432 bits`، ثم قسمنا على `8` فرجعنا لـ `10,304 bytes`، ثم قسمنا على `1024` فطلع `10.0625 KB ≈ 10.06 KB`.",
+          "الخطوة 2 (`Slide 24`): مصفوفة `3 × 3` فيها `9` بكسلات؛ أصغر رقم هو `10` (الأغمق `np.min`) وأكبر رقم هو `90` (الأفتح `np.max`).",
+          "الخطوة 3 (`Slide 24`): جمعنا الأرقام التسعة (`450`) وقسمنا على `9` فطلع المتوسط الحسابي للشدة `50` (`np.mean`)."
+        ],
+        examTip: "اوعى تضرب في 3 قنوات هنا لأن صور `ORL` رمادية أحادية القناة (`Grayscale`)، وكمان اوعى تكتب `min = 0` و `max = 255` في مصفوفة `Slide 24` لأننا بنجيب أقل وأكبر قيمة جوا المصفوفة `I` نفسها!"
+      }
+    },
+    {
+      id: "8.3",
+      kind: "notebook",
+      slideRef: "Slides 26–33",
+      shortLabelAr: "الرمادي والتطبيع والتسطيح",
+      titleEn: "Image Preprocessing (RGB-to-Grayscale, Normalization) & Feature-Matrix Flattening",
+      titleAr: "المعالجة المسبقة (التحويل للرمادي والتطبيع بالقسمة على 255) وحساب أبعاد التسطيح",
+      givenEn: "Part A (Slide 26): Weighted RGB-to-Grayscale formula Gray = 0.299R + 0.587G + 0.114B applied to an example RGB pixel (R = 100, G = 200, B = 50). Part B (Slides 27 & 29): Pixel normalization I_normalized = I / 255 evaluated at original grayscale intensities 200, 0, and 255. Part C (Slides 31–32): Flattening the ORL dataset of shape (400, 112, 92) AND the Slide 32 problem with 100 grayscale images of dimensions 64 × 64, then adding 50 more images of the same size.",
+      requiredEn: "Compute (A) the grayscale intensity for (100, 200, 50), (B) the normalized values for intensities 200, 0, and 255, and (C) the flattened matrix shapes for ORL and for the 64 × 64 dataset before and after adding 50 images.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Dataset / Case", "Original Shape", "Features / Image", "Flattened Matrix Shape"],
+          rows: [
+            ["ORL Face Dataset (Slide 31)", "(400, 112, 92)", "112 × 92 = 10,304", "(400, 10304)"],
+            ["Slide 32 — Initial 100 images", "(100, 64, 64)", "64 × 64 = 4,096", "(100, 4096)"],
+            ["Slide 32 — After adding 50 images", "(150, 64, 64)", "64 × 64 = 4,096", "(150, 4096)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "RGB to Grayscale Conversion (Slide 26)",
+          math: "Gray = 0.299 R + 0.587 G + 0.114 B",
+          latex: "\\text{Gray} = 0.299\\,R + 0.587\\,G + 0.114\\,B",
+          noteAr: "تحويل 3 قنوات ألوان إلى قناة واحدة يقلل حجم البيانات ويبسّط المعالجة (مجموع الأوزان = 1)."
+        },
+        {
+          labelEn: "Pixel Intensity Normalization (Slides 27 & 29)",
+          math: "I_normalized = I / 255 ∈ [0, 1]",
+          latex: "I_{\\text{normalized}} = \\frac{I}{255} \\in [0, 1]",
+          noteAr: "القسمة على 255 تنقل شدات البكسل من [0, 255] إلى المدى الموحّد [0, 1]."
+        },
+        {
+          labelEn: "Flattening 2D Images to a 2D Feature Matrix (Slides 30–32)",
+          math: "(N, H, W) → (N, H × W) via X.reshape(X.shape[0], -1)",
+          latex: "(N, H, W) \\;\\longrightarrow\\; (N,\\; H \\times W)",
+          noteAr: "كل صف يمثّل صورة (عينة)، وكل عمود يمثّل بكسل (خاصية)؛ إضافة صور جديدة تزيد الصفوف فقط."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1 (Slide 26): Compute Grayscale Intensity from RGB",
+          textEn: "Substitute R = 100, G = 200, B = 50 into the weighted luminance equation:",
+          math: "Gray = 0.299(100) + 0.587(200) + 0.114(50) = 29.9 + 117.4 + 5.7 = 153.0",
+          latex: "\\text{Gray} = 0.299(100) + 0.587(200) + 0.114(50) = 29.9 + 117.4 + 5.7 = 153.0",
+          table: null
+        },
+        {
+          titleEn: "Step 2 (Slide 29): Compute Normalized Pixel Intensities",
+          textEn: "Divide each 8-bit grayscale value by 255:",
+          math: "Q1: 200/255 = 0.7843; Q2: 0/255 = 0; Q3: 255/255 = 1",
+          latex: "\\text{Q1: } \\frac{200}{255} \\approx 0.7843, \\qquad \\text{Q2: } \\frac{0}{255} = 0, \\qquad \\text{Q3: } \\frac{255}{255} = 1",
+          table: null
+        },
+        {
+          titleEn: "Step 3 (Slides 31 & 33): Flatten the ORL Dataset Matrix",
+          textEn: "Each 112 × 92 ORL image has 10,304 pixel features, producing a (400, 10304) matrix:",
+          math: "112 × 92 = 10,304 features/image → X_flat.shape = (400, 10304)",
+          latex: "112 \\times 92 = 10{,}304 \\implies X_{\\text{flat}}.\\text{shape} = (400,\\; 10{,}304)",
+          table: null
+        },
+        {
+          titleEn: "Step 4 (Slide 32): Solve the 64×64 Flattening Problem",
+          textEn: "Compute features per image, initial matrix shape for 100 images, and updated shape after adding 50 images:",
+          math: "Q1: 64 × 64 = 4,096; Q2: X = (100, 4096); Q3: X_new = (100 + 50, 4096) = (150, 4096)",
+          latex: "\\text{Q1: } 64 \\times 64 = 4{,}096, \\qquad \\text{Q2: } X = (100,\\; 4{,}096), \\qquad \\text{Q3: } X_{\\text{new}} = (150,\\; 4{,}096)",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Gray = 153.0; Normalized: 200→0.7843, 0→0, 255→1; ORL flattened = (400, 10304); Slide 32: 4,096 features/image, X = (100, 4096), after +50 images X = (150, 4096).",
+      finalAnswerLatex: "\\text{Gray}=153.0, \\quad \\frac{200}{255}\\approx 0.7843, \\quad X_{\\text{ORL}}=(400, 10{,}304), \\quad X_{64\\times 64}=(100, 4{,}096)\\to(150, 4{,}096)",
+      finalAnswerAr: "القيمة الرمادية = 153.0؛ والتطبيع يعطي 0.7843 و 0 و 1؛ ومصفوفة ORL المسطّحة (400, 10304)؛ وفي مسألة Slide 32 كل صورة 4,096 خاصية والشكل (100, 4096) ويصبح (150, 4096) بعد إضافة 50 صورة.",
+      explanationAr: {
+        overview: "المسألة دي بتلخص كل حسابات المعالجة المسبقة وتسطيح المصفوفات في `Slides 26–33`: قانون التحويل للرمادي، تطبيع البكسلات بالقسمة على `255`، وتسطيح صور `ORL` ومسألة الـ `64 × 64`.",
+        steps: [
+          "الخطوة 1 (`Slide 26`): عوضنا بأوزان `RGB` القياسية (`0.299` للأحمر، `0.587` للأخضر، `0.114` للأزرق) فطلعت الشدة الرمادية `153.0`.",
+          "الخطوة 2 (`Slide 29`): قسمنا كل قيمة على `255` فحولنا `200` إلى `0.7843` و `0` إلى `0` و `255` إلى `1`.",
+          "الخطوة 3 (`Slides 31–32`): في `ORL` ضربنا `112 × 92 = 10,304` فتتحول المصفوفة إلى `(400, 10304)`؛ وفي `Slide 32` ضربنا `64 × 64 = 4,096`، وعند إضافة `50` صورة زادت الصفوف من `100` إلى `150` وظلت الأعمدة `4,096` ثابتة."
+        ],
+        examTip: "تذكّر القاعدة الذهبية من `Slide 32`: إضافة صور جديدة تزيد عدد الصفوف (العينات) ولا تغيّر أبداً عدد الأعمدة (الخصائص)!"
+      }
+    },
+    {
+      id: "8.4",
+      kind: "notebook",
+      slideRef: "Slides 37 & 46",
+      shortLabelAr: "نسبة تخفيض أبعاد PCA",
+      titleEn: "PCA Feature-Count Percentage Reduction (1,000→50 & ORL 10,304→100)",
+      titleAr: "حساب نسبة التخفيض في عدد الخصائص بعد تطبيق PCA (مثال 1000→50 ومشروع ORL)",
+      givenEn: "Part A (Slide 37): A dataset contains 1,000 features per sample; after applying PCA, we retain 50 principal components. Part B (Slide 46): The flattened ORL training set has shape X_train = (320, 10304) and test set has X_test = (80, 10304); we fit PCA(n_components=100) on X_train only and transform both sets.",
+      requiredEn: "Calculate the percentage reduction in the number of features for both Part A and Part B, state the resulting ORL array shapes after PCA, and explain why feature-count reduction does NOT equal retained variance.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Case", "Original Features (D)", "Retained PCA Components (k)", "Feature Reduction (%)"],
+          rows: [
+            ["Slide 37 Example", "1,000", "50", "95%"],
+            ["Slide 46 ORL Project", "10,304", "100", "99.03%"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Percentage Reduction in Number of Features (Slide 37)",
+          math: "Reduction (%) = ((D_orig − k) / D_orig) × 100",
+          latex: "\\text{Reduction (\\%)} = \\frac{D_{\\text{orig}} - k}{D_{\\text{orig}}} \\times 100",
+          noteAr: "يقيس هذا القانون نسبة النقص في عدد الأعمدة فقط، ولا يقيس نسبة المعلومات المحفوظة (Explained Variance)."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1 (Slide 37): Compute Reduction for 1,000 → 50 Features",
+          textEn: "Substitute D_orig = 1,000 and k = 50:",
+          math: "Reduction = ((1000 − 50) / 1000) × 100 = (950 / 1000) × 100 = 95%",
+          latex: "\\text{Reduction} = \\frac{1000 - 50}{1000} \\times 100 = \\frac{950}{1000} \\times 100 = 95\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 2 (Slide 46): Compute Reduction for ORL 10,304 → 100 Components",
+          textEn: "Substitute D_orig = 10,304 and k = 100:",
+          math: "Reduction = ((10304 − 100) / 10304) × 100 = (10204 / 10304) × 100 ≈ 99.03%",
+          latex: "\\text{Reduction} = \\frac{10{,}304 - 100}{10{,}304} \\times 100 = \\frac{10{,}204}{10{,}304} \\times 100 \\approx 99.03\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 3 (Slide 46): Verify Train & Test Matrix Shapes Without Data Leakage",
+          textEn: "Fit PCA strictly on X_train via pca.fit_transform(X_train) and project X_test via pca.transform(X_test):",
+          math: "X_train_pca: (320, 10304) → (320, 100); X_test_pca: (80, 10304) → (80, 100)",
+          latex: "X_{\\text{train,pca}}:\\; (320,\\,10{,}304) \\to (320,\\,100), \\qquad X_{\\text{test,pca}}:\\; (80,\\,10{,}304) \\to (80,\\,100)",
+          table: null
+        },
+        {
+          titleEn: "Step 4 (Slides 37 & 47): Critical Interpretation Warning",
+          textEn: "A 95% or 99.03% reduction in feature count does NOT mean we retain 95% or 99.03% of the information; retained information is measured by np.sum(pca.explained_variance_ratio_), and PCA does NOT automatically guarantee higher classification accuracy without testing on unseen data.",
+          math: "",
+          latex: "",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Part A (Slide 37): 95% fewer features. Part B (Slide 46): 99.03% fewer features; X_train_pca = (320, 100), X_test_pca = (80, 100). Neither percentage equals explained variance.",
+      finalAnswerLatex: "\\text{Slide 37: } 95\\%, \\qquad \\text{Slide 46: } 99.03\\%, \\qquad X_{\\text{train,pca}}=(320, 100),\\; X_{\\text{test,pca}}=(80, 100)",
+      finalAnswerAr: "في مثال Slide 37 نسبة تخفيض عدد الخصائص 95%، وفي مشروع ORL (Slide 46) نسبة التخفيض 99.03% وتصبح المصفوفات (320, 100) و (80, 100)، ولا تساوي أيٌّ من النسبتين التباين المحفوظ.",
+      explanationAr: {
+        overview: "المسألة دي بتحسب نسبة الضغط في عدد الأعمدة قبل وبعد `PCA` في `Slide 37` و `Slide 46` وتوضّح الفارق الجوهري بين نسبة تقليل العدد ونسبة المعلومات المحفوظة.",
+        steps: [
+          "الخطوة 1 (`Slide 37`): حسبنا `(1000 − 50) / 1000 × 100 = 95%` أقل في عدد الخصائص.",
+          "الخطوة 2 (`Slide 46`): حسبنا `(10304 − 100) / 10304 × 100 = 99.0295% ≈ 99.03%` أقل في عدد الخصائص، وتقلصت `X_train` إلى `(320, 100)` و `X_test` إلى `(80, 100)`.",
+          "الخطوة 3: أكدنا على تنبيه المحاضرة: الرقمين `95%` و `99.03%` يعبّران عن تقليل عدد الأعمدة فقط، بينما المعلومات المحفوظة تُقاس بمجموع `explained_variance_ratio_`."
+        ],
+        examTip: "اوعى تقع في فخ الامتحان اللي بيساوي بين `99.03% fewer features` وبين `99.03% explained variance` — ده خطأ شائع جداً حذّرت منه السلايدز صراحة!"
+      }
+    },
+    {
+      id: "8.5",
+      kind: "notebook",
+      slideRef: "Slides 40–41",
+      shortLabelAr: "مثال PCA العددي (Y = 2X)",
+      titleEn: "PCA Simple Numerical Example — 5 Students with Perfect Linear Correlation (Y = 2X)",
+      titleAr: "المثال العددي البسيط للـ PCA على 5 طلاب بعلاقة خطية تامة (Y = 2X)",
+      givenEn: "Consider five students described by two strongly correlated features: Study hours (X) and Exam preparation hours (Y), satisfying Y = 2X: A(1, 2), B(2, 4), C(3, 6), D(4, 8), E(5, 10). We apply PCA(n_components=1) in Scikit-learn.",
+      requiredEn: "Analyze the variance directions along PC1 vs. PC2, compute the sample mean, covariance matrix, eigenvalues, explained variance ratio, and verify the exact Scikit-learn shapes and output (Original shape, Reduced shape, Explained variance ratio).",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Student", "Study hours (X)", "Preparation hours (Y = 2X)"],
+          rows: [
+            ["A", "1", "2"],
+            ["B", "2", "4"],
+            ["C", "3", "6"],
+            ["D", "4", "8"],
+            ["E", "5", "10"]
+          ]
+        },
+        {
+          type: "code",
+          content: "X_example = np.array([[1, 2], [2, 4], [3, 6], [4, 8], [5, 10]])\npca = PCA(n_components=1)\nX_reduced = pca.fit_transform(X_example)"
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Sample Covariance Matrix & Eigenvalue Variance Ratio",
+          math: "Σ = (1/(n−1)) X_c^T X_c; Explained Variance Ratio of PC_k = λ_k / (λ_1 + λ_2)",
+          latex: "\\Sigma = \\frac{1}{n-1} X_c^{\\top} X_c, \\qquad \\text{EVR}_k = \\frac{\\lambda_k}{\\sum_{j} \\lambda_j}",
+          noteAr: "تُرتَّب القيم الذاتية تنازلياً (λ₁ ≥ λ₂)، ونسبة التباين المُفسَّر لكل مكوّن هي قيمته الذاتية مقسومة على مجموع القيم الذاتية."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Compute Feature Means & Center the Data",
+          textEn: "Calculate the mean of X and Y and subtract from every row:",
+          math: "μ = (3, 6); Centered rows X_c: (-2,-4), (-1,-2), (0,0), (1,2), (2,4)",
+          latex: "\\mu = \\begin{bmatrix} 3 & 6 \\end{bmatrix}, \\qquad X_c = \\begin{bmatrix} -2 & -4 \\\\ -1 & -2 \\\\ 0 & 0 \\\\ 1 & 2 \\\\ 2 & 4 \\end{bmatrix}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Compute the 2×2 Sample Covariance Matrix",
+          textEn: "With n − 1 = 4, compute Var(X), Var(Y), and Cov(X, Y):",
+          math: "Var(X) = 10/4 = 2.5; Cov(X,Y) = 20/4 = 5.0; Var(Y) = 40/4 = 10.0",
+          latex: "\\Sigma = \\frac{1}{4}\\begin{bmatrix} 10 & 20 \\\\ 20 & 40 \\end{bmatrix} = \\begin{bmatrix} 2.5 & 5.0 \\\\ 5.0 & 10.0 \\end{bmatrix}",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Find Eigenvalues & Principal Directions (PC1 vs. PC2)",
+          textEn: "Because Y = 2X, the two columns are linearly dependent (det(Σ) = 2.5×10 − 5² = 0), so λ₂ = 0 and λ₁ = trace(Σ) = 12.5 along unit direction u₁ = [1/√5, 2/√5]:",
+          math: "λ_1 = 12.5, λ_2 = 0; u_1 = (1/√5, 2/√5) ≈ (0.4472, 0.8944); EVR_1 = 12.5 / 12.5 = 1.0 (100%)",
+          latex: "\\lambda_1 = 12.5,\\quad \\lambda_2 = 0, \\qquad u_1 = \\begin{bmatrix} \\frac{1}{\\sqrt{5}} \\\\ \\frac{2}{\\sqrt{5}} \\end{bmatrix}, \\qquad \\text{EVR}_1 = \\frac{12.5}{12.5 + 0} = 1.0 \\; (100\\%)",
+          table: null
+        },
+        {
+          titleEn: "Step 4: Project onto PC1 & Verify Slide 41 Python Output",
+          textEn: "All 5 points lie exactly along the diagonal line PC1 with zero variation perpendicular to it (along PC2). Projecting X_c onto u₁ gives 1D coordinates ±2√5, ±√5, 0 (i.e., ±4.4721, ±2.2361, 0), reducing shape from (5, 2) to (5, 1) with zero information loss:",
+          math: "Original shape: (5, 2) → Reduced shape: (5, 1); Explained variance ratio: [1.]",
+          latex: "(5, 2) \\xrightarrow{\\text{PCA}(n=1)} (5, 1), \\qquad \\text{explained\\_variance\\_ratio\\_} = [1.0]",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Original shape: (5, 2); Reduced shape: (5, 1); PC1 captures 100% of variance (λ₁ = 12.5, EVR = [1.]), PC2 captures 0% (λ₂ = 0) — 1 component represents all 5 students without losing information.",
+      finalAnswerLatex: "\\text{Original: }(5,2) \\to \\text{Reduced: }(5,1), \\qquad \\lambda_1 = 12.5,\\; \\lambda_2 = 0, \\qquad \\text{EVR} = [1.]",
+      finalAnswerAr: "الشكل الأصلي (5, 2) يتحول إلى (5, 1)، ويلتقط المكوّن الأول PC1 نسبة 100% من التباين ([1.]) على طول الخط القطري Y = 2X بينما التباين العمودي على PC2 يساوي صفراً تماماً.",
+      explanationAr: {
+        overview: "المثال ده في `Slides 40–41` بيشرح فكرة الـ `PCA` بأبسط أرقام ممكنة: لما يكون فيه خاصيتين مرتبطتين خطياً تماماً (`Y = 2X`)، فإحنا بنكرر نفس المعلومة مرتين و `PCA` بتضغطهم في مكوّن واحد بدون خسارة أي معلومة.",
+        steps: [
+          "الخطوة 1: حسبنا متوسط `X` (`3`) ومتوسط `Y` (`6`) وطرحناهم لتوسيط البيانات حول الصفر.",
+          "الخطوة 2: حسبنا مصفوفة التغاير فطلعت محددتها تساوي صفراً لأن `Y = 2X` تماماً، فكانت القيمتان الذاتيتان `λ₁ = 12.5` و `λ₂ = 0`.",
+          "الخطوة 3: كل النقاط الخمس تقع على خط مستقيم مائل واحد (`PC1`)، ومفيش أي انتشار عمودي عليه (`PC2 = 0`)، فكانت نسبة التباين المُفسَّر `[1.]` أي `100%` بمكوّن واحد فقط، وانخفض الشكل من `(5, 2)` إلى `(5, 1)`."
+        ],
+        examTip: "تذكّر إن `PCA` في المثال ده محذفتش العمود `Y` وسابت `X`! بل أسقطت النقاط على المحور القطري الجديد `u₁ = [1/√5, 2/√5]` اللي هو تركيبة خطية من `X` و `Y`."
+      }
+    },
+    {
+      id: "8.6",
+      kind: "notebook",
+      slideRef: "Slide 42",
+      shortLabelAr: "التباين التراكمي للـ PCA",
+      titleEn: "PCA Solved Problem — Cumulative Explained Variance Ratio",
+      titleAr: "مسألة محلولة: حساب التباين المُفسَّر التراكمي في PCA",
+      givenEn: "Suppose PCA produces four principal components with the following individual explained variance ratios: PC1 = 60%, PC2 = 25%, PC3 = 10%, and PC4 = 5%.",
+      requiredEn: "Calculate how much total variance is retained if we keep: (1) the first two components (PC1, PC2), and (2) the first three components (PC1, PC2, PC3).",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Component", "Individual Explained Variance"],
+          rows: [
+            ["PC1", "60%"],
+            ["PC2", "25%"],
+            ["PC3", "10%"],
+            ["PC4", "5%"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Cumulative Explained Variance for First k Components (Slides 42 & 48)",
+          math: "Cumulative Variance(k) = Σ_{i=1}^{k} EVR_i  (in NumPy: np.cumsum(pca.explained_variance_ratio_))",
+          latex: "\\text{CumVar}(k) = \\sum_{i=1}^{k} \\text{EVR}_i",
+          noteAr: "التباين التراكمي لأول k مكوّنات هو مجموع نسب التباين الفردية من PC1 حتى PC_k، ويُحسب برمجياً عبر `np.cumsum()`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Verify Total Variance Across All 4 Components",
+          textEn: "Confirm the individual percentages sum to 100%:",
+          math: "60% + 25% + 10% + 5% = 100%",
+          latex: "60\\% + 25\\% + 10\\% + 5\\% = 100\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Compute Cumulative Explained Variance for First 2 Components (k = 2)",
+          textEn: "Add the explained variance of PC1 and PC2:",
+          math: "CumVar(2) = 60% + 25% = 85%",
+          latex: "\\text{CumVar}(2) = 60\\% + 25\\% = 85\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Compute Cumulative Explained Variance for First 3 Components (k = 3)",
+          textEn: "Add the explained variance of PC1, PC2, and PC3:",
+          math: "CumVar(3) = 60% + 25% + 10% = 95%",
+          latex: "\\text{CumVar}(3) = 60\\% + 25\\% + 10\\% = 95\\%",
+          table: {
+            type: "table",
+            headers: ["Kept Components (k)", "Individual EVR", "Cumulative Explained Variance"],
+            rows: [
+              ["k = 1 (PC1)", "60%", "60%"],
+              ["k = 2 (PC1..PC2)", "25%", "85%"],
+              ["k = 3 (PC1..PC3)", "10%", "95%"],
+              ["k = 4 (PC1..PC4)", "5%", "100%"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "Keeping the first 2 components retains 85% of the variance; keeping the first 3 components retains 95% (Cumulative Explained Variance).",
+      finalAnswerLatex: "\\text{CumVar}(2) = 85\\%, \\qquad \\text{CumVar}(3) = 95\\%",
+      finalAnswerAr: "الاحتفاظ بأول مكوّنين يحفظ 85% من التباين، والاحتفاظ بأول ثلاثة مكوّنات يحفظ 95% من التباين (ويُسمى التباين المُفسَّر التراكمي).",
+      explanationAr: {
+        overview: "المسألة المحلولة في `Slide 42` توضّح ببساطة إزاي بنحسب إجمالي المعلومات/التباين المحفوظ لما نختار أول `k` مكوّنات رئيسية بعد `PCA`.",
+        steps: [
+          "الخطوة 1: تأكدنا إن مجموع نسب كل المكوّنات (`60% + 25% + 10% + 5%`) بيساوي `100%`.",
+          "الخطوة 2: لأول مكوّنين (`PC1 + PC2`) جمعنا `60% + 25% = 85%` (وفقدنا فقط `15%`).",
+          "الخطوة 3: لأول ثلاثة مكوّنات (`PC1 + PC2 + PC3`) جمعنا `60% + 25% + 10% = 95%` (وفقدنا فقط `5%` بـ `PC4`)."
+        ],
+        examTip: "المكوّنات مرتبة دايماً تنازلياً من الأكبر للأصغر (`60% > 25% > 10% > 5%`)، وفي الكود بنحسب الجدول التراكمي ده بسطر واحد: `np.cumsum(pca_all.explained_variance_ratio_)`."
+      }
+    },
+    {
+      id: "8.7",
+      kind: "notebook",
+      slideRef: "Slide 50",
+      shortLabelAr: "اختيار أفضل عدد مكوّنات PCA",
+      titleEn: "PCA Solved Problem — Choosing the Optimal Number of PCA Components",
+      titleAr: "مسألة محلولة: اختيار العدد الأنسب من مكوّنات PCA لتحقيق عتبة تباين 90%",
+      givenEn: "After running PCA on the ORL training dataset, suppose we obtain the following cumulative explained variance results: 50 components → 75%, 100 components → 88%, 150 components → 94%, and 200 components → 97%.",
+      requiredEn: "Which configuration should we choose if our target is to retain at least 90% explained variance, and what additional practical criteria must guide the final choice?",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["PCA Components (k)", "Cumulative Explained Variance", "Meets ≥ 90% Target?"],
+          rows: [
+            ["50", "75%", "No (75% < 90%)"],
+            ["100", "88%", "No (88% < 90%)"],
+            ["150", "94%", "Yes — smallest valid choice (94% ≥ 90%)"],
+            ["200", "97%", "Yes, but higher cost for +3% extra variance"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Minimum Component Selection Criterion (Slide 50)",
+          math: "k* = min { k : Cumulative Explained Variance(k) ≥ Target (90%) }",
+          latex: "k^{*} = \\min\\Bigl\\{\\, k \\;:\\; \\text{CumVar}(k) \\ge 90\\% \\,\\Bigr\\}",
+          noteAr: "نختار أصغر عدد مكوّنات يحقق عتبة التباين المطلوبة، ثم نتحقق من دقة التصنيف و Macro F1 والتكلفة الحسابية."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Compare Each Candidate Against the 90% Target",
+          textEn: "Evaluate each configuration sequentially from smallest to largest k:",
+          math: "k=50: 75% < 90% (Reject); k=100: 88% < 90% (Reject); k=150: 94% ≥ 90% (Accept); k=200: 97% ≥ 90% (Higher cost)",
+          latex: "75\\% < 90\\%\\;(\\text{Reject}), \\quad 88\\% < 90\\%\\;(\\text{Reject}), \\quad 94\\% \\ge 90\\%\\;(\\text{Select } k=150)",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Justify Choosing 150 Over 200 Components",
+          textEn: "150 components is the smallest configuration satisfying 94% ≥ 90%, saving 50 dimensions compared to 200 components (which only adds 3% variance from 94% to 97%).",
+          math: "Gain from 150 → 200: +50 features for only +3% variance",
+          latex: "k = 150 \\implies 94\\% \\ge 90\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Apply Slide 50's Five Practical Rules for Final Selection",
+          textEn: "The final choice must also weigh classification performance (Accuracy and Macro F1-score) and computational cost — never explained variance alone — while strictly fitting PCA on training data only (fit_transform(X_train), transform(X_test)).",
+          math: "",
+          latex: "",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Choose 150 PCA components (94% ≥ 90%), while also evaluating classification Accuracy, Macro F1-score, and computational cost on unseen/validation data.",
+      finalAnswerLatex: "k^{*} = 150\\text{ components} \\quad (94\\% \\ge 90\\%)",
+      finalAnswerAr: "نختار 150 مكوّناً رئيسياً لأنها أصغر قيمة تحقق 94% ≥ 90%، مع ضرورة التحقق أيضاً من دقة التصنيف و Macro F1 والتكلفة الحسابية.",
+      explanationAr: {
+        overview: "المسألة المحلولة في `Slide 50` بتختبر قدرتك على اختيار عدد مكوّنات `PCA` المناسب لتحقيق هدف تباين محدّد (`≥ 90%`) دون إهدار حسابي.",
+        steps: [
+          "الخطوة 1: فحصنا القيم بالترتيب: `50` تعطي `75%` (أقل من `90%`)، و `100` تعطي `88%` (أقل من `90%` بفارق `2%`).",
+          "الخطوة 2: عند `150` مكوّن وصلنا إلى `94% ≥ 90%`، فتكون `150` هي أول وأصغر قيمة تحقق الشرط، بينما الانتقال إلى `200` يزيد الأبعاد بمقدار `50` مقابل زيادة طفيفة `3%` فقط.",
+          "الخطوة 3: ذكّرنا بقاعدة `Slide 50` المهمة: الاختيار النهائي في المشروع العملي لازم يقارن كمان `Accuracy` و `Macro F1` والتكلفة الحسابية مش التباين التراكمي لوحده."
+        ],
+        examTip: "دايماً اختار أصغر عدد مكوّنات يحقق الشرط (`≥ Target`)؛ ففي المسألة دي `100` مرفوضة (`88% < 90%`) و `150` هي الإجابة النموذجية (`94% ≥ 90%`)!"
+      }
+    },
+    {
+      id: "8.8",
+      kind: "notebook",
+      slideRef: "Slide 58",
+      shortLabelAr: "مسألة كشف وجوه القاعة (4 من 5)",
+      titleEn: "Haar Cascade Solved Problem — Classroom Detection Count & Missed Faces",
+      titleAr: "مسألة محلولة: تحليل مخرجات Haar Cascade عند اكتشاف 4 وجوه من أصل 5 طلاب",
+      givenEn: "Suppose a classroom photograph contains 5 students. Running OpenCV's Haar Cascade detector (detectMultiScale) returns: Number of detected faces: 4.",
+      requiredEn: "Answer all three questions from Slide 58: (1) How many faces were detected? (2) Does this mean four students were recognized? (3) Why might one face be missed (false negative)?",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Metric", "Value", "Meaning"],
+          rows: [
+            ["Students present in image", "5", "Ground-truth faces in the photo"],
+            ["Detected faces (len(faces))", "4", "Bounding boxes returned by Haar Cascade"],
+            ["Missed faces (False Negatives)", "1", "5 − 4 = 1 face not localized"],
+            ["Recognized students so far", "0 (Not yet run)", "Classification has not occurred yet"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Missed Detections & Detection Rate",
+          math: "Missed = Actual − Detected = 5 − 4 = 1; Detection Rate = 4 / 5 = 80%",
+          latex: "\\text{Missed} = N_{\\text{actual}} - N_{\\text{detected}} = 5 - 4 = 1, \\qquad \\text{Detection Rate} = \\frac{4}{5} \\times 100 = 80\\%",
+          noteAr: "اكتشاف الوجه هو الخطوة الأولى فقط؛ التعرّف على الهوية مرحلة تصنيف منفصلة تماماً."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Determine How Many Faces Were Detected",
+          textEn: "From len(faces), exactly 4 faces were detected (meaning 5 − 4 = 1 face was missed as a false negative):",
+          math: "Detected faces = 4; Missed faces = 5 − 4 = 1",
+          latex: "N_{\\text{detected}} = 4, \\qquad N_{\\text{missed}} = 5 - 4 = 1",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Clarify Whether 4 Students Were Recognized",
+          textEn: "Answer: NO. Detecting a face only locates its bounding box (x, y, w, h). Identifying who those 4 people are (and rejecting any unregistered Unknown person) is a separate classification stage using PCA + SVM/K-NN/NB + Threshold.",
+          math: "",
+          latex: "",
+          table: null
+        },
+        {
+          titleEn: "Step 3: List the Four Reasons Why One Face Might Be Missed",
+          textEn: "Because haarcascade_frontalface_default.xml looks for frontal facial Haar-like patterns above minSize, a face may be missed due to: (1) Face turned sideways (non-frontal pose), (2) Poor lighting / shadows, (3) Face partially covered (occlusion by hand, mask, hair, or another student), or (4) Face too small in the image (e.g., far from camera / below minSize=(30, 30)).",
+          math: "",
+          latex: "",
+          table: null
+        }
+      ],
+      finalAnswerEn: "(1) 4 faces detected (1 missed). (2) NO — detection is not recognition. (3) Missed due to sideways pose, poor lighting, partial coverage, or small face size.",
+      finalAnswerLatex: "N_{\\text{detected}} = 4,\\quad N_{\\text{missed}} = 1,\\quad \\text{Recognized?} = \\text{No}",
+      finalAnswerAr: "(1) تم اكتشاف 4 وجوه وفات وجه واحد؛ (2) لا يعني ذلك التعرّف على 4 طلاب لأن الاكتشاف منفصل عن التعرّف؛ (3) أسباب فوات الوجه: الالتفات جانبياً، ضعف الإضاءة، التغطية الجزئية، أو صغر حجم الوجه.",
+      explanationAr: {
+        overview: "المسألة المحلولة في `Slide 58` بتختبر فهمك لدور كاشف `Haar Cascade` وحدوده العملية داخل صورة فصل دراسي.",
+        steps: [
+          "الخطوة 1: المخرج `Number of detected faces: 4` يعني إن الكاشف لقى `4` مربعات لوجوه وفاته وجه واحد (`5 − 4 = 1` أي `False Negative`).",
+          "الخطوة 2: أجبنا بـ `No` على سؤال هل تم التعرّف على `4` طلاب؛ لأن `Haar Cascade` لا يعرف أسماء الطلاب أصلاً بل يحدد أماكن الوجوه فقط.",
+          "الخطوة 3: عددنا الأسباب الأربعة الرسمية من `Slide 58` لضياع الوجه الخامس: الوجه ملتفت جانبياً، إضاءة ضعيفة، وجه مغطّى جزئياً، أو وجه صغير جداً في الصورة."
+        ],
+        examTip: "احفظ الأسباب الأربعة بالظبط زي ما وردت في `Slide 58` (`Turned sideways`, `Poor lighting`, `Partially covered`, `Too small`) لأنها سؤال كلاسيكي في الامتحان!"
+      }
+    },
+    {
+      id: "8.9",
+      kind: "notebook",
+      slideRef: "Slide 62",
+      shortLabelAr: "إحداثيات قص الوجه (ROI)",
+      titleEn: "Haar Cascade Solved Problem — Bounding Box Coordinates, NumPy ROI Slicing & Dimensions",
+      titleAr: "مسألة محلولة: حساب إحداثيات المربع وقص منطقة الوجه (ROI) وأبعاده في NumPy",
+      givenEn: "Suppose Haar Cascade detects a face with bounding-box coordinates: x = 100, y = 50, w = 80, h = 100 (where x is the horizontal starting coordinate, y is the vertical starting coordinate, w is face width, and h is face height).",
+      requiredEn: "Determine: (1) the top-left and bottom-right corner coordinates, (2) the exact NumPy slicing expression face = gray[...] that extracts the ROI, (3) the extracted width, height, face.shape, and cropped pixel area.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Parameter", "Value", "Axis in NumPy Image"],
+          rows: [
+            ["x (horizontal start)", "100", "Column start"],
+            ["y (vertical start)", "50", "Row start"],
+            ["w (face width)", "80", "Number of columns"],
+            ["h (face height)", "100", "Number of rows"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "NumPy ROI Slicing & Bounding-Box Corners (Slides 59 & 62)",
+          math: "face = gray[y : y+h, x : x+w]; Top-left = (x, y); Bottom-right = (x+w, y+h); face.shape = (h, w)",
+          latex: "\\text{ROI} = \\text{gray}[\\,y : y+h,\\; x : x+w\\,], \\qquad \\text{Bottom-Right} = (x+w,\\; y+h), \\qquad \\text{shape} = (h,\\; w)",
+          noteAr: "تذكّر دائماً أن NumPy تستخدم الترتيب `[rows, columns] = [height, width]` أي `[y:y+h, x:x+w]`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Compute Row Range (Vertical) and Column Range (Horizontal)",
+          textEn: "Add height h to y for rows, and width w to x for columns:",
+          math: "Rows: y to y + h = 50 to 50 + 100 = 150; Columns: x to x + w = 100 to 100 + 80 = 180",
+          latex: "\\text{Rows: } y : y+h = 50 : (50+100) = 50 : 150, \\qquad \\text{Cols: } x : x+w = 100 : (100+80) = 100 : 180",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Find the Four Bounding-Box Corners (Especially Bottom-Right)",
+          textEn: "Using Slide 59's rectangle convention:",
+          math: "Top-left = (100, 50); Top-right = (180, 50); Bottom-left = (100, 150); Bottom-right = (180, 150)",
+          latex: "\\text{Top-Left} = (100, 50), \\qquad \\text{Bottom-Right} = (100+80,\\; 50+100) = (180, 150)",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Write the Exact NumPy Slicing Expression",
+          textEn: "Index rows first (y:y+h) and columns second (x:x+w):",
+          math: "face = gray[50:150, 100:180]",
+          latex: "\\texttt{face = gray[50:150, 100:180]}",
+          table: null
+        },
+        {
+          titleEn: "Step 4: Calculate Extracted Width, Height, Shape & Cropped Pixel Area",
+          textEn: "Verify dimensions and total pixels in the cropped ROI:",
+          math: "Height = 150 − 50 = 100 px; Width = 180 − 100 = 80 px; face.shape = (100, 80); Area = 100 × 80 = 8,000 pixels",
+          latex: "\\text{Height} = 100\\text{ px},\\quad \\text{Width} = 80\\text{ px},\\quad \\text{face.shape} = (100, 80),\\quad \\text{Area} = 100 \\times 80 = 8{,}000\\text{ px}",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Extracted region: face = gray[50:150, 100:180]; bottom-right corner = (180, 150); Width = 80 px, Height = 100 px → face.shape = (100, 80) (Area = 8,000 pixels).",
+      finalAnswerLatex: "\\texttt{gray[50:150, 100:180]}, \\quad \\text{Bottom-Right}=(180,150), \\quad \\text{face.shape}=(100,80), \\quad \\text{Area}=8{,}000\\text{ px}",
+      finalAnswerAr: "القص الصحيح هو `face = gray[50:150, 100:180]`، والركن السفلي الأيمن هو `(180, 150)`، والعرض `80` بكسل والارتفاع `100` بكسل، فيكون `face.shape = (100, 80)` بمساحة `8,000` بكسل.",
+      explanationAr: {
+        overview: "المسألة المحلولة في `Slide 62` من أهم مسائل الامتحان العملية لأنها تختبر الدقة في فهرسة مصفوفات `NumPy` عند قص منطقة الوجه (`ROI`) من إحداثيات `OpenCV`.",
+        steps: [
+          "الخطوة 1: حدّدنا نطاق الصفوف (الرأسي) من `y = 50` إلى `y + h = 50 + 100 = 150`.",
+          "الخطوة 2: حدّدنا نطاق الأعمدة (الأفقي) من `x = 100` إلى `x + w = 100 + 80 = 180`، ومنها الركن السفلي الأيمن `(180, 150)`.",
+          "الخطوة 3: كتبنا `gray[50:150, 100:180]` بالترتيب `[rows, cols]`، فكانت الأبعاد `(100, 80)` (100 صف ارتفاعاً × 80 عموداً عرضاً = 8,000 بكسل)."
+        ],
+        examTip: "اوعى تبدأ بـ `x` قبل `y` في `NumPy`! افتكر دايماً: `cv2.rectangle` بتاخد `(x, y)`، لكن القص في `NumPy` بياخد `[y:y+h, x:x+w]`!"
+      }
+    },
+    {
+      id: "8.10",
+      kind: "notebook",
+      slideRef: "Slides 63, 65 & 66",
+      shortLabelAr: "توحيد مقاسات الوجوه الـ 3",
+      titleEn: "Solved Example — Resizing Detected Faces to Uniform Dimensions Before Classification",
+      titleAr: "مثال محلول: لماذا نُوحّد مقاسات الوجوه المكتشفة (3 وجوه بأحجام مختلفة) قبل التصنيف",
+      givenEn: "Suppose Haar Cascade detects three faces in a classroom photo with different cropped bounding-box dimensions: Face A = 100 × 80, Face B = 120 × 95, and Face C = 90 × 75. Our ORL-trained PCA + SVM pipeline expects 112 × 92 grayscale faces (resized via cv2.resize(face, (92, 112))).",
+      requiredEn: "(1) Compute each face's raw feature count BEFORE resizing to show why they cannot enter the classifier directly. (2) Show each face's dimensions and feature count AFTER resizing to 112 × 92. (3) State clearly why all detected faces must be resized to the same dimensions.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Face", "Original Dimensions (H × W)", "Raw Pixels Before Resizing"],
+          rows: [
+            ["Face A", "100 × 80", "8,000 features"],
+            ["Face B", "120 × 95", "11,400 features"],
+            ["Face C", "90 × 75", "6,750 features"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Uniform Feature-Vector Length After Resizing (Slides 65–66)",
+          math: "D_resized = H_target × W_target = 112 × 92 = 10,304 features (shape: (10304,))",
+          latex: "D_{\\text{resized}} = H_{\\text{target}} \\times W_{\\text{target}} = 112 \\times 92 = 10{,}304",
+          noteAr: "بعد توحيد المقاس بـ `cv2.resize(face, (92, 112))` تنتج كل الوجوه متجهات خصائص متطابقة الطول (10,304) يمكن تمريرها لـ PCA والمصنّف."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Compute Raw Feature Counts Before Resizing",
+          textEn: "Calculate the incompatible feature vector lengths of the three raw crops:",
+          math: "Face A: 100×80 = 8,000; Face B: 120×95 = 11,400; Face C: 90×75 = 6,750 (All different!)",
+          latex: "D_A = 100 \\times 80 = 8{,}000, \\qquad D_B = 120 \\times 95 = 11{,}400, \\qquad D_C = 90 \\times 75 = 6{,}750",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Resize Every Face to (112 × 92) and Recompute Feature Counts",
+          textEn: "Apply cv2.resize(face, (92, 112)), normalize / 255.0, and flatten to shape (10304,):",
+          math: "All three faces → 112 × 92 = 10,304 features each",
+          latex: "D'_A = D'_B = D'_C = 112 \\times 92 = 10{,}304\\text{ features}",
+          table: {
+            type: "table",
+            headers: ["Face", "New Dimensions (H × W)", "Number of Features", "Vector Shape"],
+            rows: [
+              ["Face A", "112 × 92", "10,304", "(10304,)"],
+              ["Face B", "112 × 92", "10,304", "(10304,)"],
+              ["Face C", "112 × 92", "10,304", "(10304,)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3: State the Exact Slide 66 Answer & Pipeline Connection",
+          textEn: "Answer: We resize all faces to the same dimensions so that every face produces the exact same number of input features (10,304), allowing the fitted PCA transformation and classifier (SVM / K-NN / NB) to process them consistently.",
+          math: "",
+          latex: "",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Before resizing: 8,000 / 11,400 / 6,750 features (incompatible). After resizing all three to 112 × 92: each yields exactly 10,304 features so the classifier can process them consistently.",
+      finalAnswerLatex: "\\text{Before: } (8{,}000,\\; 11{,}400,\\; 6{,}750) \\;\\longrightarrow\\; \\text{After } (112\\times 92):\\; 10{,}304\\text{ features each}",
+      finalAnswerAr: "قبل توحيد المقاس تنتج الوجوه الثلاثة أطوالاً متنافرة (8,000 و 11,400 و 6,750 خاصية)؛ وبعد تغيير حجمها إلى 112 × 92 ينتج كل وجه 10,304 خاصية بالضبط ليتمكن PCA والمصنّف من معالجتها باتساق.",
+      explanationAr: {
+        overview: "المثال المحلول في `Slide 66` يوضّح عملياً ليه خطوة `Resizing` إلزامية بين `Haar Cascade` وبين `PCA` والمصنّف.",
+        steps: [
+          "الخطوة 1: حسبنا عدد البكسلات لكل وجه مقصوص قبل تغيير الحجم: `Face A = 8,000`، `Face B = 11,400`، `Face C = 6,750`؛ وده مستحيل يدخل على `PCA` أو `SVM` المدرَّب على طول ثابت `10,304`.",
+          "الخطوة 2: طبّقنا `cv2.resize(face, (92, 112))` (لاحظ ترتيب `(width, height)` في `OpenCV`) فصارت الأبعاد الجديدة لكل الوجوه `112 × 92` أي `10,304` خاصية لكل وجه.",
+          "الخطوة 3: بعد التوحيد والتطبيع (`/ 255.0`) والتسطيح إلى `(10304,)`، يدخل كل وجه بنفس التمثيل على نفس نموذج `PCA` المدرَّب مسبقاً."
+        ],
+        examTip: "تذكّر تحذير `Slide 63`: حتى بعد التوحيد إلى `112 × 92`، لقطات الكاميرا تختلف في الإضاءة والقص عن صور `ORL` الجاهزة، ولذا يجب تدريب وتحقق النظام الواقعي على صور كاميرا تمثيلية!"
+      }
+    },
+    {
+      id: "8.11",
+      kind: "notebook",
+      slideRef: "Slide 71",
+      shortLabelAr: "تفسير تنبؤ المصنّف s12",
+      titleEn: "Supervised Learning Solved Problem — 40 Registered Students & Interpreting Predicted identity: s12",
+      titleAr: "مسألة محلولة: تفسير مخرج المصنّف المُوجَّه (Predicted identity: s12) لنظام من 40 طالباً",
+      givenEn: "Suppose the face recognition attendance system has labeled training data (X, y) for 40 registered students (classes s1 through s40). A new unseen face image is submitted to the trained supervised classifier, which outputs: Predicted identity: s12.",
+      requiredEn: "Answer all three exact questions from Slide 71: (1) Is s12 a training image? (2) What does the prediction mean? (3) Does this guarantee that the person is really Student 12?",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Question (Slide 71)", "Exact Answer", "Core Justification"],
+          rows: [
+            [
+              "1. Is s12 a training image?",
+              "No",
+              "s12 is a class label representing a person (Person/Student 12), not an individual image file"
+            ],
+            [
+              "2. What does the prediction mean?",
+              "Class assignment to s12",
+              "The trained model mapped the new face's features to class s12"
+            ],
+            [
+              "3. Does this guarantee the person is really Student 12?",
+              "No",
+              "Classifier accuracy (possible misclassification) and unknown-person rejection must be evaluated separately"
+            ]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Supervised Multi-Class Face Classifier Mapping (Slides 68 & 71)",
+          math: "f : x_new ∈ R^k → ŷ ∈ {s1, s2, ..., s40}",
+          latex: "f:\\; x_{\\text{new}} \\in \\mathbb{R}^{k} \\;\\longrightarrow\\; \\hat{y} \\in \\{s_1, s_2, \\dots, s_{40}\\}",
+          noteAr: "المصنّف المُوجَّه العادي يربط أي متجه وجه بأحد التصنيفات الـ 40 المعروفة، حتى لو أخطأ أو كان الشخص غريباً غير مسجّل."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Answer Q1 — Is s12 a Training Image?",
+          textEn: "No. In the ORL dataset, individual training images are .pgm files (1.pgm to 10.pgm) inside folders; s12 is a class label (y) representing one registered student (Student 12).",
+          math: "s12 ∈ Y = {s1, ..., s40} (class label, NOT a single image)",
+          latex: "s_{12} \\in \\mathcal{Y} = \\{s_1, s_2, \\dots, s_{40}\\}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Answer Q2 — What Does the Prediction Mean?",
+          textEn: "The trained supervised classifier (SVM / K-NN / Naive Bayes) evaluated the new face's feature vector and assigned it to the class represented by s12 based on patterns learned from labeled training examples (X_train, y_train).",
+          math: "ŷ = f(x_new) = s12",
+          latex: "\\hat{y} = f(x_{\\text{new}}) = s_{12}",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Answer Q3 — Does This Guarantee the Person Is Really Student 12?",
+          textEn: "No. Two separate risks remain: (a) the classifier has finite accuracy and may misclassify another registered student as s12, and (b) a closed-set 40-class classifier forces an unregistered stranger (Unknown) into one of the 40 classes unless a separate unknown-person rejection check (e.g., distance threshold d_min ≤ T) is applied.",
+          math: "",
+          latex: "",
+          table: null
+        }
+      ],
+      finalAnswerEn: "(1) No — s12 is a class label, not a training image. (2) The classifier assigned the new face to class s12. (3) No — classification accuracy and unknown-person rejection must be evaluated separately.",
+      finalAnswerLatex: "\\text{Q1: No (class label)}, \\qquad \\text{Q2: Assigned to } s_{12}, \\qquad \\text{Q3: No (accuracy \\& unknown rejection required)}",
+      finalAnswerAr: "(1) لا، `s12` هي تسمية فئة (`Class label`) تمثّل طالباً وليست صورة تدريب؛ (2) التنبؤ يعني إسناد الوجه الجديد إلى الفئة `s12`؛ (3) لا يضمن أنه الطالب 12 فعلاً لأنه يجب تقييم الدقة وتطبيق رفض المجهولين بشكل مستقل.",
+      explanationAr: {
+        overview: "المسألة المحلولة في `Slide 71` بتختبر الفهم العميق لمعنى مخرج المصنّف المُوجَّه وحدود الثقة فيه داخل نظام حضور حقيقي.",
+        steps: [
+          "الخطوة 1: فرّقنا بين ملف الصورة (`1.pgm..10.pgm`) وبين اسم الفئة (`s12`)؛ فالمصنّف يُخرج `Class label` لا صورة بعينها.",
+          "الخطوة 2: أوضحنا إن التنبؤ `s12` يعني أن النموذج وجد خصائص الوجه الجديد أقرب لأنماط الفئة `s12` بناءً على التدريب المتوسّم.",
+          "الخطوة 3: نفينا ضمان الهوية `100%` لسببين: احتمال خطأ التصنيف نفسه (`Accuracy < 100%`)، واحتمال أن يكون الشخص أصلاً غريباً غير مسجّل أُجبر على اختيار أقرب طالب ما لم نطبّق عتبة رفض الغرباء."
+        ],
+        examTip: "المسألة دي هي الجسر المباشر لمسألة `Slide 88`: المصنّف العادي ذو الـ `40` فئة دايماً بيطلع اسم طالب حتى لو الشخص غريب، عشان كده بنحتاج `Distance-based rejection`!"
+      }
+    },
+    {
+      id: "8.12",
+      kind: "notebook",
+      slideRef: "Slides 85–88",
+      shortLabelAr: "مصفوفة الالتباس ورفض Unknown",
+      titleEn: "Confusion Matrix Accuracy & Error Analysis + Distance-Based Unknown Face Rejection",
+      titleAr: "حسابات مصفوفة الالتباس والمقاييس (Slide 86) وقاعدة رفض الوجوه المجهولة بالمسافة (Slide 88)",
+      givenEn: "Part A (Slide 86): A 3-student face recognition confusion matrix (Rows = Actual student, Columns = Predicted student) has Row A = [8, 1, 1], Row B = [2, 7, 1], Row C = [0, 2, 8]. Part B (Slide 85): Suppose SVM achieves 95% overall accuracy but performs poorly on several students. Part C (Slide 88): Our attendance classifier is trained on 40 registered students and receives a new face vector x in PCA space with known training samples x_i and rejection threshold T.",
+      requiredEn: "Part A: Compute total test images, correct predictions, overall accuracy, per-student errors, identify which student has the most classification errors, and compute per-class Precision, Recall, F1, and Macro F1. Part B: State whether we should automatically select the 95% SVM model. Part C: Write the Euclidean distance formula in PCA space and the distance-based decision rule to accept a known student or reject an Unknown face.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Actual \\ Predicted", "Student A", "Student B", "Student C", "Row Total"],
+          rows: [
+            ["Student A", "8 (Correct)", "1", "1", "10"],
+            ["Student B", "2", "7 (Correct)", "1", "10"],
+            ["Student C", "0", "2", "8 (Correct)", "10"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Confusion Matrix Overall Accuracy & Macro F1 (Slides 84–86)",
+          math: "Accuracy = (Diagonal Sum / Total) × 100; F1_c = 2·P_c·R_c / (P_c + R_c); Macro F1 = (1/C) Σ F1_c",
+          latex: "\\text{Accuracy} = \\frac{\\sum_{c} \\text{CM}_{c,c}}{\\sum_{r,c} \\text{CM}_{r,c}} \\times 100, \\qquad F_{1,c} = \\frac{2 P_c R_c}{P_c + R_c}, \\qquad \\text{Macro } F_1 = \\frac{1}{C}\\sum_{c=1}^{C} F_{1,c}",
+          noteAr: "القطر الرئيسي يجمع التنبؤات الصحيحة، وخارج القطر يمثل الأخطاء؛ ويمنح Macro F1 كل طالب وزناً متساوياً."
+        },
+        {
+          labelEn: "Euclidean Distance in PCA Space & Unknown Face Rejection Rule (Slide 88)",
+          math: "d(x, x_i) = √(Σ_{j=1}^{n} (x_j − x_{ij})²); Known if d_min ≤ T, Unknown if d_min > T",
+          latex: "d(x, x_i) = \\sqrt{\\sum_{j=1}^{n} (x_j - x_{ij})^{2}}, \\qquad \\text{Prediction} = \\begin{cases} \\text{Known identity}, & d_{\\min} \\le T \\\\ \\text{Unknown}, & d_{\\min} > T \\end{cases}",
+          noteAr: "تُقاس المسافة الإقليدية لأقرب عيّنة تدريب d_min في فضاء PCA؛ فإذا تجاوزت العتبة T يُرفض الوجه كـ Unknown ولا يُسجّل حضور."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1 (Slide 86): Count Total Test Images & Diagonal Correct Predictions",
+          textEn: "Sum every row for total test images, and sum the main diagonal for correct classifications:",
+          math: "Total = 10 + 10 + 10 = 30; Correct = 8 + 7 + 8 = 23",
+          latex: "\\text{Total} = 10 + 10 + 10 = 30, \\qquad \\text{Correct} = 8 + 7 + 8 = 23",
+          table: null
+        },
+        {
+          titleEn: "Step 2 (Slide 86): Compute Overall Accuracy & Per-Student Error Counts",
+          textEn: "Divide correct predictions by total images and sum off-diagonal errors in each row:",
+          math: "Accuracy = (23 / 30) × 100 = 76.67%; Errors → A: 1+1=2, B: 2+1=3 (Most errors!), C: 0+2=2",
+          latex: "\\text{Accuracy} = \\frac{23}{30} \\times 100 = 76.67\\%",
+          table: {
+            type: "table",
+            headers: ["Student", "Correct", "Errors (Off-Diag)", "Precision", "Recall", "F1-Score"],
+            rows: [
+              ["A", "8", "2 (1 as B, 1 as C)", "8/10 = 0.80", "8/10 = 0.80", "0.80"],
+              ["B", "7", "3 (2 as A, 1 as C) — Most!", "7/10 = 0.70", "7/10 = 0.70", "0.70"],
+              ["C", "8", "2 (2 as B)", "8/10 = 0.80", "8/10 = 0.80", "0.80"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3 (Slides 85–86): Compute Macro F1 & Answer the 95% SVM Question",
+          textEn: "Average the three student F1 scores: Macro F1 = (0.80 + 0.70 + 0.80)/3 = 2.30/3 = 0.7667 (76.67%). Regarding Slide 85: if SVM achieves 95% accuracy but performs poorly on some students, should we automatically select it? NO — we must inspect per-class performance, Macro F1-score, and the confusion matrix.",
+          math: "Macro F1 = (0.80 + 0.70 + 0.80) / 3 = 0.7667 (76.67%)",
+          latex: "\\text{Macro } F_1 = \\frac{0.80 + 0.70 + 0.80}{3} = \\frac{2.30}{3} \\approx 0.7667",
+          table: null
+        },
+        {
+          titleEn: "Step 4 (Slide 88): Resolve the 40-Student Unregistered Face Problem",
+          textEn: "A conventional 40-class SVM assigns even an unregistered visitor to one of the 40 known classes (causing false attendance). To prevent this, compute the minimum Euclidean distance d_min = min_i d(x, x_i) in PCA feature space: accept the predicted student ONLY if d_min ≤ T (record attendance once), and reject as Unknown if d_min > T (do NOT record attendance).",
+          math: "d_min = min_i d(x, x_i); Accept iff d_min ≤ T; Reject as Unknown iff d_min > T",
+          latex: "d_{\\min} = \\min_{i} d(x, x_i) \\implies \\begin{cases} d_{\\min} \\le T \\;\\Rightarrow\\; \\text{Known identity (Mark Present)} \\\\ d_{\\min} > T \\;\\Rightarrow\\; \\text{Unknown (Not Recorded)} \\end{cases}",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Slide 86: Accuracy = 23/30 = 76.67%, Macro F1 = 0.7667, Student B has the most errors (3 vs. 2 each for A & C). Slide 85: Do NOT auto-select on accuracy alone. Slide 88: Accept Known identity iff d_min ≤ T, else reject as Unknown (d_min > T).",
+      finalAnswerLatex: "\\text{Accuracy} = \\frac{23}{30}\\times 100 = 76.67\\%, \\quad \\text{Most errors: Student B (3)}, \\quad \\text{Accept iff } d_{\\min} \\le T",
+      finalAnswerAr: "الدقة الكلية = 23 / 30 = 76.67% و Macro F1 = 0.7667، والطالب B لديه أكبر عدد من الأخطاء (3 أخطاء مقابل خطأين لكل من A و C)؛ ولا يُختار النموذج بدقة 95% تلقائياً دون فحص Macro F1 ومصفوفة الالتباس؛ ولرفض الغرباء في نظام الـ 40 طالباً تُقبل الهوية فقط عند d_min ≤ T وتُرفض كـ Unknown عند d_min > T.",
+      explanationAr: {
+        overview: "المسألة الأخيرة دي بتجمع أهم تلات أفكار تقييم وقرار في نهاية المشروع (`Slides 85–88`): قراءة وحساب مصفوفة الالتباس، تفسير مقاييس التقييم `Macro F1`، ومعالجة مشكلة الغرباء بعتبة المسافة الإقليدية في فضاء `PCA`.",
+        steps: [
+          "الخطوة 1 (`Slide 86`): جمعنا القطر الرئيسي (`8 + 7 + 8 = 23`) وقسمناه على الإجمالي (`10 + 10 + 10 = 30`) فكانت الدقة الكلية `76.67%`.",
+          "الخطوة 2 (`Slide 86`): حسبنا أخطاء كل صف خارج القطر: `A` عنده خطآن (`1+1`)، `B` عنده `3` أخطاء (`2+1` — الأكثر خطأً!)، `C` عنده خطآن (`0+2`)؛ وطلعت الدقة/الاستدعاء/F1: `0.80` لـ A و C، و `0.70` لـ B، بمتوسط `Macro F1 = 0.7667`.",
+          "الخطوة 3 (`Slides 85 & 88`): أوضحنا عدم كفاية الدقة الكلية وحدها عند ضعف الأداء على بعض الطلاب، ثم كتبنا قانون المسافة الإقليدية `d(x, x_i)` وقاعدة القرار `d_min ≤ T` للقبول و `d_min > T` للرفض كـ `Unknown`."
+        ],
+        examTip: "تأكّد في مصفوفة الالتباس إن أخطاء الطالب تُحسب من صفّه (خارج القطر)، وفي قاعدة `Slide 88` راجع اتجاه المتباينة: المسافة الصغيرة (`≤ T`) تعني وجهاً معروفاً قريباً من التدريب، والمسافة الكبيرة (`> T`) تعني وجهاً غريباً `Unknown`!"
       }
     }
   ]

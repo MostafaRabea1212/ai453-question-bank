@@ -1,4 +1,90 @@
 window.LECTURE_PDFS = {
+  cp: [
+    {
+      id: 'cp-lec-1',
+      lectureNum: 1,
+      badgeEn: 'Lecture 01',
+      labelAr: 'المحاضرة الأولى',
+      titleEn: 'What Computational Perception Is',
+      titleAr: 'ما هو الإدراك الحاسوبي وكيف تستشعر الآلة سلوك الإنسان',
+      pages: 43,
+      sizeMb: '2.72 MB',
+      file: 'pdfs/cp/cp_lec1.pdf',
+      downloadName: 'AI453_Lecture_01_What_Computational_Perception_Is.pdf'
+    },
+    {
+      id: 'cp-lec-2',
+      lectureNum: 2,
+      badgeEn: 'Lecture 02',
+      labelAr: 'المحاضرة الثانية',
+      titleEn: 'Foundations II — Signals, Features and a First Classifier',
+      titleAr: 'الأساسيات ٢ — الإشارات والخصائص وأول مصنف',
+      pages: 30,
+      sizeMb: '2.32 MB',
+      file: 'pdfs/cp/cp_lec2.pdf',
+      downloadName: 'AI453_Lecture_02_Foundations_II.pdf'
+    },
+    {
+      id: 'cp-lec-3',
+      lectureNum: 3,
+      badgeEn: 'Lecture 03',
+      labelAr: 'المحاضرة الثالثة',
+      titleEn: 'Seeing People I — Visual Features, Light and Noise',
+      titleAr: 'رؤية البشر ١ — الخصائص البصرية والضوء والضوضاء',
+      pages: 40,
+      sizeMb: '2.69 MB',
+      file: 'pdfs/cp/cp_lec3.pdf',
+      downloadName: 'AI453_Lecture_03_Seeing_People_I.pdf'
+    },
+    {
+      id: 'cp-lec-4',
+      lectureNum: 4,
+      badgeEn: 'Lecture 04',
+      labelAr: 'المحاضرة الرابعة',
+      titleEn: 'Seeing People II — Faces, Landmarks, Pose and Simple Rules',
+      titleAr: 'رؤية البشر ٢ — الوجوه والمعالم والوضعية والقواعد البسيطة',
+      pages: 39,
+      sizeMb: '2.11 MB',
+      file: 'pdfs/cp/cp_lec4.pdf',
+      downloadName: 'AI453_Lecture_04_Seeing_People_II.pdf'
+    },
+    {
+      id: 'cp-lec-5',
+      lectureNum: 5,
+      badgeEn: 'Lecture 05',
+      labelAr: 'المحاضرة الخامسة',
+      titleEn: 'Gaze and Motion — Gaze, Motion and Tracking',
+      titleAr: 'اتجاه النظرة والحركة والتتبع',
+      pages: 38,
+      sizeMb: '3.30 MB',
+      file: 'pdfs/cp/cp_lec5.pdf',
+      downloadName: 'AI453_Lecture_05_Gaze_and_Motion.pdf'
+    },
+    {
+      id: 'cp-lec-6',
+      lectureNum: 6,
+      badgeEn: 'Lecture 06',
+      labelAr: 'المحاضرة السادسة',
+      titleEn: 'Activity and Temporal Models — Movements in Time',
+      titleAr: 'الأنشطة والنماذج الزمنية — الحركات عبر الزمن',
+      pages: 25,
+      sizeMb: '1.38 MB',
+      file: 'pdfs/cp/cp_lec6.pdf',
+      downloadName: 'AI453_Lecture_06_Activity_and_Temporal_Models.pdf'
+    },
+    {
+      id: 'cp-lec-7',
+      lectureNum: 7,
+      badgeEn: 'Lecture 07',
+      labelAr: 'المحاضرة السابعة',
+      titleEn: 'Hearing People — Sound, Speech and the Voice',
+      titleAr: 'سماع البشر — الصوت والكلام ونبرة الصوت',
+      pages: 25,
+      sizeMb: '1.74 MB',
+      file: 'pdfs/cp/cp_lec7.pdf',
+      downloadName: 'AI453_Lecture_07_Hearing_People.pdf'
+    }
+  ],
   dl: [
     {
       id: 'dl-lec-1',

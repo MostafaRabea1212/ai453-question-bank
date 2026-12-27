@@ -297,7 +297,8 @@
     let tf = 0;
     let answered = 0;
     let correct = 0;
-    if (!subj) return { total: 0, mcq: 0, tf: 0, answered: 0, correct: 0 };
+    let totalProblems = 0;
+    if (!subj) return { total: 0, mcq: 0, tf: 0, answered: 0, correct: 0, totalProblems: 0 };
     for (const lec of subj.lectures) {
       const s = getLectureStats(subjectId, lec);
       total += s.total;
@@ -305,8 +306,9 @@
       tf += s.tf;
       answered += s.answered;
       correct += s.correct;
+      totalProblems += Array.isArray(lec.problems) ? lec.problems.length : 0;
     }
-    return { total, mcq, tf, answered, correct };
+    return { total, mcq, tf, answered, correct, totalProblems };
   }
 
   // DOM Elements
@@ -401,6 +403,7 @@
     tabMcqNum: document.getElementById('tabMcqNum'),
     tabMcqLabel: document.getElementById('tabMcqLabel'),
     tabProblems: document.getElementById('tabProblems'),
+    tabProblemsLabel: document.getElementById('tabProblemsLabel'),
     retryWrongBtn: document.getElementById('retryWrongBtn'),
     resetLectureBtn: document.getElementById('resetLectureBtn'),
 
@@ -434,7 +437,10 @@
     nextQBtn: document.getElementById('nextQBtn'),
     singleCounter: document.getElementById('singleCounter'),
 
+    problemsIntroTitle: document.getElementById('problemsIntroTitle'),
     problemsIntroDesc: document.getElementById('problemsIntroDesc'),
+    problemsOpenPdfBtn: document.getElementById('problemsOpenPdfBtn'),
+    problemsQuickNav: document.getElementById('problemsQuickNav'),
     backToMcqBtn: document.getElementById('backToMcqBtn'),
     problemsContainer: document.getElementById('problemsContainer'),
     prevLectureBtn: document.getElementById('prevLectureBtn'),
@@ -496,9 +502,16 @@
       } else if (st.total > 0) {
         metaTags.push(`${st.total} سؤال MCQ`);
       }
+      if (s.hasProblems && st.totalProblems > 0) {
+        const probTag = s.id === 'pattern'
+          ? `${st.totalProblems} مثال ومسألة بالكشكول`
+          : `${st.totalProblems} مسألة محلولة`;
+        metaTags.push(probTag);
+      }
       if (Array.isArray(s.extraMetaTags)) {
         s.extraMetaTags.forEach((tag) => {
           if (st.tf > 0 && tag === 'MCQ + صح وغلط') return;
+          if (s.hasProblems && st.totalProblems > 0 && /مسألة|مثال/.test(tag)) return;
           metaTags.push(tag);
         });
       }
@@ -569,6 +582,9 @@
             : '';
         const tags = (card.metaTags || []).slice();
         if (card.showQuestionCountTag && st.total > 0) tags.push(qSummaryTag);
+        if (card.mode === 'curriculum' && subj.hasProblems && st.totalProblems > 0 && subj.id === 'pattern') {
+          tags.push(`${st.totalProblems} مثال ومسألة محلولة`);
+        }
         return `
           <article class="subject-card ${escapeHtml(card.cardClass || '')}" data-hub-mode="${escapeHtml(card.mode)}">
             <div class="subject-card-top">
@@ -959,7 +975,8 @@
     el.sidebarTitle.textContent = subj.sidebarTitle || `المحاضرات (${subj.lectures.length})`;
     const pdfCount = getSubjectPdfs(subj.id).length;
     if (subj.hasProblems) {
-      el.sidebarSub.textContent = `${g.total} سؤال · 24 مسألة`;
+      const probLabel = subj.id === 'pattern' ? `${g.totalProblems} مثال ومسألة` : `${g.totalProblems} مسألة`;
+      el.sidebarSub.textContent = `${g.total} سؤال · ${probLabel}${pdfCount ? ` · ${pdfCount} PDF` : ''}`;
     } else if (subj.hasSummary) {
       el.sidebarSub.textContent = `تلخيص كامل · ${g.total} سؤال`;
     } else if (g.tf > 0) {
@@ -1007,8 +1024,20 @@
     el.lectureProgressFill.style.width = `${pct}%`;
 
     // Configure tabs based on subject
+    const probCount = Array.isArray(lec.problems) ? lec.problems.length : 0;
+    const showProblemsTab = Boolean(subj.hasProblems && probCount > 0);
     el.tabSummary.classList.toggle('hidden', !subj.hasSummary);
-    el.tabProblems.classList.toggle('hidden', !subj.hasProblems);
+    el.tabProblems.classList.toggle('hidden', !showProblemsTab);
+    if (el.tabProblemsLabel && showProblemsTab) {
+      if (subj.problemsTabTitleAr) {
+        el.tabProblemsLabel.textContent = `${subj.problemsTabTitleAr} (${probCount})`;
+      } else {
+        el.tabProblemsLabel.textContent = `مسائل المحاضرة بالحل والشرح (${probCount} مسائل)`;
+      }
+    }
+    if (!showProblemsTab && state.activeTab === 'problems') {
+      state.activeTab = 'mcq';
+    }
 
     if (subj.hasSummary) {
       if (subj.id === 'ailab') {
@@ -1565,17 +1594,22 @@
       })
       .join('');
 
+    const lecHasProblems = Boolean(subj.hasProblems && Array.isArray(lec.problems) && lec.problems.length > 0);
+    const problemsBtnLabel = subj.id === 'pattern'
+      ? `عرض مسائل وأمثلة ${lecLabelAr(lec)} بالكشكول (${(lec.problems || []).length}) ←`
+      : 'عرض مسائل المحاضرة بالحل والشرح ←';
+
     const allDone = s.answered === s.total && s.total > 0;
     el.lectureDoneBanner.classList.toggle('hidden', !allDone);
     if (allDone) {
       const pct = Math.round((s.correct / s.total) * 100);
       el.completionTitle.textContent = `ممتاز! أنهيت أسئلة ${lecLabelAr(lec)} بنسبة ${pct}% (${s.correct} من ${s.total})`;
-      if (subj.hasProblems) {
+      if (lecHasProblems) {
         el.completionDesc.textContent =
           s.wrong === 0
-            ? 'درجة نهائية! دلوقتي تقدر تراجع مسائل المحاضرة بالحل المباشر والشرح المفصل بالعربي.'
-            : `عندك ${s.wrong} أسئلة غلط تقدر تراجعها أو تعيدها، ودلوقتي جاهز تشوف مسائل المحاضرة بالحل المباشر والشرح المفصل.`;
-        el.goToNextAfterQuiz.textContent = 'عرض مسائل المحاضرة بالحل والشرح ←';
+            ? 'درجة نهائية! دلوقتي تقدر تراجع مسائل وأمثلة المحاضرة بالحل النموذجي والشرح المفصل بالعربي.'
+            : `عندك ${s.wrong} أسئلة غلط تقدر تراجعها أو تعيدها، ودلوقتي جاهز تشوف مسائل وأمثلة المحاضرة بالحل المباشر والشرح المفصل.`;
+        el.goToNextAfterQuiz.textContent = problemsBtnLabel;
         el.goToNextAfterQuiz.classList.remove('hidden');
       } else if (lecIdx < subj.lectures.length - 1) {
         el.completionDesc.textContent =
@@ -1621,8 +1655,8 @@
       const filterLabel = state.typeFilter === 'tf' ? 'صح وغلط · ' : state.typeFilter === 'mcq' ? 'MCQ · ' : '';
       el.singleCounter.textContent = `${filterLabel}سؤال ${pos + 1} من ${entries.length}`;
       if (pos === entries.length - 1) {
-        if (subj.hasProblems) {
-          el.nextQBtn.textContent = 'انتقل لمسائل المحاضرة بالحل والشرح ←';
+        if (lecHasProblems) {
+          el.nextQBtn.textContent = problemsBtnLabel;
           el.nextQBtn.disabled = false;
         } else if (lecIdx < subj.lectures.length - 1) {
           el.nextQBtn.textContent = `انتقل إلى ${lecLabelAr(subj.lectures[lecIdx + 1])} ←`;
@@ -1653,8 +1687,8 @@
       if (filtered.length === 0) {
         el.mcqContainer.innerHTML = `<div class="empty-state">لا توجد أسئلة مطابقة لهذا الفلتر حالياً.</div>`;
       } else {
-        const footerBtnLabel = subj.hasProblems
-          ? `انتقل إلى مسائل المحاضرة ${lec.number} بالحل المباشر والشرح المفصل ←`
+        const footerBtnLabel = lecHasProblems
+          ? problemsBtnLabel
           : lecIdx < subj.lectures.length - 1
             ? `انتقل إلى ${lecLabelAr(subj.lectures[lecIdx + 1])}: ${subj.lectures[lecIdx + 1].titleAr} ←`
             : 'العودة لاختيار المادة ←';
@@ -1667,28 +1701,201 @@
     }
   }
 
-  // Render CP Problems Section
+  // Build authentic handwritten notebook worked-example sheet (Pattern Recognition & future math subjects)
+  function buildNotebookExampleHtml(prob, idx) {
+    const blocksList = [];
+    if (prob.dataBlock) blocksList.push(prob.dataBlock);
+    if (Array.isArray(prob.dataBlocks)) {
+      prob.dataBlocks.forEach((b) => {
+        if (b) blocksList.push(b);
+      });
+    }
+    const dataBlocksHtml = blocksList.map(buildDataBlockHtml).join('');
+
+    const formulasHtml = Array.isArray(prob.formulas) && prob.formulas.length
+      ? `
+        <div class="nb-section nb-formula-section">
+          <div class="nb-sec-head">
+            <span class="nb-sec-badge">القانون المستخدم في الامتحان</span>
+            <span class="nb-sec-en" dir="ltr">Exam Formula${prob.formulas.length > 1 ? 's' : ''}</span>
+          </div>
+          <div class="nb-formulas-stack">
+            ${prob.formulas
+              .map(
+                (f) => `
+                  <div class="nb-formula-item">
+                    ${f.labelEn ? `<div class="nb-formula-label" dir="ltr">${escapeHtml(f.labelEn)}</div>` : ''}
+                    ${renderMathBlock(f.math || f.formula || '', f.latex || '', true)}
+                    ${f.noteAr ? `<div class="nb-formula-note">${formatArabicText(f.noteAr)}</div>` : ''}
+                  </div>
+                `
+              )
+              .join('')}
+          </div>
+        </div>
+      `
+      : '';
+
+    const stepsHtml = Array.isArray(prob.examSteps) && prob.examSteps.length
+      ? prob.examSteps
+          .map(
+            (st, sIdx) => `
+              <div class="nb-exam-step">
+                <div class="nb-step-head" dir="ltr">
+                  <span class="nb-step-num">${sIdx + 1})</span>
+                  ${st.titleEn ? `<span class="nb-step-title">${escapeHtml(st.titleEn)}</span>` : ''}
+                </div>
+                ${st.textEn ? `<p class="nb-step-text" dir="ltr">${formatRichInlineMath(st.textEn)}</p>` : ''}
+                ${st.math || st.latex ? renderMathBlock(st.math || '', st.latex || '', true) : ''}
+                ${st.table ? buildDataBlockHtml(st.table) : ''}
+                ${st.code ? buildDataBlockHtml({ type: 'code', content: st.code }) : ''}
+              </div>
+            `
+          )
+          .join('')
+      : '';
+
+    const finalAnswerHtml = (prob.finalAnswerLatex || prob.finalAnswerEn)
+      ? `
+        <div class="nb-final-answer">
+          <div class="nb-final-head">
+            <span class="nb-final-tag">الإجابة النهائية في ورقة الامتحان</span>
+            <span class="nb-final-en" dir="ltr">Final Answer</span>
+          </div>
+          ${
+            prob.finalAnswerLatex
+              ? renderMathBlock(prob.finalAnswerEn || '', prob.finalAnswerLatex, true)
+              : `<div class="nb-final-text" dir="ltr">${formatRichInlineMath(prob.finalAnswerEn)}</div>`
+          }
+          ${prob.finalAnswerAr ? `<p class="nb-final-ar">${formatArabicText(prob.finalAnswerAr)}</p>` : ''}
+        </div>
+      `
+      : '';
+
+    const exp = prob.explanationAr || {};
+    const expStepsHtml = Array.isArray(exp.steps) && exp.steps.length
+      ? `<ol class="nb-explain-list">${exp.steps.map((line) => `<li>${formatArabicText(line)}</li>`).join('')}</ol>`
+      : '';
+    const expTipHtml = exp.examTip
+      ? `<div class="nb-exam-tip"><strong>تنبيه مهم للامتحان:</strong> ${formatArabicText(exp.examTip)}</div>`
+      : '';
+    const explainBlockHtml = (exp.overview || expStepsHtml || expTipHtml || typeof exp === 'string')
+      ? `
+        <div class="nb-explain-sheet">
+          <div class="nb-explain-head">
+            <span class="nb-explain-title">شرح بالتفصيل إزاي اتحلت (خطوة بخطوة)</span>
+          </div>
+          ${typeof exp === 'string' ? `<p class="nb-explain-overview">${formatArabicText(exp)}</p>` : ''}
+          ${exp.overview ? `<p class="nb-explain-overview">${formatArabicText(exp.overview)}</p>` : ''}
+          ${expStepsHtml}
+          ${expTipHtml}
+        </div>
+      `
+      : '';
+
+    return `
+      <article class="nb-sheet" id="problem-${escapeHtml(prob.id)}">
+        <div class="nb-sheet-margin" aria-hidden="true"></div>
+        <div class="nb-sheet-content">
+          <header class="nb-sheet-header">
+            <div class="nb-sheet-meta-row">
+              <span class="nb-page-tag">مثال / مسألة ${escapeHtml(prob.id)}</span>
+              ${prob.slideRef ? `<span class="nb-slide-ref" dir="ltr">${escapeHtml(prob.slideRef)}</span>` : ''}
+            </div>
+            <h4 class="nb-title-en" dir="ltr">${escapeHtml(prob.titleEn || '')}</h4>
+            ${prob.titleAr ? `<div class="nb-title-ar">${escapeHtml(prob.titleAr)}</div>` : ''}
+          </header>
+
+          <div class="nb-section nb-given-section">
+            <div class="nb-sec-head">
+              <span class="nb-sec-badge">نص المسألة والمعطيات</span>
+              <span class="nb-sec-en" dir="ltr">Problem Statement &amp; Given</span>
+            </div>
+            ${prob.givenEn ? `<p class="nb-given-en" dir="ltr">${formatRichInlineMath(prob.givenEn)}</p>` : ''}
+            ${dataBlocksHtml}
+            ${prob.requiredEn ? `<div class="nb-required-line" dir="ltr"><strong>Required:</strong> ${formatRichInlineMath(prob.requiredEn)}</div>` : ''}
+          </div>
+
+          ${formulasHtml}
+
+          <div class="nb-section nb-solution-section">
+            <div class="nb-sec-head">
+              <span class="nb-sec-badge">الحل النموذجي للامتحان</span>
+              <span class="nb-sec-en" dir="ltr">Exam-Ready Solution</span>
+            </div>
+            <div class="nb-steps-list">${stepsHtml}</div>
+            ${finalAnswerHtml}
+          </div>
+
+          ${explainBlockHtml}
+        </div>
+      </article>
+    `;
+  }
+
+  // Render Problems & Notebook Worked Examples Section (supports CP legacy schema & Notebook schema)
   function renderProblemsSection() {
     const subj = currentSubject();
     const lec = currentLecture();
     const s = getLectureStats(subj.id, lec);
     const lecIdx = state.lectureIndex[subj.id];
+    const probs = Array.isArray(lec.problems) ? lec.problems : [];
+    const isNotebookMode = subj.id === 'pattern' || probs.some((p) => p && (p.kind === 'notebook' || Array.isArray(p.examSteps)));
 
-    if (s.answered === s.total && s.total > 0) {
-      el.problemsIntroDesc.textContent = `أنهيت أسئلة الاختيار في المحاضرة ${lec.number} بنتيجة ${s.correct} / ${s.total} — إليك الـ 3 مسائل بالحل النموذجي المباشر، وتحته الشرح المفصل بالعربي لكل نقطة.`;
-    } else {
-      el.problemsIntroDesc.textContent = `مسائل المحاضرة ${lec.number} (3 مسائل): كل مسألة بنصها الكامل، وتحتها الحل المباشر على طول، ووراه الشرح بالعربي بالتفصيل.`;
+    if (el.problemsIntroTitle) {
+      el.problemsIntroTitle.textContent = isNotebookMode
+        ? `${lecLabelAr(lec)} — كل المسائل والأمثلة المحلولة بالكشكول (${probs.length})`
+        : 'مسائل المحاضرة — الحل المباشر والشرح المفصل بالعربي';
     }
 
-    el.problemsContainer.innerHTML = (lec.problems || [])
-      .map((prob) => {
-        const statementPartsHtml = prob.parts
+    if (isNotebookMode) {
+      el.problemsIntroDesc.textContent =
+        `كل المسائل والأمثلة الموجودة في سلايدز ${lecLabelAr(lec)} بنفس أرقام المحاضرة بالضبط — مكتوبة بنمط الكشكول: المعطيات، القانون اللي هتكتبه في الامتحان، الحل النموذجي خطوة بخطوة، وتحت كل مثال شرح تفصيلي بالعربي إزاي اتحل.`;
+    } else if (s.answered === s.total && s.total > 0) {
+      el.problemsIntroDesc.textContent = `أنهيت أسئلة الاختيار في ${lecLabelAr(lec)} بنتيجة ${s.correct} / ${s.total} — إليك الـ ${probs.length} مسائل بالحل النموذجي المباشر، وتحته الشرح المفصل بالعربي لكل نقطة.`;
+    } else {
+      el.problemsIntroDesc.textContent = `مسائل ${lecLabelAr(lec)} (${probs.length} مسائل): كل مسألة بنصها الكامل، وتحتها الحل المباشر على طول، ووراه الشرح بالعربي بالتفصيل.`;
+    }
+
+    if (el.problemsOpenPdfBtn) {
+      const pdfMatchIdx = subj.hasPdfs ? findLecturePdfIndex(subj.id, lec) : -1;
+      if (pdfMatchIdx >= 0) {
+        el.problemsOpenPdfBtn.classList.remove('hidden');
+        el.problemsOpenPdfBtn.dataset.pdfIdx = String(pdfMatchIdx);
+        el.problemsOpenPdfBtn.textContent = `📄 فتح PDF ${lecLabelAr(lec)}`;
+      } else {
+        el.problemsOpenPdfBtn.classList.add('hidden');
+      }
+    }
+
+    if (el.problemsQuickNav) {
+      if (probs.length >= 2) {
+        el.problemsQuickNav.classList.remove('hidden');
+        el.problemsQuickNav.innerHTML = probs
+          .map(
+            (prob) =>
+              `<button class="chip-btn nb-jump-btn" data-prob-jump="${escapeHtml(prob.id)}" type="button">${escapeHtml(prob.id)} · ${escapeHtml(prob.shortLabelAr || prob.titleAr || prob.titleEn || '')}</button>`
+          )
+          .join('');
+      } else {
+        el.problemsQuickNav.classList.add('hidden');
+        el.problemsQuickNav.innerHTML = '';
+      }
+    }
+
+    el.problemsContainer.classList.toggle('is-notebook-stack', isNotebookMode);
+    el.problemsContainer.innerHTML = probs
+      .map((prob, idx) => {
+        if (prob && (prob.kind === 'notebook' || Array.isArray(prob.examSteps))) {
+          return buildNotebookExampleHtml(prob, idx);
+        }
+        const statementPartsHtml = (prob.parts || [])
           .map((p) => `<li><span class="part-letter">${escapeHtml(p.label)}.</span>${formatRichInlineMath(p.questionEn)}</li>`)
           .join('');
-        const directSolutionsHtml = prob.parts
+        const directSolutionsHtml = (prob.parts || [])
           .map((p) => `<div class="direct-sol-item"><span class="sol-label">${escapeHtml(p.label)}.</span>${formatRichInlineMath(p.directSolutionEn)}</div>`)
           .join('');
-        const arabicExplainPartsHtml = prob.parts
+        const arabicExplainPartsHtml = (prob.parts || [])
           .map(
             (p) => `
               <div class="ar-part-item">
@@ -1737,11 +1944,11 @@
 
     el.prevLectureBtn.disabled = lecIdx === 0;
     el.nextLectureBtn.disabled = lecIdx === subj.lectures.length - 1;
-    el.prevLectureBtn.textContent = lecIdx > 0 ? `→ المحاضرة ${subj.lectures[lecIdx - 1].number}` : '→ المحاضرة السابقة';
+    el.prevLectureBtn.textContent = lecIdx > 0 ? `→ ${lecLabelAr(subj.lectures[lecIdx - 1])}` : '→ المحاضرة السابقة';
     el.nextLectureBtn.textContent =
       lecIdx < subj.lectures.length - 1
-        ? `المحاضرة ${subj.lectures[lecIdx + 1].number}: ${subj.lectures[lecIdx + 1].titleAr} ←`
-        : 'نهاية المحاضرات الثمانية ✓';
+        ? `${lecLabelAr(subj.lectures[lecIdx + 1])}: ${subj.lectures[lecIdx + 1].titleAr} ←`
+        : 'نهاية محاضرات المادة ✓';
   }
 
   function renderAll() {
@@ -1952,8 +2159,10 @@
 
   function handleAfterQuizAction() {
     const subj = currentSubject();
+    const lec = currentLecture();
     const lecIdx = state.lectureIndex[subj.id];
-    if (subj.hasProblems) {
+    const lecHasProblems = Boolean(subj.hasProblems && lec && Array.isArray(lec.problems) && lec.problems.length > 0);
+    if (lecHasProblems) {
       switchTab('problems');
     } else if (lecIdx < subj.lectures.length - 1) {
       selectLecture(lecIdx + 1, subj.defaultTab);
@@ -2102,6 +2311,22 @@
     el.quizOpenPdfBtn.addEventListener('click', () => {
       const idx = Number(el.quizOpenPdfBtn.dataset.pdfIdx || 0);
       openPdfAt(state.subjectId, idx, true);
+    });
+  }
+
+  if (el.problemsOpenPdfBtn) {
+    el.problemsOpenPdfBtn.addEventListener('click', () => {
+      const idx = Number(el.problemsOpenPdfBtn.dataset.pdfIdx || 0);
+      openPdfAt(state.subjectId, idx, true);
+    });
+  }
+
+  if (el.problemsQuickNav) {
+    el.problemsQuickNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-prob-jump]');
+      if (!btn) return;
+      const card = document.getElementById(`problem-${btn.dataset.probJump}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles.css?v=20261227-1" />
+  <link rel="stylesheet" href="styles.css?v=20261227-2" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -275,10 +275,10 @@
                 <span class="tab-num" id="tabMcqNum">1</span>
                 <span id="tabMcqLabel">أسئلة الاختيار من متعدد</span>
               </button>
-              <!-- CP Problems Tab (only shown in CP) -->
+              <!-- Problems / Notebook Worked Examples Tab (shown in subjects with hasProblems) -->
               <button id="tabProblems" class="tab-btn" role="tab" aria-selected="false" type="button">
                 <span class="tab-num">2</span>
-                <span>مسائل المحاضرة بالحل والشرح (3 مسائل)</span>
+                <span id="tabProblemsLabel">مسائل المحاضرة بالحل والشرح</span>
               </button>
             </div>
 
@@ -380,15 +380,22 @@
           </div>
         </section>
 
-        <!-- CP Problems Section -->
+        <!-- Problems & Notebook Worked Examples Section -->
         <section id="problemsSection" class="content-section hidden">
           <div class="problems-intro-banner">
             <div>
-              <h3>مسائل المحاضرة — الحل المباشر والشرح المفصل بالعربي</h3>
+              <h3 id="problemsIntroTitle">مسائل المحاضرة — الحل المباشر والشرح المفصل بالعربي</h3>
               <p id="problemsIntroDesc">كل مسألة معروضة بنصها الكامل، وتحتها الحل النموذجي على طول، ووراه الشرح بالعربي بالتفصيل.</p>
             </div>
-            <button id="backToMcqBtn" class="btn-secondary" type="button">→ العودة لأسئلة الاختيار</button>
+            <div class="problems-banner-actions">
+              <button id="problemsOpenPdfBtn" class="btn-sm btn-pdf-outline hidden" type="button">
+                📄 فتح PDF المحاضرة
+              </button>
+              <button id="backToMcqBtn" class="btn-secondary" type="button">→ العودة لأسئلة الاختيار</button>
+            </div>
           </div>
+
+          <div id="problemsQuickNav" class="problems-quick-nav hidden" aria-label="فهرس مسائل وأمثلة المحاضرة"></div>
 
           <div id="problemsContainer" class="problems-container"></div>
 
@@ -583,55 +590,55 @@
 
   <!-- Data Registries & App Version -->
   <script>
-    window.APP_VERSION = '20261227-1';
+    window.APP_VERSION = '20261227-2';
     window.AILAB_SHEET1 = null;
     window.LECTURE_PDFS = {};
   </script>
   <!-- Central Scalable Subject Registry (must load before lecture scripts) -->
-  <script src="data/subjects_config.js?v=20261227-1"></script>
+  <script src="data/subjects_config.js?v=20261227-2"></script>
   <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261227-1"></script>
-  <script src="data/lecture2.js?v=20261227-1"></script>
-  <script src="data/lecture3.js?v=20261227-1"></script>
-  <script src="data/lecture4.js?v=20261227-1"></script>
-  <script src="data/lecture5.js?v=20261227-1"></script>
-  <script src="data/lecture6.js?v=20261227-1"></script>
-  <script src="data/lecture7.js?v=20261227-1"></script>
-  <script src="data/lecture8.js?v=20261227-1"></script>
+  <script src="data/lecture1.js?v=20261227-2"></script>
+  <script src="data/lecture2.js?v=20261227-2"></script>
+  <script src="data/lecture3.js?v=20261227-2"></script>
+  <script src="data/lecture4.js?v=20261227-2"></script>
+  <script src="data/lecture5.js?v=20261227-2"></script>
+  <script src="data/lecture6.js?v=20261227-2"></script>
+  <script src="data/lecture7.js?v=20261227-2"></script>
+  <script src="data/lecture8.js?v=20261227-2"></script>
   <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–6 (Parts 1 & 2) -->
-  <script src="data/dl_lecture1.js?v=20261227-1"></script>
-  <script src="data/dl_lecture2.js?v=20261227-1"></script>
-  <script src="data/dl_lecture3.js?v=20261227-1"></script>
-  <script src="data/dl_lecture4.js?v=20261227-1"></script>
-  <script src="data/dl_lecture5.js?v=20261227-1"></script>
-  <script src="data/dl_lecture6_part1.js?v=20261227-1"></script>
-  <script src="data/dl_lecture6_part2.js?v=20261227-1"></script>
+  <script src="data/dl_lecture1.js?v=20261227-2"></script>
+  <script src="data/dl_lecture2.js?v=20261227-2"></script>
+  <script src="data/dl_lecture3.js?v=20261227-2"></script>
+  <script src="data/dl_lecture4.js?v=20261227-2"></script>
+  <script src="data/dl_lecture5.js?v=20261227-2"></script>
+  <script src="data/dl_lecture6_part1.js?v=20261227-2"></script>
+  <script src="data/dl_lecture6_part2.js?v=20261227-2"></script>
   <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
-  <script src="data/ailab_lecture1.js?v=20261227-1"></script>
-  <script src="data/ailab_lecture2.js?v=20261227-1"></script>
-  <script src="data/ailab_lecture3.js?v=20261227-1"></script>
-  <script src="data/ailab_lecture4.js?v=20261227-1"></script>
-  <script src="data/ailab_lecture5.js?v=20261227-1"></script>
-  <script src="data/ailab_lecture6.js?v=20261227-1"></script>
-  <script src="data/ailab_sheet1.js?v=20261227-1"></script>
+  <script src="data/ailab_lecture1.js?v=20261227-2"></script>
+  <script src="data/ailab_lecture2.js?v=20261227-2"></script>
+  <script src="data/ailab_lecture3.js?v=20261227-2"></script>
+  <script src="data/ailab_lecture4.js?v=20261227-2"></script>
+  <script src="data/ailab_lecture5.js?v=20261227-2"></script>
+  <script src="data/ailab_lecture6.js?v=20261227-2"></script>
+  <script src="data/ailab_sheet1.js?v=20261227-2"></script>
   <!-- Embedded Systems (Dr. Enas Elgeldawi) Lectures 1–6 -->
-  <script src="data/embedded_lec1.js?v=20261227-1"></script>
-  <script src="data/embedded_lec2.js?v=20261227-1"></script>
-  <script src="data/embedded_lec3.js?v=20261227-1"></script>
-  <script src="data/embedded_lec4.js?v=20261227-1"></script>
-  <script src="data/embedded_lec5.js?v=20261227-1"></script>
-  <script src="data/embedded_lec6.js?v=20261227-1"></script>
+  <script src="data/embedded_lec1.js?v=20261227-2"></script>
+  <script src="data/embedded_lec2.js?v=20261227-2"></script>
+  <script src="data/embedded_lec3.js?v=20261227-2"></script>
+  <script src="data/embedded_lec4.js?v=20261227-2"></script>
+  <script src="data/embedded_lec5.js?v=20261227-2"></script>
+  <script src="data/embedded_lec6.js?v=20261227-2"></script>
   <!-- Pattern Recognition (Assoc. Prof. Mina S. Younan) Lectures 1, 3, 4, 5, 6–7, 8–9 -->
-  <script src="data/pattern_lec1.js?v=20261227-1"></script>
-  <script src="data/pattern_lec3.js?v=20261227-1"></script>
-  <script src="data/pattern_lec4.js?v=20261227-1"></script>
-  <script src="data/pattern_lec5.js?v=20261227-1"></script>
-  <script src="data/pattern_lec6_7.js?v=20261227-1"></script>
-  <script src="data/pattern_lec8_9.js?v=20261227-1"></script>
+  <script src="data/pattern_lec1.js?v=20261227-2"></script>
+  <script src="data/pattern_lec3.js?v=20261227-2"></script>
+  <script src="data/pattern_lec4.js?v=20261227-2"></script>
+  <script src="data/pattern_lec5.js?v=20261227-2"></script>
+  <script src="data/pattern_lec6_7.js?v=20261227-2"></script>
+  <script src="data/pattern_lec8_9.js?v=20261227-2"></script>
   <!-- Original Lecture PDFs Manifest -->
-  <script src="data/lecture_pdfs.js?v=20261227-1"></script>
+  <script src="data/lecture_pdfs.js?v=20261227-2"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="app.js?v=20261227-1"></script>
-  <script src="analytics.js?v=20261227-1"></script>
+  <script src="app.js?v=20261227-2"></script>
+  <script src="analytics.js?v=20261227-2"></script>
 </body>
 </html>

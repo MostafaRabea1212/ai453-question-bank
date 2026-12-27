@@ -6346,3 +6346,514 @@ kbd {
     font-size: 0.76rem;
   }
 }
+
+/* ===========================
+   AUTHENTIC HANDWRITTEN NOTEBOOK WORKED-EXAMPLE SHEETS ("كشكول المسائل والأمثلة")
+   Real ruled paper + thin vertical margin rule + cobalt & navy pen ink + KaTeX
+   Zero gradients, zero AI SaaS chrome, 0px horizontal overflow on 375px mobile
+   =========================== */
+
+.problems-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.problems-quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+}
+
+.nb-jump-btn {
+  font-size: 0.8rem;
+  padding: 5px 11px;
+  line-height: 1.45;
+}
+
+.problems-container.is-notebook-stack {
+  gap: 28px;
+}
+
+/* Single Ruled Notebook Sheet */
+.nb-sheet {
+  position: relative;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+  overflow: hidden;
+}
+
+/* Subtle Notebook Paper Vertical Margin Rule (left margin for English math/exam flow) */
+.nb-sheet-margin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34px;
+  width: 2px;
+  background: var(--margin-line);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.nb-sheet-content {
+  position: relative;
+  padding: 20px 24px 22px 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Sheet Title Block — Blue Pen Underlined Heading */
+.nb-sheet-header {
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nb-sheet-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nb-page-tag {
+  font-family: var(--font-hand-ar);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 2px solid rgba(11, 92, 230, 0.35);
+  padding-bottom: 1px;
+}
+
+.nb-slide-ref {
+  font-family: var(--font-hand-ar);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 1px 9px;
+  border-radius: 6px;
+}
+
+.nb-title-en {
+  margin: 2px 0 0;
+  font-family: var(--font-ar);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.55;
+  text-align: left;
+}
+
+.nb-title-ar {
+  font-family: var(--font-hand-ar);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1.55;
+}
+
+/* Notebook Inner Sections (No heavy SaaS boxes — just ruled ink flow!) */
+.nb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nb-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.nb-sec-badge {
+  font-family: var(--font-hand-ar);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.nb-sec-en {
+  font-family: var(--font-ar);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Section 1: Problem Statement & Given */
+.nb-given-en {
+  margin: 0;
+  font-family: var(--font-ar);
+  font-size: 0.96rem;
+  line-height: 1.78;
+  color: var(--text);
+  text-align: left;
+  white-space: pre-line;
+}
+
+.nb-required-line {
+  font-family: var(--font-ar);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text);
+  text-align: left;
+  padding: 7px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed var(--border-strong);
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+}
+
+[data-theme="dark"] .nb-required-line {
+  background: rgba(18, 28, 51, 0.72);
+}
+
+.nb-required-line strong {
+  color: var(--primary);
+}
+
+/* Section 2: Exam Formula Box (Hand-Drawn Pen Border on Ruled Sheet) */
+.nb-formulas-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nb-formula-item {
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 7px;
+  box-shadow: -2px 2px 0 rgba(11, 92, 230, 0.12);
+}
+
+[data-theme="dark"] .nb-formula-item {
+  background: rgba(18, 28, 51, 0.82);
+  box-shadow: -2px 2px 0 rgba(77, 148, 255, 0.16);
+}
+
+.nb-formula-label {
+  font-family: var(--font-hand-ar);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-align: left;
+  margin-bottom: 2px;
+}
+
+.nb-formula-item .katex-notebook-math {
+  padding: 4px 2px;
+  text-align: center;
+}
+
+.nb-formula-note {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text-body);
+}
+
+/* Section 3: Exam-Ready Step-by-Step Solution */
+.nb-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nb-exam-step {
+  padding: 6px 2px 10px;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.nb-exam-step:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.nb-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  text-align: left;
+  margin-bottom: 3px;
+}
+
+.nb-step-num {
+  font-family: var(--font-hand-ar);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.nb-step-title {
+  font-family: var(--font-ar);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.nb-step-text {
+  margin: 2px 0 4px;
+  font-family: var(--font-ar);
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--text-body);
+  text-align: left;
+  white-space: pre-line;
+}
+
+.nb-exam-step .katex-notebook-math {
+  text-align: left;
+  padding: 4px 4px;
+}
+
+.nb-exam-step .katex-notebook-math .katex-display {
+  text-align: left;
+  margin: 3px 0;
+}
+
+.nb-exam-step .katex-notebook-math .katex-display > .katex {
+  text-align: left;
+}
+
+/* Final Answer — Crisp Double-Pen-Boxed Notebook Result */
+.nb-final-answer {
+  margin-top: 4px;
+  padding: 12px 16px;
+  background: var(--sticky-yellow);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--offset-shadow);
+}
+
+[data-theme="dark"] .nb-final-answer {
+  background: var(--explain-bg);
+}
+
+.nb-final-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.nb-final-tag {
+  font-family: var(--font-hand-ar);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.nb-final-en {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.nb-final-text {
+  font-family: var(--font-ar);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  text-align: left;
+  line-height: 1.7;
+}
+
+.nb-final-ar {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+/* Section 4: Detailed Arabic Step-by-Step Explanation Right Below the Solution */
+.nb-explain-sheet {
+  margin-top: 2px;
+  padding: 14px 16px;
+  background: rgba(255, 251, 235, 0.62);
+  border: 1.5px dashed var(--border-strong);
+  border-right: 3.5px solid var(--primary);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+[data-theme="dark"] .nb-explain-sheet {
+  background: rgba(24, 34, 58, 0.72);
+}
+
+.nb-explain-head {
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.nb-explain-title {
+  font-family: var(--font-hand-ar);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.nb-explain-overview {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.nb-explain-list {
+  margin: 0;
+  padding: 0 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.93rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.nb-explain-list li {
+  padding-right: 2px;
+}
+
+.nb-exam-tip {
+  margin-top: 3px;
+  padding: 9px 13px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-right: 3.5px solid var(--border-strong);
+  border-radius: 7px;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.nb-exam-tip strong {
+  color: var(--primary);
+}
+
+/* Notebook Tables inside Worked Examples */
+.nb-sheet .data-table-wrap {
+  margin: 6px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nb-sheet .data-table {
+  font-family: var(--font-ar);
+  font-size: 0.86rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid var(--border-strong);
+}
+
+[data-theme="dark"] .nb-sheet .data-table {
+  background: rgba(18, 28, 51, 0.92);
+}
+
+.nb-sheet .data-table th {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+/* Mobile Responsive Rules for Authentic Notebook Sheet (375px, 0px overflow) */
+@media (max-width: 640px) {
+  .nb-sheet-margin {
+    left: 14px;
+  }
+
+  .nb-sheet-content {
+    padding: 15px 12px 16px 24px;
+    gap: 14px;
+  }
+
+  .nb-title-en {
+    font-size: 1rem;
+  }
+
+  .nb-title-ar {
+    font-size: 0.92rem;
+  }
+
+  .nb-formula-item {
+    padding: 8px 10px;
+  }
+
+  .nb-sheet .katex-notebook-math {
+    font-size: 0.94rem;
+    padding: 4px 0;
+  }
+
+  .nb-sheet .katex-notebook-math .katex {
+    font-size: 1em;
+  }
+
+  .nb-final-answer {
+    padding: 10px 11px;
+  }
+
+  .nb-explain-sheet {
+    padding: 11px 11px;
+  }
+
+  .nb-explain-list {
+    padding-right: 17px;
+    font-size: 0.88rem;
+  }
+
+  .problems-quick-nav {
+    padding: 9px 10px;
+    gap: 5px;
+  }
+
+  .nb-jump-btn {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+  }
+
+  .problems-banner-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

@@ -38,12 +38,12 @@
       badge: 'AI453 · CP',
       titleEn: 'Computational Perception',
       titleAr: 'بنك أسئلة الإدراك الحاسوبي',
-      cardSubtitleAr: 'مادة الإدراك الحاسوبي (المحاضرات 1 – 8)',
+      cardSubtitleAr: 'مادة الإدراك الحاسوبي (المحاضرات 1 – 8 + ملفات PDF 1 – 7)',
       shortLabelAr: 'الإدراك الحاسوبي (CP)',
       shortCode: 'CP',
-      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + مسائل بالحل والشرح',
+      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + 24 مسألة محلولة + 7 ملفات PDF أصلية',
       descAr:
-        'بنك الأسئلة الكامل لأول 8 محاضرات: أسئلة اختيار من متعدد بتصحيح فوري وشرح عربي مفصل، وورا كل محاضرة الـ 3 مسائل بتاعتها بالحل المباشر والشرح خطوة بخطوة.',
+        'بنك الأسئلة الكامل لأول 8 محاضرات (أسئلة اختيار من متعدد بتصحيح فوري وشرح عربي مفصل + 24 مسألة بالحل المباشر والشرح خطوة بخطوة) بالإضافة إلى فتح ملفات المحاضرات الأصلية PDF (من 1 إلى 7) مباشرة من المتصفح.',
       enterBtnAr: 'ادخل مادة الإدراك الحاسوبي ←',
       sidebarTitle: 'المحاضرات (1 – 8)',
       storageKey: 'ai453_qbank_state_v1',
@@ -53,12 +53,58 @@
       barClass: '',
       hasSummary: false,
       hasProblems: true,
-      hasPdfs: false,
+      hasPdfs: true,
       hasSheet: false,
-      hasHub: false,
+      hasHub: true,
       defaultTab: 'mcq',
       curriculumBtnAr: '📚 بنك الأسئلة والمسائل',
-      extraMetaTags: ['24 مسألة محلولة']
+      extraMetaTags: ['24 مسألة محلولة'],
+      pdfsHeader: {
+        kickerAr: 'AI453 · Computational Perception · المحاضرات الأصلية PDF',
+        titleEn: 'Computational Perception — Original Lecture Slides (7 PDFs)',
+        titleAr: 'ملفات المحاضرات الأصلية (من المحاضرة 1 إلى المحاضرة 7) — فتح مباشر من المتصفح',
+        backHubBtnAr: '⇄ شاشة اختيار الإدراك الحاسوبي',
+        goCurriculumBtnAr: '📚 الذهاب لبنك الأسئلة والمسائل (8 محاضرات) ←'
+      },
+      hub: {
+        kickerAr: 'AI453 · Computational Perception',
+        kickerClass: '',
+        titleAr: 'اختار عايز تدخل بنك الأسئلة والمسائل ولا المحاضرات الأصلية PDF',
+        descAr:
+          'تقدر تدخل على بنك الأسئلة التفاعلي والـ 24 مسألة المحلولة لأول 8 محاضرات، أو تفتح ملفات المحاضرات الأصلية PDF (من 1 إلى 7) وتقرأها مباشرة من المتصفح.',
+        cards: [
+          {
+            mode: 'curriculum',
+            cardClass: 'subject-card-cp',
+            codeClass: '',
+            btnClass: '',
+            codeEn: 'Q-Bank · Lectures 1 – 8',
+            showProgress: true,
+            titleEn: 'Question Bank & Solved Problems',
+            titleAr: 'بنك الأسئلة والـ 24 مسألة المحلولة (المحاضرات 1 – 8)',
+            descAr:
+              '160 سؤال اختيار من متعدد مع تلميح قبل الحل وشرح عربي مفصل بعد الإجابة، بالإضافة إلى 3 مسائل محلولة وراء كل محاضرة بالحل النموذجي المباشر والشرح خطوة بخطوة.',
+            metaTags: ['8 محاضرات كاملة', '24 مسألة محلولة'],
+            showQuestionCountTag: true,
+            btnAr: 'ادخل على بنك الأسئلة والمسائل ←'
+          },
+          {
+            mode: 'pdfs',
+            cardClass: 'subject-card-pdf',
+            codeClass: 'subject-code-pdf',
+            btnClass: 'btn-pdf',
+            codeEn: 'PDF · 7 Lectures',
+            pillText: 'Lectures 1 – 7',
+            pillClass: 'pdf-pill',
+            titleEn: 'Original Lecture Slides (PDF)',
+            titleAr: 'ملفات المحاضرات الأصلية — فتح مباشر من المتصفح',
+            descAr:
+              'ملفات المحاضرات السبعة الأصلية لمادة Computational Perception بصيغة PDF جاهزة للتصفح المباشر داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
+            metaTags: ['7 ملفات PDF أصلية', 'من المحاضرة 1 إلى 7', 'عرض مباشر بالمتصفح'],
+            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+          }
+        ]
+      }
     },
     {
       id: 'dl',
@@ -298,12 +344,12 @@
       badge: 'PR · ML',
       titleEn: 'Pattern Recognition',
       titleAr: 'مادة التعرف على الأنماط — د. مينا س. يونان',
-      cardSubtitleAr: 'مادة التعرف على الأنماط — HU103 / BIT482 (بنك أسئلة MCQ وصح وغلط + المحاضرات PDF)',
+      cardSubtitleAr: 'مادة التعرف على الأنماط — HU103 / BIT482 (بنك أسئلة MCQ + كل مسائل وأمثلة المحاضرات بالكشكول + PDF)',
       shortLabelAr: 'التعرف على الأنماط (Pattern Recognition)',
       shortCode: 'Pattern',
-      subtitleAr: '6 محاضرات كاملة (Lec 1, 3, 4, 5, 6–7, 8–9) · أسئلة MCQ وصح وغلط + ملفات PDF',
+      subtitleAr: '6 محاضرات كاملة (Lec 1, 3, 4, 5, 6–7, 8–9) · أسئلة MCQ شاملة + كل المسائل والأمثلة المحلولة بالكشكول + PDF',
       descAr:
-        'بنك أسئلة شامل يغطي كل قانون ومسألة ومفهوم وكود بايثون في المحاضرات الستة (المقدمة، Bayes، Naive Bayes، KNN، الـ Discriminants و SVM، ومشروع الحضور بـ Face Recognition) مع أسئلة صح وغلط وملفات المحاضرات PDF.',
+        'بنك أسئلة اختيار من متعدد شامل يغطي كل معلومة وقانون وكود في المحاضرات الستة، ومع كل محاضرة كل مسائلها وأمثلتها المحلولة بنمط الكشكول (القانون + الحل النموذجي للامتحان + شرح تفصيلي بالعربي) بالإضافة لملفات PDF الأصلية.',
       enterBtnAr: 'ادخل مادة التعرف على الأنماط ←',
       sidebarTitle: 'المحاضرات (6 ملفات)',
       storageKey: 'mnu_qbank_state_pattern_v1',
@@ -312,41 +358,42 @@
       btnClass: '',
       barClass: '',
       hasSummary: false,
-      hasProblems: false,
+      hasProblems: true,
       hasPdfs: true,
       hasSheet: false,
       hasHub: true,
       defaultTab: 'mcq',
-      curriculumBtnAr: '📝 بنك الأسئلة',
-      extraMetaTags: ['MCQ + صح وغلط'],
+      curriculumBtnAr: '📝 الأسئلة والمسائل',
+      problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
+      extraMetaTags: [],
       pdfsHeader: {
         kickerAr: 'Pattern Recognition · د. مينا س. يونان · المحاضرات الأصلية PDF',
         titleEn: 'Pattern Recognition — Original Lecture Slides (6 PDFs)',
         titleAr: 'ملفات المحاضرات الأصلية (Lec 1, 3, 4, 5, 6–7, 8–9) — فتح مباشر من المتصفح',
         backHubBtnAr: '⇄ شاشة اختيار التعرف على الأنماط',
-        goCurriculumBtnAr: '📝 الذهاب لبنك الأسئلة (6 محاضرات) ←'
+        goCurriculumBtnAr: '📝 الذهاب لبنك الأسئلة والمسائل (6 محاضرات) ←'
       },
       hub: {
         kickerAr: 'Pattern Recognition (HU103 / BIT482) · د. مينا س. يونان',
         kickerClass: '',
-        titleAr: 'اختار عايز تدخل بنك الأسئلة ولا المحاضرات الأصلية PDF',
+        titleAr: 'اختار عايز تدخل الأسئلة والمسائل المحلولة ولا المحاضرات الأصلية PDF',
         descAr:
-          'تقدر تحل بنك الأسئلة الشامل (اختيار من متعدد + صح وغلط) لكل محاضرة مع التلميح والشرح التفصيلي بالعربي، أو تفتح ملفات المحاضرات الأصلية PDF مباشرة داخل المتصفح.',
+          'تقدر تحل بنك أسئلة الاختيار من متعدد الشامل وتذاكر كل مسائل وأمثلة المحاضرات المحلولة بنمط الكشكول مع القانون والحل النموذجي للامتحان والشرح بالعربي، أو تفتح ملفات المحاضرات الأصلية PDF مباشرة داخل المتصفح.',
         cards: [
           {
             mode: 'curriculum',
             cardClass: 'subject-card-pattern',
             codeClass: '',
             btnClass: '',
-            codeEn: 'Q-Bank · Lec 1 – 9',
+            codeEn: 'Q-Bank & Notebook · Lec 1 – 9',
             showProgress: true,
-            titleEn: 'Question Bank (MCQ + True/False)',
-            titleAr: 'بنك الأسئلة الشامل (اختيار من متعدد + صح وغلط)',
+            titleEn: 'MCQ Bank & Notebook Worked Examples',
+            titleAr: 'بنك أسئلة الاختيار من متعدد + كل المسائل والأمثلة المحلولة بالكشكول',
             descAr:
-              'تغطية كاملة لكل نقطة وقانون ومسألة محلولة وكود OpenCV/Scikit-learn في المحاضرات: المقدمة، Bayes، Naive Bayes، KNN، الدوال الخطية والـ Perceptron و SVM، ومشروع التعرف على الوجوه.',
-            metaTags: ['6 مجموعات محاضرات', 'MCQ + صح وغلط', 'تلميح + شرح بعد الإجابة'],
+              'تغطية كاملة بأسئلة اختيار من متعدد لكل معلومة وقانون وكود في المحاضرات الستة، وجوا كل محاضرة تبويب مستقل بكل المسائل والأمثلة المحلولة من المحاضرة بالضبط بنمط الكشكول: القانون + الحل للامتحان + شرح مفصل إزاي اتحلت.',
+            metaTags: ['6 مجموعات محاضرات', 'كل المسائل والأمثلة بالكشكول', 'قانون + حل الامتحان + شرح عربي'],
             showQuestionCountTag: true,
-            btnAr: 'ادخل على بنك الأسئلة ←'
+            btnAr: 'ادخل على الأسئلة والمسائل المحلولة ←'
           },
           {
             mode: 'pdfs',
