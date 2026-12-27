@@ -3,6 +3,7 @@
 
   const THEME_KEY = 'ai453_qbank_theme_v1';
   const LAST_STUDY_KEY = 'mnu_last_study_v1';
+  const AUDIO_POS_KEY = 'mnu_audio_pos_v1';
 
   // Build dynamic subject catalog from data/subjects_config.js (lazy-loaded on demand!)
   const SUBJECT_LIST = (Array.isArray(window.SUBJECT_REGISTRY) ? window.SUBJECT_REGISTRY : []).map((cfg) => {
@@ -184,6 +185,10 @@
     pdfTotalPages: 1,
     pdfFullscreen: false,
     appFullscreen: false,
+    examScheduleExpanded: true,
+    activeAudioTrack: null,
+    audioCollapsed: false,
+    audioSpeed: 1,
     lectureIndex: {}, // { [subjectId]: number }
     activeTab: 'mcq', // 'summary' | 'mcq' | 'problems' | 'formulas'
     summaryFilter: 'all', // 'all' | 'original' | 'supplement'
@@ -531,12 +536,14 @@
 
     homeScreen: document.getElementById('homeScreen'),
     continueStudyBanner: document.getElementById('continueStudyBanner'),
+    examScheduleSection: document.getElementById('examScheduleSection'),
     subjectGrid: document.getElementById('subjectGrid'),
 
     subjectHubScreen: document.getElementById('subjectHubScreen'),
     subjectHubKicker: document.getElementById('subjectHubKicker'),
     subjectHubTitle: document.getElementById('subjectHubTitle'),
     subjectHubDesc: document.getElementById('subjectHubDesc'),
+    subjectHubExamTimer: document.getElementById('subjectHubExamTimer'),
     subjectHubGrid: document.getElementById('subjectHubGrid'),
 
     pdfsScreen: document.getElementById('pdfsScreen'),
@@ -546,12 +553,16 @@
     pdfsGoCurriculumBtn: document.getElementById('pdfsGoCurriculumBtn'),
     pdfsGoSheetBtn: document.getElementById('pdfsGoSheetBtn'),
     pdfsBackHubBtn: document.getElementById('pdfsBackHubBtn'),
+    pdfsSubTabs: document.getElementById('pdfsSubTabs'),
+    pdfsJumpFilesBtn: document.getElementById('pdfsJumpFilesBtn'),
+    pdfsJumpRecsBtn: document.getElementById('pdfsJumpRecsBtn'),
     pdfViewerPanel: document.getElementById('pdfViewerPanel'),
     pdfViewerBadge: document.getElementById('pdfViewerBadge'),
     pdfViewerTitleEn: document.getElementById('pdfViewerTitleEn'),
     pdfViewerMeta: document.getElementById('pdfViewerMeta'),
     pdfEngineNativeBtn: document.getElementById('pdfEngineNativeBtn'),
     pdfEngineCanvasBtn: document.getElementById('pdfEngineCanvasBtn'),
+    pdfViewerAudioBtn: document.getElementById('pdfViewerAudioBtn'),
     pdfFullscreenBtn: document.getElementById('pdfFullscreenBtn'),
     pdfOpenTabLink: document.getElementById('pdfOpenTabLink'),
     pdfDownloadLink: document.getElementById('pdfDownloadLink'),
@@ -572,6 +583,38 @@
     pdfCanvasStatus: document.getElementById('pdfCanvasStatus'),
     pdfCanvas: document.getElementById('pdfCanvas'),
     pdfsGrid: document.getElementById('pdfsGrid'),
+    recordingsSection: document.getElementById('recordingsSection'),
+    recordingsHeading: document.getElementById('recordingsHeading'),
+    recordingsSub: document.getElementById('recordingsSub'),
+    recordingsGrid: document.getElementById('recordingsGrid'),
+
+    globalAudioPlayer: document.getElementById('globalAudioPlayer'),
+    globalAudioEl: document.getElementById('globalAudioEl'),
+    audioExpandedView: document.getElementById('audioExpandedView'),
+    audioCollapsedPill: document.getElementById('audioCollapsedPill'),
+    audioTrackBadge: document.getElementById('audioTrackBadge'),
+    audioTrackTitle: document.getElementById('audioTrackTitle'),
+    audioTrackSub: document.getElementById('audioTrackSub'),
+    audioOpenPdfBtn: document.getElementById('audioOpenPdfBtn'),
+    audioDownloadLink: document.getElementById('audioDownloadLink'),
+    audioCollapseBtn: document.getElementById('audioCollapseBtn'),
+    audioCloseBtn: document.getElementById('audioCloseBtn'),
+    audioBack15Btn: document.getElementById('audioBack15Btn'),
+    audioPlayPauseBtn: document.getElementById('audioPlayPauseBtn'),
+    audioFwd15Btn: document.getElementById('audioFwd15Btn'),
+    audioSpeedBtn: document.getElementById('audioSpeedBtn'),
+    audioCurrTime: document.getElementById('audioCurrTime'),
+    audioSeekBar: document.getElementById('audioSeekBar'),
+    audioDurTime: document.getElementById('audioDurTime'),
+    audioStatusMsg: document.getElementById('audioStatusMsg'),
+    audioMiniPlayBtn: document.getElementById('audioMiniPlayBtn'),
+    audioExpandBtn: document.getElementById('audioExpandBtn'),
+    audioMiniTitle: document.getElementById('audioMiniTitle'),
+    audioMiniTime: document.getElementById('audioMiniTime'),
+    audioMiniCloseBtn: document.getElementById('audioMiniCloseBtn'),
+
+    examImageModal: document.getElementById('examImageModal'),
+    examImageCloseBtn: document.getElementById('examImageCloseBtn'),
 
     ailabSheetScreen: document.getElementById('ailabSheetScreen'),
     sheetKicker: document.getElementById('sheetKicker'),
@@ -776,12 +819,15 @@
 
   function syncPdfFullscreenUI() {
     const on = Boolean(state.pdfFullscreen);
-    if (el.pdfViewerPanel) el.pdfViewerPanel.classList.toggle('is-fullscreen', on);
+    if (el.pdfViewerPanel) {
+      el.pdfViewerPanel.classList.toggle('is-fullscreen', on);
+      if (!on) el.pdfViewerPanel.classList.remove('is-fs-bars-hidden');
+    }
     document.body.classList.toggle('pdf-fs-lock', on);
     if (el.pdfFullscreenBtn) {
       el.pdfFullscreenBtn.classList.toggle('is-active', on);
       el.pdfFullscreenBtn.setAttribute('aria-pressed', String(on));
-      el.pdfFullscreenBtn.textContent = on ? '✕ خروج من ملء الشاشة' : '⛶ ملء الشاشة';
+      el.pdfFullscreenBtn.textContent = on ? '✕ خروج' : '⛶ ملء الشاشة';
       el.pdfFullscreenBtn.title = on ? 'الخروج من عرض ملء الشاشة (Esc)' : 'عرض ملف PDF بملء الشاشة الكاملة';
     }
   }
@@ -796,11 +842,14 @@
         window.history.pushState({ ...buildHistorySnapshot(), mnuOverlay: 'pdf-fs' }, '', getNavUrl(false));
       } catch (_) {}
     }
-    requestNativeFullscreen(el.pdfViewerPanel).then((entered) => {
-      if (entered && state.pdfFullscreen) nativePdfFsActive = true;
-    });
+    // On desktop PCs use native Fullscreen API; on mobile touch use clean 100dvh viewport overlay (avoids Android's dark popup covering top buttons!)
+    if (!isMobileTouch) {
+      requestNativeFullscreen(el.pdfViewerPanel).then((entered) => {
+        if (entered && state.pdfFullscreen) nativePdfFsActive = true;
+      });
+    }
     if (state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
-      setTimeout(() => renderCanvasPage(state.pdfPage), 160);
+      setTimeout(() => renderCanvasPage(state.pdfPage), 140);
     }
   }
 
@@ -1288,6 +1337,496 @@
     }
   }
 
+  // =========================================================================
+  // Exam Schedule, Edited Image Lightbox & Live Per-Subject Countdown Timers
+  // =========================================================================
+  function getExamSchedule() {
+    return window.EXAM_SCHEDULE || null;
+  }
+
+  function getExamItemForSubject(subjectId) {
+    const sched = getExamSchedule();
+    if (!sched || !Array.isArray(sched.items)) return null;
+    return sched.items.find((it) => it.subjectId === subjectId) || null;
+  }
+
+  function computeExamCountdown(startIso, endIso) {
+    const now = Date.now();
+    const startMs = Date.parse(startIso);
+    const endMs = Date.parse(endIso || startIso);
+    if (Number.isNaN(startMs)) return { status: 'done', days: 0, hours: 0, mins: 0, secs: 0, isUrgent: false };
+    if (now > endMs) return { status: 'done', days: 0, hours: 0, mins: 0, secs: 0, isUrgent: false };
+    if (now >= startMs) return { status: 'live', days: 0, hours: 0, mins: 0, secs: 0, isUrgent: true };
+    const diffSec = Math.max(0, Math.floor((startMs - now) / 1000));
+    const days = Math.floor(diffSec / 86400);
+    const hours = Math.floor((diffSec % 86400) / 3600);
+    const mins = Math.floor((diffSec % 3600) / 60);
+    const secs = diffSec % 60;
+    return { status: 'upcoming', days, hours, mins, secs, isUrgent: diffSec < 48 * 3600 };
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function formatCountdownInlineAr(cd) {
+    if (cd.status === 'live') return '🔴 اللجنة شغالة الآن · بالتوفيق!';
+    if (cd.status === 'done') return '✓ تم الامتحان';
+    if (cd.days > 0) {
+      const dayWord = cd.days === 1 ? 'يوم' : cd.days === 2 ? 'يومان' : cd.days <= 10 ? 'أيام' : 'يوم';
+      return `باقي ${cd.days} ${dayWord} · ${pad2(cd.hours)}س : ${pad2(cd.mins)}د : ${pad2(cd.secs)}ث`;
+    }
+    return `باقي ${pad2(cd.hours)}س : ${pad2(cd.mins)}د : ${pad2(cd.secs)}ث`;
+  }
+
+  function getNextUpcomingExam() {
+    const sched = getExamSchedule();
+    if (!sched || !Array.isArray(sched.items)) return null;
+    const now = Date.now();
+    for (const item of sched.items) {
+      const endMs = Date.parse(item.endIso || item.startIso);
+      if (!Number.isNaN(endMs) && now <= endMs) return item;
+    }
+    return sched.items[sched.items.length - 1] || null;
+  }
+
+  function updateLiveExamCountdowns() {
+    if (document.hidden) return;
+    document.querySelectorAll('[data-exam-cd-inline]').forEach((node) => {
+      const cd = computeExamCountdown(node.dataset.examStart, node.dataset.examEnd);
+      node.textContent = formatCountdownInlineAr(cd);
+      node.classList.toggle('is-urgent', cd.status === 'upcoming' && cd.isUrgent);
+      node.classList.toggle('is-live', cd.status === 'live');
+      node.classList.toggle('is-done', cd.status === 'done');
+    });
+    document.querySelectorAll('[data-exam-cd-box]').forEach((box) => {
+      const cd = computeExamCountdown(box.dataset.examStart, box.dataset.examEnd);
+      const dEl = box.querySelector('[data-cd-unit="d"]');
+      const hEl = box.querySelector('[data-cd-unit="h"]');
+      const mEl = box.querySelector('[data-cd-unit="m"]');
+      const sEl = box.querySelector('[data-cd-unit="s"]');
+      if (dEl) dEl.textContent = String(cd.days);
+      if (hEl) hEl.textContent = pad2(cd.hours);
+      if (mEl) mEl.textContent = pad2(cd.mins);
+      if (sEl) sEl.textContent = pad2(cd.secs);
+    });
+  }
+
+  function openExamImageModal() {
+    if (!el.examImageModal) return;
+    const wasOpen = !el.examImageModal.classList.contains('hidden');
+    el.examImageModal.classList.remove('hidden');
+    if (!wasOpen && !(window.history.state && window.history.state.mnuOverlay === 'exam-img')) {
+      try {
+        window.history.pushState({ ...buildHistorySnapshot(), mnuOverlay: 'exam-img' }, '', getNavUrl(false));
+      } catch (_) {}
+    }
+  }
+
+  function closeExamImageModal(skipHistoryPop) {
+    const wasOpen = el.examImageModal && !el.examImageModal.classList.contains('hidden');
+    if (el.examImageModal) el.examImageModal.classList.add('hidden');
+    if (wasOpen && skipHistoryPop !== true && window.history.state && window.history.state.mnuOverlay === 'exam-img') {
+      try { window.history.back(); } catch (_) {}
+    }
+  }
+
+  function renderExamScheduleSection() {
+    if (!el.examScheduleSection) return;
+    const sched = getExamSchedule();
+    if (!sched || !Array.isArray(sched.items) || !sched.items.length) {
+      el.examScheduleSection.classList.add('hidden');
+      return;
+    }
+
+    const nextItem = getNextUpcomingExam();
+    const nextCd = nextItem ? computeExamCountdown(nextItem.startIso, nextItem.endIso) : null;
+    const isExpanded = Boolean(state.examScheduleExpanded);
+
+    const rowsHtml = sched.items
+      .map((item) => {
+        const cd = computeExamCountdown(item.startIso, item.endIso);
+        const isNext = nextItem && nextItem.order === item.order && cd.status !== 'done';
+        const rowTag = item.subjectId ? 'button' : 'div';
+        const rowAttrs = item.subjectId
+          ? `type="button" data-exam-enter-subj="${escapeHtml(item.subjectId)}"`
+          : '';
+        return `
+          <${rowTag} class="exam-row-card ${item.isProject ? 'is-project' : ''} ${isNext ? 'is-next-exam' : ''} ${cd.status === 'done' ? 'is-finished' : ''}" ${rowAttrs}>
+            <div class="exam-row-right">
+              <span class="exam-row-order">${item.order}</span>
+              <div class="exam-row-titles">
+                <div class="exam-row-title-line">
+                  <span class="exam-row-code" dir="ltr">${escapeHtml(item.codeEn)}</span>
+                  <strong class="exam-row-en" dir="ltr">${escapeHtml(item.titleEn)}</strong>
+                  ${isNext ? '<span class="exam-next-badge">الامتحان القادم</span>' : ''}
+                </div>
+                <div class="exam-row-sub-line">
+                  <span>${escapeHtml(item.titleAr)}</span>
+                  ${item.gapAr ? `<span class="exam-gap-pill">${escapeHtml(item.gapAr)}</span>` : ''}
+                </div>
+                ${item.alertAr ? `<div class="exam-row-alert">${escapeHtml(item.alertAr)}</div>` : ''}
+              </div>
+            </div>
+            <div class="exam-row-left">
+              <div class="exam-row-date">${escapeHtml(item.dayDateAr)}</div>
+              <div class="exam-row-time">${escapeHtml(item.timeRangeAr)}</div>
+              <div class="exam-row-cd ${cd.isUrgent ? 'is-urgent' : ''} ${cd.status === 'live' ? 'is-live' : ''} ${cd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(item.startIso)}" data-exam-end="${escapeHtml(item.endIso)}">${escapeHtml(formatCountdownInlineAr(cd))}</div>
+            </div>
+          </${rowTag}>
+        `;
+      })
+      .join('');
+
+    el.examScheduleSection.classList.remove('hidden');
+    el.examScheduleSection.innerHTML = `
+      <div class="exam-sched-card">
+        <div class="exam-sched-head">
+          <div class="exam-sched-title-wrap">
+            <div class="exam-sched-kicker">📅 ${escapeHtml(sched.titleAr)} · ${escapeHtml(sched.subtitleAr)}</div>
+            ${
+              nextItem && nextCd
+                ? `<div class="exam-next-summary">
+                    <span class="exam-next-label">${nextCd.status === 'live' ? '🔴 الآن:' : 'الامتحان القادم:'}</span>
+                    <strong dir="ltr">${escapeHtml(nextItem.titleEn)}</strong>
+                    <span class="exam-next-date">(${escapeHtml(nextItem.dayDateAr)} · ${escapeHtml(nextItem.timeRangeAr)})</span>
+                  </div>`
+                : ''
+            }
+          </div>
+          ${
+            nextItem && nextCd && nextCd.status === 'upcoming'
+              ? `<div class="exam-cd-boxes" data-exam-cd-box="1" data-exam-start="${escapeHtml(nextItem.startIso)}" data-exam-end="${escapeHtml(nextItem.endIso)}" dir="ltr">
+                  <div class="exam-cd-cell"><strong data-cd-unit="d">${nextCd.days}</strong><span>يوم</span></div>
+                  <div class="exam-cd-cell"><strong data-cd-unit="h">${pad2(nextCd.hours)}</strong><span>ساعة</span></div>
+                  <div class="exam-cd-cell"><strong data-cd-unit="m">${pad2(nextCd.mins)}</strong><span>دقيقة</span></div>
+                  <div class="exam-cd-cell"><strong data-cd-unit="s">${pad2(nextCd.secs)}</strong><span>ثانية</span></div>
+                </div>`
+              : ''
+          }
+        </div>
+
+        <div class="exam-sched-toolbar">
+          <button class="btn-sm btn-outline exam-toggle-btn" data-toggle-exam-sched="1" type="button" aria-expanded="${isExpanded}">
+            ${isExpanded ? '▴ إخفاء تفاصيل الجدول' : '▾ عرض جدول الامتحانات كاملاً (5 مواد + مشروع التخرج)'}
+          </button>
+          <button class="btn-sm btn-primary exam-img-btn" data-open-exam-img="1" type="button">
+            🖼️ عرض صورة الجدول المعدّلة (17 و 18 يناير)
+          </button>
+          <a class="btn-sm btn-outline" href="${escapeHtml(sched.imagePath)}" download="${escapeHtml(sched.imageDownloadName)}">
+            ⬇ تحميل صورة الجدول
+          </a>
+        </div>
+
+        <div class="exam-sched-body ${isExpanded ? '' : 'hidden'}">
+          <div class="exam-rows-list">${rowsHtml}</div>
+          ${sched.noteAr ? `<div class="exam-sched-note"><strong>ملاحظة مهمة:</strong> ${escapeHtml(sched.noteAr)}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // Persistent Background Audio Lecture Player (MediaSession + PDF Sync)
+  // =========================================================================
+  const AUDIO_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+  let lastSavedAudioPosAt = 0;
+
+  function getSubjectRecordings(subjectId) {
+    return (window.LECTURE_RECORDINGS && window.LECTURE_RECORDINGS[subjectId]) || [];
+  }
+
+  function findRecordingsForPdf(subjectId, pdf) {
+    if (!pdf) return [];
+    const recs = getSubjectRecordings(subjectId);
+    return recs.filter((r) => (r.pdfId && r.pdfId === pdf.id) || (typeof pdf.lectureNum === 'number' && r.lectureNum === pdf.lectureNum));
+  }
+
+  function findPdfIndexForRecording(rec) {
+    if (!rec || !rec.subjectId) return -1;
+    const pdfs = getSubjectPdfs(rec.subjectId);
+    if (rec.pdfId) {
+      const idx = pdfs.findIndex((p) => p.id === rec.pdfId);
+      if (idx >= 0) return idx;
+    }
+    if (typeof rec.lectureNum === 'number') {
+      return pdfs.findIndex((p) => p.lectureNum === rec.lectureNum);
+    }
+    return -1;
+  }
+
+  function formatAudioTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const total = Math.floor(sec);
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (hrs > 0) return `${hrs}:${pad2(mins)}:${pad2(s)}`;
+    return `${mins}:${pad2(s)}`;
+  }
+
+  function loadAudioPositions() {
+    try {
+      const raw = localStorage.getItem(AUDIO_POS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveAudioPosition(recId, sec) {
+    if (!recId || !Number.isFinite(sec) || sec < 3) return;
+    try {
+      const map = loadAudioPositions();
+      map[recId] = Math.floor(sec);
+      localStorage.setItem(AUDIO_POS_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function syncAudioPlayerUI() {
+    const rec = state.activeAudioTrack;
+    const audio = el.globalAudioEl;
+    if (!el.globalAudioPlayer || !audio) return;
+
+    const visible = Boolean(rec);
+    el.globalAudioPlayer.classList.toggle('hidden', !visible);
+    document.body.classList.toggle('has-audio-dock', visible && !state.audioCollapsed);
+    document.body.classList.toggle('has-audio-pill', visible && state.audioCollapsed);
+
+    if (!visible) return;
+
+    if (el.audioExpandedView) el.audioExpandedView.classList.toggle('hidden', state.audioCollapsed);
+    if (el.audioCollapsedPill) el.audioCollapsedPill.classList.toggle('hidden', !state.audioCollapsed);
+
+    const subj = SUBJECTS[rec.subjectId];
+    const isPlaying = !audio.paused && !audio.ended;
+    const playGlyph = isPlaying ? '⏸' : '▶';
+
+    if (el.audioTrackBadge) el.audioTrackBadge.textContent = rec.badgeEn || 'Audio';
+    if (el.audioTrackTitle) el.audioTrackTitle.textContent = `${rec.labelAr} · ${subj ? subj.shortCode || subj.titleEn : ''}`;
+    if (el.audioTrackSub) el.audioTrackSub.textContent = rec.titleAr || '';
+    if (el.audioDownloadLink) {
+      el.audioDownloadLink.href = rec.downloadUrl;
+      el.audioDownloadLink.setAttribute('download', rec.downloadName || `${rec.id}.mp3`);
+    }
+    if (el.audioOpenPdfBtn) {
+      const pdfIdx = findPdfIndexForRecording(rec);
+      el.audioOpenPdfBtn.classList.toggle('hidden', pdfIdx < 0);
+    }
+    if (el.audioPlayPauseBtn) el.audioPlayPauseBtn.textContent = playGlyph;
+    if (el.audioMiniPlayBtn) el.audioMiniPlayBtn.textContent = playGlyph;
+    if (el.audioSpeedBtn) el.audioSpeedBtn.textContent = `${state.audioSpeed}x`;
+    if (el.audioMiniTitle) el.audioMiniTitle.textContent = `🎧 ${rec.labelAr}`;
+
+    // Refresh active states on recording cards & PDF viewer audio button
+    document.querySelectorAll('[data-play-rec-id]').forEach((btn) => {
+      const same = btn.dataset.playRecId === rec.id;
+      btn.classList.toggle('is-playing', same && isPlaying);
+      if (btn.classList.contains('rec-play-btn')) {
+        btn.textContent = same ? (isPlaying ? '⏸ إيقاف مؤقت' : '▶ استكمال التشغيل') : '▶ تشغيل في الخلفية';
+      }
+    });
+    updatePdfViewerAudioButton();
+  }
+
+  function updateMediaSession(rec) {
+    if (!('mediaSession' in navigator) || !rec) return;
+    const subj = SUBJECTS[rec.subjectId];
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: rec.labelAr || rec.badgeEn || 'محاضرة صوتية',
+        artist: subj ? (subj.shortLabelAr || subj.titleAr) : 'MNU · AI',
+        album: rec.titleAr || 'منصة المراجعة والأسئلة'
+      });
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (el.globalAudioEl) el.globalAudioEl.play().catch(() => {});
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (el.globalAudioEl) el.globalAudioEl.pause();
+      });
+      navigator.mediaSession.setActionHandler('seekbackward', (details) => {
+        if (el.globalAudioEl) {
+          const skip = (details && details.seekOffset) || 15;
+          el.globalAudioEl.currentTime = Math.max(0, el.globalAudioEl.currentTime - skip);
+        }
+      });
+      navigator.mediaSession.setActionHandler('seekforward', (details) => {
+        if (el.globalAudioEl) {
+          const skip = (details && details.seekOffset) || 15;
+          el.globalAudioEl.currentTime = Math.min(el.globalAudioEl.duration || Infinity, el.globalAudioEl.currentTime + skip);
+        }
+      });
+      navigator.mediaSession.setActionHandler('seekto', (details) => {
+        if (el.globalAudioEl && details && Number.isFinite(details.seekTime)) {
+          el.globalAudioEl.currentTime = details.seekTime;
+        }
+      });
+      navigator.mediaSession.setActionHandler('nexttrack', () => playAdjacentRecording(1));
+      navigator.mediaSession.setActionHandler('previoustrack', () => playAdjacentRecording(-1));
+    } catch (_) {}
+  }
+
+  function playAdjacentRecording(delta) {
+    const rec = state.activeAudioTrack;
+    if (!rec) return;
+    const list = getSubjectRecordings(rec.subjectId);
+    const idx = list.findIndex((r) => r.id === rec.id);
+    if (idx < 0) return;
+    const next = list[idx + delta];
+    if (next) playRecording(next, false);
+  }
+
+  function playRecording(rec, alsoOpenPdf) {
+    if (!rec || !el.globalAudioEl) return;
+    const audio = el.globalAudioEl;
+
+    if (state.activeAudioTrack && state.activeAudioTrack.id === rec.id) {
+      if (audio.paused) audio.play().catch(() => {});
+      else if (!alsoOpenPdf) audio.pause();
+      if (alsoOpenPdf) {
+        const pdfIdx = findPdfIndexForRecording(rec);
+        if (pdfIdx >= 0) openPdfAt(rec.subjectId, pdfIdx, true);
+      }
+      syncAudioPlayerUI();
+      return;
+    }
+
+    if (state.activeAudioTrack && Number.isFinite(audio.currentTime)) {
+      saveAudioPosition(state.activeAudioTrack.id, audio.currentTime);
+    }
+
+    state.activeAudioTrack = rec;
+    state.audioCollapsed = false;
+    if (el.audioStatusMsg) {
+      el.audioStatusMsg.textContent = 'جاري تحميل الريكورد للبث المباشر...';
+      el.audioStatusMsg.classList.remove('hidden');
+    }
+    if (el.audioSeekBar) el.audioSeekBar.value = '0';
+    if (el.audioCurrTime) el.audioCurrTime.textContent = '0:00';
+    if (el.audioDurTime) el.audioDurTime.textContent = '--:--';
+
+    audio.src = rec.streamUrl;
+    audio.playbackRate = state.audioSpeed;
+
+    const savedPositions = loadAudioPositions();
+    const resumeSec = Number(savedPositions[rec.id] || 0);
+    const onLoadedMeta = () => {
+      audio.removeEventListener('loadedmetadata', onLoadedMeta);
+      if (resumeSec > 5 && Number.isFinite(audio.duration) && resumeSec < audio.duration - 10) {
+        try { audio.currentTime = resumeSec; } catch (_) {}
+      }
+      if (el.audioDurTime && Number.isFinite(audio.duration)) {
+        el.audioDurTime.textContent = formatAudioTime(audio.duration);
+      }
+    };
+    audio.addEventListener('loadedmetadata', onLoadedMeta);
+
+    audio.play().catch(() => {
+      if (el.audioStatusMsg) {
+        el.audioStatusMsg.textContent = 'اضغط ▶ لبدء التشغيل أو استخدم زر التحميل المباشر.';
+        el.audioStatusMsg.classList.remove('hidden');
+      }
+    });
+
+    updateMediaSession(rec);
+    syncAudioPlayerUI();
+
+    if (alsoOpenPdf) {
+      const pdfIdx = findPdfIndexForRecording(rec);
+      if (pdfIdx >= 0) openPdfAt(rec.subjectId, pdfIdx, true);
+    }
+  }
+
+  function stopAndCloseAudioPlayer() {
+    if (el.globalAudioEl) {
+      if (state.activeAudioTrack && Number.isFinite(el.globalAudioEl.currentTime)) {
+        saveAudioPosition(state.activeAudioTrack.id, el.globalAudioEl.currentTime);
+      }
+      el.globalAudioEl.pause();
+      el.globalAudioEl.removeAttribute('src');
+      el.globalAudioEl.load();
+    }
+    state.activeAudioTrack = null;
+    state.audioCollapsed = false;
+    if (el.audioStatusMsg) el.audioStatusMsg.classList.add('hidden');
+    syncAudioPlayerUI();
+  }
+
+  function updatePdfViewerAudioButton() {
+    if (!el.pdfViewerAudioBtn) return;
+    const subjId = state.subjectId;
+    const list = getSubjectPdfs(subjId);
+    const activeIdx = state.activePdfIndex[subjId];
+    const pdf = typeof activeIdx === 'number' ? list[activeIdx] : null;
+    const matches = pdf ? findRecordingsForPdf(subjId, pdf) : [];
+    if (!matches.length) {
+      el.pdfViewerAudioBtn.classList.add('hidden');
+      return;
+    }
+    const rec = matches[0];
+    const isThisPlaying = Boolean(
+      state.activeAudioTrack &&
+      state.activeAudioTrack.id === rec.id &&
+      el.globalAudioEl &&
+      !el.globalAudioEl.paused
+    );
+    el.pdfViewerAudioBtn.classList.remove('hidden');
+    el.pdfViewerAudioBtn.dataset.recId = rec.id;
+    el.pdfViewerAudioBtn.dataset.recSubj = subjId;
+    el.pdfViewerAudioBtn.textContent = isThisPlaying ? '⏸ إيقاف الريكورد' : '🎧 تشغيل الريكورد';
+    el.pdfViewerAudioBtn.classList.toggle('is-playing', isThisPlaying);
+  }
+
+  function renderRecordingsSection(subj) {
+    if (!el.recordingsSection || !el.recordingsGrid) return;
+    const recs = getSubjectRecordings(subj.id);
+    if (!recs.length) {
+      el.recordingsSection.classList.add('hidden');
+      if (el.pdfsSubTabs) el.pdfsSubTabs.classList.add('hidden');
+      return;
+    }
+
+    el.recordingsSection.classList.remove('hidden');
+    if (el.pdfsSubTabs) el.pdfsSubTabs.classList.remove('hidden');
+    if (el.pdfsJumpRecsBtn) el.pdfsJumpRecsBtn.textContent = `🎧 ريكوردات المحاضرات (${recs.length})`;
+    if (el.recordingsHeading) {
+      el.recordingsHeading.textContent = `ريكوردات ${subj.shortLabelAr || subj.titleAr} (${recs.length} ريكوردات متاحة للبث والتحميل)`;
+    }
+
+    const activeId = state.activeAudioTrack ? state.activeAudioTrack.id : null;
+    const isPlayingNow = Boolean(el.globalAudioEl && !el.globalAudioEl.paused);
+
+    el.recordingsGrid.innerHTML = recs
+      .map((rec) => {
+        const isCurrent = activeId === rec.id;
+        const pdfIdx = findPdfIndexForRecording(rec);
+        return `
+          <article class="rec-card ${isCurrent ? 'is-active' : ''}">
+            <div class="rec-card-top">
+              <span class="rec-badge" dir="ltr">${escapeHtml(rec.badgeEn)}</span>
+              <span class="pdf-card-meta-pill">${escapeHtml(rec.sizeMb)}</span>
+            </div>
+            <div class="rec-label-ar">${escapeHtml(rec.labelAr)}</div>
+            <p class="rec-title-ar">${escapeHtml(rec.titleAr)}</p>
+            <div class="rec-card-actions">
+              <button class="btn-primary btn-audio rec-play-btn ${isCurrent && isPlayingNow ? 'is-playing' : ''}" data-play-rec-id="${escapeHtml(rec.id)}" data-play-rec-subj="${escapeHtml(rec.subjectId)}" type="button">
+                ${isCurrent ? (isPlayingNow ? '⏸ إيقاف مؤقت' : '▶ استكمال التشغيل') : '▶ تشغيل في الخلفية'}
+              </button>
+              ${
+                pdfIdx >= 0
+                  ? `<button class="btn-sm btn-pdf-outline" data-play-with-pdf="${escapeHtml(rec.id)}" data-play-rec-subj="${escapeHtml(rec.subjectId)}" type="button">📖 افتح PDF مع الريكورد</button>`
+                  : ''
+              }
+              <a class="btn-sm btn-outline" href="${escapeHtml(rec.downloadUrl)}" download="${escapeHtml(rec.downloadName)}">⬇ تحميل</a>
+              <a class="btn-sm btn-outline" href="${escapeHtml(rec.driveViewUrl)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
   // Render Home Screen dynamically from window.SUBJECT_REGISTRY
   function renderHome() {
     unloadPdfIframe();
@@ -1304,14 +1843,18 @@
 
     setBrandBadge('MNU · AI');
     el.brandTitle.textContent = 'منصة المراجعة والأسئلة التفاعلية';
-    el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + ملفات المحاضرات PDF + بنوك أسئلة بشرح عربي مفصل';
+    el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + ملفات المحاضرات PDF + ريكوردات صوتية + بنوك أسئلة';
 
     renderContinueStudyBanner();
+    renderExamScheduleSection();
 
     if (!el.subjectGrid) return;
     el.subjectGrid.innerHTML = SUBJECT_LIST.map((s) => {
       const st = getSubjectStats(s.id);
       const pdfs = getSubjectPdfs(s.id);
+      const recs = getSubjectRecordings(s.id);
+      const examItem = getExamItemForSubject(s.id);
+      const examCd = examItem ? computeExamCountdown(examItem.startIso, examItem.endIso) : null;
       const pct = st.total ? Math.round((st.answered / st.total) * 100) : 0;
 
       const metaTags = [];
@@ -1321,6 +1864,9 @@
       }
       if (pdfs.length > 0) {
         metaTags.push(`${pdfs.length} ملفات PDF`);
+      }
+      if (recs.length > 0) {
+        metaTags.push(`🎧 ${recs.length} ريكوردات`);
       }
       if (st.tf > 0) {
         metaTags.push(`${st.total} سؤال (${st.mcq} MCQ + ${st.tf} صح وغلط)`);
@@ -1341,6 +1887,15 @@
         });
       }
 
+      const examStripHtml = examItem && examCd
+        ? `
+          <div class="subject-exam-strip">
+            <span class="subject-exam-date">📅 ${escapeHtml(examItem.shortDateAr)} · ${escapeHtml(examItem.timeRangeAr)}</span>
+            <span class="subject-exam-cd ${examCd.isUrgent ? 'is-urgent' : ''} ${examCd.status === 'live' ? 'is-live' : ''} ${examCd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(examItem.startIso)}" data-exam-end="${escapeHtml(examItem.endIso)}">${escapeHtml(formatCountdownInlineAr(examCd))}</span>
+          </div>
+        `
+        : '';
+
       return `
         <article class="subject-card ${escapeHtml(s.cardClass || '')}" data-subject="${escapeHtml(s.id)}">
           <div class="subject-card-top">
@@ -1349,6 +1904,7 @@
           </div>
           <h3 class="subject-title-en" dir="ltr">${escapeHtml(s.titleEn)}</h3>
           <p class="subject-title-ar">${escapeHtml(s.cardSubtitleAr || s.titleAr)}</p>
+          ${examStripHtml}
           <p class="subject-desc">${escapeHtml(s.descAr)}</p>
           <div class="subject-meta-row">
             ${metaTags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
@@ -1391,6 +1947,20 @@
     el.subjectHubKicker.textContent = hub.kickerAr || subj.titleEn;
     el.subjectHubTitle.textContent = hub.titleAr || 'اختار عايز تبدأ بإيه';
     el.subjectHubDesc.textContent = hub.descAr || '';
+    if (el.subjectHubExamTimer) {
+      const examItem = getExamItemForSubject(subj.id);
+      if (examItem) {
+        const cd = computeExamCountdown(examItem.startIso, examItem.endIso);
+        el.subjectHubExamTimer.classList.remove('hidden');
+        el.subjectHubExamTimer.innerHTML = `
+          <span>📅 موعد الامتحان: <strong>${escapeHtml(examItem.dayDateAr)}</strong> (${escapeHtml(examItem.timeRangeAr)})</span>
+          <span class="subject-exam-cd ${cd.isUrgent ? 'is-urgent' : ''} ${cd.status === 'live' ? 'is-live' : ''} ${cd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(examItem.startIso)}" data-exam-end="${escapeHtml(examItem.endIso)}">${escapeHtml(formatCountdownInlineAr(cd))}</span>
+        `;
+      } else {
+        el.subjectHubExamTimer.classList.add('hidden');
+        el.subjectHubExamTimer.innerHTML = '';
+      }
+    }
     el.subjectHubGrid.className = `ailab-hub-grid ${hub.gridClass || ''}`.trim();
 
     const st = getSubjectStats(subj.id);
@@ -1490,7 +2060,7 @@
       const page = await activeCanvasPdfDoc.getPage(clamped);
       if (seq !== pdfLoadSeq) return;
 
-      const pad = state.pdfFullscreen ? 20 : 36;
+      const pad = state.pdfFullscreen ? (isMobileTouch ? 8 : 20) : 36;
       const stageWidth = Math.max(280, (el.pdfCanvas.parentElement ? el.pdfCanvas.parentElement.clientWidth - pad : 820));
       const baseViewport = page.getViewport({ scale: 1 });
       const maxFit = state.pdfFullscreen ? 2.4 : 1.6;
@@ -1582,6 +2152,7 @@
         replacePdfIframeElement(targetSrc, pdf.file);
       }
     }
+    updatePdfViewerAudioButton();
   }
 
   function renderPdfsScreen() {
@@ -1632,6 +2203,10 @@
     el.pdfsGrid.innerHTML = list
       .map((pdf, idx) => {
         const isActive = activeIdx === idx;
+        const matchedRecs = findRecordingsForPdf(subj.id, pdf);
+        const recBtnHtml = matchedRecs.length
+          ? `<button class="btn-sm btn-audio-outline" data-play-rec-id="${escapeHtml(matchedRecs[0].id)}" data-play-rec-subj="${escapeHtml(subj.id)}" type="button">🎧 استمع للريكورد</button>`
+          : '';
         return `
           <article class="pdf-card ${isActive ? 'is-active' : ''}" data-pdf-card-idx="${idx}">
             <div class="pdf-card-top">
@@ -1651,6 +2226,7 @@
               <button class="btn-primary btn-pdf pdf-open-btn" data-open-pdf-idx="${idx}" type="button">
                 ${isActive ? '📖 معروض الآن بالمتصفح' : '📖 فتح في المتصفح'}
               </button>
+              ${recBtnHtml}
               <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" target="_blank" rel="noopener noreferrer" data-pdf-action="view" data-pdf-idx="${idx}">
                 ↗ تبويب جديد
               </a>
@@ -1663,6 +2239,7 @@
       })
       .join('');
 
+    renderRecordingsSection(subj);
     renderPdfViewer();
   }
 
@@ -3366,6 +3943,9 @@
     if (window.location.hash === '#owner-stats') return;
     const target = e.state;
     if (target && target.mnuAppNav) {
+      if (target.mnuOverlay !== 'exam-img' && el.examImageModal && !el.examImageModal.classList.contains('hidden')) {
+        closeExamImageModal(true);
+      }
       if (target.mnuOverlay !== 'pdf-fs' && state.pdfFullscreen) {
         exitPdfFullscreen(true);
       }
@@ -3377,6 +3957,9 @@
       }
       applyHistorySnapshot(target);
       return;
+    }
+    if (el.examImageModal && !el.examImageModal.classList.contains('hidden')) {
+      closeExamImageModal(true);
     }
     if (state.pdfFullscreen) {
       exitPdfFullscreen(true);
@@ -3633,6 +4216,33 @@
     el.continueStudyBanner.addEventListener('touchstart', prefetchResume, { passive: true });
   }
 
+  if (el.examScheduleSection) {
+    el.examScheduleSection.addEventListener('click', (e) => {
+      if (e.target.closest('[data-toggle-exam-sched]')) {
+        state.examScheduleExpanded = !state.examScheduleExpanded;
+        renderExamScheduleSection();
+        return;
+      }
+      if (e.target.closest('[data-open-exam-img]')) {
+        openExamImageModal();
+        return;
+      }
+      const enterRow = e.target.closest('[data-exam-enter-subj]');
+      if (enterRow && SUBJECTS[enterRow.dataset.examEnterSubj]) {
+        enterSubject(enterRow.dataset.examEnterSubj);
+      }
+    });
+  }
+
+  if (el.examImageCloseBtn) {
+    el.examImageCloseBtn.addEventListener('click', () => closeExamImageModal(false));
+  }
+  if (el.examImageModal) {
+    el.examImageModal.addEventListener('click', (e) => {
+      if (e.target === el.examImageModal) closeExamImageModal(false);
+    });
+  }
+
   if (el.subjectHubGrid) {
     el.subjectHubGrid.addEventListener('click', (e) => {
       const target = e.target.closest('[data-enter-hub-mode]') || e.target.closest('[data-hub-mode]');
@@ -3815,10 +4425,201 @@
         }
         return;
       }
+      const recBtn = e.target.closest('[data-play-rec-id]');
+      if (recBtn) {
+        const list = getSubjectRecordings(recBtn.dataset.playRecSubj || state.subjectId);
+        const rec = list.find((r) => r.id === recBtn.dataset.playRecId);
+        if (rec) playRecording(rec, false);
+        return;
+      }
       const btn = e.target.closest('[data-open-pdf-idx]');
       if (!btn) return;
       openPdfAt(state.subjectId, Number(btn.dataset.openPdfIdx), true);
     });
+  }
+
+  if (el.pdfsJumpFilesBtn) {
+    el.pdfsJumpFilesBtn.addEventListener('click', () => {
+      el.pdfsJumpFilesBtn.classList.add('active');
+      if (el.pdfsJumpRecsBtn) el.pdfsJumpRecsBtn.classList.remove('active');
+      if (el.pdfsGrid) el.pdfsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  if (el.pdfsJumpRecsBtn) {
+    el.pdfsJumpRecsBtn.addEventListener('click', () => {
+      el.pdfsJumpRecsBtn.classList.add('active');
+      if (el.pdfsJumpFilesBtn) el.pdfsJumpFilesBtn.classList.remove('active');
+      if (el.recordingsSection) el.recordingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  if (el.pdfViewerAudioBtn) {
+    el.pdfViewerAudioBtn.addEventListener('click', () => {
+      const list = getSubjectRecordings(el.pdfViewerAudioBtn.dataset.recSubj || state.subjectId);
+      const rec = list.find((r) => r.id === el.pdfViewerAudioBtn.dataset.recId);
+      if (rec) playRecording(rec, false);
+    });
+  }
+
+  if (el.recordingsGrid) {
+    el.recordingsGrid.addEventListener('click', (e) => {
+      const playWithPdf = e.target.closest('[data-play-with-pdf]');
+      if (playWithPdf) {
+        const list = getSubjectRecordings(playWithPdf.dataset.playRecSubj || state.subjectId);
+        const rec = list.find((r) => r.id === playWithPdf.dataset.playWithPdf);
+        if (rec) playRecording(rec, true);
+        return;
+      }
+      const playBtn = e.target.closest('[data-play-rec-id]');
+      if (playBtn) {
+        const list = getSubjectRecordings(playBtn.dataset.playRecSubj || state.subjectId);
+        const rec = list.find((r) => r.id === playBtn.dataset.playRecId);
+        if (rec) playRecording(rec, false);
+      }
+    });
+  }
+
+  // Persistent Audio Player Controls & Events
+  if (el.globalAudioEl) {
+    const audio = el.globalAudioEl;
+    audio.addEventListener('playing', () => {
+      if (el.audioStatusMsg) el.audioStatusMsg.classList.add('hidden');
+      syncAudioPlayerUI();
+    });
+    audio.addEventListener('pause', () => {
+      if (state.activeAudioTrack) saveAudioPosition(state.activeAudioTrack.id, audio.currentTime);
+      syncAudioPlayerUI();
+    });
+    audio.addEventListener('waiting', () => {
+      if (el.audioStatusMsg) {
+        el.audioStatusMsg.textContent = 'جاري تحميل الصوت...';
+        el.audioStatusMsg.classList.remove('hidden');
+      }
+    });
+    audio.addEventListener('timeupdate', () => {
+      const dur = audio.duration;
+      const cur = audio.currentTime;
+      if (el.audioCurrTime) el.audioCurrTime.textContent = formatAudioTime(cur);
+      if (el.audioMiniTime) el.audioMiniTime.textContent = formatAudioTime(cur);
+      if (Number.isFinite(dur) && dur > 0) {
+        if (el.audioDurTime) el.audioDurTime.textContent = formatAudioTime(dur);
+        if (el.audioSeekBar && !el.audioSeekBar.matches(':active')) {
+          el.audioSeekBar.value = String((cur / dur) * 100);
+        }
+      }
+      const now = Date.now();
+      if (state.activeAudioTrack && now - lastSavedAudioPosAt > 5000) {
+        lastSavedAudioPosAt = now;
+        saveAudioPosition(state.activeAudioTrack.id, cur);
+      }
+    });
+    audio.addEventListener('ended', () => {
+      syncAudioPlayerUI();
+    });
+    audio.addEventListener('error', () => {
+      if (el.audioStatusMsg && state.activeAudioTrack) {
+        el.audioStatusMsg.textContent = 'تعذر البث المباشر مؤقتاً — اضغط «تحميل» أو «Drive» لتشغيل الملف.';
+        el.audioStatusMsg.classList.remove('hidden');
+      }
+      syncAudioPlayerUI();
+    });
+  }
+
+  if (el.audioPlayPauseBtn) {
+    el.audioPlayPauseBtn.addEventListener('click', () => {
+      if (!el.globalAudioEl || !state.activeAudioTrack) return;
+      if (el.globalAudioEl.paused) el.globalAudioEl.play().catch(() => {});
+      else el.globalAudioEl.pause();
+    });
+  }
+  if (el.audioMiniPlayBtn) {
+    el.audioMiniPlayBtn.addEventListener('click', () => {
+      if (!el.globalAudioEl || !state.activeAudioTrack) return;
+      if (el.globalAudioEl.paused) el.globalAudioEl.play().catch(() => {});
+      else el.globalAudioEl.pause();
+    });
+  }
+  if (el.audioBack15Btn) {
+    el.audioBack15Btn.addEventListener('click', () => {
+      if (el.globalAudioEl) el.globalAudioEl.currentTime = Math.max(0, el.globalAudioEl.currentTime - 15);
+    });
+  }
+  if (el.audioFwd15Btn) {
+    el.audioFwd15Btn.addEventListener('click', () => {
+      if (el.globalAudioEl) {
+        el.globalAudioEl.currentTime = Math.min(el.globalAudioEl.duration || Infinity, el.globalAudioEl.currentTime + 15);
+      }
+    });
+  }
+  if (el.audioSpeedBtn) {
+    el.audioSpeedBtn.addEventListener('click', () => {
+      const idx = AUDIO_SPEEDS.indexOf(state.audioSpeed);
+      state.audioSpeed = AUDIO_SPEEDS[(idx + 1) % AUDIO_SPEEDS.length];
+      if (el.globalAudioEl) el.globalAudioEl.playbackRate = state.audioSpeed;
+      syncAudioPlayerUI();
+    });
+  }
+  if (el.audioSeekBar) {
+    el.audioSeekBar.addEventListener('input', () => {
+      if (el.globalAudioEl && Number.isFinite(el.globalAudioEl.duration) && el.globalAudioEl.duration > 0) {
+        el.globalAudioEl.currentTime = (Number(el.audioSeekBar.value) / 100) * el.globalAudioEl.duration;
+      }
+    });
+  }
+  if (el.audioOpenPdfBtn) {
+    el.audioOpenPdfBtn.addEventListener('click', () => {
+      const rec = state.activeAudioTrack;
+      if (!rec) return;
+      const pdfIdx = findPdfIndexForRecording(rec);
+      if (pdfIdx >= 0) openPdfAt(rec.subjectId, pdfIdx, true);
+    });
+  }
+  if (el.audioCollapseBtn) {
+    el.audioCollapseBtn.addEventListener('click', () => {
+      state.audioCollapsed = true;
+      syncAudioPlayerUI();
+    });
+  }
+  if (el.audioExpandBtn) {
+    el.audioExpandBtn.addEventListener('click', () => {
+      state.audioCollapsed = false;
+      syncAudioPlayerUI();
+    });
+  }
+  if (el.audioCloseBtn) el.audioCloseBtn.addEventListener('click', stopAndCloseAudioPlayer);
+  if (el.audioMiniCloseBtn) el.audioMiniCloseBtn.addEventListener('click', stopAndCloseAudioPlayer);
+
+  // Mobile PDF Canvas Fullscreen: Tap to hide/show slim bars + Swipe Left/Right to flip pages
+  const pdfCanvasStage = el.pdfCanvas ? el.pdfCanvas.parentElement : null;
+  if (pdfCanvasStage) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchMoved = false;
+    pdfCanvasStage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchMoved = false;
+    }, { passive: true });
+    pdfCanvasStage.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+      if (Math.abs(e.touches[0].clientX - touchStartX) > 12 || Math.abs(e.touches[0].clientY - touchStartY) > 12) {
+        touchMoved = true;
+      }
+    }, { passive: true });
+    pdfCanvasStage.addEventListener('touchend', (e) => {
+      if (!state.pdfFullscreen || state.pdfViewerEngine !== 'canvas') return;
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6 && state.pdfZoom <= 1.25) {
+        if (dx < 0 && state.pdfPage < state.pdfTotalPages) renderCanvasPage(state.pdfPage + 1);
+        else if (dx > 0 && state.pdfPage > 1) renderCanvasPage(state.pdfPage - 1);
+      } else if (!touchMoved) {
+        el.pdfViewerPanel.classList.toggle('is-fs-bars-hidden');
+      }
+    }, { passive: true });
   }
 
   if (el.pdfOpenTabLink) {
@@ -3928,7 +4729,7 @@
 
   if (el.pdfZoomInBtn) {
     el.pdfZoomInBtn.addEventListener('click', () => {
-      state.pdfZoom = Math.min(2.2, Math.round((state.pdfZoom + 0.15) * 100) / 100);
+      state.pdfZoom = Math.min(3.0, Math.round((state.pdfZoom + 0.2) * 100) / 100);
       renderCanvasPage(state.pdfPage);
     });
   }
@@ -4288,6 +5089,11 @@
     }
 
     if (e.key === 'Escape') {
+      if (el.examImageModal && !el.examImageModal.classList.contains('hidden')) {
+        e.preventDefault();
+        closeExamImageModal(false);
+        return;
+      }
       if (state.pdfFullscreen) {
         e.preventDefault();
         exitPdfFullscreen(false);
@@ -4484,6 +5290,7 @@
   loadState();
   renderAll();
   replaceNavHistory(true);
+  setInterval(updateLiveExamCountdowns, 1000);
   setTimeout(() => checkForUpdates(true), 2500);
   setInterval(() => checkForUpdates(false), 120000);
 })();
