@@ -310,7 +310,7 @@ body {
   cursor: pointer;
   color: var(--text);
   font-family: inherit;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -541,7 +541,7 @@ body {
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .tab-btn:hover {
@@ -588,7 +588,7 @@ body {
   font-weight: 700;
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   border: 1px solid transparent;
 }
 
@@ -671,7 +671,7 @@ body {
   padding: 6px 13px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.14s;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .chip-btn:hover {
@@ -721,7 +721,7 @@ kbd {
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.14s;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .q-dot:hover {
@@ -861,7 +861,7 @@ kbd {
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .hint-btn:hover {
@@ -979,7 +979,7 @@ kbd {
   font-size: 0.98rem;
   line-height: 1.45;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .option-btn:hover:not(:disabled) {
@@ -1120,7 +1120,7 @@ kbd {
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -2389,8 +2389,7 @@ kbd {
 .sidebar-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 20, 38, 0.55);
-  backdrop-filter: blur(2px);
+  background: rgba(10, 20, 38, 0.56);
   z-index: 45;
 }
 
@@ -2734,7 +2733,7 @@ kbd {
   font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 [data-theme="dark"] .topic-explain-btn {
@@ -3326,8 +3325,7 @@ kbd {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(10, 18, 34, 0.72);
-  backdrop-filter: blur(5px);
+  background: rgba(10, 18, 34, 0.76);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3682,13 +3680,15 @@ kbd {
    Strict Ink (#0f1838) + One Cobalt Pen Blue (#0b5ce6) + Ruled Paper
    =========================== */
 
-/* Transparent Paper-Integrated Topbar */
+/* Crisp Paper-Integrated Topbar (zero GPU scroll-blur jank on mobile) */
 .topbar {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1.5px solid var(--rule);
   box-shadow: none;
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(18, 28, 51, 0.96);
 }
 
 [data-theme="dark"] .topbar {
@@ -6918,4 +6918,73 @@ kbd {
 
 .owner-change-pin-form input[type="password"] {
   width: 100%;
+}
+
+/* ===========================
+   PERFORMANCE & 60FPS SCROLL / TOUCH OPTIMIZATIONS
+   =========================== */
+
+/* Eliminate 300ms mobile double-tap delay on all interactive controls */
+button,
+a,
+.chip-btn,
+.option-btn,
+.q-dot,
+.lec-item,
+.subject-card,
+.pdf-card {
+  touch-action: manipulation;
+}
+
+/* Skip off-screen layout & paint for long lists (20+ notebook sheets, 52+ MCQs, summaries) */
+.nb-sheet,
+.mcq-card,
+.sum-card,
+.problem-card,
+.pdf-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
+/* Crisp Minimal Notebook Loading State (only visible on very slow connections when clicked before prefetch completes) */
+.subject-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 20px;
+  text-align: center;
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.subject-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: mnuSpin 0.65s linear infinite;
+}
+
+@keyframes mnuSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.subject-loading-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.subject-loading-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
 }

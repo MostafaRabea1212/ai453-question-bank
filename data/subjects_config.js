@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-5';
+  window.APP_VERSION = '20261227-6';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
 
@@ -64,6 +64,18 @@
       defaultTab: 'mcq',
       curriculumBtnAr: '📚 بنك الأسئلة والمسائل',
       extraMetaTags: ['24 مسألة محلولة'],
+      needsKatex: false,
+      stats: { lectureCount: 8, mcqCount: 160, tfCount: 0, totalQuestions: 160, problemCount: 24 },
+      scripts: [
+        'data/lecture1.js',
+        'data/lecture2.js',
+        'data/lecture3.js',
+        'data/lecture4.js',
+        'data/lecture5.js',
+        'data/lecture6.js',
+        'data/lecture7.js',
+        'data/lecture8.js'
+      ],
       pdfsHeader: {
         kickerAr: 'AI453 · Computational Perception · المحاضرات الأصلية PDF',
         titleEn: 'Computational Perception — Original Lecture Slides (7 PDFs)',
@@ -136,6 +148,17 @@
       hasHub: true,
       defaultTab: 'summary',
       curriculumBtnAr: '📚 التلخيص والأسئلة',
+      needsKatex: true,
+      stats: { lectureCount: 7, mcqCount: 153, tfCount: 0, totalQuestions: 153, problemCount: 0 },
+      scripts: [
+        'data/dl_lecture1.js',
+        'data/dl_lecture2.js',
+        'data/dl_lecture3.js',
+        'data/dl_lecture4.js',
+        'data/dl_lecture5.js',
+        'data/dl_lecture6_part1.js',
+        'data/dl_lecture6_part2.js'
+      ],
       pdfsHeader: {
         kickerAr: 'Deep Learning · د. بلال أ. حامد · المحاضرات الأصلية PDF',
         titleEn: 'Deep Learning — Original Lecture Slides (7 PDFs)',
@@ -209,6 +232,17 @@
       defaultTab: 'summary',
       curriculumBtnAr: '📚 التلخيص والأسئلة',
       extraMetaTags: ['الشيت الأول محلول'],
+      needsKatex: true,
+      stats: { lectureCount: 6, mcqCount: 118, tfCount: 0, totalQuestions: 118, problemCount: 0 },
+      scripts: [
+        'data/ailab_lecture1.js',
+        'data/ailab_lecture2.js',
+        'data/ailab_lecture3.js',
+        'data/ailab_lecture4.js',
+        'data/ailab_lecture5.js',
+        'data/ailab_lecture6.js'
+      ],
+      sheetScripts: ['data/ailab_sheet1.js'],
       pdfsHeader: {
         kickerAr: 'AI Lab · Soft Computing · المحاضرات الأصلية PDF',
         titleEn: 'AI Lab — Original Lecture Slides (6 PDFs)',
@@ -298,6 +332,16 @@
       curriculumBtnAr: '📝 الأسئلة والمسائل',
       problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
       extraMetaTags: ['MCQ + صح وغلط'],
+      needsKatex: true,
+      stats: { lectureCount: 6, mcqCount: 121, tfCount: 70, totalQuestions: 191, problemCount: 17 },
+      scripts: [
+        'data/embedded_lec1.js',
+        'data/embedded_lec2.js',
+        'data/embedded_lec3.js',
+        'data/embedded_lec4.js',
+        'data/embedded_lec5.js',
+        'data/embedded_lec6.js'
+      ],
       pdfsHeader: {
         kickerAr: 'Embedded Systems · د. إيناس الجلداوي · المحاضرات الأصلية PDF',
         titleEn: 'Embedded Systems — Original Lecture Slides (6 PDFs)',
@@ -372,6 +416,16 @@
       curriculumBtnAr: '📝 الأسئلة والمسائل',
       problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
       extraMetaTags: [],
+      needsKatex: true,
+      stats: { lectureCount: 6, mcqCount: 252, tfCount: 0, totalQuestions: 252, problemCount: 57 },
+      scripts: [
+        'data/pattern_lec1.js',
+        'data/pattern_lec3.js',
+        'data/pattern_lec4.js',
+        'data/pattern_lec5.js',
+        'data/pattern_lec6_7.js',
+        'data/pattern_lec8_9.js'
+      ],
       pdfsHeader: {
         kickerAr: 'Pattern Recognition · د. مينا س. يونان · المحاضرات الأصلية PDF',
         titleEn: 'Pattern Recognition — Original Lecture Slides (6 PDFs)',

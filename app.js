@@ -3,12 +3,15 @@
 
   const THEME_KEY = 'ai453_qbank_theme_v1';
 
-  // Build dynamic subject catalog from data/subjects_config.js
+  // Build dynamic subject catalog from data/subjects_config.js (lazy-loaded on demand!)
   const SUBJECT_LIST = (Array.isArray(window.SUBJECT_REGISTRY) ? window.SUBJECT_REGISTRY : []).map((cfg) => {
     const rawLectures = (window.SUBJECT_LECTURES && window.SUBJECT_LECTURES[cfg.id]) || [];
+    const hasScripts = Array.isArray(cfg.scripts) && cfg.scripts.length > 0;
     return Object.assign({}, cfg, {
       storageKey: cfg.storageKey || `mnu_qbank_state_${cfg.id}_v1`,
-      lectures: rawLectures.slice().sort((a, b) => (a.number || 0) - (b.number || 0))
+      lectures: rawLectures.slice().sort((a, b) => (a.number || 0) - (b.number || 0)),
+      loaded: !hasScripts || rawLectures.length > 0,
+      sheetLoaded: !cfg.hasSheet || Boolean(window.AILAB_SHEET1)
     });
   });
 
@@ -16,6 +19,154 @@
   SUBJECT_LIST.forEach((s) => {
     SUBJECTS[s.id] = s;
   });
+
+  // =========================================================================
+  // ON-DEMAND LAZY SCRIPT + KATEX LOADER (Zero startup bloat, preserves SRI!)
+  // =========================================================================
+  const KATEX_CSS_URL = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
+  const KATEX_CSS_SRI = 'sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+';
+  const KATEX_JS_URL = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
+  const KATEX_JS_SRI = 'sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg';
+
+  const loadedScriptPromises = new Map();
+  const subjectLoadPromises = {};
+  const sheetLoadPromises = {};
+  let katexLoadPromise = null;
+  let navSeq = 0;
+
+  function withVersion(url) {
+    if (!url || /^https?:\/\//i.test(url)) return url;
+    const v = window.APP_VERSION ? String(window.APP_VERSION) : '';
+    if (!v || url.includes('?v=')) return url;
+    return `${url}?v=${encodeURIComponent(v)}`;
+  }
+
+  function loadScriptOnce(src, sriHash) {
+    const fullSrc = withVersion(src);
+    if (loadedScriptPromises.has(fullSrc)) return loadedScriptPromises.get(fullSrc);
+    const p = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = fullSrc;
+      script.async = true;
+      if (sriHash) {
+        script.integrity = sriHash;
+        script.crossOrigin = 'anonymous';
+      }
+      script.onload = () => resolve();
+      script.onerror = () => {
+        loadedScriptPromises.delete(fullSrc);
+        reject(new Error(`Failed to load ${src}`));
+      };
+      document.head.appendChild(script);
+    });
+    loadedScriptPromises.set(fullSrc, p);
+    return p;
+  }
+
+  function ensureKatex() {
+    if (typeof window.katex !== 'undefined' && typeof window.katex.renderToString === 'function') {
+      return Promise.resolve(true);
+    }
+    if (katexLoadPromise) return katexLoadPromise;
+
+    if (!document.querySelector(`link[href="${KATEX_CSS_URL}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = KATEX_CSS_URL;
+      link.integrity = KATEX_CSS_SRI;
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+    }
+
+    katexLoadPromise = loadScriptOnce(KATEX_JS_URL, KATEX_JS_SRI)
+      .then(() => {
+        katexCache.clear();
+        return true;
+      })
+      .catch(() => {
+        katexLoadPromise = null;
+        return false;
+      });
+    return katexLoadPromise;
+  }
+
+  function ensureSubjectLoaded(subjectId) {
+    const subj = SUBJECTS[subjectId];
+    if (!subj) return Promise.resolve(null);
+    if (subj.loaded && (!subj.needsKatex || typeof window.katex !== 'undefined')) {
+      return Promise.resolve(subj);
+    }
+    if (subjectLoadPromises[subjectId]) return subjectLoadPromises[subjectId];
+
+    const tasks = [];
+    if (!subj.loaded && Array.isArray(subj.scripts) && subj.scripts.length) {
+      subj.scripts.forEach((src) => tasks.push(loadScriptOnce(src)));
+    }
+    if (subj.needsKatex) {
+      tasks.push(ensureKatex());
+    }
+
+    const p = Promise.all(tasks)
+      .then(() => {
+        const raw = (window.SUBJECT_LECTURES && window.SUBJECT_LECTURES[subjectId]) || [];
+        subj.lectures = raw.slice().sort((a, b) => (a.number || 0) - (b.number || 0));
+        subj.loaded = true;
+        if (subj.lectures.length > 0) {
+          const curIdx = state.lectureIndex[subjectId] || 0;
+          state.lectureIndex[subjectId] = Math.max(0, Math.min(curIdx, subj.lectures.length - 1));
+        }
+        return subj;
+      })
+      .catch((err) => {
+        delete subjectLoadPromises[subjectId];
+        throw err;
+      });
+
+    subjectLoadPromises[subjectId] = p;
+    return p;
+  }
+
+  function ensureSheetLoaded(subjectId) {
+    const subj = SUBJECTS[subjectId];
+    if (!subj || !subj.hasSheet) return Promise.resolve(null);
+    if (window.AILAB_SHEET1 && (!subj.needsKatex || typeof window.katex !== 'undefined')) {
+      subj.sheetLoaded = true;
+      return Promise.resolve(window.AILAB_SHEET1);
+    }
+    if (sheetLoadPromises[subjectId]) return sheetLoadPromises[subjectId];
+
+    const tasks = [];
+    if (!window.AILAB_SHEET1 && Array.isArray(subj.sheetScripts)) {
+      subj.sheetScripts.forEach((src) => tasks.push(loadScriptOnce(src)));
+    }
+    if (subj.needsKatex) {
+      tasks.push(ensureKatex());
+    }
+
+    const p = Promise.all(tasks)
+      .then(() => {
+        subj.sheetLoaded = Boolean(window.AILAB_SHEET1);
+        return window.AILAB_SHEET1;
+      })
+      .catch((err) => {
+        delete sheetLoadPromises[subjectId];
+        throw err;
+      });
+
+    sheetLoadPromises[subjectId] = p;
+    return p;
+  }
+
+  function prefetchSubject(subjectId) {
+    const subj = SUBJECTS[subjectId];
+    if (!subj) return;
+    if (!subj.loaded) {
+      ensureSubjectLoaded(subjectId).catch(() => {});
+    }
+    if (subj.hasSheet && !subj.sheetLoaded) {
+      ensureSheetLoaded(subjectId).catch(() => {});
+    }
+  }
 
   const isMobileTouch =
     typeof window !== 'undefined' &&
@@ -70,7 +221,8 @@
             if (parsed.answers && typeof parsed.answers === 'object' && !Array.isArray(parsed.answers)) {
               state.answers[s.id] = parsed.answers;
             }
-            if (Number.isInteger(parsed.lectureIndex) && parsed.lectureIndex >= 0 && parsed.lectureIndex < Math.max(1, s.lectures.length)) {
+            const maxLecs = Math.max(1, s.lectures.length || (s.stats && s.stats.lectureCount) || 1);
+            if (Number.isInteger(parsed.lectureIndex) && parsed.lectureIndex >= 0 && parsed.lectureIndex < maxLecs) {
               state.lectureIndex[s.id] = parsed.lectureIndex;
             }
             if (!viewModeLoaded && (parsed.viewMode === 'single' || parsed.viewMode === 'all')) {
@@ -83,9 +235,10 @@
     } catch (_) {}
   }
 
-  function saveState() {
+  function saveState(onlySubjectId) {
     try {
-      SUBJECT_LIST.forEach((s) => {
+      const targets = onlySubjectId && SUBJECTS[onlySubjectId] ? [SUBJECTS[onlySubjectId]] : SUBJECT_LIST;
+      targets.forEach((s) => {
         const payload = {
           answers: state.answers[s.id] || {},
           lectureIndex: state.lectureIndex[s.id] || 0
@@ -154,9 +307,25 @@
     }
   }
 
+  // Bounded memoization caches & pre-compiled RegExps for instant 60fps rendering
+  const MAX_CACHE_ENTRIES = 2500;
+  const inlineMathCache = new Map();
+  const katexCache = new Map();
+  const arabicTextCache = new Map();
+
+  function cacheSet(map, key, val) {
+    if (map.size >= MAX_CACHE_ENTRIES) {
+      map.clear();
+    }
+    map.set(key, val);
+    return val;
+  }
+
   // Upgrade raw ASCII subscripts/superscripts cleanly to semantic <sub>/<sup>
   function formatRichInlineMath(str) {
-    let s = escapeHtml(str);
+    const raw = String(str ?? '');
+    if (inlineMathCache.has(raw)) return inlineMathCache.get(raw);
+    let s = escapeHtml(raw);
     s = s.replace(/([A-Za-z0-9\)])_\{([^}]+)\}/g, '$1<sub>$2</sub>');
     s = s.replace(/([A-Za-z0-9\)])\^\{([^}]+)\}/g, '$1<sup>$2</sup>');
     s = s.replace(/\be\^\(([^)]+)\)/g, 'e<sup>$1</sup>');
@@ -164,28 +333,45 @@
     s = s.replace(/\b([A-Za-z])_(min|max|new|old|av|avg|true|eff|single|inputs)\b/g, '$1<sub>$2</sub>');
     s = s.replace(/\bf_(s|max)\b/g, 'f<sub>$1</sub>');
     s = s.replace(/\b(x̂|γ|β|y)\^\(([^)]+)\)/g, '$1<sup>($2)</sup>');
-    return s;
+    return cacheSet(inlineMathCache, raw, s);
   }
 
   // Render formula / worked-example math using KaTeX when LaTeX is provided, else rich notebook math
   function renderMathBlock(rawMath, latexStr, isDisplay = true) {
     if (latexStr && typeof window.katex !== 'undefined' && typeof window.katex.renderToString === 'function') {
+      const kKey = `${isDisplay ? 'D' : 'I'}:${latexStr}`;
+      if (katexCache.has(kKey)) return katexCache.get(kKey);
       try {
         const rendered = window.katex.renderToString(String(latexStr), {
           displayMode: isDisplay,
           throwOnError: false,
           strict: false
         });
-        return `<div class="katex-notebook-math" dir="ltr">${rendered}</div>`;
+        return cacheSet(katexCache, kKey, `<div class="katex-notebook-math" dir="ltr">${rendered}</div>`);
       } catch (_) {}
     }
     return `<div class="sum-formula-math" dir="ltr">${formatRichInlineMath(rawMath || '')}</div>`;
   }
 
+  // Pre-compiled RegExps for Arabic + inline math formatting (compiled once at startup!)
+  const AR_UNIT_PAT = '(?:px|mm|cm|ms|m|s|Hz|dB|fps|g|steps\\/min|kB|MB|GB|M|k)';
+  const AR_ATOM_PAT = `(?:√\\([^()\\u0600-\\u06FF]+\\)|√\\d+(?:[.,]\\d+)?|\\|[^|\\u0600-\\u06FF]+\\||[+−±]?\\d+(?:[.,]\\d+)?(?:\\s*[%°]|(?:\\s+${AR_UNIT_PAT}\\b))?|\\([^()\\u0600-\\u06FF]*[×÷+−\\-=≈<>≤≥][^()\\u0600-\\u06FF]*\\))`;
+  const AR_RHS_ATOM_PAT = `(?:√\\([^()\\u0600-\\u06FF]+\\)|√\\d+(?:[.,]\\d+)?|\\|[^|\\u0600-\\u06FF]+\\||\\([^()\\u0600-\\u06FF]+\\)|[A-Za-z_][A-Za-z0-9_₀₁₂₃ₛₘₐₓ]*|[+−±]?\\d+(?:[.,]\\d+)?(?:\\s*[%°]|(?:\\s+${AR_UNIT_PAT}\\b))?)`;
+  const AR_MATH_REGEX = new RegExp(
+    `(?:[A-Za-z_∇∂φσ][A-Za-z0-9_₀₁₂₃ₛₘₐₓ]*\\s*(?:\\([^()\\u0600-\\u06FF]*\\))?\\s*(?:[=≈<>≤≥]|&lt;|&gt;)\\s*)?${AR_ATOM_PAT}(?:\\s*(?:×|÷|\\+|−|≈|=|≤|≥|&lt;|&gt;|\\/|→|·)\\s*${AR_RHS_ATOM_PAT})+`,
+    'g'
+  );
+  const AR_LEAD_NUM_REGEX = new RegExp(
+    `(^|[\\s(:،])([+−±]?√\\d+(?:[.,]\\d+)?|[+−±]\\d+(?:[.,]\\d+)?(?:\\s*(?:%|°|${AR_UNIT_PAT}\\b))?)`,
+    'g'
+  );
+
   // Format Arabic text so inline code & math formulas stay cleanly LTR (fixing ms/m & √ bugs!)
   function formatArabicText(str) {
-    const rawLines = String(str ?? '').split('\n');
-    return rawLines
+    const raw = String(str ?? '');
+    if (arabicTextCache.has(raw)) return arabicTextCache.get(raw);
+    const rawLines = raw.split('\n');
+    const out = rawLines
       .map((line) => {
         const trimmed = line.trim();
         if (!trimmed) return '';
@@ -199,32 +385,24 @@
           return `\u0000CODE${idx}\u0000`;
         });
 
-        const unitPat = '(?:px|mm|cm|ms|m|s|Hz|dB|fps|g|steps\\/min|kB|MB|GB|M|k)';
-        const atomPat = `(?:√\\([^()\\u0600-\\u06FF]+\\)|√\\d+(?:[.,]\\d+)?|\\|[^|\\u0600-\\u06FF]+\\||[+−±]?\\d+(?:[.,]\\d+)?(?:\\s*[%°]|(?:\\s+${unitPat}\\b))?|\\([^()\\u0600-\\u06FF]*[×÷+−\\-=≈<>≤≥][^()\\u0600-\\u06FF]*\\))`;
-        const rhsAtomPat = `(?:√\\([^()\\u0600-\\u06FF]+\\)|√\\d+(?:[.,]\\d+)?|\\|[^|\\u0600-\\u06FF]+\\||\\([^()\\u0600-\\u06FF]+\\)|[A-Za-z_][A-Za-z0-9_₀₁₂₃ₛₘₐₓ]*|[+−±]?\\d+(?:[.,]\\d+)?(?:\\s*[%°]|(?:\\s+${unitPat}\\b))?)`;
-        const mathRegex = new RegExp(
-          `(?:[A-Za-z_∇∂φσ][A-Za-z0-9_₀₁₂₃ₛₘₐₓ]*\\s*(?:\\([^()\\u0600-\\u06FF]*\\))?\\s*(?:[=≈<>≤≥]|&lt;|&gt;)\\s*)?${atomPat}(?:\\s*(?:×|÷|\\+|−|≈|=|≤|≥|&lt;|&gt;|\\/|→|·)\\s*${rhsAtomPat})+`,
-          'g'
-        );
-
-        work = work.replace(mathRegex, (match) => {
+        AR_MATH_REGEX.lastIndex = 0;
+        work = work.replace(AR_MATH_REGEX, (match) => {
           const idx = placeholders.length;
           placeholders.push(`<span class="ltr-inline" dir="ltr">${match.trim()}</span>`);
           return `\u0000CODE${idx}\u0000`;
         });
 
-        work = work.replace(
-          new RegExp(`(^|[\\s(:،])([+−±]?√\\d+(?:[.,]\\d+)?|[+−±]\\d+(?:[.,]\\d+)?(?:\\s*(?:%|°|${unitPat}\\b))?)`, 'g'),
-          (_, lead, val) => {
-            const idx = placeholders.length;
-            placeholders.push(`<span class="ltr-inline" dir="ltr">${val}</span>`);
-            return `${lead}\u0000CODE${idx}\u0000`;
-          }
-        );
+        AR_LEAD_NUM_REGEX.lastIndex = 0;
+        work = work.replace(AR_LEAD_NUM_REGEX, (_, lead, val) => {
+          const idx = placeholders.length;
+          placeholders.push(`<span class="ltr-inline" dir="ltr">${val}</span>`);
+          return `${lead}\u0000CODE${idx}\u0000`;
+        });
 
         return work.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]);
       })
       .join('\n');
+    return cacheSet(arabicTextCache, raw, out);
   }
 
   function currentSubject() {
@@ -297,13 +475,25 @@
 
   function getSubjectStats(subjectId) {
     const subj = SUBJECTS[subjectId];
+    if (!subj) return { total: 0, mcq: 0, tf: 0, answered: 0, correct: 0, totalProblems: 0 };
+    if (!subj.lectures.length && subj.stats) {
+      const savedCount = Object.keys(state.answers[subjectId] || {}).length;
+      const tot = Number(subj.stats.totalQuestions || 0);
+      return {
+        total: tot,
+        mcq: Number(subj.stats.mcqCount || 0),
+        tf: Number(subj.stats.tfCount || 0),
+        answered: Math.min(savedCount, tot),
+        correct: 0,
+        totalProblems: Number(subj.stats.problemCount || 0)
+      };
+    }
     let total = 0;
     let mcq = 0;
     let tf = 0;
     let answered = 0;
     let correct = 0;
     let totalProblems = 0;
-    if (!subj) return { total: 0, mcq: 0, tf: 0, answered: 0, correct: 0, totalProblems: 0 };
     for (const lec of subj.lectures) {
       const s = getLectureStats(subjectId, lec);
       total += s.total;
@@ -501,8 +691,9 @@
       const pct = st.total ? Math.round((st.answered / st.total) * 100) : 0;
 
       const metaTags = [];
-      if (s.lectures.length > 0) {
-        metaTags.push(s.id === 'dl' ? '6 محاضرات (7 أجزاء)' : `${s.lectures.length} محاضرات`);
+      const lecCount = s.lectures.length || (s.stats && s.stats.lectureCount) || 0;
+      if (lecCount > 0) {
+        metaTags.push(s.id === 'dl' ? '6 محاضرات (7 أجزاء)' : `${lecCount} محاضرات`);
       }
       if (pdfs.length > 0) {
         metaTags.push(`${pdfs.length} ملفات PDF`);
@@ -880,7 +1071,7 @@
     }
   }
 
-  // Build Collapsible Detailed Arabic Topic Explanation Button & Panel
+  // Build Collapsible Detailed Arabic Topic Explanation Button & Panel (in-place toggle, zero full re-render!)
   function buildTopicExplainHtml(secKey, detailObj, topicLabel = '') {
     if (!detailObj) return '';
     const isOpen = Boolean(state.openTopicExplains[secKey]);
@@ -895,20 +1086,45 @@
       <div class="topic-explain-wrap">
         <button class="topic-explain-btn ${isOpen ? 'open' : ''}" data-topic-explain-key="${escapeHtml(secKey)}" data-topic-label="${escapeHtml(topicLabel)}" type="button" aria-expanded="${isOpen}">
           ${bookSvg}
-          <span>${isOpen ? 'إخفاء شرح التوبك بالتفصيل' : 'عرض شرح التوبك بالتفصيل بالعربي'}</span>
+          <span class="topic-explain-btn-text">${isOpen ? 'إخفاء شرح التوبك بالتفصيل' : 'عرض شرح التوبك بالتفصيل بالعربي'}</span>
         </button>
-        ${
-          isOpen
-            ? `<div class="topic-explain-panel">
-                <div class="topic-explain-head">${bookSvg}<span>الشرح التفصيلي للتوبك بالعربي</span></div>
-                ${detailObj.summary ? `<p class="topic-explain-summary">${formatArabicText(detailObj.summary)}</p>` : ''}
-                ${pointsHtml}
-                ${tipHtml}
-              </div>`
-            : ''
-        }
+        <div class="topic-explain-panel ${isOpen ? '' : 'hidden'}">
+          <div class="topic-explain-head">${bookSvg}<span>الشرح التفصيلي للتوبك بالعربي</span></div>
+          ${detailObj.summary ? `<p class="topic-explain-summary">${formatArabicText(detailObj.summary)}</p>` : ''}
+          ${pointsHtml}
+          ${tipHtml}
+        </div>
       </div>
     `;
+  }
+
+  function toggleTopicExplainInPlace(btn, sectionName) {
+    const key = btn.dataset.topicExplainKey;
+    const willOpen = !state.openTopicExplains[key];
+    state.openTopicExplains[key] = willOpen;
+    btn.classList.toggle('open', willOpen);
+    btn.setAttribute('aria-expanded', String(willOpen));
+    const txt = btn.querySelector('.topic-explain-btn-text');
+    if (txt) {
+      txt.textContent = willOpen ? 'إخفاء شرح التوبك بالتفصيل' : 'عرض شرح التوبك بالتفصيل بالعربي';
+    }
+    const wrap = btn.closest('.topic-explain-wrap');
+    const panel = wrap ? wrap.querySelector('.topic-explain-panel') : null;
+    if (panel) panel.classList.toggle('hidden', !willOpen);
+
+    if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+      const subj = currentSubject();
+      const lec = currentLecture();
+      const isSheet = sectionName === 'sheet';
+      window.trackAnalyticsEvent('topic_explain', {
+        subject: isSheet ? 'ailab' : (subj ? subj.id : 'home'),
+        lectureNum: isSheet ? 'sheet1' : (lec ? String(lec.number) : ''),
+        lectureLabel: isSheet ? 'الشيت الأول المحلول' : (lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : ''),
+        section: sectionName,
+        itemKey: isSheet ? `ailab-sheet1-${key}` : `${subj ? subj.id : 'x'}-${key}`,
+        itemLabel: btn.dataset.topicLabel || key
+      });
+    }
   }
 
   // Render AI Lab Sheet 1 View
@@ -935,7 +1151,26 @@
     el.brandSubtitle.textContent = 'الشيت الأول المحلول بالكامل بناءً على المحاضرات الرسمية';
 
     if (!sheet || !Array.isArray(sheet.questions)) {
-      el.sheetContainer.innerHTML = '<div class="empty-state">لم يتم تحميل بيانات الشيت الأول.</div>';
+      el.sheetQuickNav.innerHTML = '';
+      el.sheetContainer.innerHTML = `
+        <div class="subject-loading-card">
+          <div class="subject-loading-spinner" aria-hidden="true"></div>
+          <p class="subject-loading-title">جاري تحميل الشيت الأول المحلول...</p>
+          <p class="subject-loading-sub">لحظة واحدة ويتم عرض كل الإجابات النموذجية</p>
+        </div>
+      `;
+      const seq = ++navSeq;
+      ensureSheetLoaded('ailab')
+        .then(() => {
+          if (seq === navSeq && state.subjectId === 'ailab' && getSubjectMode('ailab') === 'sheet') {
+            renderAilabSheet();
+          }
+        })
+        .catch(() => {
+          if (seq === navSeq) {
+            el.sheetContainer.innerHTML = '<div class="empty-state">تعذر تحميل بيانات الشيت الأول. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.</div>';
+          }
+        });
       return;
     }
 
@@ -2037,8 +2272,41 @@
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = subj.subtitleAr;
 
-    if (!subj.lectures.length) {
-      el.mcqContainer.innerHTML = '<div class="empty-state">لم يتم تحميل بيانات المحاضرات.</div>';
+    if (!subj.loaded || !subj.lectures.length) {
+      el.lectureKicker.textContent = subj.badge || '';
+      el.lectureTitleEn.textContent = subj.titleEn || '';
+      el.lectureTitleAr.textContent = 'جاري تجهيز المحاضرات...';
+      el.summarySection.classList.add('hidden');
+      el.problemsSection.classList.add('hidden');
+      el.mcqSection.classList.remove('hidden');
+      el.questionMap.innerHTML = '';
+      el.singleNavBar.classList.add('hidden');
+      el.lectureDoneBanner.classList.add('hidden');
+      el.mcqContainer.innerHTML = `
+        <div class="subject-loading-card">
+          <div class="subject-loading-spinner" aria-hidden="true"></div>
+          <p class="subject-loading-title">جاري تجهيز محاضرات ${escapeHtml(subj.shortLabelAr || subj.titleAr)}...</p>
+          <p class="subject-loading-sub">تحميل سريع لمرة واحدة فقط</p>
+        </div>
+      `;
+      const seq = ++navSeq;
+      ensureSubjectLoaded(subj.id)
+        .then(() => {
+          if (seq !== navSeq || state.subjectId !== subj.id || getSubjectMode(subj.id) !== 'curriculum') return;
+          const lec = currentLecture();
+          if (lec && lec.mcqs) {
+            const ansMap = state.answers[subj.id] || {};
+            const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
+            state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+          }
+          renderAll();
+          emitViewTracking();
+        })
+        .catch(() => {
+          if (seq === navSeq) {
+            el.mcqContainer.innerHTML = '<div class="empty-state">تعذر تحميل بيانات المحاضرات. تأكد من الاتصال بالإنترنت وأعد المحاولة.</div>';
+          }
+        });
       return;
     }
 
@@ -2097,12 +2365,15 @@
   function enterSubject(subjectId) {
     const subj = SUBJECTS[subjectId];
     if (!subj) return;
+    navSeq++;
     state.subjectId = subjectId;
     state.subjectMode[subjectId] = subj.hasHub ? 'hub' : 'curriculum';
     state.activeTab = subj.defaultTab || 'mcq';
     state.summaryFilter = 'all';
     state.typeFilter = 'all';
     state.filter = 'all';
+    // Immediately warm up subject scripts & KaTeX in the background while viewing the Hub!
+    prefetchSubject(subjectId);
     const lec = currentLecture();
     if (lec) {
       const ansMap = state.answers[subjectId] || {};
@@ -2121,9 +2392,11 @@
   function setSubjectMode(subjectId, mode) {
     const subj = SUBJECTS[subjectId];
     if (!subj) return;
+    navSeq++;
     state.subjectId = subjectId;
     state.subjectMode[subjectId] = mode;
     if (mode === 'curriculum') {
+      prefetchSubject(subjectId);
       state.activeTab = subj.defaultTab || 'mcq';
       state.typeFilter = 'all';
       state.filter = 'all';
@@ -2133,6 +2406,8 @@
         const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
         state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
       }
+    } else if (mode === 'sheet') {
+      ensureSheetLoaded(subjectId).catch(() => {});
     }
     closeSidebar();
     renderAll();
@@ -2144,6 +2419,7 @@
   }
 
   function goHome() {
+    navSeq++;
     state.subjectId = null;
     lastTrackedLectureSig = '';
     lastTrackedSectionSig = '';
@@ -2166,7 +2442,7 @@
     const ansMap = state.answers[subj.id] || {};
     const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
     state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
-    saveState();
+    saveState(subj.id);
     closeSidebar();
     renderAll();
     emitViewTracking();
@@ -2200,14 +2476,42 @@
     }
   }
 
+  // Surgical single-card DOM patcher (avoids tearing down all 50+ cards on Hint/Explain/Answer click!)
+  function patchSingleMcqCard(qNum) {
+    const subj = currentSubject();
+    const lec = currentLecture();
+    if (!subj || !lec) return false;
+    const cardEl = document.getElementById(`mcq-card-${qNum}`);
+    if (!cardEl) return false;
+    const origIdx = lec.mcqs.findIndex((x) => x.num === qNum);
+    if (origIdx < 0) return false;
+    const s = getLectureStats(subj.id, lec);
+    const hasMixedTypes = s.mcq > 0 && s.tf > 0;
+    cardEl.outerHTML = buildMcqCardHtml(subj.id, lec, lec.mcqs[origIdx], origIdx, hasMixedTypes);
+
+    // Patch just this question's dot in the question map
+    const dot = el.questionMap.querySelector(`.q-dot[data-qidx="${origIdx}"]`);
+    if (dot) {
+      const q = lec.mcqs[origIdx];
+      const chosen = (state.answers[subj.id] || {})[qKey(lec.number, q.num)];
+      const isTf = getQuestionType(q) === 'tf';
+      let cls = isTf ? 'q-dot is-tf' : 'q-dot';
+      if (chosen) cls += chosen === q.answer ? ' correct' : ' wrong';
+      if (state.viewMode === 'single' && origIdx === state.currentQuestionIndex) cls += ' current';
+      dot.className = cls;
+    }
+    return true;
+  }
+
   function handleOptionClick(qNum, optionLetter) {
     const subj = currentSubject();
     const lec = currentLecture();
     const key = qKey(lec.number, qNum);
     if (state.answers[subj.id][key]) return;
     state.answers[subj.id][key] = optionLetter;
-    saveState();
+    saveState(subj.id);
 
+    const stats = getLectureStats(subj.id, lec);
     if (typeof window.trackAnalyticsEvent === 'function' && lec) {
       const qObj = lec.mcqs.find((x) => x.num === qNum);
       const isCorrect = qObj ? optionLetter === qObj.answer : null;
@@ -2222,7 +2526,6 @@
         isCorrect
       });
 
-      const stats = getLectureStats(subj.id, lec);
       if (stats.answered === stats.total && stats.total > 0) {
         window.trackAnalyticsEvent('lecture_complete', {
           subject: subj.id,
@@ -2239,6 +2542,10 @@
 
     renderSidebar();
     renderLectureHeader();
+    const allJustDone = stats.answered === stats.total && stats.total > 0;
+    if (!allJustDone && (state.viewMode === 'single' || state.filter === 'all') && patchSingleMcqCard(qNum)) {
+      return;
+    }
     renderMcqSection();
   }
 
@@ -2247,12 +2554,21 @@
   el.switchSubjectBtn.addEventListener('click', goHome);
   el.sidebarSwitchBtn.addEventListener('click', goHome);
 
-  document.getElementById('subjectGrid').addEventListener('click', (e) => {
+  const subjectGridEl = document.getElementById('subjectGrid');
+  subjectGridEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-enter-subject]') || e.target.closest('[data-subject]');
     if (!btn) return;
     const sid = btn.dataset.enterSubject || btn.dataset.subject;
     if (sid && SUBJECTS[sid]) enterSubject(sid);
   });
+
+  // Zero-latency hover/touch preloading on Home cards
+  const triggerCardPrefetch = (e) => {
+    const card = e.target.closest('[data-subject]');
+    if (card && card.dataset.subject) prefetchSubject(card.dataset.subject);
+  };
+  subjectGridEl.addEventListener('pointerover', triggerCardPrefetch, { passive: true });
+  subjectGridEl.addEventListener('touchstart', triggerCardPrefetch, { passive: true });
 
   if (el.subjectHubGrid) {
     el.subjectHubGrid.addEventListener('click', (e) => {
@@ -2548,42 +2864,14 @@
   el.summaryContainer.addEventListener('click', (e) => {
     const btn = e.target.closest('.topic-explain-btn');
     if (!btn) return;
-    const key = btn.dataset.topicExplainKey;
-    const willOpen = !state.openTopicExplains[key];
-    state.openTopicExplains[key] = willOpen;
-    if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
-      const subj = currentSubject();
-      const lec = currentLecture();
-      window.trackAnalyticsEvent('topic_explain', {
-        subject: subj ? subj.id : 'home',
-        lectureNum: lec ? String(lec.number) : '',
-        lectureLabel: lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : '',
-        section: 'summary',
-        itemKey: `${subj ? subj.id : 'x'}-${key}`,
-        itemLabel: btn.dataset.topicLabel || key
-      });
-    }
-    renderSummarySection();
+    toggleTopicExplainInPlace(btn, 'summary');
   });
 
   if (el.sheetContainer) {
     el.sheetContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('.topic-explain-btn');
       if (!btn) return;
-      const key = btn.dataset.topicExplainKey;
-      const willOpen = !state.openTopicExplains[key];
-      state.openTopicExplains[key] = willOpen;
-      if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
-        window.trackAnalyticsEvent('topic_explain', {
-          subject: 'ailab',
-          lectureNum: 'sheet1',
-          lectureLabel: 'الشيت الأول المحلول',
-          section: 'sheet',
-          itemKey: `ailab-sheet1-${key}`,
-          itemLabel: btn.dataset.topicLabel || key
-        });
-      }
-      renderAilabSheet();
+      toggleTopicExplainInPlace(btn, 'sheet');
     });
   }
 
@@ -2635,7 +2923,7 @@
 
   el.modeSingleBtn.addEventListener('click', () => {
     state.viewMode = 'single';
-    saveState();
+    saveState('cp');
     renderMcqSection();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -2644,7 +2932,7 @@
 
   el.modeAllBtn.addEventListener('click', () => {
     state.viewMode = 'all';
-    saveState();
+    saveState('cp');
     renderMcqSection();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -2680,10 +2968,10 @@
       const hKey = hintBtn.dataset.hintKey;
       const willOpen = !state.openHints[hKey];
       state.openHints[hKey] = willOpen;
+      const qNum = Number(String(hKey).split('-').pop());
       if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
         const subj = currentSubject();
         const lec = currentLecture();
-        const qNum = Number(String(hKey).split('-').pop());
         const qObj = lec ? lec.mcqs.find((x) => x.num === qNum) : null;
         if (subj && lec) {
           window.trackAnalyticsEvent('mcq_hint', {
@@ -2696,7 +2984,7 @@
           });
         }
       }
-      renderMcqSection();
+      if (!patchSingleMcqCard(qNum)) renderMcqSection();
       return;
     }
     const explainBtn = e.target.closest('.explain-toggle-btn');
@@ -2704,10 +2992,10 @@
       const eKey = explainBtn.dataset.explainKey;
       const willOpen = !state.openExplanations[eKey];
       state.openExplanations[eKey] = willOpen;
+      const qNum = Number(String(eKey).split('-').pop());
       if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
         const subj = currentSubject();
         const lec = currentLecture();
-        const qNum = Number(String(eKey).split('-').pop());
         const qObj = lec ? lec.mcqs.find((x) => x.num === qNum) : null;
         const chosen = subj && lec ? state.answers[subj.id][qKey(lec.number, qNum)] : null;
         const isCorrect = qObj && chosen ? chosen === qObj.answer : null;
@@ -2723,7 +3011,7 @@
           });
         }
       }
-      renderMcqSection();
+      if (!patchSingleMcqCard(qNum)) renderMcqSection();
       return;
     }
     if (e.target.closest('#allModeGoNextBtn')) {

@@ -11,9 +11,10 @@
   <title>منصة المراجعة والأسئلة · CP · DL · AI Lab · Embedded · Pattern</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+  <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles.css?v=20261227-5" />
+  <link rel="stylesheet" href="styles.css?v=20261227-6" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -485,51 +486,10 @@
     </div>
   </div>
 
-  <!-- Central Scalable Subject Registry (must load before lecture scripts) -->
-  <script src="data/subjects_config.js?v=20261227-5"></script>
-  <!-- Computational Perception (AI453) Lectures 1–8 -->
-  <script src="data/lecture1.js?v=20261227-5"></script>
-  <script src="data/lecture2.js?v=20261227-5"></script>
-  <script src="data/lecture3.js?v=20261227-5"></script>
-  <script src="data/lecture4.js?v=20261227-5"></script>
-  <script src="data/lecture5.js?v=20261227-5"></script>
-  <script src="data/lecture6.js?v=20261227-5"></script>
-  <script src="data/lecture7.js?v=20261227-5"></script>
-  <script src="data/lecture8.js?v=20261227-5"></script>
-  <!-- Deep Learning (Dr. Belal A. Hamed) Lectures 1–6 (Parts 1 & 2) -->
-  <script src="data/dl_lecture1.js?v=20261227-5"></script>
-  <script src="data/dl_lecture2.js?v=20261227-5"></script>
-  <script src="data/dl_lecture3.js?v=20261227-5"></script>
-  <script src="data/dl_lecture4.js?v=20261227-5"></script>
-  <script src="data/dl_lecture5.js?v=20261227-5"></script>
-  <script src="data/dl_lecture6_part1.js?v=20261227-5"></script>
-  <script src="data/dl_lecture6_part2.js?v=20261227-5"></script>
-  <!-- AI Lab (Soft Computing) Lectures 1–6 + Sheet 1 -->
-  <script src="data/ailab_lecture1.js?v=20261227-5"></script>
-  <script src="data/ailab_lecture2.js?v=20261227-5"></script>
-  <script src="data/ailab_lecture3.js?v=20261227-5"></script>
-  <script src="data/ailab_lecture4.js?v=20261227-5"></script>
-  <script src="data/ailab_lecture5.js?v=20261227-5"></script>
-  <script src="data/ailab_lecture6.js?v=20261227-5"></script>
-  <script src="data/ailab_sheet1.js?v=20261227-5"></script>
-  <!-- Embedded Systems (Dr. Enas Elgeldawi) Lectures 1–6 -->
-  <script src="data/embedded_lec1.js?v=20261227-5"></script>
-  <script src="data/embedded_lec2.js?v=20261227-5"></script>
-  <script src="data/embedded_lec3.js?v=20261227-5"></script>
-  <script src="data/embedded_lec4.js?v=20261227-5"></script>
-  <script src="data/embedded_lec5.js?v=20261227-5"></script>
-  <script src="data/embedded_lec6.js?v=20261227-5"></script>
-  <!-- Pattern Recognition (Assoc. Prof. Mina S. Younan) Lectures 1, 3, 4, 5, 6–7, 8–9 -->
-  <script src="data/pattern_lec1.js?v=20261227-5"></script>
-  <script src="data/pattern_lec3.js?v=20261227-5"></script>
-  <script src="data/pattern_lec4.js?v=20261227-5"></script>
-  <script src="data/pattern_lec5.js?v=20261227-5"></script>
-  <script src="data/pattern_lec6_7.js?v=20261227-5"></script>
-  <script src="data/pattern_lec8_9.js?v=20261227-5"></script>
-  <!-- Original Lecture PDFs Manifest -->
-  <script src="data/lecture_pdfs.js?v=20261227-5"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-  <script src="app.js?v=20261227-5"></script>
-  <script src="analytics.js?v=20261227-5"></script>
+  <!-- Lightweight Startup Shell ONLY (4 deferred scripts; subject data & KaTeX lazy-loaded on demand + prefetched on hover/hub!) -->
+  <script defer src="data/subjects_config.js?v=20261227-6"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261227-6"></script>
+  <script defer src="app.js?v=20261227-6"></script>
+  <script defer src="analytics.js?v=20261227-6"></script>
 </body>
 </html>
