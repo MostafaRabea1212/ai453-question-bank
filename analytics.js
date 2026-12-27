@@ -446,8 +446,16 @@
   // =========================================================================
   const fbEl = {
     openBtn: document.getElementById('feedbackOpenBtn'),
+    replyBadge: document.getElementById('feedbackReplyBadge'),
     backdrop: document.getElementById('studentFeedbackModal'),
     closeBtn: document.getElementById('fbCloseBtn'),
+    tabComposeBtn: document.getElementById('fbTabComposeBtn'),
+    tabRepliesBtn: document.getElementById('fbTabRepliesBtn'),
+    tabRepliesBadge: document.getElementById('fbTabRepliesBadge'),
+    composePanel: document.getElementById('fbComposePanel'),
+    repliesPanel: document.getElementById('fbRepliesPanel'),
+    refreshRepliesBtn: document.getElementById('fbRefreshRepliesBtn'),
+    myRepliesList: document.getElementById('fbMyRepliesList'),
     contextChip: document.getElementById('fbContextChip'),
     catGroup: document.getElementById('fbCategoryGroup'),
     senderName: document.getElementById('fbSenderName'),
@@ -458,6 +466,166 @@
   };
 
   let fbCategory = 'bug';
+  let activeFbModalTab = 'compose';
+  let myFeedbackItems = [];
+  let myUnreadReplyCount = 0;
+  let lastReplyCheckAt = 0;
+  let shownReplyToastKey = '';
+  const HAS_SENT_FB_KEY = 'mnu_has_sent_fb_v1';
+
+  function hasSentFeedbackBefore() {
+    try {
+      return localStorage.getItem(HAS_SENT_FB_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function updateReplyBadgesUI() {
+    const cnt = Number(myUnreadReplyCount || 0);
+    if (fbEl.replyBadge) {
+      fbEl.replyBadge.textContent = String(cnt);
+      fbEl.replyBadge.classList.toggle('hidden', cnt <= 0);
+    }
+    if (fbEl.tabRepliesBadge) {
+      fbEl.tabRepliesBadge.textContent = String(cnt);
+      fbEl.tabRepliesBadge.classList.toggle('hidden', cnt <= 0);
+    }
+  }
+
+  function showReplyNotificationToast(cnt) {
+    if (cnt <= 0) return;
+    const latestKey = (myFeedbackItems.find((x) => x.owner_reply && !x.reply_seen_at) || {}).replied_at || String(cnt);
+    if (shownReplyToastKey === latestKey) return;
+    shownReplyToastKey = latestKey;
+    const existing = document.getElementById('fbReplyToast');
+    if (existing) existing.remove();
+    const toast = document.createElement('button');
+    toast.id = 'fbReplyToast';
+    toast.type = 'button';
+    toast.className = 'update-toast fb-reply-toast';
+    toast.setAttribute('role', 'status');
+    toast.textContent = cnt === 1
+      ? '💬 وصلك رد جديد من صاحب المنصة على بلاغك — اضغط هنا لقراءته'
+      : `💬 وصلك ${cnt} ردود جديدة من صاحب المنصة — اضغط هنا لقراءتها`;
+    toast.addEventListener('click', () => {
+      toast.remove();
+      openFeedbackModal('replies');
+    });
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('is-hiding');
+      setTimeout(() => toast.remove(), 350);
+    }, 6500);
+  }
+
+  function renderMyFeedbackReplies() {
+    if (!fbEl.myRepliesList) return;
+    if (!myFeedbackItems.length) {
+      fbEl.myRepliesList.innerHTML =
+        '<div class="owner-empty">لم ترسل أي بلاغ أو طلب من هذا الجهاز بعد. أرسل رسالتك من تبويب «إرسال بلاغ / طلب» وسوف يظهر لك رد صاحب المنصة هنا مباشرة.</div>';
+      return;
+    }
+    fbEl.myRepliesList.innerHTML = myFeedbackItems
+      .map((item) => {
+        const cat = CATEGORY_LABELS[item.category] || item.category;
+        const st = STATUS_LABELS[item.status] || item.status;
+        const subj = SUBJECT_SHORT[item.subject] || item.subject || '';
+        const ctxStr = [subj, item.lecture_label].filter(Boolean).join(' · ');
+        const hasReply = Boolean(item.owner_reply && String(item.owner_reply).trim());
+        const isUnreadReply = hasReply && !item.reply_seen_at;
+        return `
+          <article class="student-fb-item ${isUnreadReply ? 'is-unread-reply' : ''}">
+            <div class="student-fb-item-top">
+              <div class="owner-fb-meta-left">
+                <span class="owner-fb-cat cat-${escapeHtml(item.category)}">${escapeHtml(cat)}</span>
+                <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.created_at))}</span>
+              </div>
+              <span class="owner-live-chip ${hasReply ? 'is-live' : ''}">${escapeHtml(hasReply ? 'تم الرد' : st)}</span>
+            </div>
+            <p class="student-fb-msg">${escapeHtml(item.message)}</p>
+            ${ctxStr ? `<div class="owner-row-meta">المكان: ${escapeHtml(ctxStr)}</div>` : ''}
+            ${
+              hasReply
+                ? `
+                  <div class="student-fb-owner-reply">
+                    <div class="student-fb-reply-head">
+                      <strong>↩ رد صاحب المنصة</strong>
+                      <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.replied_at))}</span>
+                    </div>
+                    <p class="student-fb-reply-text">${escapeHtml(item.owner_reply)}</p>
+                  </div>
+                `
+                : '<div class="student-fb-pending">⏳ في انتظار رد صاحب المنصة...</div>'
+            }
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  async function markMyRepliesSeenNow() {
+    if (!myUnreadReplyCount) return;
+    try {
+      const res = await callRpc('mark_my_feedback_replies_seen', { p_visitor_id: visitorId }, false);
+      if (res && res.ok) {
+        const nowIso = new Date().toISOString();
+        myFeedbackItems = myFeedbackItems.map((x) => (x.owner_reply && !x.reply_seen_at ? { ...x, reply_seen_at: nowIso } : x));
+        myUnreadReplyCount = 0;
+        updateReplyBadgesUI();
+      }
+    } catch (_) {}
+  }
+
+  async function loadMyFeedbackReplies(showToastIfUnread, forceNow) {
+    if (!isConfigured()) return;
+    const now = Date.now();
+    if (!forceNow && now - lastReplyCheckAt < 45000) return;
+    lastReplyCheckAt = now;
+    try {
+      const res = await callRpc('get_my_feedback_messages', { p_visitor_id: visitorId }, false);
+      if (!res || !res.ok) return;
+      myFeedbackItems = Array.isArray(res.items) ? res.items : [];
+      myUnreadReplyCount = Number(res.unread_reply_count || 0);
+      if (myFeedbackItems.length) {
+        try { localStorage.setItem(HAS_SENT_FB_KEY, '1'); } catch (_) {}
+      }
+      updateReplyBadgesUI();
+      renderMyFeedbackReplies();
+      const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
+      if (modalOpen && activeFbModalTab === 'replies' && myUnreadReplyCount > 0) {
+        markMyRepliesSeenNow();
+      } else if (showToastIfUnread && myUnreadReplyCount > 0) {
+        showReplyNotificationToast(myUnreadReplyCount);
+      }
+    } catch (_) {}
+  }
+
+  function switchFbModalTab(tab) {
+    activeFbModalTab = tab === 'replies' ? 'replies' : 'compose';
+    const isReplies = activeFbModalTab === 'replies';
+    if (fbEl.tabComposeBtn) {
+      fbEl.tabComposeBtn.classList.toggle('active', !isReplies);
+      fbEl.tabComposeBtn.setAttribute('aria-selected', String(!isReplies));
+    }
+    if (fbEl.tabRepliesBtn) {
+      fbEl.tabRepliesBtn.classList.toggle('active', isReplies);
+      fbEl.tabRepliesBtn.setAttribute('aria-selected', String(isReplies));
+    }
+    if (fbEl.composePanel) fbEl.composePanel.classList.toggle('hidden', isReplies);
+    if (fbEl.repliesPanel) fbEl.repliesPanel.classList.toggle('hidden', !isReplies);
+
+    if (isReplies) {
+      renderMyFeedbackReplies();
+      loadMyFeedbackReplies(false, true).then(() => {
+        if (activeFbModalTab === 'replies' && myUnreadReplyCount > 0) {
+          markMyRepliesSeenNow();
+        }
+      });
+    } else if (fbEl.message) {
+      setTimeout(() => fbEl.message.focus(), 50);
+    }
+  }
 
   function getBaseHistorySnapshot() {
     if (typeof window.getNavHistorySnapshot === 'function') {
@@ -481,7 +649,7 @@
     }
   }
 
-  function openFeedbackModal() {
+  function openFeedbackModal(preferredTab) {
     if (!fbEl.backdrop) return;
     if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) return;
     const wasOpen = !fbEl.backdrop.classList.contains('hidden');
@@ -500,9 +668,15 @@
       fbEl.status.textContent = '';
     }
     fbEl.backdrop.classList.remove('hidden');
+    const startTab = preferredTab === 'replies' || (!preferredTab && myUnreadReplyCount > 0) ? 'replies' : 'compose';
+    switchFbModalTab(startTab);
+    if (startTab === 'compose') {
+      loadMyFeedbackReplies(false, true);
+    }
     if (!wasOpen) {
       try {
-        const cleanUrl = window.location.pathname + window.location.search;
+        const keepHash = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
+        const cleanUrl = window.location.pathname + window.location.search + keepHash;
         const currOverlay = window.history.state && window.history.state.mnuOverlay;
         const overlayState = { ...getBaseHistorySnapshot(), mnuOverlay: 'feedback' };
         if (currOverlay === 'sidebar') {
@@ -512,13 +686,15 @@
         }
       } catch (_) {}
     }
-    if (fbEl.message) setTimeout(() => fbEl.message.focus(), 60);
   }
 
-  if (fbEl.openBtn) fbEl.openBtn.addEventListener('click', openFeedbackModal);
+  if (fbEl.openBtn) fbEl.openBtn.addEventListener('click', () => openFeedbackModal());
   document.querySelectorAll('[data-open-feedback]').forEach((btn) => {
-    btn.addEventListener('click', openFeedbackModal);
+    btn.addEventListener('click', () => openFeedbackModal());
   });
+  if (fbEl.tabComposeBtn) fbEl.tabComposeBtn.addEventListener('click', () => switchFbModalTab('compose'));
+  if (fbEl.tabRepliesBtn) fbEl.tabRepliesBtn.addEventListener('click', () => switchFbModalTab('replies'));
+  if (fbEl.refreshRepliesBtn) fbEl.refreshRepliesBtn.addEventListener('click', () => loadMyFeedbackReplies(false, true));
   if (fbEl.closeBtn) fbEl.closeBtn.addEventListener('click', () => closeFeedbackModal(false));
   if (fbEl.backdrop) {
     fbEl.backdrop.addEventListener('click', (e) => {
@@ -567,9 +743,10 @@
         );
         if (res && res.ok) {
           if (fbEl.message) fbEl.message.value = '';
-          fbEl.status.textContent = '✓ وصلت ملاحظتك لصاحب المنصة بنجاح، شكراً لمساهمتك!';
+          try { localStorage.setItem(HAS_SENT_FB_KEY, '1'); } catch (_) {}
+          fbEl.status.textContent = '✓ وصلت رسالتك بنجاح! تقدر تتابع رد صاحب المنصة من تبويب «رسائلك والردود».';
           fbEl.status.className = 'owner-pin-success';
-          setTimeout(closeFeedbackModal, 1800);
+          loadMyFeedbackReplies(false, true);
         } else if (res && res.error === 'TOO_FAST') {
           fbEl.status.textContent = 'انتظر 25 ثانية قبل إرسال ملاحظة جديدة.';
           fbEl.status.className = 'owner-pin-error';
@@ -1377,12 +1554,18 @@
   }
 
   // TAB 6: Student Feedback Inbox & Database Storage Usage
-  function renderInboxAndDbTab(data) {
+  function renderInboxAndDbTab(data, preserveOpenReplyForm = false) {
     const fb = data.feedback || { unread_count: 0, total_count: 0, items: [] };
     const items = Array.isArray(fb.items) ? fb.items : [];
     const filtered = activeFbFilter === 'all' ? items : items.filter((x) => x.status === activeFbFilter);
 
-    if (modalEl.feedbackList) {
+    const hasActiveReplyDraft = Boolean(
+      preserveOpenReplyForm &&
+      modalEl.feedbackList &&
+      modalEl.feedbackList.querySelector('.owner-fb-reply-form:not(.hidden)')
+    );
+
+    if (modalEl.feedbackList && !hasActiveReplyDraft) {
       if (!filtered.length) {
         modalEl.feedbackList.innerHTML = `<div class="owner-empty">${
           items.length ? 'لا توجد رسائل بهذه الحالة.' : 'لا توجد ملاحظات أو بلاغات من الطلاب حتى الآن.'
@@ -1395,8 +1578,12 @@
             const sender = item.sender_name ? item.sender_name : 'طالب مجهول';
             const subj = SUBJECT_SHORT[item.subject] || item.subject || '';
             const ctxStr = [subj, item.lecture_label, SECTION_LABELS[item.section] || ''].filter(Boolean).join(' · ');
+            const hasReply = Boolean(item.owner_reply && String(item.owner_reply).trim());
+            const replySeenTag = item.reply_seen_at
+              ? '<span class="owner-reply-seen is-seen">✓ الطالب قرأ الرد</span>'
+              : '<span class="owner-reply-seen">• لم يقرأه بعد</span>';
             return `
-              <div class="owner-fb-card status-${escapeHtml(item.status)}">
+              <div class="owner-fb-card status-${escapeHtml(item.status)}" data-fb-card-id="${item.id}">
                 <div class="owner-fb-top">
                   <div class="owner-fb-meta-left">
                     <span class="owner-fb-cat cat-${escapeHtml(item.category)}">${escapeHtml(cat)}</span>
@@ -1406,14 +1593,46 @@
                   <span class="owner-live-chip ${item.status === 'new' ? 'chip-danger' : item.status === 'resolved' ? 'is-live' : ''}">${escapeHtml(st)}</span>
                 </div>
                 <p class="owner-fb-msg">${escapeHtml(item.message)}</p>
+                ${
+                  hasReply
+                    ? `
+                      <div class="owner-fb-reply-box">
+                        <div class="owner-fb-reply-head">
+                          <strong>↩ ردك على الطالب</strong>
+                          <div class="owner-fb-reply-meta">
+                            <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.replied_at))}</span>
+                            ${replySeenTag}
+                          </div>
+                        </div>
+                        <p class="owner-fb-reply-text">${escapeHtml(item.owner_reply)}</p>
+                      </div>
+                    `
+                    : ''
+                }
                 <div class="owner-fb-foot">
                   <span class="owner-row-meta">المكان: ${escapeHtml(ctxStr || 'الرئيسية')} · ${escapeHtml(DEVICE_LABELS[item.device_type] || item.device_type)}</span>
                   <div class="owner-fb-actions">
+                    <button class="btn-sm btn-outline owner-fb-reply-btn" data-fb-toggle-reply="${item.id}" type="button">${hasReply ? '✏️ تعديل الرد' : '💬 رد على الطالب'}</button>
                     ${item.status === 'new' ? `<button class="btn-sm btn-outline" data-fb-act="mark_read" data-fb-id="${item.id}" type="button">✓ مقروء</button>` : ''}
                     ${item.status !== 'resolved' ? `<button class="btn-sm btn-outline" data-fb-act="mark_resolved" data-fb-id="${item.id}" type="button">✅ تم الحل</button>` : `<button class="btn-sm btn-outline" data-fb-act="reopen" data-fb-id="${item.id}" type="button">↺ إعادة فتح</button>`}
                     <button class="btn-sm btn-outline owner-fb-del" data-fb-act="delete" data-fb-id="${item.id}" type="button">🗑 حذف</button>
                   </div>
                 </div>
+                <form class="owner-fb-reply-form hidden" data-fb-reply-form="${item.id}">
+                  <textarea class="owner-fb-reply-input" rows="3" maxlength="1500" placeholder="اكتب ردك على الطالب هنا... هيوصله إشعار تلقائي في زر «بلاغ / طلب» ويقدر يقرأه فوراً.">${escapeHtml(item.owner_reply || '')}</textarea>
+                  <div class="owner-fb-reply-form-foot">
+                    <label class="owner-check-row">
+                      <input type="checkbox" class="owner-fb-reply-resolve" checked />
+                      <span>تحديد البلاغ كـ «تم الحل» مع الرد</span>
+                    </label>
+                    <div class="owner-fb-actions">
+                      ${hasReply ? `<button class="btn-sm btn-outline owner-fb-del" data-fb-clear-reply="${item.id}" type="button">مسح الرد</button>` : ''}
+                      <button class="btn-sm btn-secondary" data-fb-cancel-reply="${item.id}" type="button">إلغاء</button>
+                      <button class="btn-sm btn-primary" type="submit">إرسال الرد ←</button>
+                    </div>
+                  </div>
+                  <div class="owner-fb-reply-status hidden"></div>
+                </form>
               </div>
             `;
           })
@@ -1442,7 +1661,7 @@
     }
   }
 
-  function renderDashboardData(data) {
+  function renderDashboardData(data, fromAutoRefresh = false) {
     latestData = data;
     const liveNum = data.live_online_now ?? 0;
     const unreadNum = (data.feedback && data.feedback.unread_count) || 0;
@@ -1462,7 +1681,7 @@
     renderContentTab(data);
     renderQuizTab(data);
     renderDevicesTab(data);
-    renderInboxAndDbTab(data);
+    renderInboxAndDbTab(data, fromAutoRefresh);
 
     const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     if (modalEl.lastUpdatedText) {
@@ -1555,9 +1774,9 @@
     rows.push('');
 
     add('=== 9. ملاحظات الطلاب ===');
-    add('التاريخ', 'النوع', 'الاسم', 'الحالة', 'المكان', 'الرسالة');
+    add('التاريخ', 'النوع', 'الاسم', 'الحالة', 'المكان', 'الرسالة', 'رد صاحب المنصة');
     ((d.feedback && d.feedback.items) || []).forEach((x) =>
-      add(x.created_at, CATEGORY_LABELS[x.category] || x.category, x.sender_name || 'مجهول', STATUS_LABELS[x.status] || x.status, `${x.subject} ${x.lecture_label}`, x.message)
+      add(x.created_at, CATEGORY_LABELS[x.category] || x.category, x.sender_name || 'مجهول', STATUS_LABELS[x.status] || x.status, `${x.subject} ${x.lecture_label}`, x.message, x.owner_reply || '')
     );
 
     const stamp = new Date().toISOString().slice(0, 10);
@@ -1727,6 +1946,48 @@
     }
     if (modalEl.feedbackList) {
       modalEl.feedbackList.addEventListener('click', async (e) => {
+        const toggleReplyBtn = e.target.closest('[data-fb-toggle-reply]');
+        if (toggleReplyBtn) {
+          const id = toggleReplyBtn.dataset.fbToggleReply;
+          const form = modalEl.feedbackList.querySelector(`[data-fb-reply-form="${id}"]`);
+          if (form) {
+            const willOpen = form.classList.contains('hidden');
+            form.classList.toggle('hidden', !willOpen);
+            if (willOpen) {
+              const ta = form.querySelector('.owner-fb-reply-input');
+              if (ta) setTimeout(() => ta.focus(), 30);
+            }
+          }
+          return;
+        }
+        const cancelReplyBtn = e.target.closest('[data-fb-cancel-reply]');
+        if (cancelReplyBtn) {
+          const form = cancelReplyBtn.closest('[data-fb-reply-form]');
+          if (form) form.classList.add('hidden');
+          return;
+        }
+        const clearReplyBtn = e.target.closest('[data-fb-clear-reply]');
+        if (clearReplyBtn && activeOwnerToken) {
+          if (!confirm('هل تريد مسح ردك على هذا البلاغ؟')) return;
+          const id = Number(clearReplyBtn.dataset.fbClearReply);
+          clearReplyBtn.disabled = true;
+          try {
+            const res = await callRpc('reply_student_feedback_v2', {
+              p_token: activeOwnerToken,
+              p_id: id,
+              p_reply: '',
+              p_mark_resolved: false
+            }, false);
+            if (res && res.error === 'SESSION_EXPIRED') {
+              handleSessionExpired();
+              return;
+            }
+            await fetchAnalyticsWithToken(activeOwnerToken, true);
+          } catch (_) {
+            clearReplyBtn.disabled = false;
+          }
+          return;
+        }
         const btn = e.target.closest('[data-fb-act]');
         if (!btn || !activeOwnerToken) return;
         const action = btn.dataset.fbAct;
@@ -1742,6 +2003,57 @@
           await fetchAnalyticsWithToken(activeOwnerToken, true);
         } catch (_) {
           btn.disabled = false;
+        }
+      });
+
+      modalEl.feedbackList.addEventListener('submit', async (e) => {
+        const form = e.target.closest('[data-fb-reply-form]');
+        if (!form || !activeOwnerToken) return;
+        e.preventDefault();
+        const id = Number(form.dataset.fbReplyForm);
+        const ta = form.querySelector('.owner-fb-reply-input');
+        const resolveChk = form.querySelector('.owner-fb-reply-resolve');
+        const statusEl = form.querySelector('.owner-fb-reply-status');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const replyText = (ta ? ta.value : '').trim();
+        if (!replyText) {
+          if (statusEl) {
+            statusEl.textContent = 'اكتب نص الرد أولاً قبل الإرسال.';
+            statusEl.className = 'owner-fb-reply-status owner-pin-error';
+          }
+          return;
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'جاري الإرسال...';
+        }
+        try {
+          const res = await callRpc('reply_student_feedback_v2', {
+            p_token: activeOwnerToken,
+            p_id: id,
+            p_reply: replyText,
+            p_mark_resolved: Boolean(resolveChk ? resolveChk.checked : true)
+          }, false);
+          if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+            return;
+          }
+          if (res && res.ok) {
+            await fetchAnalyticsWithToken(activeOwnerToken, true);
+          } else if (statusEl) {
+            statusEl.textContent = 'تعذر حفظ الرد، حاول مرة أخرى.';
+            statusEl.className = 'owner-fb-reply-status owner-pin-error';
+          }
+        } catch (_) {
+          if (statusEl) {
+            statusEl.textContent = 'حدث خطأ في الاتصال. حاول مرة أخرى.';
+            statusEl.className = 'owner-fb-reply-status owner-pin-error';
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'إرسال الرد ←';
+          }
         }
       });
     }
@@ -1828,7 +2140,7 @@
     if (modalEl.pinInput) setTimeout(() => modalEl.pinInput.focus(), 40);
   }
 
-  async function fetchAnalyticsWithToken(token, silent = false) {
+  async function fetchAnalyticsWithToken(token, silent = false, fromAutoRefresh = false) {
     const seq = ++fetchSeq;
     try {
       const data = await callRpc('get_owner_analytics_v3', { p_token: token, p_range: activeRange }, false);
@@ -1845,7 +2157,7 @@
       setFullscreenMode(true);
       switchOwnerTab(activeTab);
       if (modalEl.ignoreSelfChk) modalEl.ignoreSelfChk.checked = isOwnerIgnored();
-      renderDashboardData(data);
+      renderDashboardData(data, fromAutoRefresh);
       return true;
     } catch (_) {
       if (!silent && seq === fetchSeq && modalEl.pinError && !activeOwnerToken) {
@@ -1888,7 +2200,7 @@
         stopAutoRefresh();
         refreshTimer = setInterval(() => {
           if (activeOwnerToken && modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) {
-            fetchAnalyticsWithToken(activeOwnerToken, true);
+            fetchAnalyticsWithToken(activeOwnerToken, true, true);
           }
         }, DASHBOARD_REFRESH_MS);
       }
@@ -2036,4 +2348,21 @@
       else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal(false);
     }
   });
+
+  // Auto-check owner replies ONLY for students who have previously sent feedback from this browser
+  if (isConfigured() && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+    if (hasSentFeedbackBefore()) {
+      setTimeout(() => loadMyFeedbackReplies(true, true), 1800);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && hasSentFeedbackBefore()) {
+        loadMyFeedbackReplies(true, false);
+      }
+    });
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && hasSentFeedbackBefore()) {
+        loadMyFeedbackReplies(true, false);
+      }
+    }, 180000);
+  }
 })();

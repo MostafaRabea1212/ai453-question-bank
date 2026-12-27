@@ -9420,3 +9420,267 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
     padding-bottom: 162px;
   }
 }
+
+/* ============================================================================
+   TWO-WAY OWNER REPLIES & STUDENT REPLIES INBOX (Monochrome Notebook Style)
+   ============================================================================ */
+.fb-reply-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.feedback-trigger-btn:hover .fb-reply-badge {
+  background: #ffffff;
+  color: var(--primary);
+}
+
+.fb-modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+.fb-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.fb-tab-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.fb-tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.fb-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.fb-tab-btn.active .fb-tab-badge {
+  background: #ffffff;
+  color: var(--primary);
+}
+
+.fb-replies-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fb-replies-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fb-replies-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.student-fb-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-left: 2px;
+}
+
+.student-fb-item {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-fb-item.is-unread-reply {
+  border-color: var(--primary);
+  box-shadow: var(--offset-shadow);
+}
+
+.student-fb-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.student-fb-msg {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.72;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.student-fb-owner-reply,
+.owner-fb-reply-box {
+  background-color: var(--primary-soft);
+  border: 1.5px dashed var(--primary);
+  border-right: 3.5px solid var(--primary);
+  border-radius: 8px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.student-fb-reply-head,
+.owner-fb-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.student-fb-reply-head strong,
+.owner-fb-reply-head strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.owner-fb-reply-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.owner-reply-seen {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.owner-reply-seen.is-seen {
+  color: var(--success);
+}
+
+.student-fb-reply-text,
+.owner-fb-reply-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.student-fb-pending {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+}
+
+/* Owner Inbox Inline Reply Composer */
+.owner-fb-reply-btn {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.owner-fb-reply-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.owner-fb-reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.owner-fb-reply-input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.owner-fb-reply-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(11, 92, 230, 0.2);
+}
+
+.owner-fb-reply-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fb-reply-toast {
+  cursor: pointer;
+  border: 1.5px solid var(--primary);
+}
+
+@media (max-width: 640px) {
+  .fb-tab-btn {
+    padding: 7px 8px;
+    font-size: 0.78rem;
+  }
+
+  .owner-fb-reply-form-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
