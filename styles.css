@@ -10638,3 +10638,172 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
     font-size: 0.9rem;
   }
 }
+
+/* ============================================================================
+   DISTINCT STANDOUT CARDS FOR "by Dr Belal" PRACTICE & MOCK EXAM (v20261227-22)
+   Emerald-Ink Pen (Practice) & Warm Amber-Gold Pen (Mock Exam)
+   ============================================================================ */
+.subject-card.subject-card-drbelal-practice {
+  background: #f1fbf6;
+  border: 2px solid #047857;
+  box-shadow: 0 3px 0 #047857;
+}
+
+.subject-card.subject-card-drbelal-practice:hover {
+  border-color: #065f46;
+  box-shadow: 0 5px 0 #065f46;
+}
+
+.subject-card.subject-card-drbelal-practice .subject-card-top {
+  border-bottom-color: rgba(4, 120, 87, 0.3);
+}
+
+.subject-code.subject-code-drbelal-practice {
+  background: #047857;
+  color: #ffffff;
+  border-color: #047857;
+}
+
+.subject-progress-pill.drbelal-practice-pill,
+.subject-card.subject-card-drbelal-practice .subject-title-ar {
+  color: #047857;
+}
+
+.subject-card.subject-card-drbelal-practice .subject-meta-row span {
+  background: rgba(4, 120, 87, 0.09);
+  border-color: rgba(4, 120, 87, 0.28);
+  color: #065f46;
+}
+
+.subject-enter-btn.btn-drbelal-practice {
+  background: #047857;
+  border-color: #047857;
+  color: #ffffff;
+}
+
+.subject-enter-btn.btn-drbelal-practice:hover:not(:disabled) {
+  background: #065f46;
+  border-color: #065f46;
+  color: #ffffff;
+}
+
+/* Mock Exam · by Dr Belal — Warm Amber-Gold Ink Card */
+.subject-card.subject-card-drbelal-mock {
+  background: #fffaf0;
+  border: 2px solid #b45309;
+  box-shadow: 0 3px 0 #b45309;
+}
+
+.subject-card.subject-card-drbelal-mock:hover {
+  border-color: #92400e;
+  box-shadow: 0 5px 0 #92400e;
+}
+
+.subject-card.subject-card-drbelal-mock .subject-card-top {
+  border-bottom-color: rgba(180, 83, 9, 0.3);
+}
+
+.subject-code.subject-code-drbelal-mock {
+  background: #b45309;
+  color: #ffffff;
+  border-color: #b45309;
+}
+
+.subject-progress-pill.drbelal-mock-pill,
+.subject-card.subject-card-drbelal-mock .subject-title-ar {
+  color: #b45309;
+}
+
+.subject-card.subject-card-drbelal-mock .subject-meta-row span {
+  background: rgba(180, 83, 9, 0.1);
+  border-color: rgba(180, 83, 9, 0.28);
+  color: #92400e;
+}
+
+.subject-enter-btn.btn-drbelal-mock {
+  background: #b45309;
+  border-color: #b45309;
+  color: #ffffff;
+}
+
+.subject-enter-btn.btn-drbelal-mock:hover:not(:disabled) {
+  background: #92400e;
+  border-color: #92400e;
+  color: #ffffff;
+}
+
+/* Matching Hero Accent Inside the Standalone Screens */
+#dlStudioScreen.is-drbelal-practice .sheet-hero {
+  border-color: #047857;
+  background: #f1fbf6;
+}
+
+#dlStudioScreen.is-drbelal-practice .lecture-kicker,
+#dlStudioScreen.is-drbelal-practice .lecture-title-ar {
+  color: #047857;
+}
+
+#dlStudioScreen.is-drbelal-mock .sheet-hero {
+  border-color: #b45309;
+  background: #fffaf0;
+}
+
+#dlStudioScreen.is-drbelal-mock .lecture-kicker,
+#dlStudioScreen.is-drbelal-mock .lecture-title-ar {
+  color: #b45309;
+}
+
+/* Dark Theme Support for Both "by Dr Belal" Cards & Heroes */
+[data-theme="dark"] .subject-card.subject-card-drbelal-practice,
+[data-theme="dark"] #dlStudioScreen.is-drbelal-practice .sheet-hero {
+  background: #0d221c;
+  border-color: #10b981;
+  box-shadow: 0 3px 0 rgba(16, 185, 129, 0.45);
+}
+
+[data-theme="dark"] .subject-code.subject-code-drbelal-practice,
+[data-theme="dark"] .subject-enter-btn.btn-drbelal-practice {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .subject-progress-pill.drbelal-practice-pill,
+[data-theme="dark"] .subject-card.subject-card-drbelal-practice .subject-title-ar,
+[data-theme="dark"] #dlStudioScreen.is-drbelal-practice .lecture-kicker,
+[data-theme="dark"] #dlStudioScreen.is-drbelal-practice .lecture-title-ar {
+  color: #34d399;
+}
+
+[data-theme="dark"] .subject-card.subject-card-drbelal-practice .subject-meta-row span {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.32);
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .subject-card.subject-card-drbelal-mock,
+[data-theme="dark"] #dlStudioScreen.is-drbelal-mock .sheet-hero {
+  background: #231a0e;
+  border-color: #f59e0b;
+  box-shadow: 0 3px 0 rgba(245, 158, 11, 0.45);
+}
+
+[data-theme="dark"] .subject-code.subject-code-drbelal-mock,
+[data-theme="dark"] .subject-enter-btn.btn-drbelal-mock {
+  background: #d97706;
+  border-color: #f59e0b;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .subject-progress-pill.drbelal-mock-pill,
+[data-theme="dark"] .subject-card.subject-card-drbelal-mock .subject-title-ar,
+[data-theme="dark"] #dlStudioScreen.is-drbelal-mock .lecture-kicker,
+[data-theme="dark"] #dlStudioScreen.is-drbelal-mock .lecture-title-ar {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .subject-card.subject-card-drbelal-mock .subject-meta-row span {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.32);
+  color: #fde68a;
+}

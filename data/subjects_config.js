@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-21';
+  window.APP_VERSION = '20261227-22';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -211,33 +211,33 @@
           },
           {
             mode: 'practice',
-            cardClass: 'subject-card-dl',
-            codeClass: 'subject-code-dl',
-            btnClass: 'btn-dl',
-            codeEn: 'Practice · 234 Qs',
-            pillText: 'Weeks 1 – 6',
-            pillClass: 'pdf-pill',
-            titleEn: 'Practice',
-            titleAr: 'بنك التدريب التفاعلي الشامل (234 سؤال)',
+            cardClass: 'subject-card-drbelal-practice',
+            codeClass: 'subject-code-drbelal-practice',
+            btnClass: 'btn-drbelal-practice',
+            codeEn: 'Practice · by Dr Belal',
+            pillText: '234 Qs · Weeks 1–6',
+            pillClass: 'drbelal-practice-pill',
+            titleEn: 'Practice · by Dr Belal',
+            titleAr: 'بنك التدريب التفاعلي الشامل — by Dr Belal (234 سؤال)',
             descAr:
               'تدريب مخصص على الأسابيع 1 إلى 6 (اختياري + صح وغلط + مقالي + مسائل) مع اختيار عدد الأسئلة، وضع الامتحان بالمؤقت (دقيقة لكل سؤال)، بطاقات المراجعة Flashcards، مراجعة أخطائك، تصفح وبحث، وحفظ سجل الدرجات.',
-            metaTags: ['122 MCQ + 54 صح وغلط', '24 مقالي + 34 مسألة', 'Flashcards + بحث + مؤقت'],
-            btnAr: 'ادخل على Practice ←'
+            metaTags: ['by Dr Belal', '122 MCQ + 54 صح وغلط', '24 مقالي + 34 مسألة', 'Flashcards + بحث + مؤقت'],
+            btnAr: 'ادخل على Practice (by Dr Belal) ←'
           },
           {
             mode: 'mock',
-            cardClass: 'subject-card-dl',
-            codeClass: 'subject-code-dl',
-            btnClass: 'btn-dl',
-            codeEn: 'Mock Exam · 42 Qs',
-            pillText: '30 MCQ + 12 Written',
-            pillClass: 'pdf-pill',
-            titleEn: 'Mock exam',
-            titleAr: 'الامتحان التجريبي الشامل (42 سؤال)',
+            cardClass: 'subject-card-drbelal-mock',
+            codeClass: 'subject-code-drbelal-mock',
+            btnClass: 'btn-drbelal-mock',
+            codeEn: 'Mock exam · by Dr Belal',
+            pillText: '42 Qs · 30 MCQ + 12 Written',
+            pillClass: 'drbelal-mock-pill',
+            titleEn: 'Mock exam · by Dr Belal',
+            titleAr: 'الامتحان التجريبي الشامل — by Dr Belal (42 سؤال)',
             descAr:
               'امتحان تجريبي كامل يغطي المحاضرات الستة: 30 سؤال اختيار من متعدد بتصحيح فوري تلقائي + 12 سؤال مقالي ومسائل Exam Practice بتصحيح ذاتي ومقارنة بالإجابة النموذجية، مع تحليل النتيجة لكل أسبوع ومراجعة الأخطاء.',
-            metaTags: ['30 سؤال MCQ تلقائي', '12 سؤال Exam Practice', 'تقرير مفصل لكل أسبوع'],
-            btnAr: 'ابدأ Mock exam ←'
+            metaTags: ['by Dr Belal', '30 سؤال MCQ تلقائي', '12 سؤال Exam Practice', 'تقرير مفصل لكل أسبوع'],
+            btnAr: 'ابدأ Mock exam (by Dr Belal) ←'
           }
         ]
       }

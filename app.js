@@ -1489,6 +1489,8 @@
       }
     } else if (state.subjectMode[sid] === 'sheet') {
       ensureSheetLoaded(sid).catch(() => {});
+    } else if (state.subjectMode[sid] === 'practice' || state.subjectMode[sid] === 'mock') {
+      ensureDlStudioLoaded(sid).catch(() => {});
     }
 
     closeSidebar(true);
@@ -2562,6 +2564,8 @@
     el.ailabSheetScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.dlStudioScreen.classList.remove('hidden');
+    el.dlStudioScreen.classList.toggle('is-drbelal-practice', !isMock);
+    el.dlStudioScreen.classList.toggle('is-drbelal-mock', isMock);
 
     el.menuToggle.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
@@ -2575,28 +2579,28 @@
     setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = isMock
-      ? 'الامتحان التجريبي الشامل Mock Exam (42 سؤال · Weeks 1–6)'
-      : 'بنك التدريب التفاعلي الشامل Practice (234 سؤال · Weeks 1–6)';
+      ? 'الامتحان التجريبي الشامل Mock exam · by Dr Belal (42 سؤال)'
+      : 'بنك التدريب التفاعلي الشامل Practice · by Dr Belal (234 سؤال)';
 
     if (el.dlStudioKicker) {
       el.dlStudioKicker.textContent = isMock
-        ? 'Deep Learning · Mock Exam · امتحان تجريبي مستقل'
-        : 'Deep Learning · Practice · بنك التدريب المستقل';
+        ? 'Deep Learning · by Dr Belal · Mock exam'
+        : 'Deep Learning · by Dr Belal · Practice';
     }
     if (el.dlStudioTitleEn) {
       el.dlStudioTitleEn.textContent = isMock
-        ? 'Mock exam — 42 Questions (30 MCQ + 12 Written)'
-        : 'Practice — 234 Questions (Weeks 1 – 6)';
+        ? 'Mock exam · by Dr Belal (42 Questions)'
+        : 'Practice · by Dr Belal (234 Questions)';
     }
     if (el.dlStudioTitleAr) {
       el.dlStudioTitleAr.textContent = isMock
-        ? 'الامتحان التجريبي الشامل على المحاضرات الستة مع تقرير النتيجة لكل أسبوع ومراجعة الأخطاء'
+        ? 'الامتحان التجريبي الشامل على المحاضرات الستة (30 اختياري + 12 مقالي ومسائل) مع تقرير النتيجة لكل أسبوع'
         : 'تدريب مخصص (اختياري + صح وغلط + مقالي + مسائل) + وضع الامتحان بالمؤقت + Flashcards + بحث وسجل درجات';
     }
     if (el.dlStudioSwitchOtherBtn) {
       el.dlStudioSwitchOtherBtn.textContent = isMock
-        ? '📝 الانتقال إلى Practice (234 سؤال) ←'
-        : '🎯 الانتقال إلى Mock exam (42 سؤال) ←';
+        ? '📝 الانتقال إلى Practice · by Dr Belal ←'
+        : '🎯 الانتقال إلى Mock exam · by Dr Belal ←';
     }
 
     if (typeof window.mountDlStudioScreen !== 'function') {
@@ -4075,7 +4079,7 @@
     const ctx = getAnalyticsContextSnapshot();
     if (!ctx.subject || ctx.subject === 'home') return;
 
-    if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'pdfs'].includes(ctx.section)) {
+    if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'pdfs', 'practice', 'mock'].includes(ctx.section)) {
       const secSig = `${ctx.subject}|${ctx.section}|${ctx.lectureNum}`;
       if (secSig !== lastTrackedSectionSig) {
         lastTrackedSectionSig = secSig;
@@ -4664,7 +4668,7 @@
       const target = e.target.closest('[data-enter-hub-mode]') || e.target.closest('[data-hub-mode]');
       if (!target || !state.subjectId) return;
       const mode = target.dataset.enterHubMode || target.dataset.hubMode;
-      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet') {
+      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet' || mode === 'practice' || mode === 'mock') {
         setSubjectMode(state.subjectId, mode);
       }
     });
