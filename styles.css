@@ -11055,6 +11055,50 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
 /* ============================================================================
    LIVE SITE-WIDE OWNER ANNOUNCEMENTS (MODAL, BANNER & DASHBOARD COMPOSER)
    ============================================================================ */
+.site-ann-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 18px 0;
+}
+
+.site-ann-banners .site-ann-banner {
+  margin: 0;
+}
+
+.site-ann-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.site-ann-modal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-ann-modal-item + .site-ann-modal-item {
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.site-ann-item-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.site-ann-item-cta {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+
 .site-ann-banner {
   display: flex;
   align-items: center;
@@ -11205,7 +11249,51 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
 }
 
 @media (max-width: 640px) {
-  .site-ann-banner {
+  .site-ann-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 18px 0;
+}
+
+.site-ann-banners .site-ann-banner {
+  margin: 0;
+}
+
+.site-ann-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.site-ann-modal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-ann-modal-item + .site-ann-modal-item {
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.site-ann-item-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.site-ann-item-cta {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+
+.site-ann-banner {
     margin: 8px 10px 0;
     padding: 10px 12px;
   }
@@ -11280,14 +11368,15 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
   margin-top: -3px;
 }
 
-/* Global Persistent Minya Prayer Strip (visible on EVERY screen!) */
+/* Global Persistent Spiritual & Minya Prayer Strip (visible on EVERY screen!) */
 .global-prayer-strip {
   position: relative;
   z-index: 45;
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 10px 24px 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 26px 4px;
   pointer-events: none;
 }
 
@@ -11597,63 +11686,51 @@ body.pdf-fs-lock .minya-prayer-alert {
   border-color: #f59e0b;
 }
 
-/* Desktop wide positioning — place salawat cleanly in top-right margin corner */
+/* Desktop wide positioning — salawat on top-right margin, prayer pill on top-left across ALL screens */
 @media (min-width: 960px) {
-  .home-spiritual-bar {
-    position: absolute;
-    top: 16px;
-    left: 24px;
-    right: 36px;
-    margin: 0;
-    pointer-events: none;
-  }
-
-  .minya-prayer-widget {
-    pointer-events: auto;
+  .global-prayer-strip {
+    padding: 14px 36px 2px 26px;
   }
 
   .salawat-margin-note {
-    margin-top: 24px;
-    margin-right: 16px;
+    margin-top: 16px;
+    margin-right: 12px;
   }
 
   .salawat-text {
-    font-size: 1.52rem;
+    font-size: 1.48rem;
   }
 }
 
 @media (max-width: 959px) {
-  .home-spiritual-bar {
-    margin: -14px 0 18px;
-    flex-wrap: wrap;
+  .global-prayer-strip {
+    padding: 10px 16px 2px;
     align-items: center;
-    justify-content: space-between;
   }
 
   .salawat-margin-note {
-    margin: 8px 6px 8px 0;
+    margin: 10px 6px 6px 0;
   }
 
   .salawat-text {
-    font-size: 1.18rem;
+    font-size: 1.15rem;
   }
 
   .salawat-swoosh {
-    width: 108px;
+    width: 105px;
   }
 }
 
 @media (max-width: 640px) {
-  .global-prayer-strip {
-    padding: 8px 12px 0;
-    justify-content: stretch;
+  .site-ann-banners {
+    margin: 8px 10px 0;
   }
 
-  .home-spiritual-bar {
+  .global-prayer-strip {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    margin: -14px 0 12px;
+    gap: 12px;
+    padding: 8px 12px 2px;
   }
 
   .salawat-margin-note {

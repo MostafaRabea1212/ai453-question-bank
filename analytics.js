@@ -3069,7 +3069,7 @@
       return;
     }
     if (e.key === 'Escape') {
-      if (annEl.modal && !annEl.modal.classList.contains('hidden')) dismissActiveAnnouncement();
+      if (annEl.modal && !annEl.modal.classList.contains('hidden')) dismissActiveModalAnnouncements();
       else if (modalEl.visitorDrawerBackdrop && !modalEl.visitorDrawerBackdrop.classList.contains('hidden')) closeVisitorDrawer();
       else if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal(false);
       else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal(false);
@@ -3077,26 +3077,22 @@
   });
 
   // =========================================================================
-  // LIVE OWNER BROADCAST NOTIFICATIONS (STUDENT DISPLAY + OWNER LIST MANAGER)
+  // LIVE OWNER BROADCAST NOTIFICATIONS (MULTI-ACTIVE BANNERS + MODALS)
   // =========================================================================
   const DISMISSED_ANN_KEY = 'mnu_dismissed_ann_ids_v1';
   const annEl = {
-    banner: document.getElementById('siteAnnouncementBanner'),
-    bannerTitle: document.getElementById('siteAnnBannerTitle'),
-    bannerMsg: document.getElementById('siteAnnBannerMsg'),
-    bannerActionBtn: document.getElementById('siteAnnBannerActionBtn'),
-    bannerCloseBtn: document.getElementById('siteAnnBannerCloseBtn'),
+    bannersWrap: document.getElementById('siteAnnouncementBanners'),
     modal: document.getElementById('siteAnnouncementModal'),
     modalTitle: document.getElementById('siteAnnModalTitle'),
-    modalTime: document.getElementById('siteAnnModalTime'),
-    modalBody: document.getElementById('siteAnnModalBody'),
-    modalActionBtn: document.getElementById('siteAnnModalActionBtn'),
+    modalList: document.getElementById('siteAnnModalList'),
     modalDismissBtn: document.getElementById('siteAnnModalDismissBtn'),
     modalCloseBtn: document.getElementById('siteAnnModalCloseBtn')
   };
 
-  let currentAnnouncement = null;
+  let activeAnnouncementsList = [];
+  let shownModalIds = [];
   let lastAnnCheckAt = 0;
+  let lastRenderedAnnSig = '';
   const recordedSeenAnnIds = new Set();
 
   function loadDismissedAnnIds() {
@@ -3109,13 +3105,13 @@
     }
   }
 
-  function saveDismissedAnnId(id) {
-    const num = Number(id);
-    if (!num) return;
-    const arr = loadDismissedAnnIds().filter((x) => x !== num);
-    arr.push(num);
+  function saveDismissedAnnIds(ids) {
+    const clean = (Array.isArray(ids) ? ids : [ids]).map(Number).filter(Boolean);
+    if (!clean.length) return;
+    const set = new Set(loadDismissedAnnIds());
+    clean.forEach((id) => set.add(id));
     try {
-      localStorage.setItem(DISMISSED_ANN_KEY, JSON.stringify(arr.slice(-30)));
+      localStorage.setItem(DISMISSED_ANN_KEY, JSON.stringify([...set].slice(-40)));
     } catch (_) {}
   }
 
@@ -3126,59 +3122,93 @@
     callRpc('mark_announcement_seen', { p_announcement_id: num, p_visitor_id: visitorId }, false).catch(() => {});
   }
 
-  function hideAnnouncementUI() {
+  function jumpToAnnouncementRoute(route) {
+    if (!route) return;
+    if (typeof window.navigateToRouteHash === 'function') {
+      window.navigateToRouteHash(route);
+    } else {
+      window.location.hash = route;
+    }
+  }
+
+  function dismissSingleBanner(id) {
+    saveDismissedAnnIds([id]);
+    renderAllStudentAnnouncements();
+  }
+
+  function dismissActiveModalAnnouncements() {
+    if (shownModalIds.length) {
+      saveDismissedAnnIds(shownModalIds);
+      shownModalIds = [];
+    }
     if (annEl.modal) annEl.modal.classList.add('hidden');
-    if (annEl.banner) annEl.banner.classList.add('hidden');
   }
 
-  function dismissActiveAnnouncement() {
-    if (currentAnnouncement && currentAnnouncement.id) {
-      saveDismissedAnnId(currentAnnouncement.id);
-    }
-    hideAnnouncementUI();
-  }
+  function renderAllStudentAnnouncements() {
+    const dismissed = new Set(loadDismissedAnnIds());
+    const pending = activeAnnouncementsList.filter((a) => a && a.id && !dismissed.has(Number(a.id)));
+    const banners = pending.filter((a) => a.display_style === 'banner');
+    const modals = pending.filter((a) => a.display_style !== 'banner');
+    const ownerOpen = Boolean(modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden'));
 
-  function handleAnnouncementActionClick() {
-    const route = currentAnnouncement && currentAnnouncement.action_route ? currentAnnouncement.action_route : '';
-    dismissActiveAnnouncement();
-    if (route) {
-      if (typeof window.navigateToRouteHash === 'function') {
-        window.navigateToRouteHash(route);
+    // 1. Render ALL active banners simultaneously
+    if (annEl.bannersWrap) {
+      if (!banners.length) {
+        annEl.bannersWrap.innerHTML = '';
+        annEl.bannersWrap.classList.add('hidden');
       } else {
-        window.location.hash = route;
+        annEl.bannersWrap.innerHTML = banners
+          .map((a) => {
+            const ctaText = a.action_label || 'افتح الآن ←';
+            return `
+              <div class="site-ann-banner" data-ann-banner-id="${a.id}" role="status" aria-live="polite">
+                <div class="site-ann-banner-main">
+                  <span class="site-ann-badge">📢 إشعار</span>
+                  <strong>${escapeHtml(a.title)}</strong>
+                  <span>${escapeHtml(a.message)}</span>
+                </div>
+                <div class="site-ann-banner-actions">
+                  ${a.action_route ? `<button class="btn-sm btn-primary" type="button" data-ann-jump-route="${escapeHtml(a.action_route)}" data-ann-jump-id="${a.id}" data-ann-jump-kind="banner">${escapeHtml(ctaText)}</button>` : ''}
+                  <button class="icon-btn site-ann-close-btn" type="button" data-ann-dismiss-banner="${a.id}" aria-label="إغلاق الإشعار">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+        annEl.bannersWrap.classList.remove('hidden');
+        banners.forEach((a) => markAnnouncementSeenOnce(a.id));
       }
     }
-  }
 
-  function renderStudentAnnouncement(ann) {
-    if (!ann || !ann.id) return;
-    if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) return;
-    currentAnnouncement = ann;
-    const hasRoute = Boolean(ann.action_route);
-    const ctaText = ann.action_label || 'افتح الآن ←';
-
-    if (ann.display_style === 'banner' && annEl.banner) {
-      if (annEl.modal) annEl.modal.classList.add('hidden');
-      if (annEl.bannerTitle) annEl.bannerTitle.textContent = ann.title;
-      if (annEl.bannerMsg) annEl.bannerMsg.textContent = ann.message;
-      if (annEl.bannerActionBtn) {
-        annEl.bannerActionBtn.textContent = ctaText;
-        annEl.bannerActionBtn.classList.toggle('hidden', !hasRoute);
+    // 2. Render ALL active modal notices together (simultaneously alongside banners!)
+    if (annEl.modal && annEl.modalList) {
+      if (!modals.length || ownerOpen) {
+        shownModalIds = [];
+        annEl.modal.classList.add('hidden');
+      } else {
+        shownModalIds = modals.map((a) => Number(a.id));
+        if (annEl.modalTitle) {
+          annEl.modalTitle.textContent = modals.length === 1
+            ? modals[0].title
+            : `لديك ${modals.length} إشعارات جديدة من إدارة المنصة`;
+        }
+        annEl.modalList.innerHTML = modals
+          .map((a) => {
+            const ctaText = a.action_label || 'افتح الآن ←';
+            return `
+              <article class="site-ann-modal-item">
+                ${modals.length > 1 ? `<h4 class="site-ann-item-title">${escapeHtml(a.title)}</h4>` : ''}
+                <div class="site-ann-time">نُشر في: ${escapeHtml(formatDateTimeAr(a.created_at))}</div>
+                <div class="site-ann-body">${escapeHtml(a.message)}</div>
+                ${a.action_route ? `<div class="site-ann-item-cta"><button class="btn-sm btn-primary" type="button" data-ann-jump-route="${escapeHtml(a.action_route)}" data-ann-jump-id="${a.id}" data-ann-jump-kind="modal">${escapeHtml(ctaText)}</button></div>` : ''}
+              </article>
+            `;
+          })
+          .join('');
+        annEl.modal.classList.remove('hidden');
+        modals.forEach((a) => markAnnouncementSeenOnce(a.id));
       }
-      annEl.banner.classList.remove('hidden');
-    } else if (annEl.modal) {
-      if (annEl.banner) annEl.banner.classList.add('hidden');
-      if (annEl.modalTitle) annEl.modalTitle.textContent = ann.title;
-      if (annEl.modalTime) annEl.modalTime.textContent = `نُشر في: ${formatDateTimeAr(ann.created_at)}`;
-      if (annEl.modalBody) annEl.modalBody.textContent = ann.message;
-      if (annEl.modalActionBtn) {
-        annEl.modalActionBtn.textContent = ctaText;
-        annEl.modalActionBtn.classList.toggle('hidden', !hasRoute);
-      }
-      annEl.modal.classList.remove('hidden');
     }
-
-    markAnnouncementSeenOnce(ann.id);
   }
 
   async function checkSiteAnnouncement(forceNow) {
@@ -3190,18 +3220,16 @@
     try {
       const res = await callRpc('get_active_announcement', {}, false);
       if (!res || !res.ok) return;
-      const ann = res.announcement;
-      if (!ann || !ann.id) {
-        if (currentAnnouncement) {
-          currentAnnouncement = null;
-          hideAnnouncementUI();
-        }
-        return;
-      }
-      const dismissed = loadDismissedAnnIds();
-      if (dismissed.includes(Number(ann.id))) return;
-      if (currentAnnouncement && Number(currentAnnouncement.id) === Number(ann.id)) return;
-      renderStudentAnnouncement(ann);
+      const list = Array.isArray(res.announcements)
+        ? res.announcements
+        : res.announcement
+          ? [res.announcement]
+          : [];
+      const sig = list.map((x) => `${x.id}:${x.display_style}:${x.title}:${x.message}`).join('|');
+      activeAnnouncementsList = list;
+      if (sig === lastRenderedAnnSig && !forceNow) return;
+      lastRenderedAnnSig = sig;
+      renderAllStudentAnnouncements();
     } catch (_) {}
   }
 
@@ -3247,14 +3275,36 @@
     } catch (_) {}
   }
 
-  if (annEl.bannerCloseBtn) annEl.bannerCloseBtn.addEventListener('click', dismissActiveAnnouncement);
-  if (annEl.bannerActionBtn) annEl.bannerActionBtn.addEventListener('click', handleAnnouncementActionClick);
-  if (annEl.modalCloseBtn) annEl.modalCloseBtn.addEventListener('click', dismissActiveAnnouncement);
-  if (annEl.modalDismissBtn) annEl.modalDismissBtn.addEventListener('click', dismissActiveAnnouncement);
-  if (annEl.modalActionBtn) annEl.modalActionBtn.addEventListener('click', handleAnnouncementActionClick);
+  if (annEl.bannersWrap) {
+    annEl.bannersWrap.addEventListener('click', (e) => {
+      const dismissBtn = e.target.closest('[data-ann-dismiss-banner]');
+      if (dismissBtn) {
+        dismissSingleBanner(Number(dismissBtn.dataset.annDismissBanner));
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-ann-jump-route]');
+      if (jumpBtn) {
+        const route = jumpBtn.dataset.annJumpRoute;
+        const id = Number(jumpBtn.dataset.annJumpId);
+        if (id) dismissSingleBanner(id);
+        jumpToAnnouncementRoute(route);
+      }
+    });
+  }
+  if (annEl.modalList) {
+    annEl.modalList.addEventListener('click', (e) => {
+      const jumpBtn = e.target.closest('[data-ann-jump-route]');
+      if (!jumpBtn) return;
+      const route = jumpBtn.dataset.annJumpRoute;
+      dismissActiveModalAnnouncements();
+      jumpToAnnouncementRoute(route);
+    });
+  }
+  if (annEl.modalCloseBtn) annEl.modalCloseBtn.addEventListener('click', dismissActiveModalAnnouncements);
+  if (annEl.modalDismissBtn) annEl.modalDismissBtn.addEventListener('click', dismissActiveModalAnnouncements);
   if (annEl.modal) {
     annEl.modal.addEventListener('click', (e) => {
-      if (e.target === annEl.modal) dismissActiveAnnouncement();
+      if (e.target === annEl.modal) dismissActiveModalAnnouncements();
     });
   }
 
