@@ -2,6 +2,7 @@
   'use strict';
 
   const THEME_KEY = 'ai453_qbank_theme_v1';
+  const LAST_STUDY_KEY = 'mnu_last_study_v1';
 
   // Build dynamic subject catalog from data/subjects_config.js (lazy-loaded on demand!)
   const SUBJECT_LIST = (Array.isArray(window.SUBJECT_REGISTRY) ? window.SUBJECT_REGISTRY : []).map((cfg) => {
@@ -182,12 +183,14 @@
     pdfPage: 1,
     pdfTotalPages: 1,
     lectureIndex: {}, // { [subjectId]: number }
-    activeTab: 'mcq', // 'summary' | 'mcq' | 'problems'
+    activeTab: 'mcq', // 'summary' | 'mcq' | 'problems' | 'formulas'
     summaryFilter: 'all', // 'all' | 'original' | 'supplement'
+    formulasFilter: 'all', // 'all' | String(lectureNum)
     typeFilter: 'all', // 'all' | 'mcq' | 'tf'
     viewMode: 'single', // 'single' | 'all'
     filter: 'all', // 'all' | 'unanswered' | 'wrong' | 'correct'
     currentQuestionIndex: 0,
+    pendingResumeQIdx: null,
     openHints: {}, // { "cp-1-1": true }
     openExplanations: {}, // { "cp-1-1": true }
     openTopicExplains: {}, // { "ail1-ps": true, "sh1-q1": true }
@@ -522,6 +525,7 @@
     themeToggle: document.getElementById('themeToggle'),
 
     homeScreen: document.getElementById('homeScreen'),
+    continueStudyBanner: document.getElementById('continueStudyBanner'),
     subjectGrid: document.getElementById('subjectGrid'),
 
     subjectHubScreen: document.getElementById('subjectHubScreen'),
@@ -599,6 +603,9 @@
     tabMcqLabel: document.getElementById('tabMcqLabel'),
     tabProblems: document.getElementById('tabProblems'),
     tabProblemsLabel: document.getElementById('tabProblemsLabel'),
+    tabFormulas: document.getElementById('tabFormulas'),
+    tabFormulasNum: document.getElementById('tabFormulasNum'),
+    tabFormulasLabel: document.getElementById('tabFormulasLabel'),
     retryWrongBtn: document.getElementById('retryWrongBtn'),
     resetLectureBtn: document.getElementById('resetLectureBtn'),
 
@@ -615,6 +622,13 @@
 
     mcqSection: document.getElementById('mcqSection'),
     problemsSection: document.getElementById('problemsSection'),
+    formulasSection: document.getElementById('formulasSection'),
+    formulasIntroTitle: document.getElementById('formulasIntroTitle'),
+    formulasIntroDesc: document.getElementById('formulasIntroDesc'),
+    copyAllFormulasBtn: document.getElementById('copyAllFormulasBtn'),
+    formulasBackToMcqBtn: document.getElementById('formulasBackToMcqBtn'),
+    formulasLecFilter: document.getElementById('formulasLecFilter'),
+    formulasContainer: document.getElementById('formulasContainer'),
     modeSingleBtn: document.getElementById('modeSingleBtn'),
     modeAllBtn: document.getElementById('modeAllBtn'),
     quizOpenPdfBtn: document.getElementById('quizOpenPdfBtn'),
@@ -686,6 +700,437 @@
     }
   }
 
+  // =========================================================================
+  // Clean Structured Clipboard Copy & Continue Studying Persistence
+  // =========================================================================
+  const COPY_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const CHECK_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function cleanPlainText(str) {
+    return String(str ?? '')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\r\n/g, '\n')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function formatDataBlockPlain(block) {
+    if (!block) return '';
+    if (block.type === 'code') {
+      return String(block.content || '').trim();
+    }
+    if (block.type === 'table') {
+      const lines = [];
+      if (Array.isArray(block.headers) && block.headers.length) {
+        lines.push(block.headers.map((h) => cleanPlainText(h)).join(' | '));
+        lines.push('—'.repeat(Math.min(44, Math.max(18, lines[0].length))));
+      }
+      if (Array.isArray(block.rows)) {
+        block.rows.forEach((row) => {
+          if (Array.isArray(row)) {
+            lines.push(row.map((c) => cleanPlainText(c)).join(' | '));
+          }
+        });
+      }
+      return lines.join('\n');
+    }
+    return '';
+  }
+
+  function formatMcqForCopy(subj, lec, q) {
+    const isTf = getQuestionType(q) === 'tf';
+    const chosen = (state.answers[subj.id] || {})[qKey(lec.number, q.num)] || null;
+    const isAnswered = Boolean(chosen);
+    const subjTitle = subj.shortCode || subj.titleEn || subj.titleAr;
+    const lines = [];
+    lines.push(`${subjTitle} — ${lecLabelAr(lec)} (سؤال ${q.num} من ${lec.mcqs.length}${isTf ? ' · صح وغلط' : ''})`);
+    lines.push('────────────────────────────');
+    lines.push(`${q.num}. ${cleanPlainText(q.questionEn)}`);
+    lines.push('');
+
+    const letters = getOptionKeys(q);
+    letters.forEach((letter) => {
+      const rawOpt = (q.options && q.options[letter]) || (letter === 'T' ? 'True' : letter === 'F' ? 'False' : '');
+      const optLabel = isTf ? (letter === 'T' ? 'True (صح)' : 'False (غلط)') : cleanPlainText(rawOpt);
+      lines.push(`${letter}) ${optLabel}`);
+    });
+
+    if (isAnswered) {
+      const ansOpt = (q.options && q.options[q.answer]) || (q.answer === 'T' ? 'True' : q.answer === 'F' ? 'False' : '');
+      const ansDisplay = isTf
+        ? (q.answer === 'T' ? 'True (صح)' : 'False (غلط)')
+        : `${q.answer}) ${cleanPlainText(ansOpt)}`;
+      lines.push('');
+      lines.push(`✓ الإجابة الصحيحة: ${ansDisplay}`);
+      const hintKey = `${subj.id}-${lec.number}-${q.num}`;
+      const exp = q.explanationAr || {};
+      if (state.openExplanations[hintKey] && exp.summary) {
+        lines.push(`الشرح: ${cleanPlainText(exp.summary)}`);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function formatProblemForCopy(subj, lec, prob) {
+    const subjTitle = subj.shortCode || subj.titleEn || subj.titleAr;
+    const lines = [];
+    const isNotebook = Boolean(prob && (prob.kind === 'notebook' || Array.isArray(prob.examSteps)));
+
+    lines.push(`${subjTitle} — ${lecLabelAr(lec)} | ${isNotebook ? 'مثال / مسألة' : 'مسألة'} ${prob.id}`);
+    if (prob.titleEn) lines.push(cleanPlainText(prob.titleEn));
+    if (prob.titleAr) lines.push(cleanPlainText(prob.titleAr));
+    lines.push('────────────────────────────');
+
+    if (isNotebook) {
+      if (prob.givenEn) {
+        lines.push('المعطيات (Given):');
+        lines.push(cleanPlainText(prob.givenEn));
+      }
+      const blocks = [];
+      if (prob.dataBlock) blocks.push(prob.dataBlock);
+      if (Array.isArray(prob.dataBlocks)) prob.dataBlocks.forEach((b) => { if (b) blocks.push(b); });
+      blocks.forEach((b) => {
+        const txt = formatDataBlockPlain(b);
+        if (txt) {
+          lines.push('');
+          lines.push(txt);
+        }
+      });
+      if (prob.requiredEn) {
+        lines.push('');
+        lines.push(`المطلوب (Required): ${cleanPlainText(prob.requiredEn)}`);
+      }
+      if (Array.isArray(prob.formulas) && prob.formulas.length) {
+        lines.push('');
+        lines.push('القانون المستخدم في الامتحان:');
+        prob.formulas.forEach((f) => {
+          const eq = cleanPlainText(f.math || f.formula || f.latex || '');
+          lines.push(f.labelEn ? `• ${cleanPlainText(f.labelEn)}: ${eq}` : `• ${eq}`);
+        });
+      }
+      if (Array.isArray(prob.examSteps) && prob.examSteps.length) {
+        lines.push('');
+        lines.push('خطوات الحل النموذجي:');
+        prob.examSteps.forEach((st, idx) => {
+          const head = st.titleEn ? `${idx + 1}) ${cleanPlainText(st.titleEn)}` : `${idx + 1})`;
+          lines.push(head);
+          if (st.textEn) lines.push(`   ${cleanPlainText(st.textEn)}`);
+          if (st.math) lines.push(`   ${cleanPlainText(st.math)}`);
+          if (st.table) {
+            const tbl = formatDataBlockPlain(st.table);
+            if (tbl) lines.push(tbl);
+          }
+          if (st.code) lines.push(String(st.code).trim());
+        });
+      }
+      if (prob.finalAnswerEn || prob.finalAnswerAr) {
+        lines.push('');
+        lines.push('الإجابة النهائية:');
+        if (prob.finalAnswerEn) lines.push(cleanPlainText(prob.finalAnswerEn));
+        if (prob.finalAnswerAr) lines.push(cleanPlainText(prob.finalAnswerAr));
+      }
+      const expKey = `${subj.id}-${lec.number}-${prob.id}`;
+      const exp = prob.explanationAr;
+      if (state.openProblemExplains[expKey] && exp) {
+        lines.push('');
+        lines.push('الشرح بالتفصيل:');
+        if (typeof exp === 'string') {
+          lines.push(cleanPlainText(exp));
+        } else {
+          if (exp.overview) lines.push(cleanPlainText(exp.overview));
+          if (Array.isArray(exp.steps)) {
+            exp.steps.forEach((s, i) => lines.push(`${i + 1}. ${cleanPlainText(s)}`));
+          }
+          if (exp.examTip) lines.push(`تنبيه مهم للامتحان: ${cleanPlainText(exp.examTip)}`);
+        }
+      }
+    } else {
+      lines.push('نص المسألة:');
+      if (prob.introEn) lines.push(cleanPlainText(prob.introEn));
+      if (prob.dataBlock) {
+        const tbl = formatDataBlockPlain(prob.dataBlock);
+        if (tbl) {
+          lines.push('');
+          lines.push(tbl);
+        }
+      }
+      if (prob.postIntroEn) lines.push(cleanPlainText(prob.postIntroEn));
+      if (Array.isArray(prob.parts) && prob.parts.length) {
+        lines.push('');
+        prob.parts.forEach((pt) => {
+          lines.push(`${pt.label}. ${cleanPlainText(pt.questionEn)}`);
+        });
+        lines.push('');
+        lines.push('الحل النموذجي:');
+        prob.parts.forEach((pt) => {
+          lines.push(`${pt.label}. ${cleanPlainText(pt.directSolutionEn)}`);
+        });
+        if (prob.quickSummaryEn) lines.push(`Summary: ${cleanPlainText(prob.quickSummaryEn)}`);
+        lines.push('');
+        lines.push('الشرح بالعربي:');
+        prob.parts.forEach((pt) => {
+          lines.push(`(${pt.label}) ${cleanPlainText(pt.explanationAr)}`);
+        });
+        if (prob.overallTakeawayAr) lines.push(`الخلاصة: ${cleanPlainText(prob.overallTakeawayAr)}`);
+      }
+    }
+
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function formatFormulaForCopy(subj, group, f) {
+    const subjTitle = subj.shortCode || subj.titleEn || subj.titleAr;
+    const lines = [
+      `${subjTitle} — ${group.lectureBadgeAr}`,
+      f.labelEn ? cleanPlainText(f.labelEn) : 'قانون أساسي',
+      cleanPlainText(f.math || f.formula || f.latex || '')
+    ];
+    if (f.noteAr) lines.push(`ملاحظة: ${cleanPlainText(f.noteAr)}`);
+    return lines.filter(Boolean).join('\n');
+  }
+
+  function formatAllFormulasForCopy(subj, groups) {
+    const lines = [];
+    lines.push(`ملخص قوانين ${subj.shortLabelAr || subj.titleAr}`);
+    lines.push('════════════════════════════');
+    groups.forEach((g) => {
+      lines.push('');
+      lines.push(`【 ${g.lectureBadgeAr} — ${g.lectureTitleAr || g.lectureTitleEn || ''} 】`);
+      g.formulas.forEach((f, idx) => {
+        const eq = cleanPlainText(f.math || f.formula || f.latex || '');
+        lines.push(`${idx + 1}. ${f.labelEn ? `${cleanPlainText(f.labelEn)}: ` : ''}${eq}`);
+        if (f.noteAr) lines.push(`   ↳ ${cleanPlainText(f.noteAr)}`);
+      });
+    });
+    return lines.join('\n').trim();
+  }
+
+  function flashCopyButton(btn) {
+    if (!btn) return;
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    btn.classList.add('is-copied');
+    btn.innerHTML = `${CHECK_ICON_SVG}<span>تم النسخ</span>`;
+    if (btn._copyTimer) clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.classList.remove('is-copied');
+      if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+      btn._copyTimer = null;
+    }, 1800);
+  }
+
+  function copyToClipboard(text, triggerBtn, toastMsg) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const onSuccess = () => {
+      flashCopyButton(triggerBtn);
+      showUpdateToast(toastMsg || '✓ تم النسخ بشكل منظم');
+    };
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = clean;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) onSuccess();
+      } catch (_) {}
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(clean).then(onSuccess).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  function loadLastStudy() {
+    try {
+      const raw = localStorage.getItem(LAST_STUDY_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !parsed.subjectId || !SUBJECTS[parsed.subjectId]) {
+        return null;
+      }
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearLastStudy() {
+    try {
+      localStorage.removeItem(LAST_STUDY_KEY);
+    } catch (_) {}
+  }
+
+  function saveLastStudy() {
+    const sid = state.subjectId;
+    if (!sid || !SUBJECTS[sid]) return;
+    const subj = SUBJECTS[sid];
+    const mode = getSubjectMode(sid);
+    if (mode === 'hub') return;
+
+    const lecIdx = Number(state.lectureIndex[sid] || 0);
+    const lec = subj.loaded && subj.lectures[lecIdx] ? subj.lectures[lecIdx] : null;
+    const pdfList = getSubjectPdfs(sid);
+    const pdfIdx = typeof state.activePdfIndex[sid] === 'number' ? state.activePdfIndex[sid] : null;
+    const pdf = pdfIdx !== null && pdfList[pdfIdx] ? pdfList[pdfIdx] : null;
+
+    let sectionLabel = 'بنك الأسئلة';
+    let lectureLabel = lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : `المحاضرة ${lecIdx + 1}`;
+    let detailLabel = '';
+
+    if (mode === 'sheet') {
+      sectionLabel = 'الشيت الأول المحلول';
+      lectureLabel = 'الشيت الأول';
+    } else if (mode === 'pdfs') {
+      sectionLabel = 'المحاضرات الأصلية PDF';
+      lectureLabel = pdf ? `${pdf.labelAr || pdf.badgeEn}` : 'مكتبة ملفات PDF';
+      detailLabel = pdf ? (pdf.titleAr || pdf.titleEn || '') : '';
+    } else {
+      const tab = state.activeTab || subj.defaultTab || 'mcq';
+      if (tab === 'summary') sectionLabel = 'التلخيص المنظّم';
+      else if (tab === 'problems') sectionLabel = subj.problemsTabTitleAr ? 'مسائل الكشكول' : 'المسائل المحلولة';
+      else if (tab === 'formulas') {
+        sectionLabel = 'ملخص القوانين';
+        lectureLabel = 'كل قوانين المادة بنمط الكشكول';
+      } else {
+        sectionLabel = 'بنك الأسئلة';
+        if (lec && Array.isArray(lec.mcqs) && lec.mcqs.length) {
+          const q = lec.mcqs[state.currentQuestionIndex];
+          if (q) detailLabel = `سؤال ${q.num} من ${lec.mcqs.length}`;
+        }
+      }
+    }
+
+    const payload = {
+      subjectId: sid,
+      mode,
+      lectureIndex: lecIdx,
+      activeTab: state.activeTab || subj.defaultTab || 'mcq',
+      pdfIndex: mode === 'pdfs' ? pdfIdx : null,
+      questionIndex: mode === 'curriculum' && state.activeTab === 'mcq' ? Number(state.currentQuestionIndex || 0) : 0,
+      lectureLabel,
+      sectionLabel,
+      detailLabel,
+      updatedAt: Date.now()
+    };
+
+    try {
+      localStorage.setItem(LAST_STUDY_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function formatTimeAgoAr(ts) {
+    const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+    if (diffSec < 60) return 'الآن';
+    const mins = Math.floor(diffSec / 60);
+    if (mins === 1) return 'منذ دقيقة';
+    if (mins === 2) return 'منذ دقيقتين';
+    if (mins <= 10) return `منذ ${mins} دقائق`;
+    if (mins < 60) return `منذ ${mins} دقيقة`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs === 1) return 'منذ ساعة';
+    if (hrs === 2) return 'منذ ساعتين';
+    if (hrs <= 10) return `منذ ${hrs} ساعات`;
+    if (hrs < 24) return `منذ ${hrs} ساعة`;
+    const days = Math.floor(hrs / 24);
+    if (days === 1) return 'منذ يوم';
+    if (days === 2) return 'منذ يومين';
+    return `منذ ${days} أيام`;
+  }
+
+  function renderContinueStudyBanner() {
+    if (!el.continueStudyBanner) return;
+    const last = loadLastStudy();
+    if (!last || !SUBJECTS[last.subjectId]) {
+      el.continueStudyBanner.classList.add('hidden');
+      el.continueStudyBanner.innerHTML = '';
+      return;
+    }
+
+    const subj = SUBJECTS[last.subjectId];
+    const crumbs = [last.lectureLabel, last.sectionLabel, last.detailLabel].filter(Boolean);
+    const timeStr = last.updatedAt ? formatTimeAgoAr(last.updatedAt) : '';
+
+    el.continueStudyBanner.classList.remove('hidden');
+    el.continueStudyBanner.dataset.resumeSubject = subj.id;
+    el.continueStudyBanner.innerHTML = `
+      <div class="continue-study-inner">
+        <div class="continue-study-main">
+          <div class="continue-study-top">
+            <span class="continue-study-kicker">📌 استكمال المذاكرة من آخر مكان وقفت فيه</span>
+            ${timeStr ? `<span class="continue-study-time">${escapeHtml(timeStr)}</span>` : ''}
+          </div>
+          <div class="continue-study-title-row">
+            <span class="subject-code ${escapeHtml(subj.codeClass || '')} continue-study-code" dir="ltr">${escapeHtml(subj.badge)}</span>
+            <strong class="continue-study-subj">${escapeHtml(subj.shortLabelAr || subj.titleAr)}</strong>
+          </div>
+          <div class="continue-study-crumbs">${escapeHtml(crumbs.join(' · '))}</div>
+        </div>
+        <div class="continue-study-actions">
+          <button class="btn-primary ${escapeHtml(subj.btnClass || '')} continue-resume-btn" data-resume-study="1" type="button">
+            استكمال المذاكرة ←
+          </button>
+          <button class="icon-btn continue-dismiss-btn" data-dismiss-continue="1" type="button" aria-label="إخفاء بطاقة الاستكمال" title="إخفاء">✕</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function resumeLastStudy() {
+    const last = loadLastStudy();
+    if (!last || !SUBJECTS[last.subjectId]) return;
+    const sid = last.subjectId;
+    const subj = SUBJECTS[sid];
+    navSeq++;
+    state.subjectId = sid;
+    state.subjectMode[sid] = last.mode || 'curriculum';
+    state.lectureIndex[sid] = Math.max(0, Number(last.lectureIndex || 0));
+    state.activeTab = last.activeTab || subj.defaultTab || 'mcq';
+    state.activePdfIndex[sid] = last.mode === 'pdfs' && typeof last.pdfIndex === 'number' ? last.pdfIndex : null;
+    state.summaryFilter = 'all';
+    state.formulasFilter = 'all';
+    state.typeFilter = 'all';
+    state.filter = 'all';
+    state.pendingResumeQIdx = last.mode === 'curriculum' && state.activeTab === 'mcq' && Number.isInteger(last.questionIndex)
+      ? last.questionIndex
+      : null;
+
+    if (state.subjectMode[sid] === 'curriculum') {
+      prefetchSubject(sid);
+      const lec = currentLecture();
+      if (lec && Array.isArray(lec.mcqs) && state.pendingResumeQIdx !== null) {
+        state.currentQuestionIndex = Math.max(0, Math.min(state.pendingResumeQIdx, Math.max(0, lec.mcqs.length - 1)));
+        state.pendingResumeQIdx = null;
+      }
+    } else if (state.subjectMode[sid] === 'sheet') {
+      ensureSheetLoaded(sid).catch(() => {});
+    }
+
+    closeSidebar(true);
+    renderAll();
+    pushNavHistory();
+    emitViewTracking();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
+    if (state.subjectMode[sid] === 'pdfs' && state.activePdfIndex[sid] !== null && el.pdfViewerPanel) {
+      setTimeout(() => {
+        el.pdfViewerPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
   // Render Home Screen dynamically from window.SUBJECT_REGISTRY
   function renderHome() {
     unloadPdfIframe();
@@ -703,6 +1148,8 @@
     setBrandBadge('MNU · AI');
     el.brandTitle.textContent = 'منصة المراجعة والأسئلة التفاعلية';
     el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + ملفات المحاضرات PDF + بنوك أسئلة بشرح عربي مفصل';
+
+    renderContinueStudyBanner();
 
     if (!el.subjectGrid) return;
     el.subjectGrid.innerHTML = SUBJECT_LIST.map((s) => {
@@ -1083,6 +1530,7 @@
     }
     closeSidebar(true);
     renderAll();
+    saveLastStudy();
     pushNavHistory();
     if (scrollToViewer && el.pdfViewerPanel) {
       setTimeout(() => {
@@ -1294,8 +1742,17 @@
     // Configure tabs based on subject
     const probCount = Array.isArray(lec.problems) ? lec.problems.length : 0;
     const showProblemsTab = Boolean(subj.hasProblems && probCount > 0);
+    const showFormulasTab = Boolean(subj.hasProblems);
     el.tabSummary.classList.toggle('hidden', !subj.hasSummary);
     el.tabProblems.classList.toggle('hidden', !showProblemsTab);
+    if (el.tabFormulas) {
+      el.tabFormulas.classList.toggle('hidden', !showFormulasTab);
+      if (showFormulasTab) {
+        const baseNum = subj.hasSummary ? 3 : 2;
+        if (el.tabFormulasNum) el.tabFormulasNum.textContent = String(showProblemsTab ? baseNum + 1 : baseNum);
+        if (el.tabFormulasLabel) el.tabFormulasLabel.textContent = 'ملخص القوانين';
+      }
+    }
     if (el.tabProblemsLabel && showProblemsTab) {
       if (subj.problemsTabTitleAr) {
         el.tabProblemsLabel.textContent = `${subj.problemsTabTitleAr} (${probCount})`;
@@ -1304,6 +1761,9 @@
       }
     }
     if (!showProblemsTab && state.activeTab === 'problems') {
+      state.activeTab = 'mcq';
+    }
+    if (!showFormulasTab && state.activeTab === 'formulas') {
       state.activeTab = 'mcq';
     }
 
@@ -1332,12 +1792,17 @@
     el.tabMcq.setAttribute('aria-selected', String(state.activeTab === 'mcq'));
     el.tabProblems.classList.toggle('active', state.activeTab === 'problems');
     el.tabProblems.setAttribute('aria-selected', String(state.activeTab === 'problems'));
+    if (el.tabFormulas) {
+      el.tabFormulas.classList.toggle('active', state.activeTab === 'formulas');
+      el.tabFormulas.setAttribute('aria-selected', String(state.activeTab === 'formulas'));
+    }
 
     el.retryWrongBtn.classList.toggle('hidden', s.wrong === 0);
 
     el.summarySection.classList.toggle('hidden', state.activeTab !== 'summary');
     el.mcqSection.classList.toggle('hidden', state.activeTab !== 'mcq');
     el.problemsSection.classList.toggle('hidden', state.activeTab !== 'problems');
+    if (el.formulasSection) el.formulasSection.classList.toggle('hidden', state.activeTab !== 'formulas');
   }
 
   // Build Data Table / Code Block
@@ -1780,6 +2245,8 @@
       `;
     }
 
+    const copyBtnLabel = isAnswered ? 'نسخ بالإجابة' : 'نسخ السؤال';
+
     return `
       <article class="mcq-card ${isTf ? 'is-tf-card' : ''}" id="mcq-card-${q.num}" data-qidx="${idx}">
         <div class="mcq-card-header">
@@ -1787,7 +2254,13 @@
             <span class="q-badge">سؤال ${q.num} من ${lec.mcqs.length}</span>
             ${typeTagHtml}
           </div>
-          ${statusTag}
+          <div class="mcq-card-header-left">
+            ${statusTag}
+            <button class="copy-card-btn" data-copy-qnum="${q.num}" type="button" title="نسخ السؤال بشكل منظم ومرتب">
+              ${COPY_ICON_SVG}
+              <span>${copyBtnLabel}</span>
+            </button>
+          </div>
         </div>
         <p class="q-text-en">${q.num}. ${formatRichInlineMath(q.questionEn)}</p>
         ${hintHtml}
@@ -2083,8 +2556,14 @@
         <div class="nb-sheet-content">
           <header class="nb-sheet-header">
             <div class="nb-sheet-meta-row">
-              <span class="nb-page-tag">مثال / مسألة ${escapeHtml(prob.id)}</span>
-              ${prob.slideRef ? `<span class="nb-slide-ref" dir="ltr">${escapeHtml(prob.slideRef)}</span>` : ''}
+              <div class="nb-sheet-meta-pills">
+                <span class="nb-page-tag">مثال / مسألة ${escapeHtml(prob.id)}</span>
+                ${prob.slideRef ? `<span class="nb-slide-ref" dir="ltr">${escapeHtml(prob.slideRef)}</span>` : ''}
+              </div>
+              <button class="copy-card-btn" data-copy-prob-id="${escapeHtml(prob.id)}" type="button" title="نسخ المسألة والحل بشكل منظم">
+                ${COPY_ICON_SVG}
+                <span>نسخ المسألة</span>
+              </button>
             </div>
             <h4 class="nb-title-en" dir="ltr">${escapeHtml(prob.titleEn || '')}</h4>
             ${prob.titleAr ? `<div class="nb-title-ar">${escapeHtml(prob.titleAr)}</div>` : ''}
@@ -2196,7 +2675,13 @@
         return `
           <article class="problem-card" id="problem-${escapeHtml(prob.id)}">
             <div class="problem-header">
-              <div class="problem-title-ar">مسألة ${escapeHtml(prob.id)} · ${escapeHtml(prob.titleAr)}</div>
+              <div class="problem-header-top-row">
+                <div class="problem-title-ar">مسألة ${escapeHtml(prob.id)} · ${escapeHtml(prob.titleAr)}</div>
+                <button class="copy-card-btn" data-copy-prob-id="${escapeHtml(prob.id)}" type="button" title="نسخ المسألة والحل بشكل منظم">
+                  ${COPY_ICON_SVG}
+                  <span>نسخ المسألة</span>
+                </button>
+              </div>
               <div class="problem-header-en">
                 <span class="problem-id-pill">Problem ${escapeHtml(prob.id)}</span>
                 <h4 class="problem-title-en">${escapeHtml(prob.titleEn)}</h4>
@@ -2233,6 +2718,193 @@
       lecIdx < subj.lectures.length - 1
         ? `${lecLabelAr(subj.lectures[lecIdx + 1])}: ${subj.lectures[lecIdx + 1].titleAr} ←`
         : 'نهاية محاضرات المادة ✓';
+  }
+
+  // =========================================================================
+  // All-in-One Formulas Notebook Cheat Sheet (Auto-aggregated per subject)
+  // =========================================================================
+  let lastRenderedFormulaGroups = [];
+
+  function getSubjectFormulaGroups(subj) {
+    if (!subj) return [];
+    const lecIndexByNum = {};
+    (subj.lectures || []).forEach((lec, idx) => {
+      lecIndexByNum[String(lec.number)] = idx;
+    });
+
+    if (window.SUBJECT_FORMULAS && Array.isArray(window.SUBJECT_FORMULAS[subj.id])) {
+      return window.SUBJECT_FORMULAS[subj.id].map((g) => ({
+        lectureNum: g.lectureNum,
+        lectureIdx: lecIndexByNum[String(g.lectureNum)] ?? 0,
+        lectureBadgeAr: g.lectureBadgeAr || `المحاضرة ${g.lectureNum}`,
+        lectureTitleAr: g.lectureTitleAr || '',
+        lectureTitleEn: g.lectureTitleEn || '',
+        formulas: Array.isArray(g.formulas) ? g.formulas : []
+      })).filter((g) => g.formulas.length > 0);
+    }
+
+    const groups = [];
+    (subj.lectures || []).forEach((lec, lecIdx) => {
+      const seen = new Set();
+      const items = [];
+      (lec.problems || []).forEach((prob) => {
+        if (!prob || !Array.isArray(prob.formulas)) return;
+        prob.formulas.forEach((f) => {
+          if (!f) return;
+          const normKey = String(f.latex || f.math || f.formula || '').replace(/\s+/g, '').toLowerCase();
+          if (!normKey || seen.has(normKey)) return;
+          seen.add(normKey);
+          items.push({
+            labelEn: f.labelEn || prob.titleEn || '',
+            math: f.math || f.formula || '',
+            latex: f.latex || '',
+            noteAr: f.noteAr || '',
+            problemId: prob.id || '',
+            slideRef: prob.slideRef || ''
+          });
+        });
+      });
+      if (items.length > 0) {
+        groups.push({
+          lectureNum: lec.number,
+          lectureIdx: lecIdx,
+          lectureBadgeAr: lecLabelAr(lec),
+          lectureTitleAr: lec.titleAr || '',
+          lectureTitleEn: lec.titleEn || '',
+          formulas: items
+        });
+      }
+    });
+    return groups;
+  }
+
+  function renderFormulasSection() {
+    const subj = currentSubject();
+    if (!subj || !el.formulasSection || !el.formulasContainer) return;
+
+    // Lazy-load KaTeX automatically on demand (keeps CP startup fast while rendering crisp KaTeX equations!)
+    if (typeof window.katex === 'undefined') {
+      ensureKatex().then((ok) => {
+        if (ok && state.subjectId === subj.id && state.activeTab === 'formulas') {
+          renderFormulasSection();
+        }
+      });
+    }
+
+    const allGroups = getSubjectFormulaGroups(subj);
+    const totalFormulas = allGroups.reduce((acc, g) => acc + g.formulas.length, 0);
+
+    if (state.formulasFilter !== 'all' && !allGroups.some((g) => String(g.lectureNum) === state.formulasFilter)) {
+      state.formulasFilter = 'all';
+    }
+
+    if (el.formulasIntroTitle) {
+      el.formulasIntroTitle.textContent = `ملخص قوانين ${subj.shortLabelAr || subj.titleAr} (${totalFormulas} قانون)`;
+    }
+    if (el.formulasIntroDesc) {
+      el.formulasIntroDesc.textContent = `كل القوانين الأساسية المجمعة من ${allGroups.length} محاضرات في صفحة واحدة بنمط الكشكول — اضغط على أي قانون لنسخه أو انتقل مباشرة لمثال تطبيقي عليه.`;
+    }
+
+    if (el.formulasLecFilter) {
+      if (allGroups.length > 1) {
+        el.formulasLecFilter.classList.remove('hidden');
+        el.formulasLecFilter.innerHTML =
+          `<button class="chip-btn ${state.formulasFilter === 'all' ? 'active' : ''}" data-ffilter="all" type="button">كل المحاضرات (${totalFormulas})</button>` +
+          allGroups
+            .map(
+              (g) =>
+                `<button class="chip-btn ${state.formulasFilter === String(g.lectureNum) ? 'active' : ''}" data-ffilter="${escapeHtml(String(g.lectureNum))}" type="button">${escapeHtml(g.lectureBadgeAr)} (${g.formulas.length})</button>`
+            )
+            .join('');
+      } else {
+        el.formulasLecFilter.classList.add('hidden');
+        el.formulasLecFilter.innerHTML = '';
+      }
+    }
+
+    const visibleGroups = state.formulasFilter === 'all'
+      ? allGroups
+      : allGroups.filter((g) => String(g.lectureNum) === state.formulasFilter);
+    lastRenderedFormulaGroups = visibleGroups;
+
+    if (!visibleGroups.length) {
+      el.formulasContainer.innerHTML = '<div class="empty-state">لا توجد قوانين مجمّعة متاحة لهذه المادة حالياً.</div>';
+      return;
+    }
+
+    el.formulasContainer.innerHTML = visibleGroups
+      .map((g, gIdx) => {
+        const itemsHtml = g.formulas
+          .map((f, fIdx) => `
+            <div class="formula-cheat-item">
+              <div class="formula-cheat-top">
+                <div class="formula-cheat-head">
+                  <span class="formula-cheat-num">${fIdx + 1}</span>
+                  <div class="formula-cheat-titles">
+                    ${f.labelEn ? `<div class="formula-cheat-label" dir="ltr">${escapeHtml(f.labelEn)}</div>` : ''}
+                    ${f.slideRef ? `<span class="formula-cheat-slide" dir="ltr">${escapeHtml(f.slideRef)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="formula-cheat-actions">
+                  ${
+                    f.problemId
+                      ? `<button class="formula-jump-btn" data-jump-lec-idx="${g.lectureIdx}" data-jump-prob-id="${escapeHtml(f.problemId)}" type="button" title="افتح المثال التطبيقي على هذا القانون">مثال ${escapeHtml(f.problemId)} ←</button>`
+                      : ''
+                  }
+                  <button class="copy-card-btn" data-copy-formula-g="${gIdx}" data-copy-formula-i="${fIdx}" type="button" title="نسخ القانون بشكل منظم">
+                    ${COPY_ICON_SVG}
+                    <span>نسخ</span>
+                  </button>
+                </div>
+              </div>
+              <div class="formula-cheat-math">
+                ${renderMathBlock(f.math || f.formula || '', f.latex || '', true)}
+              </div>
+              ${f.noteAr ? `<div class="formula-cheat-note">${formatArabicText(f.noteAr)}</div>` : ''}
+            </div>
+          `)
+          .join('');
+
+        return `
+          <article class="nb-sheet formulas-lec-sheet" id="formulas-lec-${escapeHtml(String(g.lectureNum))}">
+            <div class="nb-sheet-margin" aria-hidden="true"></div>
+            <div class="nb-sheet-content">
+              <header class="nb-sheet-header formulas-lec-head">
+                <div class="nb-sheet-meta-row">
+                  <div class="nb-sheet-meta-pills">
+                    <span class="nb-page-tag">${escapeHtml(g.lectureBadgeAr)}</span>
+                    <span class="nb-slide-ref">${g.formulas.length} قوانين</span>
+                  </div>
+                </div>
+                ${g.lectureTitleEn ? `<h4 class="nb-title-en" dir="ltr">${escapeHtml(g.lectureTitleEn)}</h4>` : ''}
+                ${g.lectureTitleAr ? `<div class="nb-title-ar">${escapeHtml(g.lectureTitleAr)}</div>` : ''}
+              </header>
+              <div class="formulas-cheat-list">${itemsHtml}</div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function jumpToFormulaExample(lecIdx, probId) {
+    const subj = currentSubject();
+    if (!subj || !subj.lectures[lecIdx]) return;
+    state.lectureIndex[subj.id] = lecIdx;
+    state.activeTab = 'problems';
+    saveState(subj.id);
+    closeSidebar(true);
+    renderAll();
+    saveLastStudy();
+    pushNavHistory();
+    emitViewTracking();
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
+    setTimeout(() => {
+      const target = document.getElementById(`problem-${probId}`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   }
 
   function renderAll() {
@@ -2298,6 +2970,7 @@
       el.lectureTitleAr.textContent = 'جاري تجهيز المحاضرات...';
       el.summarySection.classList.add('hidden');
       el.problemsSection.classList.add('hidden');
+      if (el.formulasSection) el.formulasSection.classList.add('hidden');
       el.mcqSection.classList.remove('hidden');
       el.questionMap.innerHTML = '';
       el.singleNavBar.classList.add('hidden');
@@ -2315,11 +2988,17 @@
           if (seq !== navSeq || state.subjectId !== subj.id || getSubjectMode(subj.id) !== 'curriculum') return;
           const lec = currentLecture();
           if (lec && lec.mcqs) {
-            const ansMap = state.answers[subj.id] || {};
-            const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
-            state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+            if (state.pendingResumeQIdx !== null) {
+              state.currentQuestionIndex = Math.max(0, Math.min(state.pendingResumeQIdx, Math.max(0, lec.mcqs.length - 1)));
+              state.pendingResumeQIdx = null;
+            } else {
+              const ansMap = state.answers[subj.id] || {};
+              const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
+              state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+            }
           }
           renderAll();
+          saveLastStudy();
           emitViewTracking();
         })
         .catch(() => {
@@ -2336,6 +3015,8 @@
       renderSummarySection();
     } else if (state.activeTab === 'problems' && subj.hasProblems) {
       renderProblemsSection();
+    } else if (state.activeTab === 'formulas' && subj.hasProblems) {
+      renderFormulasSection();
     } else {
       state.activeTab = 'mcq';
       renderMcqSection();
@@ -2351,7 +3032,7 @@
     const ctx = getAnalyticsContextSnapshot();
     if (!ctx.subject || ctx.subject === 'home') return;
 
-    if (ctx.section && ['summary', 'mcq', 'problems', 'sheet', 'pdfs'].includes(ctx.section)) {
+    if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'pdfs'].includes(ctx.section)) {
       const secSig = `${ctx.subject}|${ctx.section}|${ctx.lectureNum}`;
       if (secSig !== lastTrackedSectionSig) {
         lastTrackedSectionSig = secSig;
@@ -2594,6 +3275,7 @@
     }
     closeSidebar(true);
     renderAll();
+    saveLastStudy();
     pushNavHistory();
     emitViewTracking();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
@@ -2630,6 +3312,7 @@
     saveState(subj.id);
     closeSidebar(true);
     renderAll();
+    saveLastStudy();
     pushNavHistory();
     emitViewTracking();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
@@ -2640,7 +3323,9 @@
 
   function switchTab(tab) {
     state.activeTab = tab;
+    if (tab === 'formulas') state.formulasFilter = 'all';
     renderAll();
+    saveLastStudy();
     pushNavHistory();
     emitViewTracking();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
@@ -2697,6 +3382,7 @@
     if (state.answers[subj.id][key]) return;
     state.answers[subj.id][key] = optionLetter;
     saveState(subj.id);
+    saveLastStudy();
 
     const stats = getLectureStats(subj.id, lec);
     if (typeof window.trackAnalyticsEvent === 'function' && lec) {
@@ -2756,6 +3442,25 @@
   };
   subjectGridEl.addEventListener('pointerover', triggerCardPrefetch, { passive: true });
   subjectGridEl.addEventListener('touchstart', triggerCardPrefetch, { passive: true });
+
+  if (el.continueStudyBanner) {
+    el.continueStudyBanner.addEventListener('click', (e) => {
+      if (e.target.closest('[data-dismiss-continue]')) {
+        clearLastStudy();
+        renderContinueStudyBanner();
+        return;
+      }
+      if (e.target.closest('[data-resume-study]') || e.target.closest('.continue-study-main')) {
+        resumeLastStudy();
+      }
+    });
+    const prefetchResume = () => {
+      const sid = el.continueStudyBanner.dataset.resumeSubject;
+      if (sid) prefetchSubject(sid);
+    };
+    el.continueStudyBanner.addEventListener('pointerover', prefetchResume, { passive: true });
+    el.continueStudyBanner.addEventListener('touchstart', prefetchResume, { passive: true });
+  }
 
   if (el.subjectHubGrid) {
     el.subjectHubGrid.addEventListener('click', (e) => {
@@ -2864,6 +3569,17 @@
 
   if (el.problemsContainer) {
     el.problemsContainer.addEventListener('click', (e) => {
+      const copyProbBtn = e.target.closest('[data-copy-prob-id]');
+      if (copyProbBtn) {
+        const subj = currentSubject();
+        const lec = currentLecture();
+        const pid = copyProbBtn.dataset.copyProbId;
+        const prob = lec && Array.isArray(lec.problems) ? lec.problems.find((x) => String(x.id) === String(pid)) : null;
+        if (subj && lec && prob) {
+          copyToClipboard(formatProblemForCopy(subj, lec, prob), copyProbBtn, '✓ تم نسخ المسألة والحل بشكل منظم');
+        }
+        return;
+      }
       const btn = e.target.closest('.nb-explain-toggle-btn');
       if (!btn) return;
       const key = btn.dataset.probExplainKey;
@@ -2988,6 +3704,7 @@
     el.pdfCloseViewerBtn.addEventListener('click', () => {
       if (state.subjectId) state.activePdfIndex[state.subjectId] = null;
       renderPdfsScreen();
+      saveLastStudy();
       pushNavHistory();
     });
   }
@@ -3085,6 +3802,42 @@
   el.tabSummary.addEventListener('click', () => switchTab('summary'));
   el.tabMcq.addEventListener('click', () => switchTab('mcq'));
   el.tabProblems.addEventListener('click', () => switchTab('problems'));
+  if (el.tabFormulas) el.tabFormulas.addEventListener('click', () => switchTab('formulas'));
+  if (el.formulasBackToMcqBtn) el.formulasBackToMcqBtn.addEventListener('click', () => switchTab('mcq'));
+  if (el.copyAllFormulasBtn) {
+    el.copyAllFormulasBtn.addEventListener('click', () => {
+      const subj = currentSubject();
+      if (subj && lastRenderedFormulaGroups.length) {
+        copyToClipboard(formatAllFormulasForCopy(subj, lastRenderedFormulaGroups), el.copyAllFormulasBtn, '✓ تم نسخ كل القوانين بشكل منظم');
+      }
+    });
+  }
+  if (el.formulasLecFilter) {
+    el.formulasLecFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ffilter]');
+      if (!btn) return;
+      state.formulasFilter = btn.dataset.ffilter;
+      renderFormulasSection();
+    });
+  }
+  if (el.formulasContainer) {
+    el.formulasContainer.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy-formula-g]');
+      if (copyBtn) {
+        const subj = currentSubject();
+        const g = lastRenderedFormulaGroups[Number(copyBtn.dataset.copyFormulaG)];
+        const f = g && g.formulas ? g.formulas[Number(copyBtn.dataset.copyFormulaI)] : null;
+        if (subj && g && f) {
+          copyToClipboard(formatFormulaForCopy(subj, g, f), copyBtn, '✓ تم نسخ القانون بشكل منظم');
+        }
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-jump-prob-id]');
+      if (jumpBtn) {
+        jumpToFormulaExample(Number(jumpBtn.dataset.jumpLecIdx), jumpBtn.dataset.jumpProbId);
+      }
+    });
+  }
   el.summaryJumpQuizTop.addEventListener('click', () => switchTab('mcq'));
   el.summaryGoQuizBtn.addEventListener('click', () => switchTab('mcq'));
   el.goToNextAfterQuiz.addEventListener('click', handleAfterQuizAction);
@@ -3139,6 +3892,7 @@
     if (!dot) return;
     const idx = Number(dot.dataset.qidx);
     state.currentQuestionIndex = idx;
+    saveLastStudy();
     if (state.viewMode === 'single') {
       renderMcqSection();
     } else {
@@ -3151,6 +3905,22 @@
   });
 
   el.mcqContainer.addEventListener('click', (e) => {
+    const copyQBtn = e.target.closest('[data-copy-qnum]');
+    if (copyQBtn) {
+      const subj = currentSubject();
+      const lec = currentLecture();
+      const qNum = Number(copyQBtn.dataset.copyQnum);
+      const qObj = lec && Array.isArray(lec.mcqs) ? lec.mcqs.find((x) => x.num === qNum) : null;
+      if (subj && lec && qObj) {
+        const isAns = Boolean((state.answers[subj.id] || {})[qKey(lec.number, qObj.num)]);
+        copyToClipboard(
+          formatMcqForCopy(subj, lec, qObj),
+          copyQBtn,
+          isAns ? '✓ تم نسخ السؤال والإجابة بشكل منظم' : '✓ تم نسخ السؤال والاختيارات بشكل منظم'
+        );
+      }
+      return;
+    }
     const hintBtn = e.target.closest('.hint-btn');
     if (hintBtn) {
       const hKey = hintBtn.dataset.hintKey;
@@ -3217,6 +3987,7 @@
     const pos = entries.findIndex((e) => e.origIdx === state.currentQuestionIndex);
     if (pos > 0) {
       state.currentQuestionIndex = entries[pos - 1].origIdx;
+      saveLastStudy();
       renderMcqSection();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3228,6 +3999,7 @@
     const pos = entries.findIndex((e) => e.origIdx === state.currentQuestionIndex);
     if (pos >= 0 && pos < entries.length - 1) {
       state.currentQuestionIndex = entries[pos + 1].origIdx;
+      saveLastStudy();
       renderMcqSection();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {

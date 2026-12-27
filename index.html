@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227-7" />
+  <link rel="stylesheet" href="styles.css?v=20261227-8" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -77,6 +77,9 @@
         <h2>اختر المادة التي تريد مذاكرتها</h2>
         <p>كل مادة منظمة بالمحاضرات مع تصحيح فوري وشرح مفصل بالعربي لكل سؤال، وفتح مباشر لملفات المحاضرات PDF، وحفظ تلقائي لتقدمك.</p>
       </div>
+
+      <!-- Continue Studying Quick-Resume Banner (auto-shown once student starts studying) -->
+      <div id="continueStudyBanner" class="continue-study-banner hidden" aria-label="استكمال المذاكرة من آخر مكان"></div>
 
       <div class="subject-grid" id="subjectGrid"></div>
     </section>
@@ -283,6 +286,11 @@
                 <span class="tab-num">2</span>
                 <span id="tabProblemsLabel">مسائل المحاضرة بالحل والشرح</span>
               </button>
+              <!-- All-in-One Formulas Notebook Tab (shown in every subject with hasProblems) -->
+              <button id="tabFormulas" class="tab-btn tab-btn-formulas hidden" role="tab" aria-selected="false" type="button">
+                <span class="tab-num" id="tabFormulasNum">3</span>
+                <span id="tabFormulasLabel">ملخص القوانين</span>
+              </button>
             </div>
 
             <div class="lecture-actions">
@@ -407,6 +415,28 @@
             <button id="nextLectureBtn" class="btn-primary" type="button">المحاضرة التالية ←</button>
           </div>
         </section>
+
+        <!-- All-in-One Formulas Notebook Cheat Sheet (shown in subjects with problems) -->
+        <section id="formulasSection" class="content-section hidden">
+          <div class="formulas-intro-banner">
+            <div class="formulas-intro-top">
+              <div>
+                <div class="formulas-kicker">ورقة مراجعة ليلة الامتحان · بنمط الكشكول</div>
+                <h3 id="formulasIntroTitle">ملخص القوانين الأساسية لكل المحاضرات</h3>
+                <p id="formulasIntroDesc">كل القوانين الأساسية للمادة مجمعة في صفحة واحدة بنمط الكشكول للمراجعة السريعة قبل دخول اللجنة.</p>
+              </div>
+              <div class="formulas-banner-actions">
+                <button id="copyAllFormulasBtn" class="btn-sm btn-outline copy-action-btn" type="button">
+                  📋 نسخ كل القوانين
+                </button>
+                <button id="formulasBackToMcqBtn" class="btn-secondary" type="button">→ العودة للأسئلة</button>
+              </div>
+            </div>
+            <div id="formulasLecFilter" class="formulas-lec-filter" aria-label="تصفية القوانين حسب المحاضرة"></div>
+          </div>
+
+          <div id="formulasContainer" class="formulas-container"></div>
+        </section>
       </main>
     </div>
   </div>
@@ -487,9 +517,9 @@
   </div>
 
   <!-- Lightweight Startup Shell ONLY (4 deferred scripts; subject data & KaTeX lazy-loaded on demand + prefetched on hover/hub!) -->
-  <script defer src="data/subjects_config.js?v=20261227-7"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261227-7"></script>
-  <script defer src="app.js?v=20261227-7"></script>
-  <script defer src="analytics.js?v=20261227-7"></script>
+  <script defer src="data/subjects_config.js?v=20261227-8"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261227-8"></script>
+  <script defer src="app.js?v=20261227-8"></script>
+  <script defer src="analytics.js?v=20261227-8"></script>
 </body>
 </html>

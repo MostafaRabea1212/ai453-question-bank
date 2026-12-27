@@ -13,9 +13,10 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-7';
+  window.APP_VERSION = '20261227-8';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
+  window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
 
   // Unified lecture store (backward-compatible with legacy subject arrays)
   window.SUBJECT_LECTURES = window.SUBJECT_LECTURES || {};
@@ -74,7 +75,8 @@
         'data/lecture5.js',
         'data/lecture6.js',
         'data/lecture7.js',
-        'data/lecture8.js'
+        'data/lecture8.js',
+        'data/cp_formulas.js'
       ],
       pdfsHeader: {
         kickerAr: 'AI453 · Computational Perception · المحاضرات الأصلية PDF',
