@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-6';
+  window.APP_VERSION = '20261227-7';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
 

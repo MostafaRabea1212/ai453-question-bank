@@ -458,12 +458,32 @@
 
   let fbCategory = 'bug';
 
-  function closeFeedbackModal() {
+  function getBaseHistorySnapshot() {
+    if (typeof window.getNavHistorySnapshot === 'function') {
+      const snap = window.getNavHistorySnapshot();
+      if (snap && typeof snap === 'object') return snap;
+    }
+    const curr = window.history.state;
+    if (curr && typeof curr === 'object') {
+      const copy = { ...curr };
+      delete copy.mnuOverlay;
+      return copy;
+    }
+    return { mnuAppNav: true, subjectId: null, mode: null, lectureIndex: 0, activeTab: 'mcq', pdfIndex: null };
+  }
+
+  function closeFeedbackModal(fromPopState) {
+    const wasOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
     if (fbEl.backdrop) fbEl.backdrop.classList.add('hidden');
+    if (wasOpen && fromPopState !== true && window.history.state && window.history.state.mnuOverlay === 'feedback') {
+      try { window.history.back(); } catch (_) {}
+    }
   }
 
   function openFeedbackModal() {
     if (!fbEl.backdrop) return;
+    if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) return;
+    const wasOpen = !fbEl.backdrop.classList.contains('hidden');
     const ctx = getContext();
     const subjName = SUBJECT_LABELS[ctx.subject] || ctx.subject;
     const secName = SECTION_LABELS[ctx.section] || '';
@@ -479,14 +499,26 @@
       fbEl.status.textContent = '';
     }
     fbEl.backdrop.classList.remove('hidden');
+    if (!wasOpen) {
+      try {
+        const cleanUrl = window.location.pathname + window.location.search;
+        const currOverlay = window.history.state && window.history.state.mnuOverlay;
+        const overlayState = { ...getBaseHistorySnapshot(), mnuOverlay: 'feedback' };
+        if (currOverlay === 'sidebar') {
+          window.history.replaceState(overlayState, '', cleanUrl);
+        } else if (currOverlay !== 'feedback') {
+          window.history.pushState(overlayState, '', cleanUrl);
+        }
+      } catch (_) {}
+    }
     if (fbEl.message) setTimeout(() => fbEl.message.focus(), 60);
   }
 
   if (fbEl.openBtn) fbEl.openBtn.addEventListener('click', openFeedbackModal);
-  if (fbEl.closeBtn) fbEl.closeBtn.addEventListener('click', closeFeedbackModal);
+  if (fbEl.closeBtn) fbEl.closeBtn.addEventListener('click', () => closeFeedbackModal(false));
   if (fbEl.backdrop) {
     fbEl.backdrop.addEventListener('click', (e) => {
-      if (e.target === fbEl.backdrop) closeFeedbackModal();
+      if (e.target === fbEl.backdrop) closeFeedbackModal(false);
     });
   }
   if (fbEl.catGroup) {
@@ -666,13 +698,17 @@
     setFullscreenMode(false);
   }
 
-  function closeOwnerModal() {
+  function closeOwnerModal(fromPopState) {
+    const wasOpen = modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden');
     destroyDashboardSession(true, false);
     if (modalEl.backdrop) modalEl.backdrop.classList.add('hidden');
     if (window.location.hash === '#owner-stats') {
       try {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       } catch (_) {}
+    }
+    if (wasOpen && fromPopState !== true && window.history.state && window.history.state.mnuOverlay === 'owner') {
+      try { window.history.back(); } catch (_) {}
     }
   }
 
@@ -1872,8 +1908,12 @@
     }
   }
 
-  function openOwnerModal() {
+  function openOwnerModal(fromHashChange) {
     if (!modalEl.backdrop) return;
+    if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) {
+      fbEl.backdrop.classList.add('hidden');
+    }
+    const hadHash = window.location.hash === '#owner-stats';
     // ALWAYS require fresh password authentication — never expose stale dashboard DOM!
     destroyDashboardSession(true, false);
     modalEl.backdrop.classList.remove('hidden');
@@ -1882,11 +1922,24 @@
       modalEl.pinError.textContent = '';
     }
 
-    if (window.location.hash === '#owner-stats') {
-      try {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      } catch (_) {}
-    }
+    const cleanUrl = window.location.pathname + window.location.search;
+    const base = getBaseHistorySnapshot();
+    const overlayState = { ...base, mnuOverlay: 'owner' };
+    try {
+      const currOverlay = window.history.state && window.history.state.mnuOverlay;
+      if (hadHash) {
+        if (fromHashChange === true) {
+          window.history.replaceState(overlayState, '', cleanUrl);
+        } else {
+          window.history.replaceState(base, '', cleanUrl);
+          window.history.pushState(overlayState, '', cleanUrl);
+        }
+      } else if (currOverlay === 'feedback' || currOverlay === 'sidebar') {
+        window.history.replaceState(overlayState, '', cleanUrl);
+      } else if (currOverlay !== 'owner') {
+        window.history.pushState(overlayState, '', cleanUrl);
+      }
+    } catch (_) {}
 
     if (!isConfigured()) {
       modalEl.setupNotice.classList.remove('hidden');
@@ -1905,11 +1958,22 @@
   // Always revoke active server-side session token if user closes tab / navigates away
   window.addEventListener('pagehide', () => destroyDashboardSession(true, true));
 
+  // Close open modals cleanly on Browser/Mobile Back (never re-open admin modal on Forward!)
+  window.addEventListener('popstate', (e) => {
+    const ov = e.state && typeof e.state === 'object' ? e.state.mnuOverlay : null;
+    if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden') && ov !== 'feedback') {
+      closeFeedbackModal(true);
+    }
+    if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden') && ov !== 'owner') {
+      closeOwnerModal(true);
+    }
+  });
+
   // Event bindings for Protected Admin Lock Modal
-  if (modalEl.closeBtn) modalEl.closeBtn.addEventListener('click', closeOwnerModal);
+  if (modalEl.closeBtn) modalEl.closeBtn.addEventListener('click', () => closeOwnerModal(false));
   if (modalEl.backdrop) {
     modalEl.backdrop.addEventListener('click', (e) => {
-      if (e.target === modalEl.backdrop) closeOwnerModal();
+      if (e.target === modalEl.backdrop) closeOwnerModal(false);
     });
   }
   if (modalEl.pinForm) {
@@ -1926,13 +1990,13 @@
   }
 
   // Trigger 1: URL hash `#owner-stats` (stripped immediately from URL bar)
-  function checkHashTrigger() {
+  function checkHashTrigger(fromHashChange) {
     if (window.location.hash === '#owner-stats') {
-      openOwnerModal();
+      openOwnerModal(fromHashChange === true);
     }
   }
-  window.addEventListener('hashchange', checkHashTrigger);
-  setTimeout(checkHashTrigger, 120);
+  window.addEventListener('hashchange', () => checkHashTrigger(true));
+  setTimeout(() => checkHashTrigger(false), 120);
 
   // Trigger 2: 5 rapid taps on topbar badge ONLY while on the Home screen (never disrupts in-subject Home navigation)
   const brandBadge = document.getElementById('brandBadge');
@@ -1951,7 +2015,7 @@
         e.stopPropagation();
         e.preventDefault();
         tapTimes = [];
-        openOwnerModal();
+        openOwnerModal(false);
       }
     });
   }
@@ -1960,12 +2024,12 @@
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.shiftKey && e.altKey && (e.key === 'A' || e.key === 'a')) {
       e.preventDefault();
-      openOwnerModal();
+      openOwnerModal(false);
       return;
     }
     if (e.key === 'Escape') {
-      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal();
-      else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal();
+      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal(false);
+      else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal(false);
     }
   });
 })();

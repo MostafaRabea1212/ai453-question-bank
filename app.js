@@ -643,13 +643,35 @@
   };
 
   function openSidebar() {
+    const alreadyOpen = el.sidebar && el.sidebar.classList.contains('open');
     el.sidebar.classList.add('open');
     el.sidebarOverlay.classList.remove('hidden');
+    if (!alreadyOpen && !(window.history.state && window.history.state.mnuOverlay === 'sidebar')) {
+      try {
+        window.history.pushState({ ...buildHistorySnapshot(), mnuOverlay: 'sidebar' }, '', getNavUrl());
+      } catch (_) {}
+    }
   }
 
-  function closeSidebar() {
-    el.sidebar.classList.remove('open');
-    el.sidebarOverlay.classList.add('hidden');
+  function closeSidebar(skipHistoryPop) {
+    const wasOpen = el.sidebar && el.sidebar.classList.contains('open');
+    if (el.sidebar) el.sidebar.classList.remove('open');
+    if (el.sidebarOverlay) el.sidebarOverlay.classList.add('hidden');
+    if (wasOpen && skipHistoryPop !== true && window.history.state && window.history.state.mnuOverlay === 'sidebar') {
+      try { window.history.back(); } catch (_) {}
+    }
+  }
+
+  function replacePdfIframeElement(targetSrc, loadedFile) {
+    if (!el.pdfNativeWrap) return;
+    const fresh = document.createElement('iframe');
+    fresh.id = 'pdfIframe';
+    fresh.className = 'pdf-viewer-frame';
+    fresh.title = 'عارض ملف المحاضرة PDF';
+    if (loadedFile) fresh.setAttribute('data-loaded-file', loadedFile);
+    if (targetSrc) fresh.src = targetSrc;
+    el.pdfNativeWrap.replaceChildren(fresh);
+    el.pdfIframe = fresh;
   }
 
   function unloadPdfIframe() {
@@ -660,9 +682,7 @@
     activeCanvasPdfDoc = null;
     if (!el.pdfIframe) return;
     if (el.pdfIframe.getAttribute('src') || el.pdfIframe.getAttribute('data-loaded-file')) {
-      el.pdfIframe.src = 'about:blank';
-      el.pdfIframe.removeAttribute('src');
-      el.pdfIframe.removeAttribute('data-loaded-file');
+      replacePdfIframeElement('', '');
     }
   }
 
@@ -953,8 +973,7 @@
     } else {
       const targetSrc = `${pdf.file}#toolbar=1&view=FitH`;
       if (el.pdfIframe.getAttribute('data-loaded-file') !== pdf.file || !el.pdfIframe.getAttribute('src')) {
-        el.pdfIframe.setAttribute('data-loaded-file', pdf.file);
-        el.pdfIframe.src = targetSrc;
+        replacePdfIframeElement(targetSrc, pdf.file);
       }
     }
   }
@@ -1062,8 +1081,9 @@
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
     }
-    closeSidebar();
+    closeSidebar(true);
     renderAll();
+    pushNavHistory();
     if (scrollToViewer && el.pdfViewerPanel) {
       setTimeout(() => {
         el.pdfViewerPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2362,6 +2382,168 @@
     }
   }
 
+  // =========================================================================
+  // Browser History API Navigation Stack (PC & Mobile Back / Forward Support)
+  // =========================================================================
+  let isRestoringHistory = false;
+
+  function getNavUrl(preserveHash) {
+    return window.location.pathname + window.location.search + (preserveHash ? window.location.hash : '');
+  }
+
+  function buildHistorySnapshot() {
+    const sid = state.subjectId && SUBJECTS[state.subjectId] ? state.subjectId : null;
+    if (!sid) {
+      return {
+        mnuAppNav: true,
+        subjectId: null,
+        mode: null,
+        lectureIndex: 0,
+        activeTab: 'mcq',
+        pdfIndex: null
+      };
+    }
+    const mode = getSubjectMode(sid);
+    return {
+      mnuAppNav: true,
+      subjectId: sid,
+      mode,
+      lectureIndex: Number(state.lectureIndex[sid] || 0),
+      activeTab: state.activeTab || SUBJECTS[sid].defaultTab || 'mcq',
+      pdfIndex: mode === 'pdfs' && typeof state.activePdfIndex[sid] === 'number'
+        ? state.activePdfIndex[sid]
+        : null
+    };
+  }
+
+  function historySig(snap) {
+    if (!snap || typeof snap !== 'object') return '';
+    const sid = snap.subjectId || '';
+    if (!sid) return 'home';
+    const mode = snap.mode || '';
+    if (mode === 'hub' || mode === 'sheet') return `${sid}|${mode}`;
+    if (mode === 'pdfs') {
+      return `${sid}|pdfs|${snap.pdfIndex === null || snap.pdfIndex === undefined ? 'grid' : snap.pdfIndex}`;
+    }
+    return `${sid}|curriculum|${Number(snap.lectureIndex || 0)}|${snap.activeTab || ''}`;
+  }
+
+  function replaceNavHistory(preserveHash) {
+    try {
+      window.history.replaceState(buildHistorySnapshot(), '', getNavUrl(Boolean(preserveHash)));
+    } catch (_) {}
+  }
+
+  function pushNavHistory() {
+    if (isRestoringHistory) return;
+    const snap = buildHistorySnapshot();
+    const curr = window.history.state;
+    const hasOverlay = Boolean(curr && typeof curr === 'object' && curr.mnuOverlay);
+    try {
+      if (hasOverlay) {
+        if (historySig(snap) === historySig(curr)) {
+          window.history.back();
+          return;
+        }
+        window.history.replaceState(snap, '', getNavUrl(false));
+        return;
+      }
+      if (curr && curr.mnuAppNav && historySig(snap) === historySig(curr)) return;
+      window.history.pushState(snap, '', getNavUrl(false));
+    } catch (_) {}
+  }
+
+  function applyHistorySnapshot(snap) {
+    isRestoringHistory = true;
+    try {
+      navSeq++;
+      const sid = snap && snap.subjectId && SUBJECTS[snap.subjectId] ? snap.subjectId : null;
+      state.subjectId = sid;
+      if (sid) {
+        const subj = SUBJECTS[sid];
+        const mode = snap.mode || (subj.hasHub ? 'hub' : 'curriculum');
+        state.subjectMode[sid] = mode;
+        const rawIdx = Number(snap.lectureIndex);
+        const safeIdx = Number.isInteger(rawIdx) && rawIdx >= 0
+          ? (subj.lectures.length ? Math.min(rawIdx, subj.lectures.length - 1) : rawIdx)
+          : 0;
+        state.lectureIndex[sid] = safeIdx;
+        state.activeTab = snap.activeTab || subj.defaultTab || 'mcq';
+        const pdfList = getSubjectPdfs(sid);
+        const rawPdf = snap.pdfIndex;
+        state.activePdfIndex[sid] = (mode === 'pdfs' && typeof rawPdf === 'number' && rawPdf >= 0 && rawPdf < pdfList.length)
+          ? rawPdf
+          : null;
+        state.summaryFilter = 'all';
+        state.typeFilter = 'all';
+        state.filter = 'all';
+
+        if (mode === 'curriculum') {
+          prefetchSubject(sid);
+          const lec = currentLecture();
+          if (lec && Array.isArray(lec.mcqs)) {
+            const ansMap = state.answers[sid] || {};
+            const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
+            state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+          }
+        } else if (mode === 'sheet') {
+          ensureSheetLoaded(sid).catch(() => {});
+        } else if (mode === 'hub') {
+          prefetchSubject(sid);
+        }
+      } else {
+        lastTrackedLectureSig = '';
+        lastTrackedSectionSig = '';
+      }
+
+      closeSidebar(true);
+      renderAll();
+      emitViewTracking();
+      if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+        window.notifyAnalyticsSubjectChange();
+      }
+      if (sid && state.subjectMode[sid] === 'pdfs' && state.activePdfIndex[sid] !== null && el.pdfViewerPanel) {
+        setTimeout(() => {
+          el.pdfViewerPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    } finally {
+      isRestoringHistory = false;
+    }
+  }
+
+  window.getNavHistorySnapshot = buildHistorySnapshot;
+
+  window.addEventListener('popstate', (e) => {
+    if (window.location.hash === '#owner-stats') return;
+    const target = e.state;
+    if (target && target.mnuAppNav) {
+      if (target.mnuOverlay !== 'sidebar' && el.sidebar && el.sidebar.classList.contains('open')) {
+        closeSidebar(true);
+      }
+      if (historySig(target) === historySig(buildHistorySnapshot())) {
+        return;
+      }
+      applyHistorySnapshot(target);
+      return;
+    }
+    if (el.sidebar && el.sidebar.classList.contains('open')) {
+      closeSidebar(true);
+    }
+    if (state.subjectId !== null) {
+      applyHistorySnapshot({
+        mnuAppNav: true,
+        subjectId: null,
+        mode: null,
+        lectureIndex: 0,
+        activeTab: 'mcq',
+        pdfIndex: null
+      });
+    }
+  });
+
   function enterSubject(subjectId) {
     const subj = SUBJECTS[subjectId];
     if (!subj) return;
@@ -2380,8 +2562,9 @@
       const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
       state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
     }
-    closeSidebar();
+    closeSidebar(true);
     renderAll();
+    pushNavHistory();
     emitViewTracking();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -2409,8 +2592,9 @@
     } else if (mode === 'sheet') {
       ensureSheetLoaded(subjectId).catch(() => {});
     }
-    closeSidebar();
+    closeSidebar(true);
     renderAll();
+    pushNavHistory();
     emitViewTracking();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -2426,8 +2610,9 @@
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
     }
-    closeSidebar();
+    closeSidebar(true);
     renderAll();
+    pushNavHistory();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -2443,8 +2628,9 @@
     const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
     state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
     saveState(subj.id);
-    closeSidebar();
+    closeSidebar(true);
     renderAll();
+    pushNavHistory();
     emitViewTracking();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -2455,6 +2641,7 @@
   function switchTab(tab) {
     state.activeTab = tab;
     renderAll();
+    pushNavHistory();
     emitViewTracking();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -2801,6 +2988,7 @@
     el.pdfCloseViewerBtn.addEventListener('click', () => {
       if (state.subjectId) state.activePdfIndex[state.subjectId] = null;
       renderPdfsScreen();
+      pushNavHistory();
     });
   }
 
@@ -2876,8 +3064,8 @@
   }
 
   el.menuToggle.addEventListener('click', openSidebar);
-  el.sidebarOverlay.addEventListener('click', closeSidebar);
-  if (el.sidebarCloseBtn) el.sidebarCloseBtn.addEventListener('click', closeSidebar);
+  el.sidebarOverlay.addEventListener('click', () => closeSidebar(false));
+  if (el.sidebarCloseBtn) el.sidebarCloseBtn.addEventListener('click', () => closeSidebar(false));
 
   el.themeToggle.addEventListener('click', () => {
     const curr = document.documentElement.getAttribute('data-theme');
@@ -3085,6 +3273,7 @@
     state.activeTab = 'mcq';
     saveState();
     renderAll();
+    pushNavHistory();
   });
 
   el.resetAllBtn.addEventListener('click', () => {
@@ -3106,6 +3295,7 @@
     state.activeTab = subj.defaultTab;
     saveState();
     renderAll();
+    pushNavHistory();
   });
 
   el.prevLectureBtn.addEventListener('click', () => {
@@ -3209,7 +3399,7 @@
         url.searchParams.delete('v');
         const qs = url.searchParams.toString();
         const clean = url.pathname + (qs ? `?${qs}` : '') + url.hash;
-        window.history.replaceState(null, '', clean);
+        window.history.replaceState(window.history.state, '', clean);
         if (hadAutoRefresh) {
           showUpdateToast('✓ تم تحديث المنصة تلقائياً لأحدث نسخة');
         }
@@ -3328,6 +3518,7 @@
   initTheme();
   loadState();
   renderAll();
+  replaceNavHistory(true);
   setTimeout(() => checkForUpdates(true), 2500);
   setInterval(() => checkForUpdates(false), 120000);
 })();
