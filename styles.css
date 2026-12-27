@@ -10807,3 +10807,247 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
   border-color: rgba(245, 158, 11, 0.32);
   color: #fde68a;
 }
+
+/* ============================================================================
+   UNIFIED NOTEBOOK UI FOR DR. BELAL PRACTICE & MOCK EXAM (v20261227-23)
+   ============================================================================ */
+.dlb-controls-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dlb-type-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.dlb-type-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.dlb-type-tab:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.dlb-type-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+#dlStudioScreen.is-drbelal-practice .dlb-type-tab.active {
+  background: #047857;
+  border-color: #047857;
+}
+
+#dlStudioScreen.is-drbelal-mock .dlb-type-tab.active {
+  background: #b45309;
+  border-color: #b45309;
+}
+
+.dlb-type-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dlb-type-tab.active .dlb-type-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.dlb-week-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.dlb-progress-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 14px;
+}
+
+.dlb-progress-nums {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--text-body);
+}
+
+.dlb-stat-ok strong {
+  color: var(--success);
+}
+
+.dlb-stat-no strong {
+  color: var(--danger);
+}
+
+.dlb-progress-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dlb-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dlb-week-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.dlb-feedback-strip {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dlb-feedback-strip.is-ok {
+  background: var(--success-soft);
+  border-color: var(--success);
+  border-right: 3.5px solid var(--success);
+}
+
+.dlb-feedback-strip.is-no {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  border-right: 3.5px solid var(--danger);
+}
+
+.dlb-feedback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+
+.dlb-rationale-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.65;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.dlb-written-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dlb-search-inp {
+  flex: 1;
+  min-width: 220px;
+}
+
+.dlb-written-actions {
+  margin-top: 10px;
+}
+
+.dlb-notebook-answer {
+  margin-top: 12px;
+  padding: 13px 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  border-left: 3.5px solid var(--margin-line);
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+}
+
+.dlb-notebook-answer-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.dlb-notebook-answer-text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+  .dlb-type-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dlb-type-tab {
+    padding: 8px 8px;
+    font-size: 0.82rem;
+  }
+
+  .dlb-search-inp {
+    min-width: 100%;
+  }
+}

@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-22';
+  window.APP_VERSION = '20261227-23';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -220,8 +220,8 @@
             titleEn: 'Practice · by Dr Belal',
             titleAr: 'بنك التدريب التفاعلي الشامل — by Dr Belal (234 سؤال)',
             descAr:
-              'تدريب مخصص على الأسابيع 1 إلى 6 (اختياري + صح وغلط + مقالي + مسائل) مع اختيار عدد الأسئلة، وضع الامتحان بالمؤقت (دقيقة لكل سؤال)، بطاقات المراجعة Flashcards، مراجعة أخطائك، تصفح وبحث، وحفظ سجل الدرجات.',
-            metaTags: ['by Dr Belal', '122 MCQ + 54 صح وغلط', '24 مقالي + 34 مسألة', 'Flashcards + بحث + مؤقت'],
+              'كل الـ 234 سؤال من بنك د. بلال بنفس نمط المنصة التفاعلي: اختر بين اختيار من متعدد (122) وصح وغلط (54) ومقالي (24) ومسائل (34) مع تصفية حسب الأسبوع وحفظ التقدم تلقائياً ونفس إجابات الدكتور حرفياً.',
+            metaTags: ['by Dr Belal', '122 اختياري + 54 صح وغلط', '24 مقالي + 34 مسألة', 'نفس إجابات الدكتور حرفياً'],
             btnAr: 'ادخل على Practice (by Dr Belal) ←'
           },
           {
@@ -235,8 +235,8 @@
             titleEn: 'Mock exam · by Dr Belal',
             titleAr: 'الامتحان التجريبي الشامل — by Dr Belal (42 سؤال)',
             descAr:
-              'امتحان تجريبي كامل يغطي المحاضرات الستة: 30 سؤال اختيار من متعدد بتصحيح فوري تلقائي + 12 سؤال مقالي ومسائل Exam Practice بتصحيح ذاتي ومقارنة بالإجابة النموذجية، مع تحليل النتيجة لكل أسبوع ومراجعة الأخطاء.',
-            metaTags: ['by Dr Belal', '30 سؤال MCQ تلقائي', '12 سؤال Exam Practice', 'تقرير مفصل لكل أسبوع'],
+              'الامتحان التجريبي الكامل لـ د. بلال بنفس نمط المنصة النظيف: اختر بين اختيار من متعدد (30 سؤال) ومقالي (5) ومسائل Exam Practice (7) بتصحيح فوري ونفس إجابات الدكتور حرفياً.',
+            metaTags: ['by Dr Belal', '30 اختيار من متعدد', '5 مقالي + 7 مسائل', 'نفس إجابات الدكتور حرفياً'],
             btnAr: 'ابدأ Mock exam (by Dr Belal) ←'
           }
         ]

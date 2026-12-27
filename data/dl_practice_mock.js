@@ -302,29 +302,32 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
     p: 'Problems'
   };
 
-  const TYPES_AR = {
-    m: 'اختيار من متعدد (MCQ)',
-    f: 'صح وغلط (True / False)',
-    e: 'أسئلة مقالية (Essay)',
-    p: 'مسائل (Problems)'
+  const TYPE_META = {
+    m: { labelAr: 'اختيار من متعدد', badgeEn: 'MCQ', isObjective: true },
+    f: { labelAr: 'صح وغلط', badgeEn: 'True / False', isObjective: true },
+    e: { labelAr: 'مقالي', badgeEn: 'Essay', isObjective: false },
+    p: { labelAr: 'مسائل', badgeEn: 'Problems', isObjective: false }
   };
 
-  const STORE_HIST = 'dlqb_mnu_history_v1';
-  const STORE_MISTAKES = 'dlqb_mnu_mistakes_v1';
-  const STORE_NAME = 'dlqb_mnu_student_name_v1';
+  const STORE_KEY = 'dl_drbelal_qbank_state_v2';
 
-  function loadJson(key, fallback) {
+  function loadStore() {
     try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (_) {
-      return fallback;
-    }
+      const raw = localStorage.getItem(STORE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object') {
+        return {
+          answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+          viewMode: parsed.viewMode === 'all' ? 'all' : 'single'
+        };
+      }
+    } catch (_) {}
+    return { answers: {}, viewMode: 'single' };
   }
 
-  function saveJson(key, val) {
+  function saveStore(store) {
     try {
-      localStorage.setItem(key, JSON.stringify(val));
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
     } catch (_) {}
   }
 
@@ -337,17 +340,6 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
       .replace(/'/g, '&#39;');
   }
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = (Math.random() * (i + 1)) | 0;
-      const tmp = a[i];
-      a[i] = a[j];
-      a[j] = tmp;
-    }
-    return a;
-  }
-
   function rows(wObj, k) {
     return wObj[k].split('\n').filter(Boolean).map((l) => l.split('|'));
   }
@@ -358,748 +350,612 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
     );
   }
 
-  function answerText(z) {
-    if (z.k === 'f') {
-      return (z.r[1] === 'T' ? 'True. ' : 'False. ') + (z.r[2] || '');
+  // Deterministic per-question shuffle so MCQ options aren't always A and stay stable across reloads
+  function seededShuffle(arr, seedStr) {
+    const out = arr.slice();
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
     }
-    return z.r[1] || '';
+    for (let i = out.length - 1; i > 0; i--) {
+      h ^= h << 13;
+      h ^= h >>> 17;
+      h ^= h << 5;
+      const j = (h >>> 0) % (i + 1);
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
   }
 
-  // Active runtime cleanup handle (timer + keydown listener)
-  let activeTimer = null;
+  function buildNormalizedItems(rawList, prefix) {
+    return rawList.map((z, idx) => {
+      const id = `${prefix}_${z.k}_${idx}`;
+      const prompt = z.r[0] || '';
+      if (z.k === 'm') {
+        const correctAnswer = z.r[1] || '';
+        const options = seededShuffle(z.r.slice(1), `${id}:${prompt}`);
+        return {
+          id,
+          idx,
+          k: 'm',
+          w: z.w,
+          weekTitle: D[z.w].t,
+          prompt,
+          options,
+          correctAnswer,
+          rationale: ''
+        };
+      }
+      if (z.k === 'f') {
+        const correctAnswer = z.r[1] === 'T' ? 'True' : 'False';
+        return {
+          id,
+          idx,
+          k: 'f',
+          w: z.w,
+          weekTitle: D[z.w].t,
+          prompt,
+          options: ['True', 'False'],
+          correctAnswer,
+          rationale: z.r[2] || ''
+        };
+      }
+      return {
+        id,
+        idx,
+        k: z.k,
+        w: z.w,
+        weekTitle: D[z.w].t,
+        prompt,
+        options: [],
+        correctAnswer: z.r[1] || '',
+        rationale: ''
+      };
+    });
+  }
+
+  const PRACTICE_ITEMS = buildNormalizedItems(getAllQuestions(), 'pr');
+  const MOCK_ITEMS = buildNormalizedItems(MK, 'mk');
+
   let activeKeyHandler = null;
-  let activeToastTimer = null;
 
   function teardownActiveRuntime() {
-    if (activeTimer) {
-      clearInterval(activeTimer);
-      activeTimer = null;
-    }
     if (activeKeyHandler) {
       document.removeEventListener('keydown', activeKeyHandler);
       activeKeyHandler = null;
     }
   }
 
-  function showStreakToast(text, isOk) {
-    const existing = document.getElementById('dlStudioToast');
-    if (existing) existing.remove();
-    const t = document.createElement('div');
-    t.id = 'dlStudioToast';
-    t.className = `dl-studio-toast ${isOk ? 'is-ok' : 'is-no'}`;
-    t.textContent = text;
-    document.body.appendChild(t);
-    clearTimeout(activeToastTimer);
-    activeToastTimer = setTimeout(() => {
-      t.remove();
-    }, 1700);
+  function copyTextSafe(text, btn) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    navigator.clipboard.writeText(text).then(() => {
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.textContent = '✓ تم النسخ';
+      btn.classList.add('is-copied');
+      setTimeout(() => {
+        btn.textContent = prev;
+        btn.classList.remove('is-copied');
+      }, 1500);
+    }).catch(() => {});
   }
 
-  function mountDlStudioScreen(containerEl, mode, opts) {
+  function formatCopyQuestion(item, displayNum) {
+    const letters = ['A', 'B', 'C', 'D'];
+    const lines = [`${displayNum}. [${item.weekTitle}] ${item.prompt}`];
+    if (item.k === 'm') {
+      item.options.forEach((opt, i) => lines.push(`${letters[i] || i + 1}) ${opt}`));
+    } else if (item.k === 'f') {
+      lines.push('T) True', 'F) False');
+    } else {
+      lines.push(`Answer: ${item.correctAnswer}`);
+    }
+    return lines.join('\n');
+  }
+
+  function mountDlStudioScreen(containerEl, mode) {
     if (!containerEl) return;
     teardownActiveRuntime();
 
     const isMock = mode === 'mock';
-    const onBackHub = opts && typeof opts.onBackHub === 'function' ? opts.onBackHub : () => {};
-    const onSwitchMode = opts && typeof opts.onSwitchMode === 'function' ? opts.onSwitchMode : () => {};
+    const items = isMock ? MOCK_ITEMS : PRACTICE_ITEMS;
+    const availableTypes = ['m', 'f', 'e', 'p'].filter((k) => items.some((it) => it.k === k));
 
-    let history = loadJson(STORE_HIST, []);
-    if (!Array.isArray(history)) history = [];
-    let mistakes = loadJson(STORE_MISTAKES, []);
-    if (!Array.isArray(mistakes)) mistakes = [];
-    let savedName = '';
-    try {
-      savedName = localStorage.getItem(STORE_NAME) || '';
-    } catch (_) {}
+    const store = loadStore();
+    const ui = {
+      activeType: availableTypes[0] || 'm',
+      weekFilter: 'all', // 'all' | 0..5
+      statusFilter: 'all', // 'all' | 'unanswered' | 'wrong' | 'correct'
+      viewMode: store.viewMode, // 'single' | 'all'
+      currentIdx: 0,
+      revealedWritten: {}, // { [id]: true }
+      revealAllWritten: false,
+      searchQuery: ''
+    };
 
-    const allPool = getAllQuestions();
-    let streak = 0;
-
-    function getStudentName() {
-      const inp = containerEl.querySelector('#dlStdNameInput');
-      const v = inp ? inp.value.trim() : savedName;
-      if (v) {
-        savedName = v;
-        try { localStorage.setItem(STORE_NAME, v); } catch (_) {}
-      }
-      return v || (history.length ? history[history.length - 1].n : '') || 'Student';
+    function getTypeItems(typeKey) {
+      return items.filter((it) => it.k === typeKey);
     }
 
-    function clearStage() {
-      teardownActiveRuntime();
-      containerEl.innerHTML = '';
+    function getWeekScopedItems() {
+      return items.filter((it) => it.k === ui.activeType && (ui.weekFilter === 'all' || it.w === ui.weekFilter));
     }
 
-    function renderPracticeHome() {
-      clearStage();
-      const selectedWeeks = new Set(D.map((_, i) => i));
-      const selectedTypes = new Set(Object.keys(TYPES));
-
-      const card = document.createElement('div');
-      card.className = 'dl-studio-card';
-      card.innerHTML = `
-        <div class="dl-studio-section-head">
-          <div>
-            <h3 class="dl-studio-h3" dir="ltr">Practice — Custom Quiz, Flashcards &amp; Question Browser</h3>
-            <p class="dl-studio-sub">اختار المحاضرات وأنواع الأسئلة وعددها، أو ذاكر بالبطاقات التعليمية، أو راجع أخطاءك السابقة، أو ابحث في كل الـ ${allPool.length} سؤال.</p>
-          </div>
-          <span class="subject-progress-pill" id="dlStdPoolBadge" dir="ltr">${allPool.length} questions</span>
-        </div>
-
-        <div class="dl-studio-form-row">
-          <label class="dl-studio-field-label" for="dlStdNameInput">اسم الطالب (اختياري لسجل الدرجات)</label>
-          <input id="dlStdNameInput" class="dl-studio-input" type="text" maxlength="60" placeholder="Student name" value="${esc(savedName)}" dir="auto" />
-        </div>
-
-        <div class="dl-studio-group">
-          <div class="dl-studio-group-head">
-            <strong>المحاضرات (Weeks 1 – 6)</strong>
-            <div class="dl-studio-mini-actions">
-              <button class="chip-btn" type="button" data-week-toggle="all">تحديد الكل</button>
-              <button class="chip-btn" type="button" data-week-toggle="none">إلغاء الكل</button>
-            </div>
-          </div>
-          <div class="dl-studio-check-grid" dir="ltr">
-            ${D.map((wObj, i) => `
-              <label class="dl-studio-check-chip">
-                <input type="checkbox" class="dl-std-week-chk" value="${i}" checked />
-                <span>${esc(wObj.t)}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="dl-studio-group">
-          <div class="dl-studio-group-head">
-            <strong>أنواع الأسئلة</strong>
-          </div>
-          <div class="dl-studio-check-grid">
-            ${Object.entries(TYPES).map(([k, label]) => `
-              <label class="dl-studio-check-chip">
-                <input type="checkbox" class="dl-std-type-chk" value="${k}" checked />
-                <span>${esc(TYPES_AR[k] || label)}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="dl-studio-options-row">
-          <label class="dl-studio-select-wrap">
-            <span>عدد الأسئلة:</span>
-            <select id="dlStdCountSelect" class="dl-studio-select">
-              <option value="10">10</option>
-              <option value="20" selected>20</option>
-              <option value="40">40</option>
-              <option value="60">60</option>
-              <option value="999">All (الكل)</option>
-            </select>
-          </label>
-          <label class="dl-studio-exam-chk">
-            <input type="checkbox" id="dlStdExamModeChk" />
-            <span><strong>Exam mode:</strong> مؤقت (دقيقة لكل سؤال)، اختياري وصح وغلط فقط، والنتيجة والإجابات في النهاية</span>
-          </label>
-        </div>
-
-        <div id="dlStdPoolMsg" class="dl-studio-pool-msg" dir="ltr">${allPool.length} questions in the bank</div>
-
-        <div class="dl-studio-action-bar">
-          <button id="dlStdStartQuizBtn" class="btn-primary btn-dl" type="button">▶ Start quiz · ابدأ التدريب</button>
-          <button id="dlStdFlashcardsBtn" class="btn-outline" type="button">🃏 Flashcards · بطاقات مراجعة</button>
-          <button id="dlStdMistakesBtn" class="btn-outline" type="button">🔁 Practise my mistakes (${mistakes.length})</button>
-          <button id="dlStdBrowseBtn" class="btn-secondary" type="button">🔍 Browse &amp; search · تصفح وبحث</button>
-        </div>
-      `;
-
-      const histCard = document.createElement('div');
-      histCard.className = 'dl-studio-card';
-      histCard.innerHTML = `
-        <div class="dl-studio-section-head">
-          <div>
-            <h4 class="dl-studio-h4">سجل درجاتك على هذا الجهاز (Score history)</h4>
-          </div>
-          ${history.length ? '<button id="dlStdClearHistBtn" class="btn-sm btn-outline" type="button">🗑 مسح السجل</button>' : ''}
-        </div>
-        ${
-          history.length
-            ? `<div class="dl-studio-hist-list">${history
-                .slice()
-                .reverse()
-                .map(
-                  (h) => `
-                  <div class="dl-studio-hist-row">
-                    <div>
-                      <strong>${esc(h.n)}</strong>
-                      ${h.mode ? `<span class="dl-studio-mode-tag">${esc(h.mode)}</span>` : ''}
-                      <div class="dl-studio-hist-date" dir="ltr">${esc(h.d)}</div>
-                    </div>
-                    <div class="dl-studio-hist-scores" dir="ltr">
-                      <span>Auto: <strong>${esc(h.a)}</strong></span>
-                      <span>Written: <strong>${esc(h.s)}</strong></span>
-                    </div>
-                  </div>
-                `
-                )
-                .join('')}</div>`
-            : '<p class="dl-studio-empty">لا توجد محاولات مسجلة بعد — ابدأ أول تدريب وستُحفظ درجاتك هنا تلقائياً.</p>'
-        }
-      `;
-
-      containerEl.appendChild(card);
-      containerEl.appendChild(histCard);
-
-      const poolBadge = card.querySelector('#dlStdPoolBadge');
-      const poolMsg = card.querySelector('#dlStdPoolMsg');
-      const countSel = card.querySelector('#dlStdCountSelect');
-      const examChk = card.querySelector('#dlStdExamModeChk');
-
-      function getFilteredPool() {
-        const wSet = [...card.querySelectorAll('.dl-std-week-chk:checked')].map((el) => Number(el.value));
-        const kSet = [...card.querySelectorAll('.dl-std-type-chk:checked')].map((el) => el.value);
-        return allPool.filter((z) => wSet.includes(z.w) && kSet.includes(z.k));
-      }
-
-      function refreshPoolCount() {
-        const examOnly = Boolean(examChk && examChk.checked);
-        const list = getFilteredPool().filter((z) => !examOnly || z.k === 'm' || z.k === 'f');
-        if (poolBadge) poolBadge.textContent = `${list.length} questions`;
-        if (poolMsg) {
-          poolMsg.textContent = examOnly
-            ? `${list.length} auto-marked questions match (Exam mode: MCQ + True/False only)`
-            : `${list.length} questions match your selection (out of ${allPool.length} total)`;
-        }
-      }
-
-      card.querySelectorAll('.dl-std-week-chk, .dl-std-type-chk').forEach((chk) => {
-        chk.addEventListener('change', refreshPoolCount);
-      });
-      if (examChk) examChk.addEventListener('change', refreshPoolCount);
-
-      card.querySelectorAll('[data-week-toggle]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const checkAll = btn.dataset.weekToggle === 'all';
-          card.querySelectorAll('.dl-std-week-chk').forEach((chk) => {
-            chk.checked = checkAll;
-          });
-          refreshPoolCount();
+    function getVisibleItems() {
+      const base = getWeekScopedItems();
+      const meta = TYPE_META[ui.activeType];
+      if (meta && meta.isObjective) {
+        if (ui.viewMode === 'single') return base;
+        return base.filter((it) => {
+          const chosen = store.answers[it.id];
+          if (ui.statusFilter === 'unanswered') return !chosen;
+          if (ui.statusFilter === 'correct') return chosen && chosen === it.correctAnswer;
+          if (ui.statusFilter === 'wrong') return chosen && chosen !== it.correctAnswer;
+          return true;
         });
-      });
+      }
+      const q = ui.searchQuery.trim().toLowerCase();
+      if (!q) return base;
+      return base.filter((it) => (it.prompt + ' ' + it.correctAnswer + ' ' + it.weekTitle).toLowerCase().includes(q));
+    }
 
-      card.querySelector('#dlStdStartQuizBtn').addEventListener('click', () => {
-        const examOnly = Boolean(examChk && examChk.checked);
-        const list = getFilteredPool().filter((z) => !examOnly || z.k === 'm' || z.k === 'f');
-        if (!list.length) {
-          poolMsg.textContent = 'No questions match your selection — اختر محاضرة ونوع سؤال واحد على الأقل.';
-          return;
+    function computeStats(list) {
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+      for (const it of list) {
+        const chosen = store.answers[it.id];
+        if (chosen) {
+          answered++;
+          if (chosen === it.correctAnswer) correct++;
+          else wrong++;
         }
-        const limit = Number(countSel ? countSel.value : 20);
-        runQuiz(shuffle(list).slice(0, limit), getStudentName(), examOnly, 'Practice');
-      });
+      }
+      return { total: list.length, answered, correct, wrong };
+    }
 
-      card.querySelector('#dlStdFlashcardsBtn').addEventListener('click', () => {
-        const list = getFilteredPool();
-        if (!list.length) {
-          poolMsg.textContent = 'No questions match your selection.';
-          return;
-        }
-        runFlashcards(shuffle(list));
-      });
+    function selectAnswer(item, chosenText) {
+      if (store.answers[item.id]) return;
+      store.answers[item.id] = chosenText;
+      saveStore(store);
+      const isOk = chosenText === item.correctAnswer;
+      if (typeof window.trackAnalyticsEvent === 'function') {
+        window.trackAnalyticsEvent('mcq_answer', {
+          subject: 'dl',
+          lectureNum: String(item.w + 1),
+          lectureLabel: `${isMock ? 'Mock Exam' : 'Practice'} · ${item.weekTitle}`,
+          section: isMock ? 'mock' : 'practice',
+          itemKey: item.id,
+          itemLabel: item.prompt.slice(0, 90),
+          isCorrect: isOk
+        });
+      }
+      render();
+    }
 
-      card.querySelector('#dlStdMistakesBtn').addEventListener('click', () => {
-        const list = allPool.filter((z) => mistakes.includes(z.r[0]));
-        if (!list.length) {
-          poolMsg.textContent = 'لا توجد أخطاء مسجلة للمراجعة حالياً!';
-          return;
-        }
-        runQuiz(shuffle(list), getStudentName(), false, 'Mistakes');
-      });
+    function renderObjectiveCard(item, displayNum, totalCount) {
+      const chosen = store.answers[item.id];
+      const isAnswered = Boolean(chosen);
+      const isOk = isAnswered && chosen === item.correctAnswer;
+      const letters = ['A', 'B', 'C', 'D'];
 
-      card.querySelector('#dlStdBrowseBtn').addEventListener('click', () => {
-        const list = getFilteredPool();
-        if (!list.length) {
-          poolMsg.textContent = 'No questions match your selection.';
-          return;
-        }
-        runBrowse(list);
-      });
-
-      const clearBtn = histCard.querySelector('#dlStdClearHistBtn');
-      if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-          if (clearBtn.dataset.confirm === '1') {
-            history = [];
-            saveJson(STORE_HIST, history);
-            renderPracticeHome();
-          } else {
-            clearBtn.dataset.confirm = '1';
-            clearBtn.textContent = 'اضغط مرة أخرى للتأكيد';
+      const optsHtml = item.options
+        .map((optText, idx) => {
+          const keyLbl = item.k === 'f' ? (optText === 'True' ? 'T' : 'F') : letters[idx] || String(idx + 1);
+          let cls = 'option-btn';
+          if (isAnswered) {
+            if (optText === item.correctAnswer) cls += ' is-correct';
+            else if (optText === chosen) cls += ' is-wrong';
           }
-        });
-      }
-    }
-
-    function runBrowse(pool) {
-      clearStage();
-      const wrap = document.createElement('div');
-      wrap.className = 'dl-studio-card';
-      wrap.innerHTML = `
-        <div class="dl-studio-top-bar">
-          <button class="btn-sm btn-secondary" id="dlBrowseBackBtn" type="button">→ العودة لإعدادات Practice</button>
-          <span class="dl-studio-meta-pill" dir="ltr">${pool.length} questions</span>
-        </div>
-        <input id="dlBrowseSearch" class="dl-studio-input" type="search" placeholder="Search questions or answers... ابحث في الأسئلة والإجابات" dir="auto" />
-        <div id="dlBrowseList" class="dl-studio-browse-list"></div>
-      `;
-      containerEl.appendChild(wrap);
-
-      wrap.querySelector('#dlBrowseBackBtn').addEventListener('click', renderPracticeHome);
-      const searchInp = wrap.querySelector('#dlBrowseSearch');
-      const listEl = wrap.querySelector('#dlBrowseList');
-
-      function draw() {
-        const term = (searchInp.value || '').trim().toLowerCase();
-        const html = D.map((wObj, i) => {
-          const items = pool.filter(
-            (z) => z.w === i && (z.r[0] + ' ' + answerText(z)).toLowerCase().includes(term)
-          );
-          if (!items.length) return '';
           return `
-            <section class="dl-studio-browse-week">
-              <h4 dir="ltr">${esc(wObj.t)} <span>(${items.length})</span></h4>
-              <p class="dl-studio-week-sum" dir="ltr">${esc(wObj.s)}</p>
-              <div class="dl-studio-acc-list" dir="ltr">
-                ${items
-                  .map(
-                    (z) => `
-                  <details class="dl-studio-acc">
-                    <summary><span class="dl-studio-type-chip">${esc(TYPES[z.k])}</span> ${esc(z.r[0])}</summary>
-                    <p>${esc(answerText(z))}</p>
-                  </details>
-                `
-                  )
-                  .join('')}
-              </div>
-            </section>
+            <button class="${cls}" type="button" data-dlb-ans-id="${esc(item.id)}" data-dlb-opt-idx="${idx}" ${isAnswered ? 'disabled' : ''}>
+              <span class="option-letter" dir="ltr">${esc(keyLbl)}</span>
+              <span class="option-text" dir="ltr">${esc(optText)}</span>
+            </button>
           `;
         })
-          .filter(Boolean)
-          .join('');
-        listEl.innerHTML = html || '<p class="dl-studio-empty">No matches. Try another word.</p>';
-      }
+        .join('');
 
-      searchInp.addEventListener('input', draw);
-      draw();
+      const feedbackHtml = isAnswered
+        ? `
+          <div class="dlb-feedback-strip ${isOk ? 'is-ok' : 'is-no'}">
+            <div class="dlb-feedback-head">
+              <strong>${isOk ? '✓ إجابة صحيحة' : '✕ إجابة خاطئة'}</strong>
+              <span dir="ltr">Correct answer: <strong>${esc(item.correctAnswer)}</strong></span>
+            </div>
+            ${item.rationale ? `<p class="dlb-rationale-text" dir="ltr">${esc(item.rationale)}</p>` : ''}
+          </div>
+        `
+        : '';
+
+      return `
+        <article class="mcq-card ${isAnswered ? (isOk ? 'card-correct' : 'card-wrong') : ''}">
+          <div class="mcq-card-head">
+            <div class="dlb-card-badges">
+              <span class="q-badge">سؤال ${displayNum} من ${totalCount}</span>
+              <span class="dlb-week-pill" dir="ltr">${esc(item.weekTitle)}</span>
+            </div>
+            <button class="btn-sm btn-outline copy-action-btn" type="button" data-dlb-copy-id="${esc(item.id)}" data-dlb-copy-num="${displayNum}">📋 نسخ السؤال</button>
+          </div>
+          <p class="mcq-question" dir="ltr">${esc(item.prompt)}</p>
+          <div class="options-list" dir="ltr">${optsHtml}</div>
+          ${feedbackHtml}
+        </article>
+      `;
     }
 
-    function runFlashcards(deck) {
-      let idx = 0;
-
-      function show() {
-        clearStage();
-        const z = deck[idx];
-        const card = document.createElement('div');
-        card.className = 'dl-studio-card dl-studio-flashcard';
-        card.innerHTML = `
-          <div class="dl-studio-top-bar">
-            <button class="btn-sm btn-secondary" id="dlFcBackBtn" type="button">→ العودة لإعدادات Practice</button>
-            <span class="dl-studio-meta-pill" dir="ltr">Card ${idx + 1} of ${deck.length} · ${esc(D[z.w].t)} · ${esc(TYPES[z.k])}</span>
-          </div>
-          <div class="dl-studio-progress"><div class="dl-studio-progress-fill" style="width:${Math.round(((idx + 1) / deck.length) * 100)}%"></div></div>
-          <div class="dl-studio-q-text" dir="ltr">${esc(z.r[0])}</div>
-          <div id="dlFcAnsBox" class="dl-studio-fc-answer hidden" dir="ltr">
-            <span class="dl-studio-ans-label">Answer</span>
-            <p>${esc(answerText(z))}</p>
-          </div>
-          <div class="dl-studio-action-bar">
-            <button id="dlFcShowBtn" class="btn-primary btn-dl" type="button">👁 Show answer · إظهار الإجابة</button>
-            <button id="dlFcPrevBtn" class="btn-secondary" type="button">→ البطاقة السابقة</button>
-            <button id="dlFcNextBtn" class="btn-outline" type="button">Next card · التالية ←</button>
-          </div>
-        `;
-        containerEl.appendChild(card);
-
-        card.querySelector('#dlFcBackBtn').addEventListener('click', renderPracticeHome);
-        const showBtn = card.querySelector('#dlFcShowBtn');
-        const ansBox = card.querySelector('#dlFcAnsBox');
-        showBtn.addEventListener('click', () => {
-          showBtn.classList.add('hidden');
-          ansBox.classList.remove('hidden');
-        });
-        card.querySelector('#dlFcPrevBtn').addEventListener('click', () => {
-          idx = (idx - 1 + deck.length) % deck.length;
-          show();
-        });
-        card.querySelector('#dlFcNextBtn').addEventListener('click', () => {
-          idx = (idx + 1) % deck.length;
-          show();
-        });
-      }
-
-      show();
-    }
-
-    function runQuiz(questions, studentName, timedExam, runLabel) {
-      let i = 0;
-      let secsLeft = questions.length * 60;
-      const results = [];
-      streak = 0;
-
-      function formatClock(totalSec) {
-        const s = Math.max(0, totalSec);
-        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-      }
-
-      function updateTimerEl() {
-        const el = containerEl.querySelector('#dlStdTimer');
-        if (el) el.textContent = `⏱ Time left ${formatClock(secsLeft)}`;
-      }
-
-      function finishQuiz() {
-        clearStage();
-        let autoCorrect = 0;
-        let autoTotal = 0;
-        let writtenCorrect = 0;
-        let writtenTotal = 0;
-        const byWeek = {};
-
-        questions.forEach((z, j) => {
-          const isAuto = z.k === 'm' || z.k === 'f';
-          const ok = results[j] === true;
-          if (!timedExam && results[j] === undefined) return;
-          if (isAuto) {
-            autoTotal++;
-            if (ok) autoCorrect++;
-          } else {
-            writtenTotal++;
-            if (ok) writtenCorrect++;
-          }
-          if (!byWeek[z.w]) byWeek[z.w] = [0, 0];
-          if (ok) byWeek[z.w][0]++;
-          byWeek[z.w][1]++;
-          mistakes = mistakes.filter((prompt) => prompt !== z.r[0]);
-          if (!ok) mistakes.push(z.r[0]);
-        });
-
-        saveJson(STORE_MISTAKES, mistakes);
-
-        const autoStr = autoTotal ? `${autoCorrect}/${autoTotal} (${Math.round((100 * autoCorrect) / autoTotal)}%)` : '—';
-        const writtenStr = writtenTotal ? `${writtenCorrect}/${writtenTotal}` : '—';
-        history.push({
-          n: studentName,
-          d: new Date().toLocaleString('en-GB'),
-          a: autoStr,
-          s: writtenStr,
-          mode: runLabel
-        });
-        saveJson(STORE_HIST, history);
-
-        const weekLines = Object.entries(byWeek)
-          .sort((a, b) => Number(a[0]) - Number(b[0]))
-          .map(([wIdx, pair]) => `${D[Number(wIdx)].t}: ${pair[0]}/${pair[1]}`);
-
-        const missed = questions
-          .map((z, j) => ({ z, j }))
-          .filter(({ j }) => results[j] !== true && (timedExam || results[j] === false));
-
-        const resCard = document.createElement('div');
-        resCard.className = 'dl-studio-card';
-        resCard.innerHTML = `
-          <div class="dl-studio-section-head">
-            <div>
-              <h3 class="dl-studio-h3" dir="ltr">${esc(studentName)}, your result (${esc(runLabel)})</h3>
-              <p class="dl-studio-sub">تم حفظ النتيجة تلقائياً في السجل وإضافة أي أخطاء لقائمة أخطائك للمراجعة.</p>
+    function renderWrittenCard(item, displayNum, totalCount) {
+      const isOpen = ui.revealAllWritten || Boolean(ui.revealedWritten[item.id]);
+      const typeAr = TYPE_META[item.k].labelAr;
+      return `
+        <article class="mcq-card dlb-written-card">
+          <div class="mcq-card-head">
+            <div class="dlb-card-badges">
+              <span class="q-badge">${esc(typeAr)} ${displayNum} من ${totalCount}</span>
+              <span class="dlb-week-pill" dir="ltr">${esc(item.weekTitle)}</span>
             </div>
+            <button class="btn-sm btn-outline copy-action-btn" type="button" data-dlb-copy-id="${esc(item.id)}" data-dlb-copy-num="${displayNum}">📋 نسخ</button>
           </div>
-
-          <div class="dl-studio-result-kpis" dir="ltr">
-            <div class="dl-studio-kpi">
-              <span>Auto-marked</span>
-              <strong>${esc(autoStr)}</strong>
-            </div>
-            <div class="dl-studio-kpi">
-              <span>Written, self-marked</span>
-              <strong>${esc(writtenStr)}</strong>
-            </div>
-            <div class="dl-studio-kpi">
-              <span>Missed to review</span>
-              <strong>${missed.length}</strong>
-            </div>
+          <p class="mcq-question" dir="ltr">${esc(item.prompt)}</p>
+          <div class="dlb-written-actions">
+            <button class="btn-sm ${isOpen ? 'btn-secondary' : 'btn-primary'}" type="button" data-dlb-toggle-written="${esc(item.id)}">
+              ${isOpen ? '▴ إخفاء الإجابة النموذجية' : '👁 عرض إجابة الدكتور النموذجية'}
+            </button>
           </div>
-
-          <div class="dl-studio-week-breakdown" dir="ltr">
-            ${weekLines.map((line) => `<div class="dl-studio-week-line">${esc(line)}</div>`).join('')}
-          </div>
-
-          <div class="dl-studio-action-bar">
-            <button id="dlResCopyBtn" class="btn-outline" type="button">📋 Copy result · نسخ النتيجة</button>
-            ${
-              isMock
-                ? '<button id="dlResRetakeBtn" class="btn-primary btn-dl" type="button">↻ إعادة Mock Exam (42 سؤال)</button>'
-                : '<button id="dlResHomeBtn" class="btn-primary btn-dl" type="button">→ العودة لإعدادات Practice</button>'
-            }
-            <button id="dlResHubBtn" class="btn-secondary" type="button">⇄ شاشة اختيار Deep Learning</button>
-          </div>
-        `;
-        containerEl.appendChild(resCard);
-
-        resCard.querySelector('#dlResCopyBtn').addEventListener('click', (e) => {
-          const btn = e.currentTarget;
-          const copyText = [studentName, `${runLabel}`, `Auto: ${autoStr}`, `Written: ${writtenStr}`, ...weekLines].join('\n');
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(copyText).then(
-              () => { btn.textContent = '✓ Result copied'; },
-              () => { btn.textContent = 'Copy failed'; }
-            );
-          }
-        });
-
-        const retakeBtn = resCard.querySelector('#dlResRetakeBtn');
-        if (retakeBtn) retakeBtn.addEventListener('click', () => runQuiz(MK.slice(), getStudentName(), false, 'Mock Exam'));
-
-        const backHomeBtn = resCard.querySelector('#dlResHomeBtn');
-        if (backHomeBtn) backHomeBtn.addEventListener('click', renderPracticeHome);
-
-        resCard.querySelector('#dlResHubBtn').addEventListener('click', onBackHub);
-
-        if (missed.length) {
-          const missCard = document.createElement('div');
-          missCard.className = 'dl-studio-card';
-          missCard.innerHTML = `
-            <h4 class="dl-studio-h4">الأسئلة التي أخطأت فيها مع الإجابة الصحيحة (${missed.length})</h4>
-            <div class="dl-studio-missed-list" dir="ltr">
-              ${missed
-                .map(
-                  ({ z }) => `
-                <div class="dl-studio-missed-item">
-                  <div class="dl-studio-missed-meta">${esc(D[z.w].t)} · ${esc(TYPES[z.k])}</div>
-                  <div class="dl-studio-missed-q">${esc(z.r[0])}</div>
-                  <div class="dl-studio-missed-a">✓ ${esc(answerText(z))}</div>
+          ${
+            isOpen
+              ? `
+                <div class="dlb-notebook-answer" dir="ltr">
+                  <div class="dlb-notebook-answer-label">Model Answer · by Dr Belal</div>
+                  <p class="dlb-notebook-answer-text">${esc(item.correctAnswer)}</p>
                 </div>
               `
-                )
-                .join('')}
-            </div>
+              : ''
+          }
+        </article>
+      `;
+    }
+
+    function render() {
+      const typeMeta = TYPE_META[ui.activeType] || TYPE_META.m;
+      const isObj = typeMeta.isObjective;
+      const weekScoped = getWeekScopedItems();
+      const visible = getVisibleItems();
+      const stats = isObj ? computeStats(weekScoped) : { total: weekScoped.length, answered: 0, correct: 0, wrong: 0 };
+      const pct = stats.total ? Math.round((stats.answered / stats.total) * 100) : 0;
+
+      if (ui.currentIdx >= weekScoped.length) ui.currentIdx = Math.max(0, weekScoped.length - 1);
+      if (ui.currentIdx < 0) ui.currentIdx = 0;
+
+      // Build Type Tabs (اختيار من متعدد / صح وغلط / مقالي / مسائل)
+      const typeTabsHtml = availableTypes
+        .map((k) => {
+          const m = TYPE_META[k];
+          const cnt = getTypeItems(k).length;
+          const active = ui.activeType === k;
+          return `
+            <button class="dlb-type-tab ${active ? 'active' : ''}" type="button" data-dlb-type="${k}" role="tab" aria-selected="${active}">
+              <span>${esc(m.labelAr)}</span>
+              <span class="dlb-type-count">${cnt}</span>
+            </button>
           `;
-          containerEl.appendChild(missCard);
+        })
+        .join('');
+
+      // Build Week Filter Chips
+      const allTypeItems = getTypeItems(ui.activeType);
+      const weekChips = [
+        `<button class="chip-btn ${ui.weekFilter === 'all' ? 'active' : ''}" type="button" data-dlb-week="all">كل الأسابيع (${allTypeItems.length})</button>`
+      ];
+      D.forEach((wObj, wIdx) => {
+        const c = allTypeItems.filter((it) => it.w === wIdx).length;
+        if (c > 0) {
+          weekChips.push(
+            `<button class="chip-btn ${ui.weekFilter === wIdx ? 'active' : ''}" type="button" data-dlb-week="${wIdx}" dir="ltr">Week ${wIdx + 1} (${c})</button>`
+          );
+        }
+      });
+
+      let bodyHtml = '';
+
+      if (isObj) {
+        const mapHtml = weekScoped
+          .map((it, idx) => {
+            const chosen = store.answers[it.id];
+            let cls = 'q-dot';
+            if (chosen) cls += chosen === it.correctAnswer ? ' correct' : ' wrong';
+            if (ui.viewMode === 'single' && idx === ui.currentIdx) cls += ' current';
+            return `<button class="${cls}" type="button" data-dlb-jump="${idx}">${idx + 1}</button>`;
+          })
+          .join('');
+
+        let cardsHtml = '';
+        if (!weekScoped.length) {
+          cardsHtml = '<div class="empty-state">لا توجد أسئلة في هذا الأسبوع.</div>';
+        } else if (ui.viewMode === 'single') {
+          cardsHtml = renderObjectiveCard(weekScoped[ui.currentIdx], ui.currentIdx + 1, weekScoped.length);
+        } else if (!visible.length) {
+          cardsHtml = '<div class="empty-state">لا توجد أسئلة مطابقة للتصفية الحالية.</div>';
+        } else {
+          cardsHtml = visible
+            .map((it) => {
+              const pos = weekScoped.indexOf(it);
+              return renderObjectiveCard(it, pos + 1, weekScoped.length);
+            })
+            .join('');
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function renderQuestion() {
-        if (i >= questions.length) {
-          finishQuiz();
-          return;
-        }
-        containerEl.innerHTML = '';
-        const z = questions[i];
-        const r = z.r;
-        const pct = Math.round(((i + 1) / questions.length) * 100);
-
-        const card = document.createElement('div');
-        card.className = 'dl-studio-card dl-studio-q-card';
-        card.innerHTML = `
-          <div class="dl-studio-top-bar">
-            <div class="dl-studio-top-left">
-              ${
-                isMock
-                  ? '<button id="dlQuizStopBtn" class="btn-sm btn-secondary" type="button">⇄ شاشة اختيار Deep Learning</button>'
-                  : '<button id="dlQuizStopBtn" class="btn-sm btn-secondary" type="button">■ إيقاف والعودة لـ Practice</button>'
-              }
-              ${
-                isMock
-                  ? '<button id="dlQuizRestartMockBtn" class="btn-sm btn-outline" type="button">↻ ابدأ من الأول</button>'
-                  : ''
-              }
+        const singleNavHtml = ui.viewMode === 'single' && weekScoped.length > 0
+          ? `
+            <div class="single-nav-bar">
+              <button id="dlbPrevBtn" class="btn-secondary" type="button" ${ui.currentIdx <= 0 ? 'disabled' : ''}>→ السؤال السابق</button>
+              <span class="single-counter">سؤال ${ui.currentIdx + 1} من ${weekScoped.length}</span>
+              <button id="dlbNextBtn" class="btn-primary" type="button" ${ui.currentIdx >= weekScoped.length - 1 ? 'disabled' : ''}>السؤال التالي ←</button>
             </div>
-            <div class="dl-studio-top-right" dir="ltr">
-              ${timedExam ? `<span id="dlStdTimer" class="dl-studio-timer-pill">⏱ Time left ${formatClock(secsLeft)}</span>` : ''}
-              <span class="dl-studio-meta-pill">${i + 1} of ${questions.length} · ${esc(D[z.w].t)} · ${esc(TYPES[z.k])}</span>
+          `
+          : '';
+
+        bodyHtml = `
+          <div class="dlb-progress-strip">
+            <div class="dlb-progress-nums">
+              <span>تم حل <strong>${stats.answered}</strong> من <strong>${stats.total}</strong></span>
+              <span class="dlb-stat-ok">صح: <strong>${stats.correct}</strong></span>
+              <span class="dlb-stat-no">غلط: <strong>${stats.wrong}</strong></span>
+            </div>
+            <div class="dlb-progress-actions">
+              ${stats.wrong > 0 ? '<button id="dlbRetryWrongBtn" class="btn-sm btn-outline" type="button">↻ إعادة الغلط فقط</button>' : ''}
+              ${stats.answered > 0 ? '<button id="dlbResetScopeBtn" class="btn-sm btn-outline" type="button">🗑 تصفير القسم</button>' : ''}
             </div>
           </div>
           <div class="dl-studio-progress"><div class="dl-studio-progress-fill" style="width:${pct}%"></div></div>
-          <div class="dl-studio-q-text" dir="ltr">${esc(r[0])}</div>
-          <div id="dlQuizInteractive" class="dl-studio-interactive" dir="ltr"></div>
-        `;
-        containerEl.appendChild(card);
 
-        card.querySelector('#dlQuizStopBtn').addEventListener('click', () => {
-          teardownActiveRuntime();
-          if (isMock) onBackHub();
-          else renderPracticeHome();
-        });
-
-        const restartBtn = card.querySelector('#dlQuizRestartMockBtn');
-        if (restartBtn) {
-          restartBtn.addEventListener('click', () => {
-            teardownActiveRuntime();
-            runQuiz(MK.slice(), getStudentName(), false, 'Mock Exam');
-          });
-        }
-
-        const inter = card.querySelector('#dlQuizInteractive');
-
-        function appendNextBtn() {
-          const nextRow = document.createElement('div');
-          nextRow.className = 'dl-studio-next-row';
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn-primary btn-dl dl-std-next-btn';
-          btn.textContent = i + 1 === questions.length ? 'See result · عرض النتيجة ←' : 'Next question · السؤال التالي ←';
-          btn.addEventListener('click', () => {
-            i++;
-            renderQuestion();
-          });
-          nextRow.appendChild(btn);
-          inter.appendChild(nextRow);
-        }
-
-        if (z.k === 'm' || z.k === 'f') {
-          const correctOpt = z.k === 'm' ? r[1] : r[1] === 'T' ? 'True' : 'False';
-          const optsList = z.k === 'm' ? shuffle(r.slice(1)) : ['True', 'False'];
-          const letters = ['A', 'B', 'C', 'D'];
-          const optBtns = [];
-
-          const listWrap = document.createElement('div');
-          listWrap.className = 'dl-studio-opts';
-          inter.appendChild(listWrap);
-
-          optsList.forEach((optText, optIdx) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'dl-studio-opt-btn';
-            b.innerHTML = `<span class="dl-studio-opt-key">${z.k === 'f' ? (optText === 'True' ? 'T' : 'F') : letters[optIdx] || optIdx + 1}</span><span class="dl-studio-opt-txt">${esc(optText)}</span>`;
-            b.addEventListener('click', () => {
-              const isOk = optText === correctOpt;
-              results[i] = isOk;
-              if (typeof window.trackAnalyticsEvent === 'function') {
-                window.trackAnalyticsEvent('mcq_answer', {
-                  subject: 'dl',
-                  lectureNum: String(z.w + 1),
-                  lectureLabel: `${runLabel} · ${D[z.w].t}`,
-                  section: isMock ? 'mock' : 'practice',
-                  itemKey: `dl-${isMock ? 'mock' : 'prac'}-${i + 1}`,
-                  itemLabel: r[0].slice(0, 90),
-                  isCorrect: isOk
-                });
-              }
-              if (timedExam) {
-                i++;
-                renderQuestion();
-                return;
-              }
-              optBtns.forEach((ob) => {
-                ob.disabled = true;
-                if (ob.dataset.optVal === correctOpt) ob.classList.add('is-ok');
-              });
-              if (!isOk) b.classList.add('is-no');
-              streak = isOk ? streak + 1 : 0;
-              showStreakToast(isOk ? `✓ Correct! Streak: ${streak}` : '✕ Not quite. Keep going', isOk);
-              if (z.k === 'f' && r[2]) {
-                const note = document.createElement('div');
-                note.className = 'dl-studio-rationale';
-                note.textContent = r[2];
-                inter.appendChild(note);
-              }
-              appendNextBtn();
-            });
-            b.dataset.optVal = optText;
-            optBtns.push(b);
-            listWrap.appendChild(b);
-          });
-        } else {
-          const ta = document.createElement('textarea');
-          ta.className = 'dl-studio-textarea';
-          ta.rows = 4;
-          ta.placeholder = 'Write your answer here... (اكتب إجابتك هنا للمقارنة مع الحل النموذجي)';
-          inter.appendChild(ta);
-
-          const showAnsBtn = document.createElement('button');
-          showAnsBtn.type = 'button';
-          showAnsBtn.className = 'btn-primary btn-dl';
-          showAnsBtn.textContent = '👁 Show model answer · إظهار الإجابة النموذجية';
-          showAnsBtn.addEventListener('click', () => {
-            showAnsBtn.remove();
-            const ansBox = document.createElement('div');
-            ansBox.className = 'dl-studio-model-answer';
-            ansBox.innerHTML = `<strong>Model answer:</strong> <p>${esc(r[1])}</p>`;
-            inter.appendChild(ansBox);
-
-            const gradeRow = document.createElement('div');
-            gradeRow.className = 'dl-studio-action-bar';
-            const rightBtn = document.createElement('button');
-            rightBtn.type = 'button';
-            rightBtn.className = 'btn-outline dl-grade-ok';
-            rightBtn.textContent = '✓ I got it right · إجابتي صح';
-            const missBtn = document.createElement('button');
-            missBtn.type = 'button';
-            missBtn.className = 'btn-outline dl-grade-no';
-            missBtn.textContent = '✕ I missed it · أخطأت';
-
-            function recordSelfGrade(ok) {
-              results[i] = ok;
-              rightBtn.remove();
-              missBtn.remove();
-              const badge = document.createElement('div');
-              badge.className = `dl-studio-self-badge ${ok ? 'is-ok' : 'is-no'}`;
-              badge.textContent = ok ? '✓ Marked as correct' : '✕ Marked as missed (added to My mistakes)';
-              gradeRow.appendChild(badge);
-              appendNextBtn();
+          <div class="mcq-toolbar">
+            <div class="view-switcher">
+              <button class="chip-btn ${ui.viewMode === 'single' ? 'active' : ''}" type="button" data-dlb-view="single">سؤال بسؤال</button>
+              <button class="chip-btn ${ui.viewMode === 'all' ? 'active' : ''}" type="button" data-dlb-view="all">كل الأسئلة معاً</button>
+            </div>
+            ${
+              ui.viewMode === 'all'
+                ? `
+                  <div class="filter-group">
+                    <button class="chip-btn ${ui.statusFilter === 'all' ? 'active' : ''}" type="button" data-dlb-status="all">الكل (${stats.total})</button>
+                    <button class="chip-btn ${ui.statusFilter === 'unanswered' ? 'active' : ''}" type="button" data-dlb-status="unanswered">لم يُحل (${stats.total - stats.answered})</button>
+                    <button class="chip-btn ${ui.statusFilter === 'wrong' ? 'active' : ''}" type="button" data-dlb-status="wrong">الغلط (${stats.wrong})</button>
+                    <button class="chip-btn ${ui.statusFilter === 'correct' ? 'active' : ''}" type="button" data-dlb-status="correct">الصح (${stats.correct})</button>
+                  </div>
+                `
+                : '<div class="kbd-hint desktop-only">اختصارات: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> للإجابة · <kbd>←</kbd> <kbd>→</kbd> للتنقل</div>'
             }
+          </div>
 
-            rightBtn.addEventListener('click', () => recordSelfGrade(true));
-            missBtn.addEventListener('click', () => recordSelfGrade(false));
-            gradeRow.appendChild(rightBtn);
-            gradeRow.appendChild(missBtn);
-            inter.appendChild(gradeRow);
-          });
-          inter.appendChild(showAnsBtn);
-        }
+          <div class="question-map" aria-label="خريطة الأسئلة">${mapHtml}</div>
+          <div class="mcq-container">${cardsHtml}</div>
+          ${singleNavHtml}
+        `;
+      } else {
+        const cardsHtml = !visible.length
+          ? '<div class="empty-state">لا توجد أسئلة مطابقة للبحث.</div>'
+          : visible
+              .map((it) => {
+                const pos = weekScoped.indexOf(it);
+                return renderWrittenCard(it, pos + 1, weekScoped.length);
+              })
+              .join('');
+
+        bodyHtml = `
+          <div class="dlb-written-toolbar">
+            <input id="dlbSearchInput" class="dl-studio-input dlb-search-inp" type="search" placeholder="ابحث داخل أسئلة ${esc(typeMeta.labelAr)}..." value="${esc(ui.searchQuery)}" dir="auto" />
+            <button id="dlbToggleAllWrittenBtn" class="btn-sm btn-outline" type="button">
+              ${ui.revealAllWritten ? '▴ إخفاء كل الإجابات' : '👁 إظهار كل الإجابات النموذجية'}
+            </button>
+          </div>
+          <div class="mcq-container">${cardsHtml}</div>
+        `;
       }
 
-      activeKeyHandler = (e) => {
-        if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (containerEl.offsetParent === null) return;
-        if (/^[1-4]$/.test(e.key)) {
-          const btn = containerEl.querySelectorAll('.dl-studio-opt-btn:not(:disabled)')[Number(e.key) - 1];
-          if (btn) btn.click();
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          const nextBtn = containerEl.querySelector('.dl-std-next-btn');
-          if (nextBtn) {
-            e.preventDefault();
-            nextBtn.click();
+      containerEl.innerHTML = `
+        <div class="dlb-controls-card">
+          <div class="dlb-type-tabs" role="tablist" aria-label="نوع الأسئلة">
+            ${typeTabsHtml}
+          </div>
+          <div class="dlb-week-bar" aria-label="تصفية حسب الأسبوع">
+            ${weekChips.join('')}
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+
+      const searchInp = containerEl.querySelector('#dlbSearchInput');
+      if (searchInp) {
+        searchInp.addEventListener('input', () => {
+          ui.searchQuery = searchInp.value || '';
+          const pos = searchInp.selectionStart || ui.searchQuery.length;
+          render();
+          const refreshed = containerEl.querySelector('#dlbSearchInput');
+          if (refreshed) {
+            refreshed.focus();
+            try { refreshed.setSelectionRange(pos, pos); } catch (_) {}
           }
-        }
-      };
-      document.addEventListener('keydown', activeKeyHandler);
-
-      renderQuestion();
-      if (timedExam) {
-        activeTimer = setInterval(() => {
-          secsLeft--;
-          updateTimerEl();
-          if (secsLeft <= 0) finishQuiz();
-        }, 1000);
+        });
       }
     }
 
-    if (isMock) {
-      runQuiz(MK.slice(), getStudentName(), false, 'Mock Exam');
-    } else {
-      renderPracticeHome();
-    }
+    containerEl.onclick = (e) => {
+      const typeBtn = e.target.closest('[data-dlb-type]');
+      if (typeBtn) {
+        ui.activeType = typeBtn.dataset.dlbType;
+        ui.weekFilter = 'all';
+        ui.statusFilter = 'all';
+        ui.currentIdx = 0;
+        ui.searchQuery = '';
+        render();
+        return;
+      }
 
-    return {
-      destroy: teardownActiveRuntime,
-      switchToOther: onSwitchMode
+      const weekBtn = e.target.closest('[data-dlb-week]');
+      if (weekBtn) {
+        const w = weekBtn.dataset.dlbWeek;
+        ui.weekFilter = w === 'all' ? 'all' : Number(w);
+        ui.currentIdx = 0;
+        render();
+        return;
+      }
+
+      const viewBtn = e.target.closest('[data-dlb-view]');
+      if (viewBtn) {
+        ui.viewMode = viewBtn.dataset.dlbView === 'all' ? 'all' : 'single';
+        store.viewMode = ui.viewMode;
+        saveStore(store);
+        render();
+        return;
+      }
+
+      const statusBtn = e.target.closest('[data-dlb-status]');
+      if (statusBtn) {
+        ui.statusFilter = statusBtn.dataset.dlbStatus;
+        render();
+        return;
+      }
+
+      const jumpBtn = e.target.closest('[data-dlb-jump]');
+      if (jumpBtn) {
+        const idx = Number(jumpBtn.dataset.dlbJump);
+        ui.currentIdx = idx;
+        if (ui.viewMode === 'all') {
+          ui.viewMode = 'single';
+          store.viewMode = 'single';
+          saveStore(store);
+        }
+        render();
+        return;
+      }
+
+      const ansBtn = e.target.closest('[data-dlb-ans-id]');
+      if (ansBtn) {
+        const id = ansBtn.dataset.dlbAnsId;
+        const optIdx = Number(ansBtn.dataset.dlbOptIdx);
+        const item = items.find((it) => it.id === id);
+        if (item && item.options[optIdx] !== undefined) {
+          selectAnswer(item, item.options[optIdx]);
+        }
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-dlb-copy-id]');
+      if (copyBtn) {
+        const item = items.find((it) => it.id === copyBtn.dataset.dlbCopyId);
+        if (item) copyTextSafe(formatCopyQuestion(item, Number(copyBtn.dataset.dlbCopyNum || 1)), copyBtn);
+        return;
+      }
+
+      const toggleWrittenBtn = e.target.closest('[data-dlb-toggle-written]');
+      if (toggleWrittenBtn) {
+        const id = toggleWrittenBtn.dataset.dlbToggleWritten;
+        if (ui.revealAllWritten) {
+          ui.revealAllWritten = false;
+          getWeekScopedItems().forEach((it) => { ui.revealedWritten[it.id] = it.id !== id; });
+        } else {
+          ui.revealedWritten[id] = !ui.revealedWritten[id];
+        }
+        render();
+        return;
+      }
+
+      if (e.target.closest('#dlbToggleAllWrittenBtn')) {
+        ui.revealAllWritten = !ui.revealAllWritten;
+        if (!ui.revealAllWritten) ui.revealedWritten = {};
+        render();
+        return;
+      }
+
+      if (e.target.closest('#dlbPrevBtn')) {
+        if (ui.currentIdx > 0) {
+          ui.currentIdx--;
+          render();
+        }
+        return;
+      }
+
+      if (e.target.closest('#dlbNextBtn')) {
+        const scoped = getWeekScopedItems();
+        if (ui.currentIdx < scoped.length - 1) {
+          ui.currentIdx++;
+          render();
+        }
+        return;
+      }
+
+      if (e.target.closest('#dlbRetryWrongBtn')) {
+        const scoped = getWeekScopedItems();
+        let firstWrong = -1;
+        scoped.forEach((it, idx) => {
+          if (store.answers[it.id] && store.answers[it.id] !== it.correctAnswer) {
+            delete store.answers[it.id];
+            if (firstWrong < 0) firstWrong = idx;
+          }
+        });
+        saveStore(store);
+        if (firstWrong >= 0) ui.currentIdx = firstWrong;
+        render();
+        return;
+      }
+
+      if (e.target.closest('#dlbResetScopeBtn')) {
+        if (!confirm('هل تريد تصفير إجاباتك في هذا القسم؟')) return;
+        getWeekScopedItems().forEach((it) => { delete store.answers[it.id]; });
+        saveStore(store);
+        ui.currentIdx = 0;
+        render();
+      }
     };
+
+    activeKeyHandler = (e) => {
+      if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (containerEl.offsetParent === null) return;
+      const meta = TYPE_META[ui.activeType];
+      if (!meta || !meta.isObjective || ui.viewMode !== 'single') return;
+      const scoped = getWeekScopedItems();
+      const item = scoped[ui.currentIdx];
+      if (!item) return;
+
+      const k = e.key.toUpperCase();
+      if (item.k === 'm' && ['A', 'B', 'C', 'D'].includes(k)) {
+        const idx = ['A', 'B', 'C', 'D'].indexOf(k);
+        if (item.options[idx] !== undefined && !store.answers[item.id]) {
+          selectAnswer(item, item.options[idx]);
+        }
+      } else if (item.k === 'f' && (k === 'T' || k === 'F')) {
+        const val = k === 'T' ? 'True' : 'False';
+        if (!store.answers[item.id]) selectAnswer(item, val);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (ui.currentIdx < scoped.length - 1) {
+          ui.currentIdx++;
+          render();
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (ui.currentIdx > 0) {
+          ui.currentIdx--;
+          render();
+        }
+      }
+    };
+    document.addEventListener('keydown', activeKeyHandler);
+
+    render();
+    return { destroy: teardownActiveRuntime };
   }
 
   window.DL_PRACTICE_MOCK_DATA = {
     weeks: D,
     mockQuestions: MK,
     types: TYPES,
-    totalPractice: getAllQuestions().length,
-    totalMock: MK.length
+    totalPractice: PRACTICE_ITEMS.length,
+    totalMock: MOCK_ITEMS.length
   };
   window.mountDlStudioScreen = mountDlStudioScreen;
   window.unmountDlStudioScreen = teardownActiveRuntime;
