@@ -987,5 +987,408 @@ window.registerLecture('embedded', {
           'الاختيار (False — غلط) خاطئ لأن كل ثابت ونوع متغير في العبارة منقول حرفياً من الشريحة `15`.'
       }
     }
+  ],
+  problems: [
+    {
+      id: "4.1",
+      kind: "notebook",
+      slideRef: "Slides 2–5",
+      shortLabelAr: "مقسم الجهد للـ LDR و ADC و PWM وكود Slide 5",
+      titleEn: "LDR Voltage Divider Circuit, Inverse Light–Resistance Behavior, 10-bit ADC & 8-bit PWM Conversion, and Slide 5 Arduino Sketch",
+      titleAr: "تحليل دائرة مقسم الجهد لحساس الـ LDR والعلاقة العكسية مع الضوء وتحويلات ADC (10-bit) و PWM (8-bit) مع كود الأردوينو (Slide 5)",
+      givenEn: "An Arduino Uno automatic-lighting circuit (Slides 2–5) uses a Light Dependent Resistor (LDR) with typical resistance R_{LDR} = 200 Ω – 10 kΩ in bright light and R_{LDR} = 100 kΩ – 10 MΩ in darkness. According to Slide 4's Connections table, one leg of the LDR connects to V_{in} = 5 V, the other leg connects to analog pin A0, and a fixed R_{2} = 10 kΩ resistor connects between A0 and GND. An LED has its anode (long leg) connected to PWM Pin 9 through a 220–330 Ω resistor and its cathode (short leg) connected to GND.",
+      requiredEn: "1) Write the exact voltage-divider equation for V_{A0} matching Slide 4's wiring, plus the 10-bit ADC (0–1023) and 8-bit PWM (0–255) conversion equations. 2) Evaluate V_{A0}, analogRead(A0), reversed map() LED brightness, and PWM duty cycle across Slide 3's resistance range (R_{LDR} = 200 Ω, 1 kΩ, 10 kΩ, 100 kΩ, 10 MΩ) to prove why analog readings increase as light increases. 3) Verify the LED current through the 220–330 Ω resistor and present the complete Slide 5 Arduino sketch.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Component (Slide 4)", "Arduino Uno Connection", "Polarity (Slides 10–11)"],
+          rows: [
+            ["LED anode (long leg)", "Pin 9 (PWM ~) through a 220–330 Ω resistor", "Polarized (+)"],
+            ["LED cathode (short leg)", "GND", "Polarized (−)"],
+            ["LDR (one leg)", "5V", "Non-polarized (either direction)"],
+            ["LDR (other leg)", "A0 (analog input junction)", "Non-polarized (either direction)"],
+            ["10 kΩ fixed resistor (R₂)", "Between A0 and GND", "Non-polarized (either direction)"]
+          ]
+        },
+        {
+          type: "table",
+          headers: ["Lighting Condition (Slide 3)", "LDR Resistance R_LDR", "Current Through LDR", "Voltage V_A0 & analogRead(A0)"],
+          rows: [
+            ["LDR WITH LIGHT (Light Falling)", "LOW: 200 Ω – 10 kΩ", "Higher current flows", "Higher V_A0 → Higher ADC reading"],
+            ["LDR WITHOUT LIGHT (No Light)", "HIGH: 100 kΩ – 10 MΩ", "Reduced current flow", "Lower V_A0 → Lower ADC reading"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Voltage Divider Formula (Slide 4 Configuration: R₁ = R_LDR to 5V, R₂ = 10 kΩ to GND)",
+          math: "V_out = V_A0 = V_in × R₂ / (R₁ + R₂) = 5 V × 10 kΩ / (R_LDR + 10 kΩ)",
+          latex: "V_{\\text{out}} = V_{A0} = V_{\\text{in}} \\cdot \\frac{R_2}{R_1 + R_2} = 5\\,\\text{V} \\cdot \\frac{10\\,\\text{k}\\Omega}{R_{\\text{LDR}} + 10\\,\\text{k}\\Omega}",
+          noteAr: "لأن `R_LDR` متصلة ناحية `5V` والمقاومة الثابتة `10 kΩ` ناحية `GND`، كلما زاد الضوء قلت `R_LDR` في المقام فارتفع الجهد `V_A0`."
+        },
+        {
+          labelEn: "10-bit Arduino Uno ADC Conversion (analogRead range: 0–1023)",
+          math: "analogRead(A0) = round((V_A0 / V_ref) × 1023) = round(1023 × R₂ / (R_LDR + R₂)),   2¹⁰ = 1024 levels",
+          latex: "\\text{analogRead}(A0) = \\text{round}\\!\\left(\\frac{V_{A0}}{V_{\\text{ref}}} \\times 1023\\right) = \\text{round}\\!\\left(1023 \\cdot \\frac{10\\,\\text{k}\\Omega}{R_{\\text{LDR}} + 10\\,\\text{k}\\Omega}\\right), \\quad V_{\\text{ref}} = 5\\,\\text{V}",
+          noteAr: "محول `ADC` في `Arduino Uno` دقته `10-bit` أي `2¹⁰ = 1024` مستوى رقمي من `0` (عند `0 V`) إلى `1023` (عند `5 V`)."
+        },
+        {
+          labelEn: "8-bit PWM Output on Pin 9 (analogWrite range: 0–255) & Duty Cycle",
+          math: "Duty Cycle (%) = (brightness / 255) × 100%,   V_avg = 5 V × (brightness / 255),   2⁸ = 256 levels",
+          latex: "\\text{Duty Cycle} = \\frac{\\text{brightness}}{255} \\times 100\\%, \\qquad V_{\\text{avg}} = 5\\,\\text{V} \\cdot \\frac{\\text{brightness}}{255}, \\quad b \\in [0, 255]",
+          noteAr: "رجل `Pin 9` تدعم `PWM` بدقة `8-bit` أي `2⁸ = 256` قيمة من `0` (`0%` مطفأ) إلى `255` (`100%` أقصى سطوع)."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Verify the Inverse Light–Resistance Effect on V_A0 (Slides 2–4)",
+          textEn: "Since the LDR sits between 5V and A0 (R_{1} = R_{LDR}) and the 10 kΩ resistor sits between A0 and GND (R_{2} = 10 kΩ), brighter light lowers R_{LDR}, which shrinks the denominator (R_{LDR} + 10 kΩ) and pushes V_{A0} toward 5 V. In darkness, R_{LDR} rises sharply, pulling V_{A0} toward 0 V.",
+          math: "Bright light: R_LDR ↓  ⇒  (R_LDR + 10 kΩ) ↓  ⇒  V_A0 ↑  ⇒  analogRead(A0) ↑",
+          latex: "\\text{Light} \\uparrow \\;\\implies\\; R_{\\text{LDR}} \\downarrow \\;\\implies\\; V_{A0} = 5 \\cdot \\frac{10\\,\\text{k}\\Omega}{R_{\\text{LDR}} + 10\\,\\text{k}\\Omega} \\uparrow \\;\\implies\\; \\text{analogRead}(A0) \\uparrow",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 2: Compute V_A0 and analogRead(A0) at Key Slide 3 Resistance Points",
+          textEn: "Evaluate the voltage divider and 10-bit ADC output at bright-light minimum (R_{LDR} = 200 Ω = 0.2 kΩ), moderate light (1 kΩ and 10 kΩ), darkness threshold (100 kΩ), and deep darkness (10 MΩ = 10,000 kΩ), then apply Slide 5's reversed map(lightLevel, 0, 1023, 255, 0).",
+          math: "At 200 Ω: V_A0 = 5 × 10/10.2 = 4.902 V (ADC ≈ 1003)  |  At 10 kΩ: V_A0 = 2.500 V (ADC ≈ 512)  |  At 100 kΩ: V_A0 = 0.455 V (ADC = 93)",
+          latex: "\\begin{aligned} R_{\\text{LDR}} = 200\\,\\Omega:\\; & V_{A0} = 5 \\cdot \\frac{10}{0.2 + 10} = 4.902\\,\\text{V},\\quad \\text{ADC} \\approx 1003 \\\\ R_{\\text{LDR}} = 10\\,\\text{k}\\Omega:\\; & V_{A0} = 5 \\cdot \\frac{10}{10 + 10} = 2.500\\,\\text{V},\\quad \\text{ADC} \\approx 512 \\\\ R_{\\text{LDR}} = 100\\,\\text{k}\\Omega:\\; & V_{A0} = 5 \\cdot \\frac{10}{100 + 10} = 0.455\\,\\text{V},\\quad \\text{ADC} = 93 \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Condition", "R_LDR", "V_A0 (V)", "analogRead(A0) (0–1023)", "Reversed map() PWM (0–255)", "PWM Duty Cycle"],
+            rows: [
+              ["Bright light (min)", "200 Ω (0.2 kΩ)", "4.902 V", "1003", "5 (very dim)", "2.0%"],
+              ["Moderate-bright", "1 kΩ", "4.545 V", "930 (exact)", "24 (dim)", "9.4%"],
+              ["Light / mid boundary", "10 kΩ", "2.500 V", "512", "128 (medium)", "50.2%"],
+              ["Darkness (min)", "100 kΩ", "0.455 V", "93 (exact)", "232 (bright)", "91.0%"],
+              ["Deep darkness (max)", "10 MΩ (10,000 kΩ)", "0.005 V", "1", "255 (max bright)", "100.0%"]
+            ]
+          },
+          code: null
+        },
+        {
+          titleEn: "Step 3: Check the LED Current-Limiting Resistor (220–330 Ω on Pin 9)",
+          textEn: "For a standard red LED (forward drop V_{f} ≈ 2.0 V) driven by Arduino Pin 9 at V_{pin} = 5.0 V (when PWM is high), Ohm's law confirms safe LED current well below the 20 mA recommended pin rating.",
+          math: "I_LED(220 Ω) = (5 − 2) / 220 = 13.64 mA,   I_LED(330 Ω) = (5 − 2) / 330 = 9.09 mA",
+          latex: "I_{\\text{LED}} = \\frac{V_{\\text{pin}} - V_f}{R_{\\text{LED}}} \\implies I_{220\\,\\Omega} = \\frac{5 - 2}{220} \\approx 13.64\\,\\text{mA}, \\quad I_{330\\,\\Omega} = \\frac{5 - 2}{330} \\approx 9.09\\,\\text{mA}",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 4: Exact Slide 5 Arduino Sketch (ADC Read → Reversed map() → PWM Write)",
+          textEn: "The sketch configures Pin 9 as OUTPUT, opens Serial at 9600 baud, reads the 10-bit voltage divider on A0, reverses 0–1023 to 255–0 so darker surroundings make the LED brighter, writes the 8-bit PWM value to Pin 9, prints both values, and waits 200 ms.",
+          math: "setup(): pinMode(9, OUTPUT), Serial.begin(9600)  |  loop(): analogRead(A0) → map(..., 0, 1023, 255, 0) → analogWrite(9, brightness) → delay(200)",
+          latex: null,
+          table: null,
+          code: "const int LDR_PIN = A0;\nconst int LED_PIN = 9;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int lightLevel = analogRead(LDR_PIN);\n\n  // Reverse the reading:\n  // Darker environment -> brighter LED\n  int brightness = map(lightLevel, 0, 1023, 255, 0);\n\n  analogWrite(LED_PIN, brightness);\n\n  Serial.print(\"LDR reading: \");\n  Serial.print(lightLevel);\n  Serial.print(\" | LED brightness: \");\n  Serial.println(brightness);\n\n  delay(200);\n}"
+        }
+      ],
+      finalAnswerEn: "With LDR on 5V and 10 kΩ on GND: V_{A0} = 5 × 10 kΩ / (R_{LDR} + 10 kΩ). Bright light (200 Ω–10 kΩ) yields V_{A0} = 4.90–2.50 V (ADC 1003–512 → dim LED PWM 5–128); darkness (100 kΩ–10 MΩ) yields V_{A0} = 0.455–0.005 V (ADC 93–1 → bright LED PWM 232–255). Pin 9's 220–330 Ω resistor limits LED current to 9.1–13.6 mA.",
+      finalAnswerLatex: "V_{A0} = 5\\,\\text{V} \\cdot \\frac{10\\,\\text{k}\\Omega}{R_{\\text{LDR}} + 10\\,\\text{k}\\Omega}, \\quad \\text{ADC} \\in [0, 1023], \\quad \\text{PWM} \\in [0, 255]",
+      finalAnswerAr: "بوضع الـ `LDR` جهة `5V` والمقاومة `10 kΩ` جهة `GND` يزداد جهد `A0` وقراءة `analogRead()` (`0–1023`) كلما زاد الضوء (من `0.005 V` في الظلام الشديد إلى `4.902 V` في الضوء الساطع)، ثم تعكس دالة `map()` هذه القراءة إلى إشارة `PWM` (`0–255`) على `Pin 9` فتسطع الـ `LED` في الظلام وتخفت في النور.",
+      explanationAr: {
+        overview: "المثال ده بيجمع كل أساسيات الهاردوير والكود من الشرائح `2` إلى `5`: إزاي الأردوينو بيقيس الضوء رغم إنه بيقرأ **جهد** (`Voltage`) مش مقاومة، وإزاي بنحوّل قراءة الـ `ADC` (`10-bit`) إلى سطوع `LED` عبر `PWM` (`8-bit`).",
+        steps: [
+          "الخطوة 1: حساس الـ `LDR` لا يخرج جهداً بنفسه بل يغيّر مقاومته عكسياً مع الضوء (`200 Ω – 10 kΩ` في النور، و `100 kΩ – 10 MΩ` في الظلام). لذلك نوصله مع مقاومة ثابتة `10 kΩ` لتكوين مقسم جهد (`voltage divider`) يحول تغير المقاومة إلى تغير في الجهد `V_A0`.",
+          "الخطوة 2: حسب جدول الشريحة `4`، الـ `LDR` بين `5V` و `A0`، والـ `10 kΩ` بين `A0` و `GND`. إذن المقاومة السفلية في البسط هي `10 kΩ`، ولما الضوء يزيد بتقل `R_LDR` في المقام فيرتفع `V_A0` وترتفع قراءة `analogRead(A0)`.",
+          "الخطوة 3: لاحظ الجمال الرياضي لقيم `1 kΩ` و `100 kΩ`: لأن `1023 = 11 × 93`، عند `1 kΩ` يكون الكسر `10/11` فتطلع القراءة `930` بالضبط، وعند `100 kΩ` يكون الكسر `1/11` فتطلع `93` بالضبط!",
+          "الخطوة 4: في كود الشريحة `5` نضبط `Pin 9` كـ `OUTPUT` فقط (لأن الأرجل التماثلية `A0` تكون `INPUT` تلقائياً)، ونفتح `Serial.begin(9600)` للعرض، ونعكس القراءة عبر `map(lightLevel, 0, 1023, 255, 0)` لكي تنوّر الـ `LED` في الظلام."
+        ],
+        examTip: "ثلاث نقط بتتكرر في الامتحان: (1) لا تعكس مدى `analogRead()` (`0–1023`، `10-bit`) مع مدى `analogWrite()` (`0–255`، `8-bit`). (2) تذكّر القطبية من الشرائح `10–11`: الـ `LED` مستقطبة (`anode` الرجل الطويلة على `Pin 9` عبر `220–330 Ω` و `cathode` القصيرة على `GND`)، بينما الـ `LDR` والمقاومة غير مستقطبتين تركبان بأي اتجاه. (3) انتبه لموضع الـ `LDR` في مقسم الجهد: لو الـ `LDR` ناحية `5V` القراءة تزيد مع النور؛ ولو ناحية `GND` القراءة تقل مع النور!"
+      }
+    },
+    {
+      id: "4.2",
+      kind: "notebook",
+      slideRef: "Slides 6–9",
+      shortLabelAr: "معادلة map() وحساب lightLevel = 400",
+      titleEn: "Arduino map() Linear Interpolation Formula, Reversed-Range Worked Example (lightLevel = 400), Integer Truncation Check & Boundary Table",
+      titleAr: "معادلة دالة map() الخطية والمثال الحسابي لـ lightLevel = 400 مع فحص القسمة الصحيحة في الأردوينو وجدول التحقق للحدود",
+      givenEn: "In the Arduino LDR–LED project (Slides 6–9), the sketch maps the 10-bit LDR reading lightLevel ∈ [0, 1023] to a reversed 8-bit LED PWM brightness ∈ [255, 0] using: int brightness = map(lightLevel, 0, 1023, 255, 0);. The general signature is map(value, fromLow, fromHigh, toLow, toHigh), and the slide worked example tests lightLevel = 400 alongside the boundary readings 0 and 1023.",
+      requiredEn: "1) Write the general Arduino map() linear interpolation formula and derive the project's specialized reversed formula. 2) Compute brightness step-by-step for lightLevel = 400, comparing exact floating-point arithmetic against Arduino C integer truncation toward zero (proving why Slide 9 gives 156, not 155). 3) Verify the boundary cases (lightLevel = 0, 400, 512, 1023) and compare reversed map(..., 255, 0) against direct map(..., 0, 255) from Slide 6.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Parameter # (Slide 7)", "Signature Name", "Project Value", "Exact Meaning in map(lightLevel, 0, 1023, 255, 0)"],
+          rows: [
+            ["Parameter 1", "value", "lightLevel (e.g., 400)", "The actual reading received from the LDR"],
+            ["Parameter 2", "fromLow", "0", "The minimum input value we are using"],
+            ["Parameter 3", "fromHigh", "1023", "The maximum input value from analogRead()"],
+            ["Parameter 4", "toLow", "255", "The output value when the input is at its minimum (0)"],
+            ["Parameter 5", "toHigh", "0", "The output value when the input is at its maximum (1023)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "General Arduino map() Linear Interpolation Formula (WMath.cpp)",
+          math: "map(x, fromLow, fromHigh, toLow, toHigh) = (x − fromLow) × (toHigh − toLow) / (fromHigh − fromLow) + toLow",
+          latex: "\\text{map}(x,\\, \\text{fromLow},\\, \\text{fromHigh},\\, \\text{toLow},\\, \\text{toHigh}) = \\frac{(x - \\text{fromLow}) \\times (\\text{toHigh} - \\text{toLow})}{\\text{fromHigh} - \\text{fromLow}} + \\text{toLow}",
+          noteAr: "دالة `map()` في الأردوينو تستخدم `long` (أعداد صحيحة) وتنفذ القسمة الصحيحة مع **الاقتطاع نحو الصفر** (`truncation toward zero`) بدون تقريب."
+        },
+        {
+          labelEn: "Project Reversed Formula: map(lightLevel, 0, 1023, 255, 0) (Slides 8–9)",
+          math: "brightness = 255 − (lightLevel × 255) / 1023",
+          latex: "\\text{brightness} = \\frac{(\\text{lightLevel} - 0) \\times (0 - 255)}{1023 - 0} + 255 = 255 - \\frac{\\text{lightLevel} \\times 255}{1023}",
+          noteAr: "لأن مدى الخرج معكوس (`toLow = 255` و `toHigh = 0`) يصبح الميل سالباً (`−255 / 1023`)، فكلما زادت قراءة الـ `LDR` قل سطوع الـ `LED`."
+        },
+        {
+          labelEn: "Direct (Non-Reversed) Formula Comparison: map(lightLevel, 0, 1023, 0, 255) (Slide 6)",
+          math: "brightness_direct = (lightLevel × 255) / 1023",
+          latex: "\\text{brightness}_{\\text{direct}} = \\frac{(\\text{lightLevel} - 0) \\times (255 - 0)}{1023 - 0} + 0 = \\frac{\\text{lightLevel} \\times 255}{1023}",
+          noteAr: "في الصيغة غير المعكوسة تزداد إضاءة الـ `LED` كلما زادت قراءة الـ `LDR` (علاقة طردية)."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Derive the Specialized Reversed Equation from the General map() Formula",
+          textEn: "Substitute fromLow = 0, fromHigh = 1023, toLow = 255, and toHigh = 0 into Arduino's linear map() formula.",
+          math: "brightness = (lightLevel − 0) × (0 − 255) / (1023 − 0) + 255 = 255 − (lightLevel × 255) / 1023",
+          latex: "\\text{brightness} = \\frac{(\\text{lightLevel} - 0)(0 - 255)}{1023 - 0} + 255 = 255 + \\frac{-255 \\times \\text{lightLevel}}{1023} = 255 - \\frac{\\text{lightLevel} \\times 255}{1023}",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 2: Worked Calculation for lightLevel = 400 (Slide 9) + Integer Truncation Check",
+          textEn: "Substitute lightLevel = 400. First compute the exact numerator 400 × 255 = 102,000, then divide by 1023. Notice the crucial difference between floating-point rounding and Arduino C integer division (truncation toward zero): in C/C++, −102000 / 1023 truncates to −99 (NOT −100), so 255 + (−99) = 156 — matching Slide 9's exact value!",
+          math: "Floating-point: 255 − 102000/1023 = 255 − 99.7067 = 155.2933  |  Arduino C integer: 255 + (−102000 / 1023) = 255 − 99 = 156",
+          latex: "\\begin{aligned} \\text{Exact real value:} \\quad & 255 - \\frac{400 \\times 255}{1023} = 255 - \\frac{102000}{1023} = 255 - 99.7067\\dots = 155.2933\\dots \\\\ \\text{Arduino C } (\\texttt{long}) \\text{ / Slide 9:} \\quad & 255 + \\text{trunc}\\!\\left(\\frac{-102000}{1023}\\right) = 255 - 99 = 156 \\end{aligned}",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 3: Verify the Slide 8 Boundary Endpoints (lightLevel = 0 and lightLevel = 1023)",
+          textEn: "Confirm that minimum LDR reading (darkness) produces full LED brightness (255) and maximum LDR reading (bright light) turns the LED completely off (0).",
+          math: "At lightLevel = 0: brightness = 255 − 0(255)/1023 = 255  |  At lightLevel = 1023: brightness = 255 − 1023(255)/1023 = 255 − 255 = 0",
+          latex: "\\begin{aligned} \\text{lightLevel} = 0:\\quad & \\text{brightness} = 255 - \\frac{0 \\times 255}{1023} = 255 - 0 = 255 \\\\ \\text{lightLevel} = 1023:\\quad & \\text{brightness} = 255 - \\frac{1023 \\times 255}{1023} = 255 - 255 = 0 \\end{aligned}",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 4: Complete Verification Table (lightLevel = 0, 400, 512, 1023) — Reversed vs. Direct map()",
+          textEn: "Compare exact real values, Arduino C integer outputs for reversed map(x, 0, 1023, 255, 0), and direct map(x, 0, 1023, 0, 255). Notice that for any non-exact division like x = 400 or x = 512, reversed + direct = 255 (e.g., 156 + 99 = 255 and 128 + 127 = 255).",
+          math: "Check x = 512: 512 × 255 = 130560; 130560 / 1023 = 127.6246 → trunc 127 ⇒ Reversed = 255 − 127 = 128, Direct = 127",
+          latex: "\\text{For } x = 512:\\quad \\frac{512 \\times 255}{1023} = \\frac{130560}{1023} \\approx 127.6246 \\xrightarrow{\\text{trunc}} 127 \\implies \\text{brightness} = 255 - 127 = 128",
+          table: {
+            type: "table",
+            headers: ["lightLevel (x)", "x × 255", "(x × 255) / 1023 (Float)", "Truncated Quotient", "Reversed Float", "Reversed Arduino map(..., 255, 0)", "Direct Arduino map(..., 0, 255)", "Reversed PWM Duty"],
+            rows: [
+              ["0 (Min / Dark)", "0", "0.0000", "0", "255.0000", "255 (Max LED)", "0 (LED Off)", "100.0%"],
+              ["400 (Slide 9)", "102,000", "99.7067", "99", "155.2933", "156", "99", "61.2%"],
+              ["512 (Midpoint)", "130,560", "127.6246", "127", "127.3754", "128", "127", "50.2%"],
+              ["1023 (Max / Bright)", "260,865", "255.0000", "255", "0.0000", "0 (LED Off)", "255 (Max LED)", "0.0%"]
+            ]
+          },
+          code: null
+        }
+      ],
+      finalAnswerEn: "For lightLevel = 400: brightness = 255 − (400 × 255) / 1023 = 255 − 99 = 156 (Arduino C integer map() & Slide 9 exact answer; floating-point value is 155.29). Boundary checks: 0 → 255, 400 → 156, 512 → 128, 1023 → 0.",
+      finalAnswerLatex: "\\text{map}(400,\\, 0,\\, 1023,\\, 255,\\, 0) = 255 - \\left\\lfloor\\frac{102000}{1023}\\right\\rfloor = 255 - 99 = 156 \\quad (\\text{real: } 155.29)",
+      finalAnswerAr: "عند `lightLevel = 400` تكون قيمة السطوع الناتجة من `map(400, 0, 1023, 255, 0)` هي **`156`** (لأن القسمة الصحيحة في الأردوينو تقتطع `99.7067` إلى `99` ثم `255 − 99 = 156`، تماماً كما في الشريحة `9`)، وقيم التحقق هي: `0 ← 255`، و `400 ← 156`، و `512 ← 128`، و `1023 ← 0`.",
+      explanationAr: {
+        overview: "المسألة دي هي المسألة الحسابية الصريحة في الشرائح `6` إلى `9`، وبتشرح إزاي دالة `map()` بتحول أي رقم من مدى (`0–1023`) إلى مدى معكوس (`255–0`) باستخدام معادلة خط مستقيم، وليه الناتج في الشريحة `9` طلع `156` بالضبط مش `155`.",
+        steps: [
+          "الخطوة 1: احفظ ترتيب المعاملات الخمسة في `map(value, fromLow, fromHigh, toLow, toHigh)`. المعامل الرابع `toLow = 255` هو الخرج المقابل لأقل مدخل (`0`)، والمعامل الخامس `toHigh = 0` هو الخرج المقابل لأكبر مدخل (`1023`) — وده اللي بيعكس العلاقة بدون أي خطأ برمجي.",
+          "الخطوة 2: عوض في القانون العام `(x − fromLow)(toHigh − toLow) / (fromHigh − fromLow) + toLow`؛ فتتبسط المعادلة مباشرة إلى `brightness = 255 − (lightLevel × 255) / 1023`.",
+          "الخطوة 3: عند `lightLevel = 400` نحسب البسط `400 × 255 = 102000` ثم نقسمه على `1023` فيطلع `99.7067`. لأن دالة `map()` في لغة C للأردوينو تعمل بـ `long` (أعداد صحيحة)، فهي **تحذف الكسر العشري** نحو الصفر (`-102000 / 1023 = -99`) دون تقريب، وبالتالي `255 − 99 = 156` — وهذا يطابق الشريحة `9` بالحرف!",
+          "الخطوة 4: قارن في الجدول بين السطرين في الشريحة `6`: الصيغة العادية `map(..., 0, 255)` تعطي `99` عند `400`، بينما المعكوسة `map(..., 255, 0)` تعطي `156` عند `400` (ومجموعهما دائماً `255`)."
+        ],
+        examTip: "فخّان مشهوران في الامتحان: (1) أوعى تنسى تطرح `99` من `255` وتكتب `99` كإجابة نهائية — الـ `99` دي ناتج الكسر أو الـ `map()` غير المعكوسة! (2) لو حسبتها بالآلة الحاسبة وطلعت `155.29`، افتكر إن الشريحة `9` وكود الأردوينو يقتطعون الكسر في `(400 × 255) / 1023` إلى `99` أولاً فتكون الإجابة الصحيحة `156`."
+      }
+    },
+    {
+      id: "4.3",
+      kind: "notebook",
+      slideRef: "Slides 12–15",
+      shortLabelAr: "صياغة Hill Climbing و cost(b) وكود setup/loop",
+      titleEn: "Smart University Library Lighting — Hill Climbing Formulation, cost(b) Objective Evaluations & Slide 15 setup()/loop() Implementation",
+      titleAr: "مشروع الإضاءة الذكية بالمكتبة — صياغة مسألة Hill Climbing وحساب دالة التكلفة cost(b) وكتابة دالتي setup() و loop() المطلوبتين في Slide 15",
+      givenEn: "In the Smart University Library Lighting project (Slides 12–15), an Arduino Uno adjusts LED brightness b ∈ [0, 255] via Hill Climbing so students have sufficient reading illumination (TARGET = 600 on the 0–1023 scale) while minimizing energy consumption. Slide 15 fixes LDR_PIN = A0, LED_PIN = 9, TARGET = 600, STEP = 5, PENALTY = 10, initial brightness = 128, and provides cost(int b) which applies b, waits delay(60), averages 10 analogRead(LDR_PIN) readings using long sum = 0, computes light = 1023 − (sum / 10), and returns b + PENALTY * max(0, TARGET − light).",
+      requiredEn: "1) Present Slide 14's complete Hill Climbing formulation table and explain the two terms of cost(b) and the measurement formula light = 1023 − analogRead(A0). 2) Evaluate cost(b) across all three operating cases: (a) under-lit (b = 128, sum/10 = 443), (b) exact target (b = 138, sum/10 = 423), and (c) over-lit (b = 150, sum/10 = 383). 3) Write the complete Arduino setup() and loop() methods requested in Slide 15's orange box.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Hill Climbing Element (Slide 14)", "Exact Definition"],
+          rows: [
+            ["State", "LED brightness b (0–255 PWM); initial solution brightness = 128"],
+            ["Neighbors", "b + STEP and b − STEP  (with STEP = 5, clamped to [0, 255])"],
+            ["Measurement", "light = 1023 − analogRead(A0)  (Slide 15 averages 10 samples: 1023 − sum / 10)"],
+            ["Objective (minimize)", "cost(b) = b + PENALTY × max(0, TARGET − light)  (TARGET = 600, PENALTY = 10)"]
+          ]
+        },
+        {
+          type: "code",
+          content: "// Exact given code from Slide 15\nconst int LDR_PIN = A0;\nconst int LED_PIN = 9;\n\nconst int TARGET = 600;     // required light level (0-1023), calibrate for your LDR\nconst int STEP   = 5;       // hill-climbing step size (PWM units)\nconst int PENALTY = 10;     // cost per unit of light shortfall\n\nint brightness = 128;       // starting solution\n\n// Apply brightness b, let the sensor settle, and return its cost\nint cost(int b) {\n  analogWrite(LED_PIN, b);\n  delay(60);                // settle time\n\n  long sum = 0;\n  for (int i = 0; i < 10; i++) sum += analogRead(LDR_PIN);\n  int light = 1023 - (sum / 10);       // higher = brighter\n\n  int shortfall = max(0, TARGET - light);\n  return b + PENALTY * shortfall;      // energy + illumination penalty\n}"
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Objective Function to MINIMIZE (Slide 14)",
+          math: "cost(b) = b [energy] + PENALTY × max(0, TARGET − light(b)) [illumination shortfall]",
+          latex: "\\min_{b \\in [0, 255]} \\; \\text{cost}(b) = \\underbrace{b}_{\\text{energy}} + \\underbrace{\\text{PENALTY} \\times \\max\\!\\big(0,\\; \\text{TARGET} - \\text{light}(b)\\big)}_{\\text{illumination shortfall penalty}}",
+          noteAr: "الهدف هو **التصغير** (`minimize`): الحد الأول `b` يمثل استهلاك الطاقة، والحد الثاني يعاقب أي نقص عن `TARGET = 600` بوزن `PENALTY = 10`، بينما تختفي العقوبة (`0`) فور وصول الضوء إلى `600` أو أكثر."
+        },
+        {
+          labelEn: "Averaged Light Measurement & Valid Clamped Neighbors (Slides 14–15)",
+          math: "light = 1023 − (sum / 10),   Neighbors(b) = { max(0, b − STEP),  min(255, b + STEP) }",
+          latex: "\\text{light} = 1023 - \\left\\lfloor\\frac{1}{10}\\sum_{i=0}^{9} \\text{analogRead}(A0)_i\\right\\rfloor, \\qquad N(b) = \\big\\{\\max(0,\\, b - 5),\\; \\min(255,\\, b + 5)\\big\\}",
+          noteAr: "نستخدم `long sum = 0` لجمع `10` قراءات (أقصى مجموع `10230`) لتقليل الضوضاء بعد `delay(60)` (زمن استقرار الـ `LDR`)، ثم نطرح المتوسط من `1023` لتصبح القيمة الأعلى معناها إضاءة أشد في توصيلة اللوحة بالشريحة `13`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Evaluate cost(b) in Case (a) — Under-Lit (b = 128, averaged ADC sum/10 = 443)",
+          textEn: "Compute light from the 10-sample average, find the positive shortfall below TARGET = 600, multiply by PENALTY = 10, and add energy cost b = 128.",
+          math: "light = 1023 − 443 = 580;  shortfall = max(0, 600 − 580) = 20;  cost(128) = 128 + 10 × 20 = 328",
+          latex: "\\begin{aligned} \\text{light} &= 1023 - 443 = 580 < 600 \\\\ \\text{shortfall} &= \\max(0,\\, 600 - 580) = 20 \\\\ \\text{cost}(128) &= 128 + 10 \\times 20 = 128 + 200 = 328 \\end{aligned}",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 2: Evaluate cost(b) in Cases (b) Exact Target & (c) Over-Lit (Clamping by max(0, ...))",
+          textEn: "Verify that once light ≥ TARGET, max(0, TARGET − light) clamps any negative difference to 0, so cost(b) equals b alone (never negative penalty!). This forces Hill Climbing to lower b when excess light is present.",
+          math: "Case (b) b = 138, sum/10 = 423 ⇒ light = 600, shortfall = 0, cost(138) = 138  |  Case (c) b = 150, sum/10 = 383 ⇒ light = 640, shortfall = max(0, −40) = 0, cost(150) = 150",
+          latex: "\\begin{aligned} \\text{(b) } b = 138,\\; \\tfrac{\\text{sum}}{10} = 423:\\; & \\text{light} = 600 \\implies \\text{shortfall} = \\max(0,\\, 0) = 0 \\implies \\text{cost}(138) = 138 \\\\ \\text{(c) } b = 150,\\; \\tfrac{\\text{sum}}{10} = 383:\\; & \\text{light} = 640 \\implies \\text{shortfall} = \\max(0,\\, -40) = 0 \\implies \\text{cost}(150) = 150 \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Case", "Brightness b", "sum / 10", "light = 1023 − sum/10", "TARGET − light", "shortfall = max(0, ...)", "Penalty (10 × sf)", "cost(b) = b + Penalty"],
+            rows: [
+              ["(a) Under-lit", "128", "443", "580", "+20", "20", "200", "328"],
+              ["(b) Exact Target", "138", "423", "600", "0", "0", "0", "138 (Optimal)"],
+              ["(c) Over-lit", "150", "383", "640", "−40", "0 (clamped)", "0", "150 (Energy wasted)"]
+            ]
+          },
+          code: null
+        },
+        {
+          titleEn: "Step 3: Identify Starting Neighbors & Hardware Timing Budget",
+          textEn: "From initial brightness b = 128 with STEP = 5, the two candidate neighbors are b − STEP = 123 and b + STEP = 133. Evaluating the current state plus both neighbors calls cost() 3 times per loop iteration, taking 3 × 60 ms = 180 ms of sensor settle time.",
+          math: "Initial neighbors of 128: {123, 133}  |  Settle time per iteration = 3 × 60 ms = 180 ms",
+          latex: "b_0 = 128 \\implies \\{b_0 - 5,\\; b_0 + 5\\} = \\{123,\\; 133\\}, \\qquad T_{\\text{settle/iter}} = 3 \\times 60\\,\\text{ms} = 180\\,\\text{ms}",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 4: Complete Model Solution for Slide 15 Prompt — setup() and loop() Methods",
+          textEn: "Implement setup() to configure LED_PIN as OUTPUT and initialize Serial, and loop() to clamp neighbors to [0, 255], evaluate cost(brightness), cost(up), and cost(down), move to the strictly lowest-cost candidate, and re-apply analogWrite(LED_PIN, brightness) so the LED stays on the winning brightness instead of the last probed neighbor.",
+          math: "Choose b* = argmin_{c ∈ {b, up, down}} cost(c), then restore analogWrite(LED_PIN, b*)",
+          latex: "b_{\\text{next}} = \\arg\\min_{c \\in \\{b,\\; \\min(255,\\, b+5),\\; \\max(0,\\, b-5)\\}} \\text{cost}(c)",
+          table: null,
+          code: "void setup() {\n  pinMode(LED_PIN, OUTPUT);\n  Serial.begin(9600);\n  analogWrite(LED_PIN, brightness);    // apply starting solution (128)\n}\n\nvoid loop() {\n  // 1. Compute valid neighbors within [0, 255]\n  int up   = min(255, brightness + STEP);\n  int down = max(0, brightness - STEP);\n\n  // 2. Evaluate current state and both neighbors\n  int currentCost = cost(brightness);\n  int upCost      = cost(up);\n  int downCost    = cost(down);\n\n  // 3. Select candidate with minimum cost\n  int bestBrightness = brightness;\n  int bestCost       = currentCost;\n\n  if (upCost < bestCost) {\n    bestCost       = upCost;\n    bestBrightness = up;\n  }\n  if (downCost < bestCost) {\n    bestCost       = downCost;\n    bestBrightness = down;\n  }\n\n  brightness = bestBrightness;\n\n  // 4. Re-apply winning brightness (last cost() call left LED at 'down')\n  analogWrite(LED_PIN, brightness);\n\n  Serial.print(\"Brightness: \");\n  Serial.print(brightness);\n  Serial.print(\" | Cost: \");\n  Serial.println(bestCost);\n\n  delay(200);\n}"
+        }
+      ],
+      finalAnswerEn: "cost(128) = 328 (under-lit, light = 580), cost(138) = 138 (exact target, light = 600), and cost(150) = 150 (over-lit, light = 640, shortfall clamped to 0). The Slide 15 setup()/loop() evaluates current, min(255, b+5), and max(0, b−5), moves to the minimum-cost state, and re-applies analogWrite(LED_PIN, brightness).",
+      finalAnswerLatex: "\\text{cost}(128) = 328, \\quad \\text{cost}(138) = 138, \\quad \\text{cost}(150) = 150, \\quad b_{\\text{next}} = \\arg\\min_{c \\in \\{b,\\, b\\pm 5\\}} \\text{cost}(c)",
+      finalAnswerAr: "قيم دالة التكلفة هي: `cost(128) = 328` (نقص `20` بعقوبة `200`)، و `cost(138) = 138` (تحقق الهدف بدون عقوبة)، و `cost(150) = 150` (دالة `max` تثبت النقص عند `0` فتبقى تكلفة الطاقة فقط)، وتقوم دالتا `setup()` و `loop()` باختبار الحالة الحالية والجارين `b ± 5` داخل `[0, 255]` والانتقال لأقل تكلفة ثم تثبيت الخرج بـ `analogWrite()`.",
+      explanationAr: {
+        overview: "الشرائح `12` إلى `15` تحول دائرة الـ `LDR` البسيطة إلى مشروع ذكاء اصطناعي حقيقي (`Hill Climbing`) لإضاءة مكتبة جامعة: نريد تحقيق إضاءة كافية للقراءة (`TARGET = 600`) بأقل استهلاك ممكن للطاقة (`b`). والشريحة `15` تطلب صراحةً كتابة `setup()` و `loop()` بناءً على دالة `cost(int b)` المعطاة.",
+        steps: [
+          "الخطوة 1: افهم لماذا `cost(b)` تجمع بين حدين: لو كانت الدالة `b` فقط لأطفأت الخوارزمية الـ `LED` تماماً (`b = 0`)؛ ولو لم تضم `b` لرفعت الـ `LED` إلى `255` وأهدرت الطاقة! الجمع بين `b` و `10 × max(0, 600 − light)` يجعل أي نقص في الإضاءة مكلفاً جداً (`10` أضعاف)، وبمجرد الوصول لـ `600` يصبح تقليل `b` هو المسيطر.",
+          "الخطوة 2: لاحظ لماذا كتبت الشرائح `14–15` المعادلة `light = 1023 − (sum / 10)`: في صورة التوصيل على الـ `Breadboard` في الشريحة `13` تكون المقاومة `10 kΩ` جهة `5V` والـ `LDR` جهة `GND`، فيقل الجهد على `A0` كلما زاد الضوء، وبالتالي طرح المتوسط من `1023` يعيد توحيد المعنى بحيث **القيمة الأعلى = إضاءة أشد** (`higher = brighter`).",
+          "الخطوة 3: في حالة `light = 640 > 600` يعطي القوس `600 − 640 = −40`، فتقطعه دالة `max(0, −40)` إلى `0` لكي لا تصبح العقوبة سالبة أبداً، وتبقى التكلفة `150` أكبر من `138` فتتحرك الخوارزمية لتقليل السطوع وتوفير الطاقة.",
+          "الخطوة 4: في كود `loop()` يجب الانتباه لتفصيلتين عمليتين: (أ) حماية الحدود عبر `min(255, brightness + STEP)` و `max(0, brightness - STEP)` حتى لا يخرج `PWM` عن `[0, 255]`، و (ب) استدعاء `analogWrite(LED_PIN, brightness)` في نهاية الدورة لأن آخر استدعاء لدالة `cost(down)` يكون قد غيّر سطوع الـ `LED` فعلياً إلى `down`!"
+        ],
+        examTip: "تذكّر `4` أسئلة مضمونة من الشرائح `14–15`: (1) الخوارزمية تقوم بـ **minimize** لدالة `cost(b)` وليس maximize. (2) وظيفة `delay(60)` هي `60 ms` زمن استقرار (`settle time`) للحساس وليست `60` ثانية. (3) وظيفة `for (i = 0..9)` و `long sum = 0` هي حساب متوسط `10` قراءات لتقليل ضوضاء الحساس (`noise`). (4) في `loop()` لا تنسَ `analogWrite(LED_PIN, brightness)` بعد اختيار أفضل جار!"
+      }
+    },
+    {
+      id: "4.4",
+      kind: "notebook",
+      slideRef: "Slides 13–15",
+      shortLabelAr: "تتبع رقمي خطوة بخطوة لـ Hill Climbing",
+      titleEn: "Hill Climbing Multi-Iteration Execution Trace: Evening Ramp-Up to TARGET = 600, Optimum Convergence & Daytime Energy-Saving Descent",
+      titleAr: "تتبع تنفيذي رقمي كامل لخوارزمية Hill Climbing خطوة بخطوة: الصعود مساءً نحو TARGET = 600 والوصول للاستقرار ثم الهبوط نهاراً لتوفير الطاقة",
+      givenEn: "Trace the Slide 15 Arduino Hill Climbing controller (TARGET = 600, STEP = 5, PENALTY = 10, initial brightness b_{0} = 128, light = 1023 − (sum / 10), cost(b) = b + 10 × max(0, 600 − light)) across two Slide 13 library scenarios where each PWM unit adds 3 light units: Scenario A (Evening, ambient light L_{amb} = 196 ⇒ light(b) = 196 + 3b, matching sum/10 = 458, 443, 428 at b = 123, 128, 133); Scenario B (Daytime sunlight increases to L_{amb} = 241 ⇒ light(b) = 241 + 3b starting from the converged evening state).",
+      requiredEn: "1) Trace Scenario A iteration-by-iteration from b = 128 until Hill Climbing converges, listing sum/10, light, shortfall, cost(b), and the move decision at every step. 2) Compute the PWM energy saved at the converged state compared to constant maximum brightness (255). 3) Trace Scenario B when natural sunlight rises to L_{amb} = 241, showing how Hill Climbing automatically steps DOWN to save energy and stops right before illumination drops below TARGET = 600.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Controller Parameter (Slide 15)", "Value", "Scenario Sensor Model"],
+          rows: [
+            ["Initial brightness b₀", "128 (PWM)", "Scenario A (Evening): light(b) = 196 + 3b"],
+            ["TARGET / STEP / PENALTY", "600 / 5 / 10", "Scenario B (Daytime): light(b) = 241 + 3b"],
+            ["ADC average relation", "sum / 10 = 1023 − light(b)", "Stop condition: cost(b) ≤ cost(b − 5) and cost(b) ≤ cost(b + 5)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Iteration Update Rule & Convergence Condition (Slides 14–15)",
+          math: "b_{t+1} = argmin_{c ∈ {b_t − 5, b_t, b_t + 5}} cost(c);   Converged when cost(b_t) ≤ cost(b_t − 5) AND cost(b_t) ≤ cost(b_t + 5)",
+          latex: "b_{t+1} = \\arg\\min_{c \\in \\{b_t - 5,\\; b_t,\\; b_t + 5\\}} \\text{cost}(c), \\qquad \\text{Converged} \\iff \\text{cost}(b_t) \\le \\min\\!\\big(\\text{cost}(b_t - 5),\\; \\text{cost}(b_t + 5)\\big)",
+          noteAr: "في كل دورة `loop()` تختبر الخوارزمية `3` حالات (`b − 5`، `b`، `b + 5`) وتتحرك فوراً للحالة صاحبة أقل تكلفة، وتستقر عندما لا يوجد جار أفضل."
+        },
+        {
+          labelEn: "Relative Energy Savings vs. Constant Maximum Brightness (Slide 12)",
+          math: "Energy Savings (%) = ((255 − b*) / 255) × 100%",
+          latex: "\\text{Energy Savings} = \\frac{255 - b^*}{255} \\times 100\\%",
+          noteAr: "يقارن الشريحة `12` بين التشغيل الدائم بأقصى سطوع (`255`) وبين السطوع الأمثل `b*` الذي تجده خوارزمية `Hill Climbing`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Scenario A (Evening) — Iteration 1 from Starting State b = 128",
+          textEn: "Evaluate current b = 128 and its two neighbors b − 5 = 123 and b + 5 = 133. Because all three are below TARGET = 600, each +5 PWM step increases light by +15, cutting penalty by −150 while adding only +5 energy (net −145 cost reduction!).",
+          math: "cost(123) = 473,  cost(128) = 328,  cost(133) = 183  ⇒  Min is 183 → Move UP to b = 133",
+          latex: "\\begin{aligned} b = 123:\\; & \\text{light} = 565,\\; \\text{sf} = 35 \\implies \\text{cost}(123) = 123 + 10(35) = 473 \\\\ b = 128:\\; & \\text{light} = 580,\\; \\text{sf} = 20 \\implies \\text{cost}(128) = 128 + 10(20) = 328 \\\\ b = 133:\\; & \\text{light} = 595,\\; \\text{sf} = 5  \\implies \\text{cost}(133) = 133 + 10(5)  = 183 \\;\\text{(min)} \\end{aligned}",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 2: Scenario A (Evening) — Iterations 2 & 3 Until Convergence at b* = 138",
+          textEn: "From b = 133, Iteration 2 tests {128, 133, 138} and moves to b = 138 (light = 610 ≥ 600 ⇒ shortfall = 0, cost = 138). Iteration 3 tests {133, 138, 143}: stepping down to 133 re-incurs a +50 penalty (cost = 183), while stepping up to 143 wastes +5 energy with zero penalty benefit (cost = 143). Thus Hill Climbing converges and stays at b* = 138!",
+          math: "Iter 2: cost(138) = 138 < 183 < 328 → Move to 138  |  Iter 3: cost(133)=183, cost(138)=138, cost(143)=143 → Converged at b* = 138",
+          latex: "\\text{Iter 3 at } b = 138:\\quad \\text{cost}(133) = 183,\\quad \\text{cost}(138) = 138,\\quad \\text{cost}(143) = 143 \\implies \\text{Stay at } b^* = 138",
+          table: {
+            type: "table",
+            headers: ["Iter (Evening)", "Current b", "Evaluated Candidates: (b, sum/10, light, sf, cost)", "Chosen b", "Status"],
+            rows: [
+              ["Iter 1", "128", "123: (458, 565, 35, 473) | 128: (443, 580, 20, 328) | 133: (428, 595, 5, 183)", "b = 133", "Step UP (+5)"],
+              ["Iter 2", "133", "128: (443, 580, 20, 328) | 133: (428, 595, 5, 183) | 138: (413, 610, 0, 138)", "b = 138", "Step UP (+5)"],
+              ["Iter 3", "138", "133: (428, 595, 5, 183) | 138: (413, 610, 0, 138) | 143: (398, 625, 0, 143)", "b = 138", "Converged (Optimum)"]
+            ]
+          },
+          code: null
+        },
+        {
+          titleEn: "Step 3: Energy Savings & Step-Size Discretization Check at b* = 138",
+          textEn: "Compute the PWM energy saved versus running at maximum brightness (255). Also note that exact light = 600 occurs at continuous b = (600 − 196)/3 = 134.67, so b* = 138 is the best reachable point on the STEP = 5 grid starting from 128.",
+          math: "Energy Savings = (255 − 138) / 255 × 100% = 117 / 255 × 100% = 45.88%",
+          latex: "\\text{Energy Savings} = \\frac{255 - 138}{255} \\times 100\\% = \\frac{117}{255} \\times 100\\% \\approx 45.88\\%",
+          table: null,
+          code: null
+        },
+        {
+          titleEn: "Step 4: Scenario B (Daytime Sunlight Increases to L_amb = 241) — Automatic Energy-Saving Descent",
+          textEn: "When natural light increases by +45 units, the controller (currently at b = 138) sees light = 655 > 600 with zero penalty. Because cost(b) = b whenever shortfall = 0, Hill Climbing steps DOWN by −5 each iteration (138 → 133 → 128 → 123) until Iteration 7, where b = 118 drops to light = 595 (cost = 118 + 50 = 168 > 123), locking the LED at the new daytime optimum b* = 123 (51.76% energy saved vs. 255)!",
+          math: "138 (cost 138) → 133 (cost 133) → 128 (cost 128) → 123 (cost 123; neighbors: 118 has cost 168, 128 has cost 128) ⇒ Converged at b* = 123",
+          latex: "\\text{Daytime Descent: } 138 \\xrightarrow{-5} 133 \\xrightarrow{-5} 128 \\xrightarrow{-5} 123 \\quad \\big(\\text{cost}(118)=168,\\; \\text{cost}(123)=123,\\; \\text{cost}(128)=128\\big)",
+          table: {
+            type: "table",
+            headers: ["Iter (Daytime)", "Current b", "Down (b − 5): light / cost", "Current b: light / cost", "Up (b + 5): light / cost", "Decision"],
+            rows: [
+              ["Iter 4", "138", "133: 640 / 133", "138: 655 / 138", "143: 670 / 143", "Step DOWN → 133"],
+              ["Iter 5", "133", "128: 625 / 128", "133: 640 / 133", "138: 655 / 138", "Step DOWN → 128"],
+              ["Iter 6", "128", "123: 610 / 123", "128: 625 / 128", "133: 640 / 133", "Step DOWN → 123"],
+              ["Iter 7", "123", "118: 595 / 168 (sf=5)", "123: 610 / 123 (min)", "128: 625 / 128", "Converged at b* = 123"]
+            ]
+          },
+          code: null
+        }
+      ],
+      finalAnswerEn: "Evening (L_{amb} = 196): Hill Climbing climbs 128 → 133 → 138 and converges at b* = 138 (light = 610, cost = 138, saving 45.88% PWM energy vs. 255). Daytime (L_{amb} = 241): it automatically descends 138 → 133 → 128 → 123 and converges at b* = 123 (light = 610, cost = 123, saving 51.76% vs. 255).",
+      finalAnswerLatex: "\\text{Evening: } 128 \\to 133 \\to 138 \\;(\\text{cost}=138,\\; 45.88\\%\\text{ saved}) \\qquad \\text{Daytime: } 138 \\to 133 \\to 128 \\to 123 \\;(\\text{cost}=123,\\; 51.76\\%\\text{ saved})",
+      finalAnswerAr: "في سيناريو المساء تصعد الخوارزمية من `128 ← 133 ← 138` وتستقر عند `b* = 138` (`light = 610`، `cost = 138`، بتوفير طاقة `45.88%` مقارنة بـ `255`)؛ وعند زيادة ضوء الشمس نهاراً تهبط تلقائياً `138 ← 133 ← 128 ← 123` وتستقر عند `b* = 123` (`cost = 123`) دون السماح للإضاءة بالنزول تحت `600`.",
+      explanationAr: {
+        overview: "المثال ده بيخلّيك تشوف خوارزمية `Hill Climbing` في الشرائح `13–15` وهي شغالة فعلياً رقم برقم: إزاي بتصعد بالليل عشان تلغي عقوبة نقص الإضاءة، وإزاي بتعرف إمتى توقف، وإزاي بتهبط لوحدها بالنهار عشان توفر كهرباء بمجرد ما الشمس تطلع.",
+        steps: [
+          "الخطوة 1: في الدورة الأولى (`b = 128`) كانت القراءة `light = 580` أقل من `600` بـ `20` وحدة، فالتكلفة مرتفعة (`328`). عند اختبار الجار الأعلى `133` ارتفع الضوء إلى `595` فهبطت العقوبة من `200` إلى `50` وأصبحت التكلفة `183`، فاختارت الخوارزمية الصعود إلى `133`.",
+          "الخطوة 2: في الدورة الثانية (`b = 133`) اختبرت الخوارزمية `138` فوصل الضوء إلى `610 ≥ 600` واختفت العقوبة تماماً (`cost = 138`). وفي الدورة الثالثة اختبرت الجارين `133` (`cost = 183`) و `143` (`cost = 143`) فلم تجد تكلفة أقل من `138`، فاستقرت!",
+          "الخطوة 3: لاحظ أثر حجم الخطوة `STEP = 5`: القيمة المستمرة المثالية نظرياً هي `134.67`، لكن لأننا نتحرك بخطوات مضاعفة لـ `5` من `128`، أقرب نقطة صالحة تحقق `light ≥ 600` هي `138` وتوفر `45.88%` من طاقة التشغيل القصوى.",
+          "الخطوة 4: عندما ارتفع الضوء الطبيعي نهاراً (`L_amb = 241`)، أصبحت العقوبة صفراً لكل القيم فوق `123`، فصارت `cost(b) = b` وحدها هي الحاكمة؛ لذلك هبطت الخوارزمية تدريجياً `138 ← 133 ← 128 ← 123` وتوقفت فوراً قبل `118` لأن `118` تعيد العقوبة (`cost = 168 > 123`)."
+        ],
+        examTip: "في أي سؤال تتبع `Hill Climbing` في الامتحان امشِ بنفس الجدول المنظم لكل جار: (1) `light = 1023 − (sum / 10)`، (2) `shortfall = max(0, TARGET − light)`، (3) `cost = b + PENALTY × shortfall`، (4) قارن التلات تكاليف واختار **الأصغر**! وتذكّر: بمجرد أن يصبح `cost(b)` أصغر من أو يساوي تكلفة الجارين `b − STEP` و `b + STEP` تكون الخوارزمية وصلت لنقطة الاستقرار."
+      }
+    }
   ]
 });

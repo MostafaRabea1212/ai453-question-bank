@@ -715,5 +715,228 @@ window.registerLecture('embedded', {
         whyOthersWrong: "الاختيار (`False` — غلط) خاطئ لأن كلتا الجملتين في العبارة تطابقان نصاً ومعنى ما ورد في `Slide 14`."
       }
     }
+  ],
+  problems: [
+    {
+      id: "2.1",
+      kind: "notebook",
+      slideRef: "Slides 7–8",
+      shortLabelAr: "تعظيم الدالة f(x) = -x² + 10 بتسلق التل",
+      titleEn: "Worked Example 2.1: Steepest-Ascent Hill Climbing on a Mathematical Function f(x) = -x² + 10",
+      titleAr: "تطبيق خوارزمية تسلق التل (Steepest-Ascent Hill Climbing) لإيجاد القيمة العظمى للدالة f(x) = -x² + 10",
+      givenEn: "Maximize the mathematical function f(x) = -x^{2} + 10 (whose true highest point occurs at x = 0 with f(0) = 10) using the Steepest-Ascent Hill Climbing pseudocode (Slide 7). Starting initial state: x_{0} = 4 (chosen randomly). Neighborhood transition operator: small steps of size Δx = 1 to the left and right, so Neighbors(x) = {x - 1, x + 1}. Stopping criterion: terminate when BestNeighborValue <= CurrentValue.",
+      requiredEn: "Trace Steepest-Ascent Hill Climbing step by step from x = 4 with step size 1: evaluate the current state and both neighbors (x - 1 and x + 1) at every iteration, construct the complete iteration trace table, and verify the exact termination condition at x = 0, f(0) = 10.",
+      dataBlocks: [
+        {
+          type: "code",
+          content: "// Steepest-Ascent Hill Climbing Pseudocode — Maximization (Slide 7)\nCurrentState = GenerateInitialState()\nCurrentValue = Evaluate(CurrentState)\n\nLOOP:\n    Neighbors = GetNeighbors(CurrentState)\n    BestNeighbor = None\n    BestNeighborValue = -INFINITY\n\n    FOR each Neighbor in Neighbors:\n        Value = Evaluate(Neighbor)\n        IF Value > BestNeighborValue:\n            BestNeighbor = Neighbor\n            BestNeighborValue = Value\n\n    IF BestNeighborValue <= CurrentValue:\n        // No neighbor is better than the current state; we reached a peak\n        RETURN CurrentState\n\n    CurrentState = BestNeighbor\n    CurrentValue = BestNeighborValue"
+        },
+        {
+          type: "table",
+          headers: ["Parameter", "Exact Slide 8 Value", "Role in Pseudocode (Slide 7)"],
+          rows: [
+            ["Objective Function", "f(x) = -(x²) + 10", "Evaluate(State) — Maximization"],
+            ["Initial State (x₀)", "x = 4", "CurrentState = GenerateInitialState()"],
+            ["Step Size (Δx)", "1 (left & right)", "GetNeighbors(x) = {x - 1, x + 1}"],
+            ["Stopping Criterion", "BestNeighborValue <= CurrentValue", "RETURN CurrentState (Peak Reached)"],
+            ["Curve Global Peak", "x = 0, f(0) = 10", "Reference highest point (Slide 8)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Objective Function to Maximize (Slide 8)",
+          math: "f(x) = -(x^{2}) + 10",
+          latex: "f(x) = -(x^2) + 10",
+          noteAr: "انتبه جداً لأولوية العمليات: نربّع `x` أولاً ثم نضع الإشارة السالبة خارج التربيع `-(x²) + 10` وليس `(-x)² + 10`."
+        },
+        {
+          labelEn: "Neighborhood Generator (Step Size Δx = 1, Slide 8)",
+          math: "Neighbors(x) = { x - 1, x + 1 }",
+          latex: "\\text{Neighbors}(x) = \\{x - \\Delta x,\\; x + \\Delta x\\} = \\{x - 1,\\; x + 1\\}",
+          noteAr: "عند كل حالة `x` نفحص الجارين المباشرين فقط: خطوة لليسار (`x - 1`) وخطوة لليمين (`x + 1`)."
+        },
+        {
+          labelEn: "Steepest-Ascent Selection & Stopping Condition (Slide 7)",
+          math: "BestNeighbor = argmax_{x' ∈ {x-1, x+1}} f(x');   STOP if BestNeighborValue <= CurrentValue",
+          latex: "x_{\\text{best}} = \\arg\\max_{x' \\in \\{x-1,\\, x+1\\}} f(x'), \\qquad \\text{IF } f(x_{\\text{best}}) \\le f(x) \\implies \\text{RETURN } x",
+          noteAr: "تُهيَّأ `BestNeighborValue = -INFINITY` في بداية كل دورة لتعمل حتى مع القيم السالبة، وتتوقف الخوارزمية فوراً إذا كان أفضل جار `<=` القيمة الحالية."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Initialization — Evaluate Initial State x = 4 (Slide 8)",
+          textEn: "Start at the random initial state x = 4 and compute its objective value f(4).",
+          math: "CurrentState = 4,   CurrentValue = f(4) = -(4^{2}) + 10 = -16 + 10 = -6",
+          latex: "\\text{CurrentState} = 4, \\qquad f(4) = -(4^2) + 10 = -16 + 10 = -6",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Iteration 1 — Evaluate Neighbors of x = 4 (x = 3 and x = 5) & Move",
+          textEn: "Generate left and right neighbors using step size 1: Neighbors(4) = {3, 5}. Evaluate both neighbors and pick the highest value (Steepest Ascent).",
+          math: "f(3) = -(3^{2}) + 10 = 1;   f(5) = -(5^{2}) + 10 = -15  =>  BestNeighbor = 3 (value 1 > -6) -> Move to x = 3",
+          latex: "\\begin{aligned} f(3) &= -(3^2) + 10 = -9 + 10 = 1 \\\\ f(5) &= -(5^2) + 10 = -25 + 10 = -15 \\\\ \\text{BestNeighbor} &= 3 \\; (f(3) = 1 > -6) \\implies \\text{Move to } x = 3 \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Iterations 2–4 — Repeat Until Reaching the Peak (x = 3 -> 2 -> 1 -> 0)",
+          textEn: "Continue generating {x - 1, x + 1} at each new current state and moving to the strictly higher neighbor.",
+          math: "x=3 -> neighbors {2,4}: f(2)=6 > 1 -> x=2;  x=2 -> neighbors {1,3}: f(1)=9 > 6 -> x=1;  x=1 -> neighbors {0,2}: f(0)=10 > 9 -> x=0",
+          latex: "\\begin{aligned} \\text{Iter 2 } (x=3,\\, f=1): &\\quad f(2) = -(2^2)+10 = 6,\\; f(4) = -6 \\implies 6 > 1 \\implies \\text{Move to } x = 2 \\\\ \\text{Iter 3 } (x=2,\\, f=6): &\\quad f(1) = -(1^2)+10 = 9,\\; f(3) = 1 \\implies 9 > 6 \\implies \\text{Move to } x = 1 \\\\ \\text{Iter 4 } (x=1,\\, f=9): &\\quad f(0) = -(0^2)+10 = 10,\\; f(2) = 6 \\implies 10 > 9 \\implies \\text{Move to } x = 0 \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 4: Iteration 5 — Termination Check at x = 0 & Complete Trace Table (Slide 8)",
+          textEn: "At x = 0 (CurrentValue = 10), check both neighbors x = -1 and x = 1. Both yield f = 9, which satisfies BestNeighborValue <= CurrentValue (9 <= 10), so the algorithm stops and outputs x = 0.",
+          math: "f(-1) = -((-1)^{2}) + 10 = 9,   f(1) = -(1^{2}) + 10 = 9  =>  BestNeighborValue = 9 <= 10 -> RETURN x = 0",
+          latex: "\\begin{aligned} f(-1) &= -((-1)^2) + 10 = -1 + 10 = 9 \\\\ f(1) &= -(1^2) + 10 = -1 + 10 = 9 \\\\ \\text{BestNeighborValue} &= 9 \\le \\text{CurrentValue} = 10 \\implies \\text{STOP \\& RETURN } x = 0 \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Iter", "Current x", "Current f(x)", "Left Neighbor (x - 1)", "Right Neighbor (x + 1)", "BestNeighbor (Value)", "Check & Action"],
+            rows: [
+              ["1", "4", "-6", "x = 3 -> f(3) = 1", "x = 5 -> f(5) = -15", "x = 3 (1)", "1 > -6 -> Move to x = 3"],
+              ["2", "3", "1", "x = 2 -> f(2) = 6", "x = 4 -> f(4) = -6", "x = 2 (6)", "6 > 1 -> Move to x = 2"],
+              ["3", "2", "6", "x = 1 -> f(1) = 9", "x = 3 -> f(3) = 1", "x = 1 (9)", "9 > 6 -> Move to x = 1"],
+              ["4", "1", "9", "x = 0 -> f(0) = 10", "x = 2 -> f(2) = 6", "x = 0 (10)", "10 > 9 -> Move to x = 0"],
+              ["5", "0", "10", "x = -1 -> f(-1) = 9", "x = 1 -> f(1) = 9", "x = -1 or 1 (9)", "9 <= 10 -> TERMINATE (Peak)"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "Visited sequence: x = 4 -> 3 -> 2 -> 1 -> 0 (values: -6 -> 1 -> 6 -> 9 -> 10). Terminates at global maximum x* = 0 with f(0) = 10.",
+      finalAnswerLatex: "\\text{Visited Path: } 4 \\to 3 \\to 2 \\to 1 \\to 0 \\quad \\Longrightarrow \\quad x^* = 0, \\quad f(0) = 10",
+      finalAnswerAr: "تسلسل الحالات هو `4 → 3 → 2 → 1 → 0` (بقيم `-6 → 1 → 6 → 9 → 10`)، وتتوقف الخوارزمية عند القمة العالمية `x* = 0` بقيمة عظمى `f(0) = 10` لأن جاريها `x = -1` و `x = 1` يعطيان `f = 9 <= 10`.",
+      explanationAr: {
+        overview: "المثال ده في `Slides 7–8` بيطبق كود `Steepest-Ascent Hill Climbing` حرفياً على دالة رياضية بسيطة أحادية القمة (`unimodal downward parabola`) هي `f(x) = -x² + 10` عشان تشوف إزاي الخوارزمية بتتحرك خطوة بخطوة للأعلى لحد ما توصل للقمة وتقف.",
+        steps: [
+          "الخطوة 1: نبدأ من الحالة الابتدائية `x = 4` ونحسب قيمتها `f(4) = -(4²) + 10 = -16 + 10 = -6`. هنا نلاحظ أهمية السطر `BestNeighborValue = -INFINITY` في كود `Slide 7` عشان المقارنة تشتغل صح حتى لو القيم سالبة.",
+          "الخطوة 2: بحجم خطوة `Δx = 1`، الجيران عند `x = 4` هما `x = 3` (قيمته `f(3) = -9 + 10 = 1`) و `x = 5` (قيمته `f(5) = -25 + 10 = -15`). لأن `1` أكبر من `-15` وأكبر من القيمة الحالية `-6`، نتحرك فوراً إلى `x = 3`.",
+          "الخطوة 3: نكرر نفس القاعدة في الدورات `2` و `3` و `4`: من `x = 3` ننتقل لـ `x = 2` (`f(2) = 6`)، ثم من `x = 2` لـ `x = 1` (`f(1) = 9`)، ثم من `x = 1` لـ `x = 0` (`f(0) = 10`).",
+          "الخطوة 4: عند `x = 0` (القيمة `10`) نفحص الجارين `x = -1` و `x = 1`؛ كلاهما يعطي `f = -1 + 10 = 9`. يتحقق شرط التوقف `BestNeighborValue <= CurrentValue` (`9 <= 10`) فتتوقف الخوارزمية وتُخرج `x = 0`."
+        ],
+        examTip: "فخّان مهمّان في الامتحان لهذا المثال: (1) إياك أن تحسب `f(-1)` على أنها `(-1)² + 10 = 11`؛ السالب خارج القوس دائماً `f(-1) = -((-1)²) + 10 = 9`! (2) هنا وصلنا للقمة العالمية `Global Maximum` لأن الدالة `-x² + 10` لها قمة وحيدة فقط، أما في الدوال متعددة القمم فقد تعلق `Hill Climbing` في قمة محلية `Local Maximum` كما في `Slide 5`."
+      }
+    },
+    {
+      id: "2.2",
+      kind: "notebook",
+      slideRef: "Slides 9–14",
+      shortLabelAr: "حل مسألة TSP لـ 4 مدن بـ Hill Climbing (2-change Swap)",
+      titleEn: "Worked Example 2.2: Steepest-Ascent Hill Climbing for the 4-City Travelling Salesman Problem (A, B, C, D)",
+      titleAr: "تطبيق خوارزمية تسلق التل (Steepest-Ascent Hill Climbing) لحل مسألة البائع المتجول (TSP) لأربع مدن باستخدام مُعامل التبديل 2-change (Swap)",
+      givenEn: "Four cities {A, B, C, D} have the symmetric 4x4 distance matrix shown on Slide 9 (where d(A,B) = 10 means the distance between A and B is 10 units). A valid TSP route must visit every city exactly once and return to the fixed starting city A. Initial state (Slide 11): A -> B -> C -> D -> A. Neighborhood transition operator (Slide 12): standard 2-change (swap) operator swapping the positions of two intermediate cities in (B, C, D). Objective: minimize total tour distance.",
+      requiredEn: "Follow the 5-step TSP Hill Climbing pseudocode (Slide 10) to: 1) Calculate the initial tour cost (Slides 9 & 11). 2) Perform Iteration 1 by evaluating all 2-change (swap) neighbors of A -> B -> C -> D -> A (Slide 12). 3) Move to the best neighbor using Steepest Ascent (Slide 13). 4) Perform Iteration 2 by evaluating all 2-change (swap) neighbors from the new current state (Slide 13). 5) Prove termination and verify global optimality across all unique 4-city tours (Slide 14).",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["From / To", "A", "B", "C", "D"],
+          rows: [
+            ["A", "0", "10", "15", "20"],
+            ["B", "10", "0", "35", "25"],
+            ["C", "15", "35", "0", "30"],
+            ["D", "20", "25", "30", "0"]
+          ]
+        },
+        {
+          type: "code",
+          content: "// Hill Climbing For TSP — Pseudo-Code (Slide 10)\n1. Generate an initial tour and set it as our best solution.\n2. Produce a list of neighbour solutions by swapping two cities from the current best solution.\n3. Get the best neighborhood solution (shortest distance) from these neighborhood solutions and set it to the current solution.\n4. Compare the current solution to the best solution. If it is shorter, then set the best solution equal to the current solution.\n5. Repeat this process until the current solution is worse than the best solution."
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Total Tour Cost — Objective / Fitness Function (Slides 9 & 11)",
+          math: "Cost(c_1 -> c_2 -> c_3 -> c_4 -> c_1) = d(c_1,c_2) + d(c_2,c_3) + d(c_3,c_4) + d(c_4,c_1)",
+          latex: "\\text{Cost}(c_1 \\to c_2 \\to c_3 \\to c_4 \\to c_1) = \\sum_{i=1}^{3} d(c_i, c_{i+1}) + d(c_4, c_1)",
+          noteAr: "تكلفة الجولة هي مجموع مسافات الأضلاع الأربعة المتتالية شاملةً ضلع العودة إلى `A`، ومسألة `TSP` مسألة **تقليل مسافة** (`Minimization`)."
+        },
+        {
+          labelEn: "2-Change (Swap) Neighborhood Size & Unique Symmetric Tours (Slide 12)",
+          math: "#Pairwise swaps of {B,C,D} = C(3,2) = 3;   #Unique undirected 4-city tours = (4-1)!/2 = 3",
+          latex: "|\\mathcal{N}_{\\text{2-swap}}| = \\binom{n-1}{2} = \\binom{3}{2} = 3, \\qquad \\text{Unique Undirected Tours} = \\frac{(n-1)!}{2} = \\frac{3!}{2} = 3",
+          noteAr: "مع تثبيت `A` في البداية والنهاية وتبديل أي مدينتين وسطيتين من `(B, C, D)`، لدينا `3` تبديلات ثنائية ممكنة، و `3` جولات غير موجّهة متميزة فقط (لأن المصفوفة متماثلة)."
+        },
+        {
+          labelEn: "Steepest-Ascent Minimization Update & Stopping Rule (Slides 10, 13–14)",
+          math: "T_best = argmin_{T' ∈ N(T)} Cost(T');   Move if Cost(T_best) < Cost(T), else STOP",
+          latex: "T_{\\text{best}} = \\arg\\min_{T' \\in \\mathcal{N}(T)} \\text{Cost}(T'), \\qquad \\text{IF } \\text{Cost}(T_{\\text{best}}) \\ge \\text{Cost}(T) \\implies \\text{TERMINATE}",
+          noteAr: "نختار أقصر جار في الجوار (`shortest distance`) وننتقل إليه فقط إذا كان أقصر بصرامة (`<`)؛ وعندما تصبح كل الحركات المجاورة أسوأ أو مساوية (`>=`) تتوقف الخوارزمية."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Initialization — Initial State & Total Initial Cost (Slides 9 & 11)",
+          textEn: "Choose the arbitrary starting route beginning and ending at city A: T_0 = A -> B -> C -> D -> A, and compute its total distance from the 4x4 matrix.",
+          math: "Cost(A -> B -> C -> D -> A) = d(A,B) + d(B,C) + d(C,D) + d(D,A) = 10 + 35 + 30 + 20 = 95",
+          latex: "\\begin{aligned} T_0 &: A \\to B \\to C \\to D \\to A \\\\ \\text{Cost}(T_0) &= d(A,B) + d(B,C) + d(C,D) + d(D,A) \\\\ &= 10 + 35 + 30 + 20 = 95 \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Iteration 1 — Explore 2-Change (Swap) Neighborhood of T_0 (Slide 12)",
+          textEn: "Apply the 2-change (swap) operator to two intermediate cities of A -> B -> C -> D -> A (cost 95). Slide 12 explicitly evaluates Alternative 1 (Swap B & C) and Alternative 2 (Swap C & D); the 3rd possible pair swap (Swap B & D) simply produces the exact reverse clone of T_0 with identical cost 95.",
+          math: "Alt 1 (Swap B,C): A->C->B->D->A = 15+35+25+20 = 95;  Alt 2 (Swap C,D): A->B->D->C->A = 10+25+30+15 = 80;  3rd Swap (B,D): A->D->C->B->A = 20+30+35+10 = 95",
+          latex: "\\begin{aligned} \\text{Alt 1 (Swap } B,C\\text{)}: \\quad & A \\to C \\to B \\to D \\to A = 15 + 35 + 25 + 20 = 95 \\;\\;(\\text{No improvement}) \\\\ \\text{Alt 2 (Swap } C,D\\text{)}: \\quad & A \\to B \\to D \\to C \\to A = 10 + 25 + 30 + 15 = 80 \\;\\;(\\text{Improvement found!}) \\\\ \\text{3rd Swap (Swap } B,D\\text{)}: \\quad & A \\to D \\to C \\to B \\to A = 20 + 30 + 35 + 10 = 95 \\;\\;(\\text{Reverse clone of } T_0) \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Neighbor", "2-Change Swap", "Generated Route", "Leg-by-Leg Distances", "Total Cost", "Result vs. Current (95)"],
+            rows: [
+              ["Alternative 1 (Slide 12)", "Swap B and C", "A -> C -> B -> D -> A", "15 + 35 + 25 + 20", "95", "No improvement (= 95)"],
+              ["Alternative 2 (Slide 12)", "Swap C and D", "A -> B -> D -> C -> A", "10 + 25 + 30 + 15", "80", "Improvement found! (-15)"],
+              ["3rd Pair Swap (Complete Check)", "Swap B and D", "A -> D -> C -> B -> A", "20 + 30 + 35 + 10", "95", "Equal (reverse clone of T₀)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3: Move to the Better State — Steepest-Ascent Update (Slide 13)",
+          textEn: "Steepest-Ascent Hill Climbing selects the single shortest neighbor from Iteration 1 (Alternative 2, cost 80). Since 80 < 95, we move to this new state and update our best solution.",
+          math: "BestNeighborCost = 80 < CurrentCost = 95  =>  New CurrentState = T_1 = A -> B -> D -> C -> A (Cost = 80)",
+          latex: "\\min\\{95,\\, 80,\\, 95\\} = 80 < 95 \\implies T_1 = A \\to B \\to D \\to C \\to A, \\quad \\text{Cost}(T_1) = 80",
+          table: null
+        },
+        {
+          titleEn: "Step 4: Iteration 2 — Check All 2-Change (Swap) Neighbors of T_1 (Slide 13)",
+          textEn: "Evaluate the neighborhood of our new current best route T_1 = A -> B -> D -> C -> A (cost 80). Slide 13 checks Alternative 3 (Swap B & D) and Alternative 4 (Swap D & C); the 3rd pair swap (Swap B & C) yields the exact reverse clone A -> C -> D -> B -> A with equal cost 80 (not strictly better).",
+          math: "Alt 3 (Swap B,D): A->D->B->C->A = 20+25+35+15 = 95 (Worse);  Alt 4 (Swap D,C): A->B->C->D->A = 95 (Worse);  3rd Swap (B,C): A->C->D->B->A = 15+30+25+10 = 80 (Equal reverse clone)",
+          latex: "\\begin{aligned} \\text{Alt 3 (Swap } B,D\\text{)}: \\quad & A \\to D \\to B \\to C \\to A = 20 + 25 + 35 + 15 = 95 \\;\\;(\\text{Worse}) \\\\ \\text{Alt 4 (Swap } D,C\\text{)}: \\quad & A \\to B \\to C \\to D \\to A = 10 + 35 + 30 + 20 = 95 \\;\\;(\\text{Reverts to } T_0\\text{; Worse}) \\\\ \\text{3rd Swap (Swap } B,C\\text{)}: \\quad & A \\to C \\to D \\to B \\to A = 15 + 30 + 25 + 10 = 80 \\;\\;(\\text{Exact reverse clone; not } < 80) \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Neighbor", "2-Change Swap", "Generated Route", "Leg-by-Leg Distances", "Total Cost", "Result vs. Current (80)"],
+            rows: [
+              ["Alternative 3 (Slide 13)", "Swap B and D", "A -> D -> B -> C -> A", "20 + 25 + 35 + 15", "95", "Worse (+15)"],
+              ["Alternative 4 (Slide 13)", "Swap D and C", "A -> B -> C -> D -> A", "10 + 35 + 30 + 20", "95", "Worse (reverts to T₀)"],
+              ["3rd Pair Swap (Complete Check)", "Swap B and C", "A -> C -> D -> B -> A", "15 + 30 + 25 + 10", "80", "Equal (reverse clone; not < 80)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 5: Termination & Global Optimality Verification (Slide 14)",
+          textEn: "Every neighboring move from A -> B -> D -> C -> A produces a worse or equal cost (95, 95, or 80 >= 80), so no immediate step downward in cost is possible and Hill Climbing terminates. Checking all (4 - 1)!/2 = 3 unique undirected tours confirms that this local peak also equals the absolute global optimum for this 4-city dataset.",
+          math: "min_{T' ∈ N(T_1)} Cost(T') = 80 >= Cost(T_1) = 80  =>  TERMINATE;   Global min over all 3 unique tours = min{95, 95, 80} = 80",
+          latex: "\\min_{T' \\in \\mathcal{N}(T_1)} \\text{Cost}(T') = 80 \\ge \\text{Cost}(T_1) = 80 \\implies \\text{STOP}, \\qquad \\min_{\\text{all 3 tours}} \\{95,\\, 95,\\, 80\\} = 80",
+          table: {
+            type: "table",
+            headers: ["Unique Tour #", "Forward Tour", "Exact Reverse Clone", "Distance Sum", "Total Cost", "Optimality Status"],
+            rows: [
+              ["Tour 1 (Initial T₀)", "A -> B -> C -> D -> A", "A -> D -> C -> B -> A", "10 + 35 + 30 + 20", "95", "Suboptimal"],
+              ["Tour 2", "A -> C -> B -> D -> A", "A -> D -> B -> C -> A", "15 + 35 + 25 + 20", "95", "Suboptimal"],
+              ["Tour 3 (Optimal T₁)", "A -> B -> D -> C -> A", "A -> C -> D -> B -> A", "10 + 25 + 30 + 15", "80", "Local Peak = Global Optimum"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "Best Route: A -> B -> D -> C -> A (or its exact reverse clone A -> C -> D -> B -> A) with total minimal distance = 80 (improved from 95 in Iteration 1, terminated after Iteration 2).",
+      finalAnswerLatex: "T^* = A \\to B \\to D \\to C \\to A \\;\\;(\\text{or } A \\to C \\to D \\to B \\to A), \\qquad \\text{Cost}(T^*) = 10 + 25 + 30 + 15 = 80",
+      finalAnswerAr: "أفضل مسار توصلت إليه الخوارزمية هو `A → B → D → C → A` (أو نسخته العكسية المطابقة `A → C → D → B → A`) بمسافة إجمالية دنيا `80` وحدة، وقد تطابقت هذه القمة المحلية مع الحل الأمثل العالمي المطلق لصغر حجم المسألة (`4` مدن فقط).",
+      explanationAr: {
+        overview: "المثال العملي الكامل في `Slides 9–14` بيوضح إزاي نحوّل مسألة توافقية (`Combinatorial Optimization`) زي `TSP` لخوارزمية `Steepest-Ascent Hill Climbing` بتحديد 3 حاجات أساسية (`Slide 11`): الحالة الابتدائية `initial state`، ومُعامل الانتقال للجوار `2-change (swap)`، ودالة التقييم (المسافة الكلية — وهنا الهدف تقليلها `Minimization`).",
+        steps: [
+          "الخطوة 1 (`Slides 9 & 11`): نثبّت البداية والنهاية عند `A` ونختار الجولة الابتدائية `A → B → C → D → A`. نقرأ المسافات من المصفوفة المتماثلة `4×4`: `d(A,B) = 10`، `d(B,C) = 35`، `d(C,D) = 30`، `d(D,A) = 20`، فيكون المجموع `95`.",
+          "الخطوة 2 (`Slide 12` — الدورة الأولى): نطبّق مُعامل التبديل `2-change (swap)` بين مدينتين وسطيتين من `(B, C, D)`. البديل `1` (تبديل `B` و `C`) يعطي `A → C → B → D → A = 15 + 35 + 25 + 20 = 95` (لا تحسن). البديل `2` (تبديل `C` و `D`) يعطي `A → B → D → C → A = 10 + 25 + 30 + 15 = 80` (تحسن بمقدار `15` وحدة!). ولو بدّلنا `B` و `D` نحصل على `A → D → C → B → A = 95` وهي مجرد النسخة العكسية للجولة الابتدائية.",
+          "الخطوة 3 (`Slide 13` — الانتقال): لأن `Steepest-Ascent` تختار أفضل جار، ولأن `80 < 95`، تصبح الجولة `A → B → D → C → A` بتكلفة `80` هي الحالة الحالية الجديدة.",
+          "الخطوة 4 (`Slide 13` — الدورة الثانية): نفحص جيران `A → B → D → C → A`: البديل `3` (تبديل `B` و `D`) يعطي `A → D → B → C → A = 20 + 25 + 35 + 15 = 95` (أسوأ)، والبديل `4` (تبديل `D` و `C`) يعود للجولة الابتدائية `A → B → C → D → A` بتكلفة `95` (أسوأ)، وتبديل `B` و `C` يعطي النسخة العكسية `A → C → D → B → A` بتكلفة `80` (مساوية وليست أقصر بصرامة).",
+          "الخطوة 5 (`Slide 14` — التوقف والخلاصة): بما أن كل الجيران يعطون تكلفة `>= 80`، تتوقف الخوارزمية عند `A → B → D → C → A` (أو عكسها `A → C → D → B → A`) بتكلفة `80`. وبفحص كل الـ `3` جولات غير الموجّهة الممكنة لأربع مدن (`95, 95, 80`) نتحقق أنها فعلاً الأمثل العالمي هنا."
+        ],
+        examTip: "نقطتان جوهريتان للامتحان من `Slides 12 & 14`: (1) عند حساب تكلفة أي جولة `TSP` إياك أن تنسى ضلع العودة للمدينة `A` في الآخر (`+ d(last, A)`). (2) لاحظ تعليق الدكتورة في `Slide 14`: تطابق القمة المحلية (`80`) مع الأمثل العالمي هنا جاء فقط لأن المسألة صغيرة جداً (`4` مدن = `3` جولات متميزة)، أما في مسائل `TSP` الكبيرة فلا تضمن `Hill Climbing` الوصول للأمثل العالمي وقد تعلق في `Local Peak`!"
+      }
+    }
   ]
 });

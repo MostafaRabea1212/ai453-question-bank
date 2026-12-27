@@ -504,7 +504,7 @@
         metaTags.push(`${st.total} سؤال MCQ`);
       }
       if (s.hasProblems && st.totalProblems > 0) {
-        const probTag = s.id === 'pattern'
+        const probTag = s.problemsTabTitleAr
           ? `${st.totalProblems} مثال ومسألة بالكشكول`
           : `${st.totalProblems} مسألة محلولة`;
         metaTags.push(probTag);
@@ -583,8 +583,8 @@
             : '';
         const tags = (card.metaTags || []).slice();
         if (card.showQuestionCountTag && st.total > 0) tags.push(qSummaryTag);
-        if (card.mode === 'curriculum' && subj.hasProblems && st.totalProblems > 0 && subj.id === 'pattern') {
-          tags.push(`${st.totalProblems} مثال ومسألة محلولة`);
+        if (card.mode === 'curriculum' && subj.hasProblems && st.totalProblems > 0 && subj.problemsTabTitleAr) {
+          tags.push(`${st.totalProblems} مثال ومسألة بالكشكول`);
         }
         return `
           <article class="subject-card ${escapeHtml(card.cardClass || '')}" data-hub-mode="${escapeHtml(card.mode)}">
@@ -976,8 +976,9 @@
     el.sidebarTitle.textContent = subj.sidebarTitle || `المحاضرات (${subj.lectures.length})`;
     const pdfCount = getSubjectPdfs(subj.id).length;
     if (subj.hasProblems) {
-      const probLabel = subj.id === 'pattern' ? `${g.totalProblems} مثال ومسألة` : `${g.totalProblems} مسألة`;
-      el.sidebarSub.textContent = `${g.total} سؤال · ${probLabel}${pdfCount ? ` · ${pdfCount} PDF` : ''}`;
+      const probLabel = subj.problemsTabTitleAr ? `${g.totalProblems} مثال ومسألة` : `${g.totalProblems} مسألة`;
+      const qPart = g.tf > 0 ? `${g.mcq} MCQ + ${g.tf} صح وغلط` : `${g.total} سؤال`;
+      el.sidebarSub.textContent = `${qPart} · ${probLabel}${pdfCount ? ` · ${pdfCount} PDF` : ''}`;
     } else if (subj.hasSummary) {
       el.sidebarSub.textContent = `تلخيص كامل · ${g.total} سؤال`;
     } else if (g.tf > 0) {
@@ -1596,7 +1597,7 @@
       .join('');
 
     const lecHasProblems = Boolean(subj.hasProblems && Array.isArray(lec.problems) && lec.problems.length > 0);
-    const problemsBtnLabel = subj.id === 'pattern'
+    const problemsBtnLabel = subj.problemsTabTitleAr
       ? `عرض مسائل وأمثلة ${lecLabelAr(lec)} بالكشكول (${(lec.problems || []).length}) ←`
       : 'عرض مسائل المحاضرة بالحل والشرح ←';
 
@@ -1857,7 +1858,7 @@
     const s = getLectureStats(subj.id, lec);
     const lecIdx = state.lectureIndex[subj.id];
     const probs = Array.isArray(lec.problems) ? lec.problems : [];
-    const isNotebookMode = subj.id === 'pattern' || probs.some((p) => p && (p.kind === 'notebook' || Array.isArray(p.examSteps)));
+    const isNotebookMode = Boolean(subj.problemsTabTitleAr) || probs.some((p) => p && (p.kind === 'notebook' || Array.isArray(p.examSteps)));
 
     if (el.problemsIntroTitle) {
       el.problemsIntroTitle.textContent = isNotebookMode

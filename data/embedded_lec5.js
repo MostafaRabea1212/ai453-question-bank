@@ -901,5 +901,396 @@ window.registerLecture('embedded', {
         whyOthersWrong: 'الاختيار (False — غلط) خاطئ لأن هذه العبارة مطابقة تماماً لتعريف `Race Conditions` كعيب من عيوب المقاطعات في `Slide 19`.'
       }
     }
+  ],
+  problems: [
+    {
+      id: "5.1",
+      kind: "notebook",
+      slideRef: "Slides 7–11 & 14",
+      shortLabelAr: "ساعة Arduino Uno (16 MHz) والزمن الدوري T",
+      titleEn: "Clock Signal Parameters, Frequency Table & Arduino Uno (ATmega328P, 16 MHz External Crystal) Worked Example",
+      titleAr: "إشارة الساعة (Clock Signal) وجدول الترددات — المثال المحلول للوحة Arduino Uno بتردد 16 MHz",
+      givenEn: "From Slides 7–11 & 14: A clock signal is defined by four parameters (Clock Source, Clock Period, Duty Cycle, and Edge Times), and one complete clock cycle consists of one HIGH period plus one LOW period. The Arduino Uno uses an ATmega328P microcontroller clocked by an external 16 MHz metal quartz crystal oscillator (highlighted on the board photo in Slide 14) with clock frequency f = 16 MHz (Slide 11).",
+      requiredEn: "1) Reproduce the Slide 11 frequency–meaning table (1 Hz, 1 kHz, 1 MHz, 16 MHz) and compute the corresponding clock period T for each row. 2) Compute the exact number of clock cycles generated per second by the Arduino Uno ATmega328P. 3) Compute the exact duration of one clock period T in seconds (s), microseconds (µs), and nanoseconds (ns). 4) Compute how many clock cycles occur in 1 ms and in 1 µs, and find the total duration of 1,000 clock cycles.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Frequency (Slide 11)", "Meaning (Exact Slide 11 Text)", "Scientific Notation (Hz)", "Clock Period T = 1 / f"],
+          rows: [
+            ["1 Hz", "1 cycle per second", "1 × 10⁰ Hz", "1 s"],
+            ["1 kHz", "1,000 cycles per second", "1 × 10³ Hz", "1 ms (10⁻³ s)"],
+            ["1 MHz", "1,000,000 cycles per second", "1 × 10⁶ Hz", "1 µs (10⁻⁶ s)"],
+            ["16 MHz (Arduino Uno)", "16,000,000 cycles per second", "16 × 10⁶ Hz", "62.5 ns (0.0625 µs)"]
+          ]
+        },
+        {
+          type: "table",
+          headers: ["Clock Definition Parameter (Slide 7)", "Arduino Uno (ATmega328P) Detail (Slides 8–14)"],
+          rows: [
+            ["Clock Source", "External 16.000 MHz quartz crystal oscillator (circled in yellow on Slide 14)"],
+            ["Clock Cycle (Slide 8)", "1 complete repetition = One HIGH period + One LOW period"],
+            ["Clock Frequency (f)", "16 MHz = 16,000,000 cycles/second (Slide 11)"],
+            ["Clock Period (T)", "T = 1 / F = 6.25 × 10⁻⁸ s = 0.0625 µs = 62.5 ns (Slide 9)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Clock Period from Frequency (Slide 9 Red Box)",
+          math: "T = 1 / F = 1 / f",
+          latex: "T = \\frac{1}{F} = \\frac{1}{f}",
+          noteAr: "الزمن الدوري `T` هو الزمن اللازم لإكمال دورة ساعة كاملة واحدة (`HIGH + LOW`) ويُقاس بالثانية (`s`) أو أجزائها (`ms`, `µs`, `ns`)."
+        },
+        {
+          labelEn: "Clock Frequency from Period (Slide 10 Formula)",
+          math: "f = 1 / T   (measured in Hertz, Hz = cycles/second)",
+          latex: "f = \\frac{1}{T} \\quad \\left(\\text{unit: } \\text{Hz} = \\text{cycles/s}\\right)",
+          noteAr: "التردد `f` هو عدد دورات الساعة في الثانية الواحدة؛ كلما زاد التردد زادت سرعة عمل الدائرة الرقمية (`Slide 10`)."
+        },
+        {
+          labelEn: "Cycle Count & Elapsed Time Relation",
+          math: "N_cycles = f × Δt = Δt / T   ⇔   Δt = N_cycles × T",
+          latex: "N_{\\text{cycles}} = f \\times \\Delta t = \\frac{\\Delta t}{T}, \\qquad \\Delta t = N_{\\text{cycles}} \\times T",
+          noteAr: "لحساب عدد الدورات خلال زمن معين `Δt` نضرب التردد في الزمن (بوحدة الثواني)، ولحساب زمن `N` دورة نضرب عدد الدورات في الزمن الدوري `T`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Verify the Four Clock Parameters & Arduino Uno Clock Source (Slides 7, 8 & 14)",
+          textEn: "From Slide 7, any clock signal is fully specified by: (1) Clock Source, (2) Clock Period, (3) Duty Cycle, and (4) Edge Times. On the Arduino Uno hardware board (Slide 14), the yellow circle highlights the external 16 MHz metallic crystal oscillator that feeds the ATmega328P microcontroller. Each cycle consists of one HIGH period and one LOW period (Slide 8).",
+          math: "Clock Source = 16 MHz external crystal (ATmega328P)  ⇒  1 cycle = 1 HIGH + 1 LOW",
+          latex: "\\text{Clock Source} = 16\\text{ MHz external crystal (ATmega328P)}, \\qquad 1\\text{ cycle} = T_{\\text{HIGH}} + T_{\\text{LOW}}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Convert 16 MHz to Clock Cycles per Second (Slide 11 Worked Example)",
+          textEn: "Using the Slide 11 table where 1 MHz = 1,000,000 cycles/second (10^{6} Hz), multiply 16 by 10^{6} to find the exact number of clock cycles generated every second.",
+          math: "f = 16 MHz = 16 × 1,000,000 Hz = 16 × 10^{6} Hz = 16,000,000 cycles/second",
+          latex: "f = 16\\text{ MHz} = 16 \\times 10^{6}\\text{ Hz} = 16{,}000{,}000\\text{ cycles/second}",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Calculate One Clock Period T in s, µs, and ns (Slides 9–11)",
+          textEn: "Apply T = 1 / f from Slide 9, then convert seconds to microseconds (× 10^{6}) and nanoseconds (× 10^{9}).",
+          math: "T = 1 / (16 × 10^{6} Hz) = (1/16) × 10^{-6} s = 0.0625 × 10^{-6} s = 6.25 × 10^{-8} s = 0.0625 µs = 62.5 ns",
+          latex: "\\begin{aligned} T &= \\frac{1}{f} = \\frac{1}{16 \\times 10^{6}\\text{ Hz}} = 0.0625 \\times 10^{-6}\\text{ s} = 6.25 \\times 10^{-8}\\text{ s} \\\\ T &= 0.0625\\;\\mu\\text{s} = 0.0625 \\times 10^{3}\\text{ ns} = 62.5\\text{ ns} \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 4: Compute Cycles in Standard Time Windows & Duration of 1,000 Cycles",
+          textEn: "Use N = f × Δt for 1 s, 1 ms (10^{-3} s), and 1 µs (10^{-6} s), and use Δt = N × T for N = 1,000 cycles.",
+          math: "In 1 ms: N = 16×10^{6} × 10^{-3} = 16,000 cycles;  In 1 µs: N = 16 cycles;  1,000 cycles: Δt = 1,000 × 62.5 ns = 62,500 ns = 62.5 µs",
+          latex: "\\begin{aligned} N(1\\text{ ms}) &= (16 \\times 10^{6}) \\times 10^{-3} = 16{,}000\\text{ cycles}, \\qquad N(1\\;\\mu\\text{s}) = (16 \\times 10^{6}) \\times 10^{-6} = 16\\text{ cycles} \\\\ \\Delta t(1{,}000\\text{ cycles}) &= 1{,}000 \\times 62.5\\text{ ns} = 62{,}500\\text{ ns} = 62.5\\;\\mu\\text{s} \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Time Window / Target", "Calculation", "Exact Result (Arduino Uno @ 16 MHz)"],
+            rows: [
+              ["Δt = 1 s", "16 × 10⁶ × 1", "16,000,000 cycles"],
+              ["Δt = 1 ms (10⁻³ s)", "16 × 10⁶ × 10⁻³", "16,000 cycles"],
+              ["Δt = 1 µs (10⁻⁶ s)", "16 × 10⁶ × 10⁻⁶", "16 cycles"],
+              ["N = 1 cycle", "1 / (16 × 10⁶ s)", "62.5 ns (0.0625 µs)"],
+              ["N = 1,000 cycles", "1,000 × 62.5 ns", "62,500 ns = 62.5 µs"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "Arduino Uno (ATmega328P @ 16 MHz external crystal): f = 16,000,000 cycles/second; T = 6.25 × 10^{-8} s = 0.0625 µs = 62.5 ns; 16,000 cycles/ms; 16 cycles/µs; 1,000 cycles take 62.5 µs.",
+      finalAnswerLatex: "f = 16{,}000{,}000\\text{ cycles/s}, \\quad T = 62.5\\text{ ns} = 0.0625\\;\\mu\\text{s}, \\quad N(1\\text{ ms}) = 16{,}000\\text{ cycles}",
+      finalAnswerAr: "متحكم `ATmega328P` في `Arduino Uno` بتردد `16 MHz` يولّد `16,000,000` دورة في الثانية، وزمن الدورة الواحدة `T = 62.5 ns` (أو `0.0625 µs`)، وينفذ `16,000` دورة في كل مللي ثانية و `16` دورة في كل ميكروثانية.",
+      explanationAr: {
+        overview: "المثال ده هو التطبيق الأساسي المباشر من `Slides 7–11 & 14` على لوحة `Arduino Uno` بمتحكم `ATmega328P` والمذبذب البلوري الخارجي `16 MHz` المحاط بدائرة صفراء في `Slide 14`. بيلخص إزاي تحوّل التردد لعدد دورات في الثانية وتحسب الزمن الدوري `T` بدقة من غير غلطات في الوحدات.",
+        steps: [
+          "الخطوة 1: احفظ المعطيات الأربعة التي تعرّف أي إشارة ساعة (`Slide 7`): مصدر الساعة `Clock Source`، الزمن الدوري `Clock Period`، نسبة التشغيل `Duty Cycle`، وأزمنة الحواف `Edge Times`. ومصدر ساعة الـ `Arduino Uno` هو بلورة كوارتز خارجية `16 MHz` (`Slide 14`).",
+          "الخطوة 2: بما أن `1 MHz = 1,000,000 Hz` (`Slide 11`)، إذن `16 MHz = 16,000,000 cycles/second` (ستة عشر مليون دورة في الثانية).",
+          "الخطوة 3: نحسب الزمن الدوري `T = 1 / f = 1 / (16 × 10⁶)`. اختصار ذهني سريع جداً: مقلوب الـ `MHz` يعطي `µs` مباشرة! يعني `T = (1 / 16) µs = 0.0625 µs`. وللتحويل إلى نانوثانية نضرب في `1,000` فنحصل على `62.5 ns`.",
+          "الخطوة 4: لحساب عدد الدورات في `1 ms` نقسم دورات الثانية على `1,000` فيكون الناتج `16,000` دورة، وفي `1 µs` نقسم على مليون فيكون `16` دورة فقط، وزمن `1,000` دورة هو `1,000 × 62.5 ns = 62.5 µs`."
+        ],
+        examTip: "فخان مشهوران جداً في الامتحان: (1) أوعى تكتب `T = 16 ns`! رقم `16` هو التردد `f` وليس الزمن الدوري — لازم تقسم `1 / 16 = 0.0625` فتطلع `62.5 ns`! (2) انتبه لعدد الأصفار: `16,000` دورة/ثانية هي `16 kHz` وليست `16 MHz` (`16,000,000`)."
+      }
+    },
+    {
+      id: "5.2",
+      kind: "notebook",
+      slideRef: "Slides 3–4 & 9–11",
+      shortLabelAr: "تحويلات الوحدات (Hz↔GHz و s↔ns) وحساب f و T",
+      titleEn: "Complete Frequency & Period Unit-Conversion Table (Hz / kHz / MHz / GHz ↔ s / ms / µs / ns) & Bidirectional Timing Calculations",
+      titleAr: "جدول تحويلات الوحدات الكامل وحساب التردد f من الزمن الدوري T والعكس وحساب عدد الدورات في زمن محدد",
+      givenEn: "Solve the following microcontroller and microprocessor clock timing problems based on Slides 3–4 & 9–11: (a) A microcontroller clock signal has period T = 0.5 ms (500 µs); find its clock frequency f (and contrast it with T = 0.5 µs). (b) Compute the exact clock period T across microcontroller frequencies (1 kHz, 1 MHz, 8 MHz, 16 MHz) and a desktop microprocessor frequency (2 GHz, Slides 3–4), and compute how many times faster the 2 GHz clock is than the 16 MHz Arduino Uno. (c) Calculate (i) how many clock cycles a 16 MHz clock generates in Δt = 2.5 ms, and (ii) how long 100 cycles take at f = 2 kHz (T = 0.5 ms).",
+      requiredEn: "Present the exact reciprocal SI prefix conversion table (Hz, kHz, MHz, GHz ↔ s, ms, µs, ns), then solve parts (a), (b), and (c) step by step showing all powers of 10.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Frequency Unit", "Value in Hz", "Reciprocal Period Unit", "Value in Seconds (s)", "Direct Reciprocal Shortcut"],
+          rows: [
+            ["1 Hz", "10⁰ = 1 Hz", "1 s", "10⁰ = 1 s", "1 / (x Hz) = (1/x) s"],
+            ["1 kHz", "10³ = 1,000 Hz", "1 ms", "10⁻³ = 0.001 s", "1 / (x kHz) = (1/x) ms"],
+            ["1 MHz", "10⁶ = 1,000,000 Hz", "1 µs", "10⁻⁶ = 0.000001 s", "1 / (x MHz) = (1/x) µs"],
+            ["1 GHz", "10⁹ = 1,000,000,000 Hz", "1 ns", "10⁻⁹ = 0.000000001 s", "1 / (x GHz) = (1/x) ns"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Fundamental Reciprocal Formulas (Slides 9–10)",
+          math: "T = 1 / f   and   f = 1 / T",
+          latex: "T = \\frac{1}{f}, \\qquad f = \\frac{1}{T}",
+          noteAr: "دائماً حوّل `T` إلى الثواني (`s`) لإيجاد `f` بالهرتز (`Hz`)، أو استخدم أزواج التحويل السريع أدناه للتحقق الفوري."
+        },
+        {
+          labelEn: "Reciprocal SI Unit Pairs (Powers of 10)",
+          math: "1 / (1 ms) = 1 kHz,   1 / (1 µs) = 1 MHz,   1 / (1 ns) = 1 GHz",
+          latex: "\\frac{1}{10^{-3}\\text{ s}} = 10^{3}\\text{ Hz} = 1\\text{ kHz}, \\quad \\frac{1}{10^{-6}\\text{ s}} = 10^{6}\\text{ Hz} = 1\\text{ MHz}, \\quad \\frac{1}{10^{-9}\\text{ s}} = 10^{9}\\text{ Hz} = 1\\text{ GHz}",
+          noteAr: "قاعدة ذهبية تحميك من أخطاء الأصفار: `ms ↔ kHz`، و `µs ↔ MHz`، و `ns ↔ GHz`!"
+        },
+        {
+          labelEn: "Clock-Speed Ratio & Cycle Window Equations",
+          math: "Ratio = f_CPU / f_MCU = T_MCU / T_CPU,   N = f × Δt,   Δt = N × T",
+          latex: "\\text{Speed Ratio} = \\frac{f_{\\text{CPU}}}{f_{\\text{MCU}}} = \\frac{T_{\\text{MCU}}}{T_{\\text{CPU}}}, \\qquad N = f \\times \\Delta t, \\qquad \\Delta t = N \\times T",
+          noteAr: "لأن العلاقة عكسية، نسبة السرعة بين معالجين تساوي نسبة الترددين وتساوي أيضاً مقلوب نسبة الزمنين الدوريين."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1 (Part a): Find Frequency f from T = 0.5 ms (500 µs) and Contrast with T = 0.5 µs",
+          textEn: "Convert T = 0.5 ms to seconds (0.5 × 10^{-3} s = 0.0005 s) and apply f = 1 / T (Slide 10). Then repeat for T = 0.5 µs to highlight the critical ms vs. µs distinction.",
+          math: "T = 0.5 ms = 0.0005 s ⇒ f = 1 / 0.0005 = 2,000 Hz = 2 kHz;   (Contrast: T = 0.5 µs ⇒ f = 2,000,000 Hz = 2 MHz)",
+          latex: "\\begin{aligned} T &= 0.5\\text{ ms} = 500\\;\\mu\\text{s} = 0.5 \\times 10^{-3}\\text{ s} \\implies f = \\frac{1}{0.5 \\times 10^{-3}\\text{ s}} = 2{,}000\\text{ Hz} = 2\\text{ kHz} \\\\ \\text{Contrast: } T &= 0.5\\;\\mu\\text{s} = 0.5 \\times 10^{-6}\\text{ s} \\implies f = \\frac{1}{0.5 \\times 10^{-6}\\text{ s}} = 2{,}000{,}000\\text{ Hz} = 2\\text{ MHz} \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 2 (Part b): Compute Clock Period T Across Microcontroller (kHz–MHz) & Microprocessor (GHz) Ranges",
+          textEn: "Apply T = 1 / f across all standard frequencies mentioned in Slides 3–4 & 11, then divide 2 GHz by 16 MHz using consistent MHz units (2 GHz = 2,000 MHz).",
+          math: "f = 8 MHz ⇒ T = 125 ns;  f = 16 MHz ⇒ T = 62.5 ns;  f = 2 GHz ⇒ T = 0.5 ns;  Ratio = 2,000 MHz / 16 MHz = 125×",
+          latex: "\\begin{aligned} T(2\\text{ GHz}) &= \\frac{1}{2 \\times 10^{9}\\text{ Hz}} = 0.5 \\times 10^{-9}\\text{ s} = 0.5\\text{ ns} \\\\ \\frac{f_{\\text{CPU}}}{f_{\\text{Uno}}} &= \\frac{2\\text{ GHz}}{16\\text{ MHz}} = \\frac{2{,}000\\text{ MHz}}{16\\text{ MHz}} = 125\\times \\quad \\left(\\text{check: } \\frac{62.5\\text{ ns}}{0.5\\text{ ns}} = 125\\right) \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Device Class (Slides 3–4 & 11)", "Clock Frequency f", "Cycles / Second", "Clock Period T = 1 / f"],
+            rows: [
+              ["Low-speed MCU timer", "1 kHz", "1,000", "1 ms (1,000 µs)"],
+              ["Slow MCU clock", "1 MHz", "1,000,000", "1 µs (1,000 ns)"],
+              ["Internal RC MCU clock", "8 MHz", "8,000,000", "0.125 µs (125 ns)"],
+              ["Arduino Uno (ATmega328P)", "16 MHz", "16,000,000", "0.0625 µs (62.5 ns)"],
+              ["Microprocessor (baseline)", "1 GHz", "1,000,000,000", "1 ns (0.001 µs)"],
+              ["Microprocessor (example)", "2 GHz", "2,000,000,000", "0.5 ns (500 ps)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3 (Part c-i): Count Clock Cycles Executed in Δt = 2.5 ms at f = 16 MHz",
+          textEn: "Convert both quantities to SI base units (Hz and s), then multiply N = f × Δt.",
+          math: "N = (16 × 10^{6} Hz) × (2.5 × 10^{-3} s) = (16 × 2.5) × 10^{3} = 40 × 10^{3} = 40,000 cycles",
+          latex: "N = f \\times \\Delta t = (16 \\times 10^{6}\\text{ Hz}) \\times (2.5 \\times 10^{-3}\\text{ s}) = 40 \\times 10^{3} = 40{,}000\\text{ cycles}",
+          table: null
+        },
+        {
+          titleEn: "Step 4 (Part c-ii): Compute Total Elapsed Time for 100 Cycles at f = 2 kHz (T = 0.5 ms)",
+          textEn: "Multiply the cycle count N = 100 by the period T = 0.5 ms (or equivalently divide N / f = 100 / 2,000 Hz).",
+          math: "Δt = N × T = 100 × 0.5 ms = 50 ms = 0.05 s   (check: 100 / 2,000 Hz = 0.05 s)",
+          latex: "\\Delta t = N \\times T = 100 \\times 0.5\\text{ ms} = 50\\text{ ms} = 0.05\\text{ s}",
+          table: null
+        }
+      ],
+      finalAnswerEn: "(a) T = 0.5 ms ⇒ f = 2 kHz (2,000 Hz), whereas T = 0.5 µs ⇒ f = 2 MHz.  (b) T(1 kHz) = 1 ms, T(1 MHz) = 1 µs, T(8 MHz) = 125 ns, T(16 MHz) = 62.5 ns, T(2 GHz) = 0.5 ns (125× faster than 16 MHz).  (c) 40,000 cycles in 2.5 ms @ 16 MHz; 100 cycles @ 2 kHz take 50 ms (0.05 s).",
+      finalAnswerLatex: "f(0.5\\text{ ms}) = 2\\text{ kHz}, \\quad T(2\\text{ GHz}) = 0.5\\text{ ns}\\;(125\\times), \\quad N = 40{,}000\\text{ cycles}, \\quad \\Delta t = 50\\text{ ms}",
+      finalAnswerAr: "(أ) عند `T = 0.5 ms` يكون `f = 2 kHz` (`2,000 Hz`)؛ (ب) معالج `2 GHz` زمنه الدوري `0.5 ns` أي أسرع `125` مرة من `Arduino Uno` (`16 MHz`, `62.5 ns`)؛ (ج) ينفّذ `16 MHz` عدد `40,000` دورة في `2.5 ms`، وتستغرق `100` دورة عند `2 kHz` زمن `50 ms` (`0.05 s`).",
+      explanationAr: {
+        overview: "المسألة دي هي مرجعك السريع لتحويل الوحدات في كل مسائل التوقيت (`Slides 3–4 & 9–11`): إزاي تحسب `f` من `T`، وإزاي تحسب `T` من `f` على نطاق المتحكمات الدقيقة (`kHz–MHz`) والمعالجات الدقيقة (`GHz`)، وإزاي تحسب عدد الدورات في فترة زمنية `Δt`.",
+        steps: [
+          "الخطوة 1: احفظ أزواج المقلوب الأربعة عن ظهر قلب: `Hz ↔ s` (`10⁰`)، و `kHz ↔ ms` (`10³ / 10⁻³`)، و `MHz ↔ µs` (`10⁶ / 10⁻⁶`)، و `GHz ↔ ns` (`10⁹ / 10⁻⁹`).",
+          "الخطوة 2: عند حساب `f` من `T = 0.5 ms`، استخدم الزوج `ms ↔ kHz` فوراً: `1 / 0.5 = 2`، إذن الناتج `2 kHz` (`2,000 Hz`). لاحظ لو كانت الوحدة `0.5 µs` بدل `0.5 ms` كان الناتج هيبقى `2 MHz` — فرق ألف ضعف!",
+          "الخطوة 3: عند مقارنة ترددين بوحدتين مختلفتين (`2 GHz` و `16 MHz`)، لازم نوحّد الوحدة أولاً (`2 GHz = 2,000 MHz`) ثم نقسم: `2,000 / 16 = 125` مرة أسرع.",
+          "الخطوة 4: في حساب عدد الدورات (`N = f × Δt`) اجمع الأسس بسهولة: `10⁶ × 10⁻³ = 10³`، فتضرب `16 × 2.5 = 40` وتضع `10³` فيطلع `40,000` دورة مباشرة بدون أي لبس!"
+        ],
+        examTip: "أشهر غلطة في أسئلة `MCQ` هي الخلط بين `ms` و `µs` عند قلب الكسر (اختيار `2 MHz` بدلاً من `2 kHz` لمسألة `T = 0.5 ms`) أو ترك رقم `500` من `500 µs` كما هو كـ `500 Hz`. استخدم دائماً التحقق المزدوج: هل `f × T = 1`؟ (`2,000 Hz × 0.0005 s = 1` ✓)."
+      }
+    },
+    {
+      id: "5.3",
+      kind: "notebook",
+      slideRef: "Slides 8, 12 & 13",
+      shortLabelAr: "موجات Duty Cycle من Slide 13 (50% و 70%)",
+      titleEn: "Duty Cycle Waveform Analysis — Slide 13 Exact Worked Diagrams (50% Duty Cycle vs. 70% Duty Cycle)",
+      titleAr: "تحليل موجات نسبة التشغيل Duty Cycle — المثالان المرسومان بالنص في Slide 13 (موجة 50% وموجة 70%)",
+      givenEn: "Slide 12 defines Duty Cycle as the percentage ratio of the time the signal is HIGH to the total time of one cycle (T). Slide 13 displays two periodic clock waveforms (logic levels 0 and 1) on a labeled time axis t: Waveform A (Left Diagram) has time ticks at t = 0, 5, 10, 15, 20, 25 (staying HIGH on [0, 5], [10, 15], [20, 25] and LOW on [5, 10], [15, 20], [25, 30]). Waveform B (Right Diagram) has time ticks at t = 0, 7, 10, 17, 20, 27 (staying HIGH on [0, 7], [10, 17], [20, 27] and LOW on [7, 10], [17, 20], [27, 30]).",
+      requiredEn: "1) Read the clock period T, High duration (T_{HIGH}), and Low duration (T_{LOW}) from both Slide 13 diagrams across all three cycles. 2) Compute the exact Duty Cycle (%) and LOW percentage for Waveform A and Waveform B. 3) Compare the period T and frequency f of the two waveforms, and compute f assuming the time axis is in microseconds (µs).",
+      dataBlocks: [
+        {
+          type: "code",
+          content: "=== Slide 13 — Waveform A (Left: 50% Duty Cycle) ===\n     |<-------- T = 10 -------->|\n     |<- High = 5 ->|\n1  --+--------------+           +--------------+           +--------------+\n     |              |           |              |           |              |\n0  --+              +-----------+              +-----------+              +-----\n    t=0             5          10             15          20             25\n\n=== Slide 13 — Waveform B (Right: 70% Duty Cycle) ===\n     |<-------- T = 10 -------->|\n     |<--- High = 7 --->|\n1  --+------------------+       +------------------+       +------------------+\n     |                  |       |                  |       |                  |\n0  --+                  +-------+                  +-------+                  +--\n    t=0                 7      10                 17      20                 27"
+        },
+        {
+          type: "table",
+          headers: ["Slide 13 Waveform", "Cycle 1 (HIGH / LOW)", "Cycle 2 (HIGH / LOW)", "Cycle 3 (HIGH)", "T_HIGH", "T_LOW", "Period T"],
+          rows: [
+            ["Waveform A (Left)", "[0, 5] / [5, 10]", "[10, 15] / [15, 20]", "[20, 25]", "5", "5", "10"],
+            ["Waveform B (Right)", "[0, 7] / [7, 10]", "[10, 17] / [17, 20]", "[20, 27]", "7", "3", "10"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Total Clock Period from HIGH & LOW Intervals (Slide 8)",
+          math: "T = T_HIGH + T_LOW = t_{next rising edge} − t_{rising edge}",
+          latex: "T = T_{\\text{HIGH}} + T_{\\text{LOW}} = t_{\\text{next rising edge}} - t_{\\text{rising edge}}",
+          noteAr: "نقرأ الزمن الدوري `T` من الرسم بحساب المسافة الزمنية بين حافتين صاعدتين متتاليتين (مثلاً من `t = 0` إلى `t = 10`)."
+        },
+        {
+          labelEn: "Duty Cycle Formula (Slides 12–13)",
+          math: "Duty Cycle = (High duration / T) × 100% = [T_HIGH / (T_HIGH + T_LOW)] × 100%",
+          latex: "\\text{Duty Cycle} = \\frac{T_{\\text{HIGH}}}{T} \\times 100\\% = \\frac{T_{\\text{HIGH}}}{T_{\\text{HIGH}} + T_{\\text{LOW}}} \\times 100\\%",
+          noteAr: "نسبة التشغيل `Duty Cycle` هي النسبة المئوية لوقت بقاء الإشارة `HIGH` منسوباً إلى الزمن الكلي للدورة الواحدة `T` (`Slide 12`)."
+        },
+        {
+          labelEn: "Complementary LOW Percentage",
+          math: "LOW % = (T_LOW / T) × 100% = 100% − Duty Cycle",
+          latex: "\\text{LOW }\\% = \\frac{T_{\\text{LOW}}}{T} \\times 100\\% = 100\\% - \\text{Duty Cycle}",
+          noteAr: "النسبة المئوية لوقت بقاء الإشارة `LOW` هي المكمل إلى `100%`، ولا تُستخدم كبسط لحساب `Duty Cycle`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Extract Timing & Compute Duty Cycle for Waveform A (Slide 13 Left Diagram)",
+          textEn: "Rising edges occur at t = 0, 10, 20, so the period is T = 10 − 0 = 10 time units. In Cycle 1, the signal is HIGH from t = 0 to t = 5 (T_{HIGH} = 5) and LOW from t = 5 to t = 10 (T_{LOW} = 5). Cycles 2 ([10, 15] HIGH, [15, 20] LOW) and 3 ([20, 25] HIGH) repeat identically.",
+          math: "T = 10,  T_HIGH = 5,  T_LOW = 5  ⇒  Duty Cycle_A = (5 / 10) × 100% = 50%",
+          latex: "T = 10 - 0 = 10, \\quad T_{\\text{HIGH}} = 5, \\quad T_{\\text{LOW}} = 5 \\implies \\text{Duty Cycle}_A = \\frac{5}{10} \\times 100\\% = 50\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Extract Timing & Compute Duty Cycle for Waveform B (Slide 13 Right Diagram)",
+          textEn: "Rising edges again occur at t = 0, 10, 20, so the period is still T = 10 − 0 = 10 time units. In Cycle 1, the signal is HIGH from t = 0 to t = 7 (T_{HIGH} = 7) and LOW from t = 7 to t = 10 (T_{LOW} = 3). Cycles 2 ([10, 17] HIGH, [17, 20] LOW) and 3 ([20, 27] HIGH) confirm periodicity.",
+          math: "T = 10,  T_HIGH = 7,  T_LOW = 3  ⇒  Duty Cycle_B = (7 / 10) × 100% = 70%   (LOW % = 30%)",
+          latex: "T = 10 - 0 = 10, \\quad T_{\\text{HIGH}} = 7, \\quad T_{\\text{LOW}} = 3 \\implies \\text{Duty Cycle}_B = \\frac{7}{10} \\times 100\\% = 70\\%, \\quad \\text{LOW }\\% = 30\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Side-by-Side Comparison — Frequency Invariance Across Duty Cycles",
+          textEn: "Compare both Slide 13 waveforms directly: because both have T = 10 time units, they share the EXACT same frequency f = 1 / T = 0.1 cycles per time unit. Increasing the duty cycle from 50% to 70% increases T_{HIGH} (from 5 to 7) and decreases T_{LOW} (from 5 to 3) while keeping T and f completely unchanged.",
+          math: "f_A = f_B = 1 / 10 = 0.1 cycles/unit time   (Same period T = 10, different Duty Cycle: 50% vs 70%)",
+          latex: "T_A = T_B = 10 \\implies f_A = f_B = \\frac{1}{10} = 0.1\\text{ cycles/unit time}",
+          table: {
+            type: "table",
+            headers: ["Parameter", "Waveform A (Slide 13 Left)", "Waveform B (Slide 13 Right)"],
+            rows: [
+              ["Rising Edges", "t = 0, 10, 20, ...", "t = 0, 10, 20, ..."],
+              ["Falling Edges", "t = 5, 15, 25, ...", "t = 7, 17, 27, ..."],
+              ["Clock Period (T)", "10 time units", "10 time units"],
+              ["High Duration (T_HIGH)", "5 time units", "7 time units"],
+              ["Low Duration (T_LOW)", "5 time units", "3 time units"],
+              ["Duty Cycle (%)", "50% (symmetric)", "70% (asymmetric)"],
+              ["LOW Percentage (%)", "50%", "30%"],
+              ["Frequency (f = 1/T)", "0.1 cycles/unit time", "0.1 cycles/unit time (IDENTICAL)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 4: Concrete Time-Unit Application (Assuming Time Axis in µs)",
+          textEn: "If the horizontal axis on Slide 13 is measured in microseconds (µs), then T = 10 µs = 10 × 10^{-6} s for both waveforms, yielding f = 100 kHz for both.",
+          math: "If T = 10 µs:  f = 1 / (10 × 10^{-6} s) = 100,000 Hz = 100 kHz  (A: 5 µs HIGH / 5 µs LOW;  B: 7 µs HIGH / 3 µs LOW)",
+          latex: "T = 10\\;\\mu\\text{s} = 10 \\times 10^{-6}\\text{ s} \\implies f = \\frac{1}{10 \\times 10^{-6}\\text{ s}} = 100{,}000\\text{ Hz} = 100\\text{ kHz}",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Waveform A (Slide 13 Left): T = 10, T_HIGH = 5, T_LOW = 5 ⇒ Duty Cycle = 50%.  Waveform B (Slide 13 Right): T = 10, T_HIGH = 7, T_LOW = 3 ⇒ Duty Cycle = 70% (LOW = 30%).  Both share the same period T = 10 and identical frequency (100 kHz if t is in µs).",
+      finalAnswerLatex: "\\text{Waveform A: } \\frac{5}{10}\\times 100\\% = 50\\%, \\qquad \\text{Waveform B: } \\frac{7}{10}\\times 100\\% = 70\\%, \\qquad T_A = T_B = 10 \\; (f_A = f_B)",
+      finalAnswerAr: "الموجة اليسرى في `Slide 13`: `T = 10` و `T_HIGH = 5` إذن `Duty Cycle = 50%`؛ الموجة اليمنى: `T = 10` و `T_HIGH = 7` إذن `Duty Cycle = 70%` (ونسبة الـ `LOW` تساوي `30%`)، وكلا الموجتين لهما نفس الزمن الدوري ونفس التردد بالضبط.",
+      explanationAr: {
+        overview: "الشريحة `Slide 13` هي شريحة مصوّرة بالكامل تحتوي على مثالين محلولين بالرسم لمفهوم `Duty Cycle` (`50%` و `70%`). إتقان قراءة الحواف الصاعدة والهابطة من الرسم بيضمنلك أي سؤال رسومي أو صح وغلط في الامتحان.",
+        steps: [
+          "الخطوة 1: لتحديد الزمن الدوري `T` من أي موجة مرسومة، اقْرأ زمن أول حافة صاعدة (`t = 0`) وزمن الحافة الصاعدة التالية (`t = 10`) واطرحهما: `T = 10 - 0 = 10`. وتأكد بتكرارها في الدورة الثانية (`20 - 10 = 10`).",
+          "الخطوة 2: في الرسم الأيسر تظل الموجة عند المستوى `1` (`HIGH`) من `0` إلى `5` (`High duration = 5`) وتنزل عند `0` (`LOW`) من `5` إلى `10` (`Low duration = 5`)، فيكون `Duty Cycle = (5 / 10) × 100% = 50%`.",
+          "الخطوة 3: في الرسم الأيمن تظل الموجة `HIGH` من `0` إلى `7` (`High duration = 7`) و `LOW` من `7` إلى `10` (`Low duration = 3`)، فيكون `Duty Cycle = (7 / 10) × 100% = 70%`.",
+          "الخطوة 4: لاحظ المعلومة الذهبية: تغيير نسبة التشغيل من `50%` إلى `70%` لم يغيّر الزمن الدوري (`T = 10`) وبالتالي لم يغيّر التردد `f` إطلاقاً — فإذا كان المحور بالـ `µs` فالموجتان ترددهما واحد هو `100 kHz`."
+        ],
+        examTip: "فخ شائع في الامتحان على `Slide 13`: أوعى تاخد زمن الـ `LOW` (`3 / 10 = 30%`) بدل زمن الـ `HIGH` (`7 / 10 = 70%`)! وتذكّر أيضاً: `T = 10` تشمل `HIGH` و `LOW` معاً، فالحافة الهابطة في الموجة الثانية تقع عند `7`, `17`, `27` بينما الحافة الصاعدة ثابتة عند `0`, `10`, `20`."
+      }
+    },
+    {
+      id: "5.4",
+      kind: "notebook",
+      slideRef: "Slides 8–14",
+      shortLabelAr: "مسائل عكسية وطردية: T_HIGH و T_LOW و Duty Cycle",
+      titleEn: "Complete Forward & Reverse Clock Timing Calculations (Pulse Widths → T, f, Duty Cycle & Frequency + Duty Cycle → T_HIGH, T_LOW)",
+      titleAr: "حسابات التوقيت الكاملة (الطردية والعكسية): استخراج T و f و Duty Cycle من أزمنة النبضة، واستخراج T_HIGH و T_LOW من التردد ونسبة التشغيل",
+      givenEn: "Solve both directions of clock-signal timing calculations using Slides 8–14: (Part A — Forward) A periodic microcontroller clock signal stays HIGH for T_{HIGH} = 3 µs and LOW for T_{LOW} = 9 µs in every cycle. (Part B — Reverse) Determine T, T_{HIGH}, and T_{LOW} for three practical signals: (B1) Arduino Uno ATmega328P clock at f = 16 MHz with a standard 50% duty cycle; (B2) a 16 MHz signal with a 70% duty cycle; and (B3) a 20 kHz PWM/clock signal with a 70% duty cycle.",
+      requiredEn: "For Part A, compute the clock period T, frequency f (in Hz and kHz), Duty Cycle (%), and LOW (%). For Part B (B1–B3), compute T, T_{HIGH}, and T_{LOW} and verify T_{HIGH} + T_{LOW} = T for every case.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Case", "Direction", "Given Parameters", "Unknowns to Compute"],
+          rows: [
+            ["Part A", "Forward (Widths → T, f, D)", "T_HIGH = 3 µs,  T_LOW = 9 µs", "T, f (Hz & kHz), Duty Cycle %, LOW %"],
+            ["Case B1", "Reverse (f, D → Widths)", "f = 16 MHz (Arduino Uno),  D = 50%", "T, T_HIGH, T_LOW (in ns)"],
+            ["Case B2", "Reverse (f, D → Widths)", "f = 16 MHz,  D = 70%", "T, T_HIGH, T_LOW (in ns)"],
+            ["Case B3", "Reverse (f, D → Widths)", "f = 20 kHz,  D = 70%", "T, T_HIGH, T_LOW (in µs)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Forward Equations: Given T_HIGH and T_LOW (Slides 8–12)",
+          math: "T = T_HIGH + T_LOW,   f = 1 / T,   D = (T_HIGH / T) × 100%",
+          latex: "T = T_{\\text{HIGH}} + T_{\\text{LOW}}, \\qquad f = \\frac{1}{T}, \\qquad D = \\frac{T_{\\text{HIGH}}}{T} \\times 100\\%",
+          noteAr: "اجمع `T_HIGH` و `T_LOW` أولاً للحصول على الزمن الدوري الكلي `T` قبل حساب التردد أو نسبة التشغيل."
+        },
+        {
+          labelEn: "Reverse Equations: Given f and Duty Cycle D (Slides 9 & 12)",
+          math: "T = 1 / f,   T_HIGH = (D / 100%) × T,   T_LOW = T − T_HIGH = (1 − D / 100%) × T",
+          latex: "T = \\frac{1}{f}, \\qquad T_{\\text{HIGH}} = \\frac{D}{100\\%} \\times T, \\qquad T_{\\text{LOW}} = T - T_{\\text{HIGH}} = \\left(1 - \\frac{D}{100\\%}\\right) T",
+          noteAr: "في المسائل العكسية نوجد `T` من التردد أولاً، ثم نضرب `T` في النسبة العشرية لـ `Duty Cycle` لإيجاد `T_HIGH`، والباقي هو `T_LOW`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1 (Part A — Forward): Compute Clock Period T & Frequency f from T_HIGH = 3 µs and T_LOW = 9 µs",
+          textEn: "One complete clock cycle consists of one HIGH period plus one LOW period (Slide 8). Sum them to obtain T, then invert T (in seconds) to get f.",
+          math: "T = 3 µs + 9 µs = 12 µs = 12 × 10^{-6} s  ⇒  f = 1 / (12 × 10^{-6}) = 83,333.33 Hz ≈ 83.33 kHz",
+          latex: "\\begin{aligned} T &= T_{\\text{HIGH}} + T_{\\text{LOW}} = 3\\;\\mu\\text{s} + 9\\;\\mu\\text{s} = 12\\;\\mu\\text{s} = 12 \\times 10^{-6}\\text{ s} \\\\ f &= \\frac{1}{T} = \\frac{1}{12 \\times 10^{-6}\\text{ s}} = 83{,}333.\\overline{3}\\text{ Hz} \\approx 83.33\\text{ kHz} \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 2 (Part A — Forward): Compute Duty Cycle & Avoid the Classic T_HIGH / T_LOW Trap",
+          textEn: "Divide T_{HIGH} = 3 µs by the TOTAL period T = 12 µs (never by T_{LOW} = 9 µs!), then multiply by 100%.",
+          math: "Duty Cycle = (3 µs / 12 µs) × 100% = 0.25 × 100% = 25%   (LOW % = 9 / 12 × 100% = 75%;  NOT 3 / 9 = 33.3%!)",
+          latex: "\\text{Duty Cycle} = \\frac{3\\;\\mu\\text{s}}{12\\;\\mu\\text{s}} \\times 100\\% = 25\\%, \\qquad \\text{LOW }\\% = \\frac{9\\;\\mu\\text{s}}{12\\;\\mu\\text{s}} \\times 100\\% = 75\\%",
+          table: null
+        },
+        {
+          titleEn: "Step 3 (Cases B1 & B2 — Reverse): Arduino Uno 16 MHz Clock at 50% and 70% Duty Cycle",
+          textEn: "From Problem 5.1, f = 16 MHz gives T = 62.5 ns. Multiply T by 0.50 (Case B1) and by 0.70 (Case B2) to obtain T_{HIGH}, then subtract from T to get T_{LOW}.",
+          math: "B1 (50%): T_HIGH = 0.50 × 62.5 = 31.25 ns, T_LOW = 31.25 ns;   B2 (70%): T_HIGH = 0.70 × 62.5 = 43.75 ns, T_LOW = 18.75 ns",
+          latex: "\\begin{aligned} \\text{B1 (50\\%): } & T_{\\text{HIGH}} = 0.50 \\times 62.5\\text{ ns} = 31.25\\text{ ns}, \\quad T_{\\text{LOW}} = 62.5 - 31.25 = 31.25\\text{ ns} \\\\ \\text{B2 (70\\%): } & T_{\\text{HIGH}} = 0.70 \\times 62.5\\text{ ns} = 43.75\\text{ ns}, \\quad T_{\\text{LOW}} = 62.5 - 43.75 = 18.75\\text{ ns} \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 4 (Case B3 — Reverse): 20 kHz Signal at 70% Duty Cycle + Master Verification Table",
+          textEn: "First convert f = 20 kHz to period T = 1 / (20 × 10^{3} Hz) = 0.05 ms = 50 µs, then apply 70% for T_{HIGH} and 30% for T_{LOW}. Verify T_{HIGH} + T_{LOW} = T across all four cases.",
+          math: "T = 1 / 20 kHz = 0.05 ms = 50 µs  ⇒  T_HIGH = 0.70 × 50 µs = 35 µs,  T_LOW = 0.30 × 50 µs = 15 µs  (35 + 15 = 50 µs ✓)",
+          latex: "T = \\frac{1}{20 \\times 10^{3}\\text{ Hz}} = 0.05\\text{ ms} = 50\\;\\mu\\text{s} \\implies T_{\\text{HIGH}} = 0.70 \\times 50 = 35\\;\\mu\\text{s}, \\quad T_{\\text{LOW}} = 0.30 \\times 50 = 15\\;\\mu\\text{s}",
+          table: {
+            type: "table",
+            headers: ["Case", "Frequency f", "Period T", "Duty Cycle", "T_HIGH", "T_LOW", "Check (T_HIGH + T_LOW)"],
+            rows: [
+              ["Part A", "83.33 kHz", "12 µs", "25%", "3 µs", "9 µs", "3 + 9 = 12 µs ✓"],
+              ["Case B1 (Uno 50%)", "16 MHz", "62.5 ns", "50%", "31.25 ns", "31.25 ns", "31.25 + 31.25 = 62.5 ns ✓"],
+              ["Case B2 (16 MHz 70%)", "16 MHz", "62.5 ns", "70%", "43.75 ns", "18.75 ns", "43.75 + 18.75 = 62.5 ns ✓"],
+              ["Case B3 (20 kHz 70%)", "20 kHz", "50 µs", "70%", "35 µs", "15 µs", "35 + 15 = 50 µs ✓"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "Part A: T = 12 µs, f ≈ 83.33 kHz, Duty Cycle = 25% (LOW = 75%).  Part B: (B1) 16 MHz @ 50% ⇒ T_HIGH = T_LOW = 31.25 ns; (B2) 16 MHz @ 70% ⇒ T_HIGH = 43.75 ns, T_LOW = 18.75 ns; (B3) 20 kHz @ 70% ⇒ T = 50 µs, T_HIGH = 35 µs, T_LOW = 15 µs.",
+      finalAnswerLatex: "\\text{A: } T = 12\\;\\mu\\text{s},\\; f \\approx 83.33\\text{ kHz},\\; D = 25\\% \\quad | \\quad \\text{B1: } 31.25/31.25\\text{ ns} \\quad | \\quad \\text{B2: } 43.75/18.75\\text{ ns} \\quad | \\quad \\text{B3: } 35/15\\;\\mu\\text{s}",
+      finalAnswerAr: "الجزء (A): `T = 12 µs`، `f ≈ 83.33 kHz`، و `Duty Cycle = 25%`. الجزء (B): عند `16 MHz` بنسبة `50%` تكون `T_HIGH = T_LOW = 31.25 ns`، وبنسبة `70%` تكون `43.75 ns` و `18.75 ns`؛ وعند `20 kHz` بنسبة `70%` يكون `T = 50 µs` و `T_HIGH = 35 µs` و `T_LOW = 15 µs`.",
+      explanationAr: {
+        overview: "المسألة دي بتدربك على الاتجاهين الكاملين لمسائل إشارة الساعة في الامتحان: لو أداك أزمنة الـ `HIGH` والـ `LOW` تحسب `T` و `f` و `Duty Cycle` (الجزء A)، ولو أداك التردد و `Duty Cycle` تحسب `T` و `T_HIGH` و `T_LOW` (الجزء B).",
+        steps: [
+          "الخطوة 1 (الجزء A): أول خطوة دائماً هي جمع المدتين معاً (`T = 3 + 9 = 12 µs`) لأن الدورة الكاملة هي `HIGH + LOW` (`Slide 8`). بعدها نحسب التردد `f = 1 / (12 × 10⁻⁶) ≈ 83.33 kHz`.",
+          "الخطوة 2 (الجزء A): نحسب `Duty Cycle = (3 / 12) × 100% = 25%`. لاحظ إننا قسمنا على `12` (الدورة الكاملة) مش على `9` (زمن الـ `LOW`)!",
+          "الخطوة 3 (الحالتان B1 و B2): في المسألة العكسية على ساعة `Arduino Uno` (`16 MHz`) نبدأ دائماً بحساب `T = 62.5 ns`، ثم نضرب في `0.50` نحصل على `31.25 ns`، أو في `0.70` نحصل على `43.75 ns` والباقي للـ `LOW` هو `18.75 ns`.",
+          "الخطوة 4 (الحالة B3): عند `20 kHz` نحسب `T = 1 / 20 ms = 0.05 ms = 50 µs`، ثم `T_HIGH = 0.70 × 50 = 35 µs` و `T_LOW = 0.30 × 50 = 15 µs`. ودائماً نراجع الحل بالتأكد أن `T_HIGH + T_LOW = T`!"
+        ],
+        examTip: "فخان قاتلان في مسائل الـ `Duty Cycle`: (1) قسمة `T_HIGH / T_LOW` (`3 / 9 = 33.3%`) — ده خطأ شائع جداً لأن المقام لازم يكون `T = T_HIGH + T_LOW`! (2) وضع `T_LOW` في البسط (`9 / 12 = 75%`) بدل `T_HIGH` (`25%`). راجع دائماً إن `T_HIGH + T_LOW = T`."
+      }
+    }
   ]
 });

@@ -839,5 +839,445 @@ window.registerLecture('embedded', {
         whyOthersWrong: 'الاختيار (False — غلط) خاطئ لأن جميع الحسابات والخطوات الزمنية المذكورة مطابقة تماماً لما ورد في `Slides 20–23`.'
       }
     }
+  ],
+  problems: [
+    {
+      id: "6.1",
+      kind: "notebook",
+      slideRef: "Slides 2–11",
+      shortLabelAr: "تحويل الحرف A ومقارنة Parallel vs Serial",
+      titleEn: "ASCII-to-Binary Conversion ('A' & 32-Bit 'AyAy') and Parallel vs. Serial Wire Count & Clock-Cycle Timing Comparison",
+      titleAr: "تحويل الحرف A إلى ثنائي (01000001) ومقارنة التواصل المتوازي Parallel بالتسلسلي Serial في عدد الأسلاك ونبضات الساعة",
+      givenEn: "We want to transmit the uppercase letter 'A' (ASCII decimal 65) from a PC to an Arduino UNO (Slides 2–3), and compare scaling up to 16-bit and 32-bit transfers (Slide 4 shows four 8-bit bytes: 01000001, 01111001, 01000001, 01111001). Electrical voltage convention (Slide 3): Logic 0 = LOW, Logic 1 = HIGH. Shared clock synchronization rule (Slides 6, 8–11): the sender places data on the line at each rising edge of the clock, and the receiver reads (samples) the data at each falling edge.",
+      requiredEn: "1) Convert letter 'A' (ASCII 65) to its exact 8-bit binary form, map every bit to its parallel wire logic level (Slide 3), and decode the 32-bit word shown on Slide 4. 2) Compare the required number of data wires for 8-bit, 16-bit, and 32-bit transfers in Parallel vs. Serial communication (Slides 2, 4, 5). 3) Trace the shared clock rising/falling edges for 8-bit Parallel (Slides 6, 10–11) vs. 8-bit Serial (Slides 7–9) to prove the exact clock-pulse count and 8× speed ratio.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Parallel Wire (Slide 3 Top → Bottom)", "Bit Index", "Weight (2^i)", "Bit Value ('A')", "Decimal Value", "Electrical Signal"],
+          rows: [
+            ["Wire 1 (Top)", "b₇ (MSB)", "2⁷ = 128", "0", "0", "LOW"],
+            ["Wire 2", "b₆", "2⁶ = 64", "1", "64", "HIGH"],
+            ["Wire 3", "b₅", "2⁵ = 32", "0", "0", "LOW"],
+            ["Wire 4", "b₄", "2⁴ = 16", "0", "0", "LOW"],
+            ["Wire 5", "b₃", "2³ = 8", "0", "0", "LOW"],
+            ["Wire 6", "b₂", "2² = 4", "0", "0", "LOW"],
+            ["Wire 7", "b₁", "2¹ = 2", "0", "0", "LOW"],
+            ["Wire 8 (Bottom)", "b₀ (LSB)", "2⁰ = 1", "1", "1", "HIGH"]
+          ]
+        },
+        {
+          type: "table",
+          headers: ["Slide 4 Row (32-Bit Parallel Bus)", "8-Bit Binary", "Decimal (ASCII)", "Character", "Wires Needed"],
+          rows: [
+            ["Byte 1", "01000001", "64 + 1 = 65", "'A'", "8 wires"],
+            ["Byte 2", "01111001", "64 + 32 + 16 + 8 + 1 = 121", "'y'", "8 wires"],
+            ["Byte 3", "01000001", "64 + 1 = 65", "'A'", "8 wires"],
+            ["Byte 4", "01111001", "64 + 32 + 16 + 8 + 1 = 121", "'y'", "8 wires"],
+            ["Total (32-bit transfer)", "4 bytes = 32 bits", "—", "\"AyAy\"", "32 parallel wires"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "8-Bit Binary-to-Decimal Expansion (Slides 2–3)",
+          math: "D = Σ_{i=0}^{7} b_i · 2^i = b_7·128 + b_6·64 + b_5·32 + b_4·16 + b_3·8 + b_2·4 + b_1·2 + b_0·1",
+          latex: "D = \\sum_{i=0}^{7} b_i \\cdot 2^i = b_7 2^7 + b_6 2^6 + b_5 2^5 + b_4 2^4 + b_3 2^3 + b_2 2^2 + b_1 2^1 + b_0 2^0",
+          noteAr: "كل خانة ثنائية `b_i` إما `0` (`LOW`) أو `1` (`HIGH`). الحرف `'A'` كوده `ASCII = 65 = 64 + 1` فيعطينا `01000001`."
+        },
+        {
+          labelEn: "Data Wire Scaling — Parallel vs. Serial (Slides 2, 4–5)",
+          math: "W_parallel = N wires (1 wire per bit),   W_serial = 1 data wire   (for N = 8, 16, 32 bits)",
+          latex: "W_{\\text{parallel}} = N\\text{ data wires}, \\qquad W_{\\text{serial}} = 1\\text{ data wire} \\quad (N \\in \\{8,\\, 16,\\, 32\\})",
+          noteAr: "في التواصل المتوازي نحتاج سلكاً لكل بت (`8` أو `16` أو `32` سلكاً)، بينما التسلسلي ينقل البتات بالتتابع على كابل واحد فقط."
+        },
+        {
+          labelEn: "Clock Pulses & Relative Speed Ratio for N-Bit Transfer (Slides 6–11)",
+          math: "C_parallel = 1 clock pulse,   C_serial = N clock pulses,   Speed Ratio = C_serial / C_parallel = N×",
+          latex: "C_{\\text{parallel}} = 1\\text{ clock pulse}, \\qquad C_{\\text{serial}} = N\\text{ clock pulses}, \\qquad \\text{Speed Ratio} = \\frac{C_{\\text{serial}}}{C_{\\text{parallel}}} = N\\times",
+          noteAr: "على نفس تردد الساعة المشتركة: المتوازي ينقل الـ `8` بتات كلها في نبضة ساعة واحدة، والتسلسلي يحتاج `8` نبضات، فيكون التسلسلي أبطأ `8` مرات."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Convert Letter 'A' (ASCII 65) & Slide 4's 'y' (ASCII 121) to 8-Bit Binary (Slides 2–4)",
+          textEn: "Express 65 as a sum of powers of two (128, 64, 32, 16, 8, 4, 2, 1) to obtain the 8-bit binary code for 'A', and verify the second byte 01111001 shown on Slide 4.",
+          math: "65 = 64 + 1 = 2^6 + 2^0  ⇒  'A' = (01000001)_2   |   (01111001)_2 = 64 + 32 + 16 + 8 + 1 = 121 = 'y'",
+          latex: "\\begin{aligned} \\text{'A'}:\\; 65_{10} &= 0\\cdot 128 + 1\\cdot 64 + 0\\cdot 32 + 0\\cdot 16 + 0\\cdot 8 + 0\\cdot 4 + 0\\cdot 2 + 1\\cdot 1 = (01000001)_2 \\\\ \\text{'y'}:\\; (01111001)_2 &= 64 + 32 + 16 + 8 + 1 = 121_{10} \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Compare Wire Count & Clock-Pulse Scaling for 8-Bit, 16-Bit & 32-Bit Data (Slides 2, 4, 5, 7)",
+          textEn: "Parallel communication scales linearly in wire count (1 wire per bit) while keeping transfer time at 1 clock pulse; serial communication stays at 1 data wire while scaling linearly in clock pulses.",
+          math: "8-bit: 8 wires (1 pulse) vs 1 wire (8 pulses, 8× slower) | 16-bit: 16 wires vs 1 wire (16 pulses) | 32-bit: 32 wires vs 1 wire (32 pulses)",
+          latex: "\\text{For } N = 8\\text{ bits}: \\quad \\frac{C_{\\text{serial}}}{C_{\\text{parallel}}} = \\frac{8}{1} = 8\\times\\text{ slower}, \\qquad \\text{Wires saved} = 8 - 1 = 7\\text{ wires}",
+          table: {
+            type: "table",
+            headers: ["Data Width (N)", "Parallel Data Wires", "Serial Data Wires", "Parallel Clock Pulses", "Serial Clock Pulses", "Serial vs. Parallel Speed"],
+            rows: [
+              ["8-bit (Slide 3 & 5)", "8 wires", "1 wire", "1 clock pulse", "8 clock pulses", "8× slower"],
+              ["16-bit (Slide 2)", "16 wires", "1 wire", "1 clock pulse", "16 clock pulses", "16× slower"],
+              ["32-bit (Slide 4)", "32 wires", "1 wire", "1 clock pulse", "32 clock pulses", "32× slower"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3: Trace Parallel Clock Synchronization — All 8 Bits in 1 Clock Pulse (Slides 6, 10–11)",
+          textEn: "On the 1st rising edge of the shared clock (Slide 10), the PC drives all 8 parallel wires simultaneously with 01000001 (LOW, HIGH, LOW, LOW, LOW, LOW, LOW, HIGH) and holds them stable until the next rising edge. On the 1st falling edge (Slide 11), the Arduino samples all 8 wires together—completing the entire byte in just 1 clock pulse.",
+          math: "1st Rising Edge (Slide 10): PC outputs all 8 bits [0,1,0,0,0,0,0,1]  →  1st Falling Edge (Slide 11): Arduino reads all 8 bits  ⇒  C_parallel = 1 pulse",
+          latex: "\\text{Pulse } 1\\text{ (Rising)} \\xrightarrow{\\text{PC drives } 8\\text{ lines}} [0,1,0,0,0,0,0,1] \\xrightarrow{\\text{Pulse } 1\\text{ (Falling)}} \\text{Arduino reads } (01000001)_2 \\implies C_{\\text{parallel}} = 1",
+          table: null
+        },
+        {
+          titleEn: "Step 4: Trace Serial Clock Synchronization — 1 Bit per Clock Pulse (Slides 5, 7–9)",
+          textEn: "In serial communication, the PC places only 1 bit onto the single data cable at each rising edge (Slide 8) and the Arduino samples that bit at the immediately following falling edge (Slide 9). Repeating for all 8 bits of 'A' (01000001) requires 8 clock pulses—making serial 8× slower than 8-bit parallel, yet preferred in practice due to 4 advantages (Slide 7): lower cost, fewer wires, reduced interference, and long-distance transmission.",
+          math: "8 bits × (1 bit / clock pulse) = 8 clock pulses  ⇒  Serial is 8 times slower than 8-bit Parallel at the same clock frequency",
+          latex: "C_{\\text{serial}} = 8\\text{ bits} \\times \\frac{1\\text{ clock pulse}}{1\\text{ bit}} = 8\\text{ clock pulses} = 8 \\times C_{\\text{parallel}}",
+          table: {
+            type: "table",
+            headers: ["Clock Pulse #", "Rising Edge Action (PC Sender — Slide 8)", "Bit on Single Cable", "Signal Level", "Falling Edge Action (Arduino Receiver — Slide 9)"],
+            rows: [
+              ["Pulse 1", "Outputs 1st bit (b₇)", "0", "LOW", "Samples 0 (1/8 received)"],
+              ["Pulse 2", "Outputs 2nd bit (b₆)", "1", "HIGH", "Samples 1 (2/8 received)"],
+              ["Pulse 3", "Outputs 3rd bit (b₅)", "0", "LOW", "Samples 0 (3/8 received)"],
+              ["Pulse 4", "Outputs 4th bit (b₄)", "0", "LOW", "Samples 0 (4/8 received)"],
+              ["Pulse 5", "Outputs 5th bit (b₃)", "0", "LOW", "Samples 0 (5/8 received)"],
+              ["Pulse 6", "Outputs 6th bit (b₂)", "0", "LOW", "Samples 0 (6/8 received)"],
+              ["Pulse 7", "Outputs 7th bit (b₁)", "0", "LOW", "Samples 0 (7/8 received)"],
+              ["Pulse 8", "Outputs 8th bit (b₀)", "1", "HIGH", "Samples 1 (8/8 complete = 01000001)"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "'A' = 65_10 = (01000001)_2 (HIGH = 1, LOW = 0). Parallel uses 8 wires and 1 clock pulse (16 wires for 16-bit, 32 wires for 32-bit); Serial uses 1 data wire and 8 clock pulses (8× slower for 8-bit), with Sender on Rising Edge and Receiver on Falling Edge.",
+      finalAnswerLatex: "\\text{'A'} = (01000001)_2, \\quad W_{\\text{par}} = 8\\;(C=1) \\;\\text{ vs. }\\; W_{\\text{ser}} = 1\\;(C=8,\\; 8\\times\\text{ slower})",
+      finalAnswerAr: "الحرف `'A'` يساوي `65` عشرياً أي `01000001` ثنائياً (`1 = HIGH` و `0 = LOW`). التواصل المتوازي ينقل الـ `8` بتات عبر `8` أسلاك في نبضة ساعة واحدة (`1 clock pulse`)، بينما التسلسلي ينقلها عبر سلك واحد في `8` نبضات ساعة (`8 clock pulses`) فيكون أبطأ `8` مرات، لكنه الأفضل عملياً لقلة الأسلاك والتكلفة والتداخل ودعم المسافات الطويلة.",
+      explanationAr: {
+        overview: "المثال التمهيدي ده بيغطي أول `11` سلايد في المحاضرة بالكامل: إزاي الحرف `'A'` بيتحوّل لـ `8` بتات كهربائية (`HIGH/LOW`)، ليه التواصل المتوازي `Parallel` بيضرب في عدد الأسلاك مع `16-bit` و `32-bit` (زي رسمة `Slide 4` اللي فيها `4` بايتات `01000001` و `01111001` = `" + "AyAy" + "` محتاجة `32` سلك!)، وإزاي الساعة المشتركة `Clock` بتثبت إن التسلسلي أبطأ `8` مرات بالضبط.",
+        steps: [
+          "الخطوة 1: نفك كود `ASCII` للحرف `'A'` وهو `65` إلى مجموع قوى الاثنين: `65 = 64 + 1 = 2^6 + 2^0`، فنضع `1` عند `b₆` و `b₀` وباقي الخانات أصفار ← `01000001`. وبنفس القاعدة على `Slide 3`: `0 = LOW` و `1 = HIGH`.",
+          "الخطوة 2: في التواصل المتوازي (`Slides 2–4`) كل بت محتاج سلك مخصوص، يبقى `8-bit → 8 wires` و `16-bit → 16 wires` و `32-bit → 32 wires` (أكبر حتى من عدد أرجل الـ Arduino UNO!). أما التسلسلي (`Slide 5`) فبيحتاج كابل بيانات واحد فقط مهما زاد عدد البتات.",
+          "الخطوة 3: عشان نزامن المرسل والمستقبل بساعة مشتركة (`Slides 6, 8–9`): المرسل يحط البيانات عند الحافة الصاعدة `Rising Edge` (الأسهم لفوق في `Slide 8`)، وتفضل ثابتة لحد ما المستقبل يقرأها عند الحافة الهابطة `Falling Edge` (الأسهم لتحت في `Slide 9`) عشان تكون استقرت.",
+          "الخطوة 4: في المتوازي (`Slides 10–11`) كل الـ `8` بتات بتطلع سوا في أول `Rising Edge` وتتقرأ سوا في أول `Falling Edge` = `1` نبضة ساعة فقط! أما في التسلسلي (`Slide 7`) بنبعت بت واحد في كل نبضة، يبقى لـ `8` بتات محتاجين `8` نبضات ساعة ← أبطأ `8×` مرات، لكن التسلسلي بيكسب في `4` نقط: `Lower cost`, `Fewer wires`, `Reduced interference`, `Long distances`."
+        ],
+        examTip: "أكبر فخّين في الامتحان على الجزء ده: (1) أوعى تعكس الحواف! المرسل دايماً على `Rising Edge` والمستقبل دايماً على `Falling Edge`. (2) لو السؤال قال لك التواصل التسلسلي أسرع `8` مرات عشان أسلاكه أقل ← غلط! قلة الأسلاك بتخليه **أبطأ** `8` مرات لنقل `8` بتات على نفس الساعة، لكنها بتخليه أرخص وأكفأ لمسافات طويلة."
+      }
+    },
+    {
+      id: "6.2",
+      kind: "notebook",
+      slideRef: "Slides 13–19",
+      shortLabelAr: "تركيب حزمة UART وحساب Parity وكشف الأخطاء",
+      titleEn: "Complete UART Data Packet Framing ('A' = 01000001 & Slide 13 Waveform), Even/Odd Parity Calculation & Error-Detection Trace",
+      titleAr: "بناء حزمة UART الكاملة للحرف A (01000001) وحساب بت التكافؤ الزوجي والفردي وتتبع كشف خطأ انقلاب البت",
+      givenEn: "A PC transmits the 8-bit letter 'A' (01000001_2) to an Arduino UNO using asynchronous UART (no shared clock line) with: Idle = HIGH (1), Start Bit = 1 bit (LOW = 0), Data Frame = 8 bits (allowed range: 5 to 9 bits), Optional Parity Bit = 1 bit (Even Parity agreed in advance), and Stop Bit = 1 bit (HIGH = 1) (Slides 14–19). Also verify the typical 7-bit data UART waveform shown on Slide 13 (data bits 1100101, parity = 0), compare Even vs. Odd parity for an odd-weight byte 'C' (01000011_2), and trace the Slide 17 corruption scenarios.",
+      requiredEn: "1) Determine the exact packet bit-length range and total packet length for 'A' (Slide 19). 2) Compute Even and Odd parity bits for 'A' (01000001_2), Slide 13's 7-bit data (1100101_2), and 'C' (01000011_2). 3) Construct the complete 11-bit UART packet for 'A' bit-by-bit (matching both chronological LSB-first transmission order and Slide 19's left-to-right visual diagram). 4) Trace single-bit corruption (0 → 1) vs. two-bit and parity-bit corruption limitations (Slide 17).",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["UART Packet Field (Slides 14 & 18)", "Allowed Length", "Logic Level / Rule", "Value for 'A' (Slide 19)"],
+          rows: [
+            ["Idle State (Before/After Packet)", "Continuous", "HIGH (1) when no data is sent", "HIGH (1)"],
+            ["1. Start Bit", "1 bit (fixed)", "LOW (0) pulse: alerts receiver", "0 (LOW)"],
+            ["2. Data Frame (Data Bits)", "5, 6, 7, 8, or 9 bits (8 most common)", "Actual binary payload (agreed in advance)", "01000001 (8 bits)"],
+            ["3. Parity Bit (Optional)", "0 or 1 bit", "Even or Odd parity (agreed in advance)", "0 (Even Parity)"],
+            ["4. Stop Bit", "1 bit (in Lecture 6)", "HIGH (1): marks end of packet", "1 (HIGH)"]
+          ]
+        },
+        {
+          type: "code",
+          content: "Slide 19 Visual Packet Traveling PC ───► Arduino (11 bits total):\n\n  Stop  Parity        Data Bits (MSB ← LSB)         Start  Idle\n   │      │      ┌──────────────────────────────┐     │      │\n  [1]    [0]    [0] [1] [0] [0] [0] [0] [0] [1]      [0]   ──1──\n  <─── Sent LAST                        Sent FIRST ───►  (Arrives at Arduino first)\n\nChronological TX Order (t = 0 → end):\n  Idle(1) → Start(0) → b0(1) b1(0) b2(0) b3(0) b4(0) b5(0) b6(1) b7(0) → Parity(0) → Stop(1) → Idle(1)"
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Total UART Packet Length (Slides 14, 18–19)",
+          math: "N_packet = 1 (Start) + N_data + N_parity + 1 (Stop),   where N_data ∈ {5,6,7,8,9}, N_parity ∈ {0,1}",
+          latex: "N_{\\text{packet}} = 1\\;(\\text{Start}) + N_{\\text{data}} + N_{\\text{parity}} + 1\\;(\\text{Stop}), \\qquad N_{\\text{data}} \\in \\{5,6,7,8,9\\},\\; N_{\\text{parity}} \\in \\{0,1\\}",
+          noteAr: "أقل طول حزمة ممكن `7` بتات (`1+5+0+1`)، والطول الشائع بدون تكافؤ `10` بتات (`8N1`)، ومع التكافؤ في مثال `'A'` بـ `Slide 19` يساوي `11` بتاً (`8E1`)."
+        },
+        {
+          labelEn: "Even Parity & Odd Parity Bit Calculation (Slide 16)",
+          math: "Let k = number of 1s in Data Bits:   P_even = k mod 2 (0 if k even, 1 if k odd);   P_odd = 1 − (k mod 2) (1 if k even, 0 if k odd)",
+          latex: "P_{\\text{even}} = \\begin{cases} 0, & k\\text{ even} \\\\ 1, & k\\text{ odd} \\end{cases} = k \\bmod 2, \\qquad P_{\\text{odd}} = \\begin{cases} 1, & k\\text{ even} \\\\ 0, & k\\text{ odd} \\end{cases} = 1 - (k \\bmod 2)",
+          noteAr: "بت التكافؤ يُحسب على بتات البيانات فقط (بت البداية `0` والتوقف `1` بتات تأطير فقط). لاحظ أن `P_even` و `P_odd` عكس بعضهما دائماً."
+        },
+        {
+          labelEn: "Receiver Even-Parity Verification Rule (Slide 17)",
+          math: "k_total = k_data + P_even:   if k_total is even → Packet Accepted;   if k_total is odd → Error Detected (Corrupted)",
+          latex: "k_{\\text{total}} = k_{\\text{data}} + P_{\\text{even}} \\;\\begin{cases} \\equiv 0 \\pmod{2} & \\implies \\text{Valid (No error detected)} \\\\ \\equiv 1 \\pmod{2} & \\implies \\text{Error Detected (Corrupted)} \\end{cases}",
+          noteAr: "يكتشف التكافؤ أي عدد فردي من الأخطاء (`1` أو `3` بتات مقلوبة)، لكنه يعجز عن كشف الأخطاء الزوجية (`2` بت معاً) ولا يستطيع تصحيح الخطأ تلقائياً."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Compute Total Packet Length for Every Standard Configuration (Slides 14, 18–19)",
+          textEn: "Sum the Start Bit (1), Data Frame (5–9), Optional Parity Bit (0–1), and Stop Bit (1) for the minimum, typical no-parity, Slide 19 'A' packet, and maximum configurations.",
+          math: "Min (5N1) = 1+5+0+1 = 7 bits | Standard 8N1 = 1+8+0+1 = 10 bits | Slide 19 'A' (8E1) = 1+8+1+1 = 11 bits | Max (9E1) = 1+9+1+1 = 12 bits",
+          latex: "\\begin{aligned} N_{\\text{Slide 19 ('A', 8E1)}} &= 1 + 8 + 1 + 1 = 11\\text{ bits} \\\\ N_{\\text{no parity (8N1)}} &= 1 + 8 + 0 + 1 = 10\\text{ bits}, \\qquad N_{\\min} = 7\\text{ bits}, \\quad N_{\\max} = 12\\text{ bits} \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Calculate Even & Odd Parity Bits for 'A' (Slide 19), Slide 13 Waveform & 'C' (Slide 16)",
+          textEn: "Count the number of 1s (k) in each data frame and apply the Even and Odd parity rules. Notice that Slide 13's waveform has 7 data bits (1100101) with 4 ones → Even parity = 0 (total 10 bits).",
+          math: "'A' (01000001): k=2 (even) ⇒ P_even=0, P_odd=1 | Slide 13 (1100101): k=4 (even) ⇒ P_even=0, P_odd=1 | 'C' (01000011): k=3 (odd) ⇒ P_even=1, P_odd=0",
+          latex: "\\begin{aligned} \\text{'A' } (01000001)_2:\\; k = 2\\;(\\text{even}) &\\implies P_{\\text{even}} = 0,\\; P_{\\text{odd}} = 1 \\\\ \\text{Slide 13 } (1100101)_2:\\; k = 4\\;(\\text{even}) &\\implies P_{\\text{even}} = 0,\\; P_{\\text{odd}} = 1 \\\\ \\text{'C' } (01000011)_2:\\; k = 3\\;(\\text{odd}) &\\implies P_{\\text{even}} = 1,\\; P_{\\text{odd}} = 0 \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Example", "Data Bits", "Data Length", "Count of 1s (k)", "Even Parity Bit", "Odd Parity Bit", "Total Packet Bits (with Parity)"],
+            rows: [
+              ["Letter 'A' (Slide 19)", "01000001", "8 bits", "2 (Even)", "0 (total 1s = 2)", "1 (total 1s = 3)", "1 + 8 + 1 + 1 = 11 bits"],
+              ["Typical Waveform (Slide 13)", "1100101", "7 bits", "4 (Even)", "0 (total 1s = 4)", "1 (total 1s = 5)", "1 + 7 + 1 + 1 = 10 bits"],
+              ["Letter 'C' (Odd-weight contrast)", "01000011", "8 bits", "3 (Odd)", "1 (total 1s = 4)", "0 (total 1s = 3)", "1 + 8 + 1 + 1 = 11 bits"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3: Assemble the Complete 11-Bit UART Frame for 'A' Bit-by-Bit (Slide 19)",
+          textEn: "In Slide 19, the waveform moves from PC (left) to Arduino (right), so the rightmost bit enters the Arduino first: Start Bit = 0, followed by the 8 data bits LSB-first (b_0 = 1 up to b_7 = 0), then Even Parity = 0, then Stop Bit = 1. Reading the Slide 19 drawing visually from left to right gives 1 | 0 | 01000001 | 0.",
+          math: "TX order (first → last): 0 (Start) | 1,0,0,0,0,0,1,0 (b0..b7) | 0 (Parity) | 1 (Stop)   ⇔   Visual L→R on Slide 19: 1 | 0 | 01000001 | 0",
+          latex: "\\text{TX Order (11 bits): } \\underbrace{0}_{\\text{Start}} \\;\\underbrace{1\\,0\\,0\\,0\\,0\\,0\\,1\\,0}_{\\text{Data } (b_0 \\to b_7)} \\;\\underbrace{0}_{P_{\\text{even}}} \\;\\underbrace{1}_{\\text{Stop}}",
+          table: {
+            type: "table",
+            headers: ["TX Slot (Time Order)", "Field Name", "Bit Value", "Line Voltage", "Position in Slide 19 Visual (L → R)"],
+            rows: [
+              ["Before Slot 0", "Idle Line", "1", "HIGH", "Far right (before Start)"],
+              ["Slot 0 (1st sent)", "Start Bit", "0", "LOW", "11th from left (rightmost bit)"],
+              ["Slot 1", "Data Bit 1 (b₀ = LSB)", "1", "HIGH", "10th from left"],
+              ["Slot 2", "Data Bit 2 (b₁)", "0", "LOW", "9th from left"],
+              ["Slot 3", "Data Bit 3 (b₂)", "0", "LOW", "8th from left"],
+              ["Slot 4", "Data Bit 4 (b₃)", "0", "LOW", "7th from left"],
+              ["Slot 5", "Data Bit 5 (b₄)", "0", "LOW", "6th from left"],
+              ["Slot 6", "Data Bit 6 (b₅)", "0", "LOW", "5th from left"],
+              ["Slot 7", "Data Bit 7 (b₆)", "1", "HIGH", "4th from left"],
+              ["Slot 8", "Data Bit 8 (b₇ = MSB)", "0", "LOW", "3rd from left"],
+              ["Slot 9", "Even Parity Bit", "0", "LOW", "2nd from left"],
+              ["Slot 10 (Last sent)", "Stop Bit", "1", "HIGH", "1st from left (leftmost bit)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 4: Trace Single-Bit Error Detection & Two Key Limitations under Even Parity (Slide 17)",
+          textEn: "Start from the valid transmitted 'A' payload + even parity (01000001, P = 0; two 1s = even). Trace (A) one bit flipping 0 → 1, (B) two bits flipping simultaneously, and (C) the parity bit itself getting corrupted (alone or together with a data bit).",
+          math: "1-bit flip (0→1): k_total = 2+1 = 3 (odd) ⇒ DETECTED | 2-bit flip (0→1, 0→1): k_total = 2+2 = 4 (even) ⇒ MISSED! | 1 data + parity flip: k_total = 4 (even) ⇒ MISSED!",
+          latex: "\\begin{aligned} \\text{1-bit flip } (0\\to 1):\\; k_{\\text{total}} &= 2 + 1 = 3\\;(\\text{odd}) \\implies \\text{Error Detected} \\\\ \\text{2-bit flip } (\\text{two } 0\\to 1):\\; k_{\\text{total}} &= 2 + 2 = 4\\;(\\text{even}) \\implies \\text{Undetected (Limitation)} \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Transmission Scenario (Slide 17)", "Received Data Bits", "Received Parity", "Total 1s (Data + P)", "Receiver Verdict", "Outcome"],
+            rows: [
+              ["No corruption (Valid 'A')", "01000001", "0", "2 (Even)", "Valid", "Correctly accepted"],
+              ["1-bit flip: b₂ flips 0 → 1", "01000101", "0", "3 (Odd ≠ Even)", "Corrupted!", "Error DETECTED (cannot auto-correct)"],
+              ["2-bit flip: b₂, b₃ both 0 → 1", "01001101", "0", "4 (Even!)", "Valid (Wrong!)", "Error MISSED (Limitation 1)"],
+              ["Data b₂ (0→1) + Parity (0→1)", "01000101", "1", "4 (Even!)", "Valid (Wrong!)", "Error MISSED (Limitation 2)"],
+              ["Only Parity bit flips 0 → 1", "01000001", "1", "3 (Odd ≠ Even)", "Corrupted!", "False alarm on intact data"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "Complete 11-bit UART packet for 'A' (01000001_2, Even Parity): TX order = 0 (Start) | 10000010 (Data b_0→b_7) | 0 (Parity) | 1 (Stop), visual L→R on Slide 19 = 1 | 0 | 01000001 | 0. Single-bit flip changes 1s from 2 (even) to 3 (odd) → DETECTED; 2-bit flips or combined data+parity flips keep count even → MISSED.",
+      finalAnswerLatex: "\\text{Packet('A')} = 11\\text{ bits}:\\; 0_{\\text{start}}\\;\\big|\\;10000010_{\\text{LSB}\\to\\text{MSB}}\\;\\big|\\;0_{\\text{even}}\\;\\big|\\;1_{\\text{stop}}",
+      finalAnswerAr: "حزمة `UART` الكاملة للحرف `'A'` (`01000001`) مع التكافؤ الزوجي طولها `11` بتاً (`1` بداية `0` + `8` بيانات + `1` تكافؤ زوجي `0` + `1` توقف `1`). انقلاب بت واحد يرفع الآحاد من `2` (زوجي) إلى `3` (فردي) فيُكتشف الخطأ فوراً، أما انقلاب بتّين معاً أو تلف بت التكافؤ مع بت بيانات فيُبقي العدد زوجياً فيفشل التكافؤ في اكتشافه.",
+      explanationAr: {
+        overview: "المثال ده بيلخص تركيب حزمة `UART` بالكامل من `Slides 13–19`: إزاي المرسل والمستقبل بيتواصلوا من غير سلك ساعة مشترك عن طريق تأطير البيانات بـ `Start Bit` و `Stop Bit`، وإزاي بنحسب `Even Parity` و `Odd Parity`، وإزاي بنقرأ رسمة `Slide 19` صح من غير لخبطة في ترتيب البتات!",
+        steps: [
+          "الخطوة 1: احفظ ترتيب حقول حزمة `UART` وأطوالها (`Slides 14 & 18`): بت بداية (`1 bit`, `LOW = 0`) ← بتات البيانات (`5` إلى `9` بتات والأشهر `8`) ← بت تكافؤ اختياري (`0` أو `1` بت) ← بت توقف (`1 bit`, `HIGH = 1`). في مثال `'A'` بـ `Slide 19`: `1 + 8 + 1 + 1 = 11` بتاً (وبدون تكافؤ `10` بتات).",
+          "الخطوة 2: لحساب `Even Parity` نعدّ الآحاد في بتات البيانات فقط: في `'A'` (`01000001`) عندنا `2` من الآحاد (عدد زوجي أصلاً) ← إذن `P_even = 0` و `P_odd = 1`. وفي موجة `Slide 13` عندنا `7` بتات بيانات `1100101` فيها `4` آحاد (زوجي) ← `P_even = 0` وطول الحزمة `10` بتات. أما لو البيانات فيها عدد فردي زي `'C'` (`01000011` فيها `3` آحاد) ← يبقى `P_even = 1` و `P_odd = 0`.",
+          "الخطوة 3: انتبه للرسمة المهمة في `Slide 19`: السهم الأصفر ماشي من الكمبيوتر (يسار) للأردوينو (يمين)، عشان كده البت اللي على اليمين خالص هو أول بت بيدخل الأردوينو (`Start Bit = 0`)، وراه بتات البيانات بدءاً من `LSB` (`b₀ = 1` لحد `b₇ = 0`)، ثم `Parity = 0`، وآخر بت بيطلع هو `Stop Bit = 1` على اليسار! يعني بصرياً من اليسار لليمين بتقرأها `1 | 0 | 01000001 | 0`.",
+          "الخطوة 4: في فحص الأخطاء (`Slide 17`): لو بت واحد اتقلب من `0` إلى `1` هيزيد عدد الآحاد من `2` لـ `3` (فردي) فيعرف المستقبل إن الحزمة تالفة (لكن ما يقدرش يحدد أنهي بت بالظبط ولا يصلّحه!). ولو بتّين اتقلبوا مع بعض (أو بت بيانات + بت التكافؤ نفسه) يفضل المجموع زوجي (`4`) فيعدّي الخطأ من غير ما المستقبل يحس!"
+        ],
+        examTip: "معلومتين بييجوا كتير جداً في الامتحان: (1) الخط في حالة السكون `Idle` بيكون `HIGH (1)`، وبت البداية `Start` بيكون `LOW (0)`، وبت التوقف `Stop` بيكون `HIGH (1)` — أوعى تعكسهم! (2) بت التكافؤ بيكتشف الأخطاء الفردية فقط (`Error Detection`)، ولا يصحح الأخطاء (`No Error Correction`) ولا يكتشف الأخطاء المزدوجة (`2-bit flips`)."
+      }
+    },
+    {
+      id: "6.3",
+      kind: "notebook",
+      slideRef: "Slides 20 & 22",
+      shortLabelAr: "سرعة 9600 bps وعرض البت وزمن الحزمة",
+      titleEn: "UART Transmission Speed, Bit Width (104.17 µs ≈ 104 µs), Total Packet Duration & Effective Byte Throughput at 9,600 bps",
+      titleAr: "حساب عرض البت (104 ميكروثانية) وزمن إرسال حزمة UART الكاملة ومعدل البايتات الفعلي عند سرعة 9,600 bps",
+      givenEn: "The 11-bit UART data packet for letter 'A' from Slides 19 & 22 (1 Start + 8 Data + 1 Even Parity + 1 Stop = 11 bits) is transmitted at the common speed of R = 9,600 bits per second (bps) (Slides 20 & 22). Compare with a standard 10-bit no-parity packet (8N1: 1 Start + 8 Data + 1 Stop) and generalize to other standard UART baud rates (4,800, 19,200, and 115,200 bps).",
+      requiredEn: "1) Calculate the exact and slide-rounded bit duration T_bit at 9,600 bps (Slide 20 & Slide 22). 2) Compute the total packet transmission time T_packet for both the 11-bit packet (with parity) and the 10-bit packet (no parity). 3) Calculate the effective byte/character transmission rate (bytes/sec), effective payload bit rate (bps), and framing efficiency (%). 4) Build a complete scaling table across 4,800, 9,600, 19,200, and 115,200 bps.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Parameter (Slides 19, 20 & 22)", "Symbol", "Given Value"],
+          rows: [
+            ["Transmission Speed (Baud / Bit Rate)", "R", "9,600 bps (bits per second)"],
+            ["Lecture 6 Packet Length (8E1: 1+8+1+1)", "N_bits (with parity)", "11 bits / packet"],
+            ["Standard No-Parity Length (8N1: 1+8+0+1)", "N_bits (no parity)", "10 bits / packet"],
+            ["Useful Payload per Packet", "N_data", "8 bits = 1 byte (1 ASCII character)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Single-Bit Duration / Width (Slides 20 & 22)",
+          math: "T_bit = 1 / R   (seconds)   =   10^6 / R   (μs)",
+          latex: "T_{\\text{bit}} = \\frac{1}{R}\\;\\text{s} = \\frac{10^6}{R}\\;\\mu\\text{s}",
+          noteAr: "علاقة عكسية بين السرعة وعرض البت: كلما تضاعفت السرعة `R` قلّ زمن البت الواحد للنصف."
+        },
+        {
+          labelEn: "Total Packet Transmission Time",
+          math: "T_packet = N_bits × T_bit = N_bits / R",
+          latex: "T_{\\text{packet}} = N_{\\text{bits}} \\times T_{\\text{bit}} = \\frac{N_{\\text{bits}}}{R}",
+          noteAr: "زمن إرسال الحزمة الكاملة يساوي عدد كل البتات في الحزمة (شاملة `Start` و `Parity` و `Stop`) مضروباً في عرض البت الواحد."
+        },
+        {
+          labelEn: "Effective Byte Rate, Payload Throughput & Protocol Efficiency",
+          math: "R_byte = R / N_bits (bytes/sec),   R_payload = 8 × R_byte (bps),   η = (N_data / N_bits) × 100%",
+          latex: "R_{\\text{byte}} = \\frac{R}{N_{\\text{bits}}}\\;\\text{bytes/s}, \\qquad R_{\\text{payload}} = 8 \\cdot R_{\\text{byte}}, \\qquad \\eta = \\frac{N_{\\text{data}}}{N_{\\text{bits}}} \\times 100\\%",
+          noteAr: "معدل البايتات الفعلي لا يساوي `R / 8` بل `R / N_bits` لأن بتات التأطير (`Start`, `Parity`, `Stop`) تستهلك جزءاً من السرعة."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Calculate Single-Bit Duration (Bit Width) at R = 9,600 bps (Slides 20 & 22)",
+          textEn: "Take the reciprocal of 9,600 bits per second and convert from seconds to microseconds (× 10^6) and milliseconds (× 10^3). Slides 20 and 22 round 104.17 μs to 104 μs ('104 uSec').",
+          math: "T_bit = 1 / 9600 s = 0.000104167 s = 0.10417 ms = 104.17 μs ≈ 104 μs (Slide 20 & 22)",
+          latex: "T_{\\text{bit}} = \\frac{1}{9600}\\;\\text{s} = 0.0001041\\overline{6}\\;\\text{s} = 0.10417\\;\\text{ms} = 104.17\\;\\mu\\text{s} \\approx 104\\;\\mu\\text{s}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Calculate Total Packet Transmission Time T_packet (11-Bit vs. 10-Bit)",
+          textEn: "Multiply the total number of bits per packet by T_bit. Show both the exact value (using 1/9600 s) and the slide-rounded value (using 104 μs) for the lecture's 11-bit packet, then compare with a 10-bit no-parity packet.",
+          math: "11-bit (Exact): 11/9600 = 1.14583 ms = 1145.83 μs (Rounded: 11 × 104 = 1144 μs)  |  10-bit (Exact): 10/9600 = 1.04167 ms = 1041.67 μs (Rounded: 1040 μs)",
+          latex: "\\begin{aligned} T_{\\text{packet, 11-bit}} &= \\frac{11}{9600}\\;\\text{s} = 1.14583\\;\\text{ms} = 1145.83\\;\\mu\\text{s} \\quad (\\text{using } 104\\;\\mu\\text{s}:\\; 11 \\times 104 = 1144\\;\\mu\\text{s}) \\\\ T_{\\text{packet, 10-bit}} &= \\frac{10}{9600}\\;\\text{s} = 1.04167\\;\\text{ms} = 1041.67\\;\\mu\\text{s} \\quad (\\text{using } 104\\;\\mu\\text{s}:\\; 10 \\times 104 = 1040\\;\\mu\\text{s}) \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Compute Effective Byte (Character) Rate, Useful Bit Rate & Efficiency",
+          textEn: "Divide the raw baud rate 9,600 bps by N_bits to obtain how many full characters (bytes) are transmitted per second, then compute the useful payload data rate and framing efficiency.",
+          math: "11-bit: R_byte = 9600/11 = 872.73 B/s, payload = 6981.82 bps, η = 8/11 = 72.73%  |  10-bit: R_byte = 9600/10 = 960 B/s, payload = 7680 bps, η = 8/10 = 80.00%",
+          latex: "\\begin{aligned} \\text{11-bit (8E1): } & R_{\\text{byte}} = \\frac{9600}{11} \\approx 872.73\\;\\text{bytes/s}, \\quad R_{\\text{payload}} = 6981.82\\;\\text{bps}, \\quad \\eta = \\frac{8}{11}\\times 100\\% \\approx 72.73\\% \\\\ \\text{10-bit (8N1): } & R_{\\text{byte}} = \\frac{9600}{10} = 960\\;\\text{bytes/s}, \\quad R_{\\text{payload}} = 7680\\;\\text{bps}, \\quad \\eta = \\frac{8}{10}\\times 100\\% = 80.00\\% \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 4: Standard UART Baud-Rate Scaling Reference Table (4,800 to 115,200 bps)",
+          textEn: "Apply the exact same formulas across four standard UART transmission speeds to verify inverse scaling of bit width and packet time.",
+          math: "Halving baud rate (4,800) doubles T_bit to 208.33 μs; doubling baud rate (19,200) halves T_bit to 52.08 μs; 115,200 bps gives T_bit = 8.68 μs.",
+          latex: "T_{\\text{bit}} \\propto \\frac{1}{R}, \\qquad T_{\\text{packet}} \\propto \\frac{1}{R}, \\qquad R_{\\text{byte}} \\propto R",
+          table: {
+            type: "table",
+            headers: ["Baud Rate (R)", "Exact T_bit (μs)", "Half-Bit T_bit/2 (μs)", "11-Bit T_packet (ms)", "11-Bit Byte Rate (B/s)", "10-Bit Byte Rate (B/s)"],
+            rows: [
+              ["4,800 bps", "208.33 μs (≈ 208 μs)", "104.17 μs", "2.29167 ms", "436.36 B/s", "480.00 B/s"],
+              ["9,600 bps (Slides 20–23)", "104.17 μs (≈ 104 μs)", "52.08 μs", "1.14583 ms", "872.73 B/s", "960.00 B/s"],
+              ["19,200 bps", "52.08 μs (≈ 52 μs)", "26.04 μs", "0.57292 ms", "1,745.45 B/s", "1,920.00 B/s"],
+              ["115,200 bps", "8.68 μs", "4.34 μs", "0.09549 ms", "10,472.73 B/s", "11,520.00 B/s"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "At 9,600 bps: T_bit = 1/9600 s = 104.17 μs ≈ 104 μs (0.10417 ms). For the 11-bit packet (8E1): T_packet = 1145.83 μs = 1.14583 ms (≈ 1144 μs rounded), effective rate = 872.73 bytes/sec (72.73% efficiency). For a 10-bit packet (8N1): T_packet = 1.04167 ms, effective rate = 960 bytes/sec (80% efficiency).",
+      finalAnswerLatex: "T_{\\text{bit}} = \\frac{1}{9600}\\;\\text{s} \\approx 104.17\\;\\mu\\text{s} \\approx 104\\;\\mu\\text{s}, \\quad T_{\\text{pkt,11}} \\approx 1.146\\;\\text{ms}, \\quad R_{\\text{byte,11}} \\approx 872.73\\;\\text{B/s}\\;(72.73\\%)",
+      finalAnswerAr: "عند سرعة `9,600 bps`: عرض البت الواحد `T_bit = 104.17 µs ≈ 104 µs` (`0.10417 ms`). زمن إرسال الحزمة الكاملة ذات الـ `11` بتاً يساوي `1.14583 ms` (`1145.83 µs`، وبالتقريب `1144 µs`) بمعدل فعلي `872.73 byte/s` وكفاءة `72.73%` (ولحزمة `10` بتات بدون تكافؤ: `1.04167 ms` ومعدل `960 byte/s` وكفاءة `80%`).",
+      explanationAr: {
+        overview: "المسألة دي هي التطبيق الحسابي المباشر لـ `Slides 20 & 22`: إزاي نحوّل سرعة `UART` المقاسة بـ `bps` إلى عرض البت الواحد بالميكروثانية، وبعدين نحسب زمن الحزمة كلها ومعدل نقل الحروف الفعلي بالثانية.",
+        steps: [
+          "الخطوة 1: عشان تحسب عرض البت الواحد بالميكروثانية اقسم مليون (`1,000,000 µs`) على سرعة النقل `R`: عند `9,600 bps` يطلع `1,000,000 / 9,600 = 104.1667 µs`، وده اللي الدكتورة قرّبته في `Slides 20–23` لـ `104 µs` (`104 uSec`).",
+          "الخطوة 2: لحساب زمن الحزمة الكاملة `T_packet` اضرب عدد كل بتات الحزمة في `T_bit`: في حزمة `'A'` بـ `Slides 19 & 22` عندنا `11` بتاً (`1` بداية + `8` بيانات + `1` تكافؤ + `1` توقف) ← `11 / 9600 = 1.14583 ms` (ولو ضربت في الرقم المقرّب `11 × 104 = 1144 µs = 1.144 ms`). ولو الحزمة بدون تكافؤ (`10` بتات) ← `10 / 9600 = 1.04167 ms`.",
+          "الخطوة 3: لحساب كام بايت (حرف) نقدر نبعتهم في الثانية الواحدة، اقسم `9,600` على إجمالي طول الحزمة (`11` مش `8`!): `9600 / 11 = 872.73 bytes/sec`. وده معناه إن نسبة البتات المفيدة (الكفاءة) هي `8 / 11 = 72.73%`، و `27.27%` بتروح لبتات التأطير (`Start + Parity + Stop`).",
+          "الخطوة 4: لو الامتحان غيّر السرعة لـ `4,800 bps` (نصف `9,600`) فتضاعف عرض البت فوراً (`208.33 µs`)؛ ولو زوّدها لـ `19,200 bps` (ضعف `9,600`) يقل عرض البت للنصف (`52.08 µs`)."
+        ],
+        examTip: "فخّان مشهوران في مسائل التوقيت: (1) انتبه للوحدة! `1 / 9600 s = 104 µs` (ميكروثانية) وليس `104 ms` (ملي ثانية)! (2) عند حساب عدد الحروف/البايتات في الثانية، لا تقسم `9,600` على `8` أبداً — لازم تقسم على إجمالي بتات الحزمة (`11` مع الـ `Parity` أو `10` بدونه)!"
+      }
+    },
+    {
+      id: "6.4",
+      kind: "notebook",
+      slideRef: "Slides 20–23",
+      shortLabelAr: "جدول القراءة بمنتصف البت (156 µs) واختلاف السرعة",
+      titleEn: "UART Asynchronous Mid-Bit Sampling Schedule at 9,600 bps (104 + 52 = 156 µs, then +104 µs) & Baud-Rate Mismatch Analysis",
+      titleAr: "توقيت استقبال UART وأخذ العينات في منتصف البت (156، 260، 364 ميكروثانية...) وتحليل خطأ اختلاف السرعة",
+      givenEn: "An Arduino UNO receives the 11-bit UART packet for 'A' (01000001_2, Even Parity = 0, chronological LSB-first order: Start=0, 1, 0, 0, 0, 0, 0, 1, 0, Parity=0, Stop=1) at 9,600 bps (slide bit width T_bit ≈ 104 μs; exact 104.17 μs) with NO shared clock wire (Slides 21–23). The Start Bit's HIGH-to-LOW falling edge arrives at t = 0 μs.",
+      requiredEn: "1) Derive why the receiver waits 104 μs + 52 μs = 156 μs to capture the 1st data bit and waits 104 μs between every subsequent bit (Slides 21 & 23). 2) Compute the complete mid-bit sampling timetable for all 11 slots of 'A' (comparing slide-rounded 104 μs vs. exact 104.17 μs) and check the cumulative rounding drift at the Stop Bit. 3) Generalize to 4,800 bps and mathematically prove why a baud-rate mismatch (TX = 9,600 bps vs. RX = 4,800 bps) corrupts reception (Slide 20).",
+      dataBlocks: [
+        {
+          type: "code",
+          content: "Mid-Bit Sampling Timeline at 9,600 bps (Slides 21 & 23, T_bit ≈ 104 μs):\n\nTime (μs):   0          104   156   208   260   312   364   416\n             │◄──104 μs──►│◄52►│◄───104 μs──►│◄───104 μs──►│\n             ▼            │    ▼             ▼             ▼\nSignal:   ───┐  Start(0)  ┌─────────┐             ┌─────────\n             └────────────┘ b0 = 1  └─────────────┘ b2 = 0 ...\n                          ▲  (read)    b1 = 0 (read)   (read)\n             Edge t = 0   Unstable   t1=156    t2=260   t3=364 μs\n                          boundary"
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Wait Time to Sample Middle of 1st Data Bit (Slides 21 & 23)",
+          math: "t_1 = T_bit + (T_bit / 2) = 1.5 × T_bit = 1.5 / R",
+          latex: "t_1 = T_{\\text{bit}} + \\frac{T_{\\text{bit}}}{2} = 1.5 \\, T_{\\text{bit}} = \\frac{1.5}{R}",
+          noteAr: "ننتظر عرض بت كامل (`104 µs`) لعبور `Start Bit`، ثم نصف بت إضافي (`52 µs`) للابتعاد عن حافة الانتقال غير المستقرة والقراءة في المنتصف تماماً."
+        },
+        {
+          labelEn: "Mid-Bit Sampling Timestamp for Any Bit Slot k (k = 1, 2, ..., 10)",
+          math: "t_k = t_1 + (k − 1) × T_bit = (k + 0.5) × T_bit",
+          latex: "t_k = t_1 + (k - 1)\\, T_{\\text{bit}} = (k + 0.5)\\, T_{\\text{bit}} \\quad (k = 1\\dots 8\\text{: Data},\\; k=9\\text{: Parity},\\; k=10\\text{: Stop})",
+          noteAr: "إضافة نصف البت (`52 µs`) تحدث **مرة واحدة فقط** عند البت الأول؛ بعد ذلك كل قفزة بين منتصف بت ومنتصف البت التالي تساوي عرض بت كامل (`104 µs`)."
+        },
+        {
+          labelEn: "Cumulative Rounding Drift by Stop Bit (104 μs vs. Exact 104.167 μs)",
+          math: "Δt_stop = 10.5 × (10^6 / 9600) − (10 × 104 + 52) = 1093.75 − 1092 = 1.75 μs (1.68% of T_bit)",
+          latex: "\\Delta t_{\\text{stop}} = 10.5 \\left(\\frac{10^6}{9600}\\right) - (10 \\times 104 + 52) = 1093.75 - 1092 = 1.75\\;\\mu\\text{s} \\approx 1.68\\%\\text{ of } T_{\\text{bit}}",
+          noteAr: "الانحراف المتراكم بسبب تقريب `104.17` إلى `104 µs` لا يتجاوز `1.75 µs` في نهاية الحزمة (`1.68%` فقط من عرض البت)، وهو آمن تماماً داخل هامش `±50%`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Derive the First-Bit Sample Time (156 μs) & Subsequent Sampling Step (+104 μs) (Slides 21 & 23)",
+          textEn: "Upon detecting the Start Bit falling edge (t = 0), the Arduino waits 1 full bit width (104 μs) to reach the start of Data Bit 1. Because the signal may still be stabilizing at that transition edge, it waits an extra half-bit (104 / 2 = 52 μs) before sampling at 156 μs. From then on, adding 1 full bit width (104 μs) lands squarely in the middle of each subsequent bit.",
+          math: "t_1 = 104 + 52 = 156 μs (exact: 156.25 μs)  →  t_2 = 156 + 104 = 260 μs (exact: 260.42 μs)  →  t_3 = 260 + 104 = 364 μs (exact: 364.58 μs)",
+          latex: "\\begin{aligned} t_1 &= 104 + 52 = 156\\;\\mu\\text{s} \\quad (\\text{exact: } 1.5 \\times 104.1\\overline{6} = 156.25\\;\\mu\\text{s}) \\\\ t_2 &= 156 + 104 = 260\\;\\mu\\text{s} \\quad (\\text{exact: } 2.5 \\times 104.1\\overline{6} = 260.42\\;\\mu\\text{s}) \\\\ t_3 &= 260 + 104 = 364\\;\\mu\\text{s} \\quad (\\text{exact: } 3.5 \\times 104.1\\overline{6} = 364.58\\;\\mu\\text{s}) \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Full 11-Bit Mid-Bit Sampling Timetable for 'A' at 9,600 bps (Slides 21–23)",
+          textEn: "List every bit slot k = 0..10 of the 11-bit packet for 'A' with its transmitted bit value, slide bit interval [k·104, (k+1)·104], slide-rounded midpoint sample time, and exact sample time.",
+          math: "Data bits sampled at 156, 260, 364, 468, 572, 676, 780, 884 μs; Parity at 988 μs; Stop at 1092 μs (exact Stop midpoint = 1093.75 μs; drift = 1.75 μs).",
+          latex: "t_{\\text{parity}} = 9.5\\,T_{\\text{bit}} \\approx 988\\;\\mu\\text{s}\\;(989.58\\;\\mu\\text{s}), \\qquad t_{\\text{stop}} = 10.5\\,T_{\\text{bit}} \\approx 1092\\;\\mu\\text{s}\\;(1093.75\\;\\mu\\text{s})",
+          table: {
+            type: "table",
+            headers: ["Slot k", "Packet Bit Field", "Value ('A')", "Slide Interval (μs)", "Slide Mid-Sample (μs)", "Exact Mid-Sample (μs)"],
+            rows: [
+              ["0", "Start Bit (Edge detected at t = 0)", "0", "[0, 104]", "52 μs (verify)", "52.08 μs"],
+              ["1", "Data Bit 1 (b₀ = LSB)", "1", "[104, 208]", "156 μs (104+52)", "156.25 μs"],
+              ["2", "Data Bit 2 (b₁)", "0", "[208, 312]", "260 μs (+104)", "260.42 μs"],
+              ["3", "Data Bit 3 (b₂)", "0", "[312, 416]", "364 μs (+104)", "364.58 μs"],
+              ["4", "Data Bit 4 (b₃)", "0", "[416, 520]", "468 μs (+104)", "468.75 μs"],
+              ["5", "Data Bit 5 (b₄)", "0", "[520, 624]", "572 μs (+104)", "572.92 μs"],
+              ["6", "Data Bit 6 (b₅)", "0", "[624, 728]", "676 μs (+104)", "677.08 μs"],
+              ["7", "Data Bit 7 (b₆)", "1", "[728, 832]", "780 μs (+104)", "781.25 μs"],
+              ["8", "Data Bit 8 (b₇ = MSB)", "0", "[832, 936]", "884 μs (+104)", "885.42 μs"],
+              ["9", "Parity Bit (Even)", "0", "[936, 1040]", "988 μs (+104)", "989.58 μs"],
+              ["10", "Stop Bit", "1", "[1040, 1144]", "1092 μs (+104)", "1093.75 μs"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3: Generalize to 4,800 bps & Prove Why Baud-Rate Mismatch Fails (Slide 20)",
+          textEn: "First, when both TX and RX agree on 4,800 bps: T_bit = 1/4800 ≈ 208.33 μs (≈ 208 μs), so the 1st data bit is sampled at t_1 = 1.5 × 208.33 = 312.5 μs (≈ 312 μs). Next, suppose TX sends at 9,600 bps (T_TX = 104.17 μs) while RX mistakenly listens at 4,800 bps (T_RX = 208.33 μs = 2·T_TX): RX's very first sample lands at 312.5 μs = 3·T_TX—completely skipping b_0 and hitting the exact unstable edge between TX's b_1 and b_2! By RX's 5th sample (1145.83 μs = 11·T_TX), the entire 11-bit packet is already over!",
+          math: "Matched 4,800 bps: T_bit ≈ 208 μs, t_1 ≈ 312 μs  |  Mismatch (TX=9600, RX=4800): RX t_k = (k+0.5)·T_RX = (2k+1)·T_TX ⇒ hits TX bit boundaries & finishes after packet ends!",
+          latex: "\\begin{aligned} \\text{Matched } 4800\\text{ bps}:\\; & T_{\\text{bit}} = \\frac{10^6}{4800} = 208.33\\;\\mu\\text{s} \\approx 208\\;\\mu\\text{s}, \\quad t_1 = 1.5\\,T_{\\text{bit}} = 312.5\\;\\mu\\text{s} \\approx 312\\;\\mu\\text{s} \\\\ \\text{Mismatch } (R_{\\text{TX}}=9600,\\; R_{\\text{RX}}=4800):\\; & t_k^{\\text{RX}} = (k + 0.5)\\,T_{\\text{RX}} = (2k + 1)\\,T_{\\text{TX}} \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["RX Expected Bit (at 4,800 bps)", "RX Sample Instant t (μs)", "In TX Bit Units (T_TX = 104.17 μs)", "Actual TX Signal at 9,600 bps", "Result"],
+            rows: [
+              ["RX Data Bit 1 (k = 1)", "312.50 μs", "3.00 × T_TX", "Boundary between b₁ and b₂ (skipped b₀ = 1!)", "Bit skipped & unstable edge"],
+              ["RX Data Bit 2 (k = 2)", "520.83 μs", "5.00 × T_TX", "Boundary between b₃ and b₄", "Unstable edge / wrong bit"],
+              ["RX Data Bit 3 (k = 3)", "729.17 μs", "7.00 × T_TX", "Boundary between b₅ and b₆", "Unstable edge / wrong bit"],
+              ["RX Data Bit 4 (k = 4)", "937.50 μs", "9.00 × T_TX", "Boundary between b₇ and Parity", "Unstable edge / wrong bit"],
+              ["RX Data Bit 5 (k = 5)", "1145.83 μs", "11.00 × T_TX", "End of Stop Bit → Idle HIGH (1)", "Packet already finished!"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "At 9,600 bps, Arduino samples Data Bit 1 at 104 + 52 = 156 μs (exact 156.25 μs), Data Bit 2 at 260 μs, Data Bit 3 at 364 μs, ..., Data Bit 8 at 884 μs, Parity at 988 μs, and Stop at 1092 μs (exact 1093.75 μs; rounding drift = 1.75 μs = 1.68%). At 4,800 bps: T_bit ≈ 208 μs and t_1 ≈ 312 μs; any TX/RX baud mismatch causes severe frame corruption.",
+      finalAnswerLatex: "t_1 = 104 + 52 = 156\\;\\mu\\text{s}, \\quad t_2 = 260\\;\\mu\\text{s}, \\quad t_3 = 364\\;\\mu\\text{s}, \\quad \\dots, \\quad t_{\\text{stop}} = 1092\\;\\mu\\text{s}\\;(1093.75\\;\\mu\\text{s})",
+      finalAnswerAr: "عند `9,600 bps`: يقرأ الأردوينو منتصف أول بت بيانات عند `104 + 52 = 156 µs` (بدقة `156.25 µs`)، ثم يزيد `104 µs` لكل بت تالٍ (`260, 364, 468, 572, 676, 780, 884 µs` للبيانات، و `988 µs` للتكافؤ، و `1092 µs` للتوقف). وعند `4,800 bps` تكون القراءة الأولى عند `312 µs`، وأي اختلاف في السرعة بين المرسل والمستقبل يدمّر تزامن القراءة تماماً.",
+      explanationAr: {
+        overview: "دي أهم فكرة هندسية في `Slides 20–23`: بما إن `UART` ما فيهوش سلك ساعة مشترك، إزاي الأردوينو يعرف اللحظة الدقيقة اللي يقرأ فيها كل بت من غير ما يقرأ على الحافة المهزوزة؟ السر في قاعدة `1.5 × T_bit` لأول بت، وبعدين `+1 × T_bit` لكل البتات اللي بعده!",
+        steps: [
+          "الخطوة 1: أول ما الخط ينزل من `HIGH` إلى `LOW` (بداية `Start Bit` عند `t = 0`) يشغّل الأردوينو العداد الزمني. بعد `104 µs` يوصل لبداية أول بت بيانات، لكن الإشارة عند الحافة الفاصلة ممكن تكون لسه بتستقر `Still stabilizing`.",
+          "الخطوة 2: عشان كده بينتظر نصف بت إضافي (`104 / 2 = 52 µs`) فيقرأ أول بت في قلبه بالظبط عند `104 + 52 = 156 µs` (وبدقة `156.25 µs`).",
+          "الخطوة 3: من اللحظة دي إحنا بقينا واقفين في **منتصف** البت الأول! يبقى المسافة من منتصف البت الأول لمنتصف البت الثاني هي عرض بت كامل (`104 µs` مش `52` ولا `156`!): البت الثاني عند `260 µs`، الثالث `364 µs`... لحد بت التوقف `Stop` عند `1092 µs`. وحتى فرق التقريب (`104` بدل `104.167`) ما بيتراكمش أكتر من `1.75 µs` بس بنهاية الحزمة!",
+          "الخطوة 4: لو المرسل بيبعت بسرعة `9,600 bps` والأردوينو مضبوط بالغلط على `4,800 bps`، الأردوينو هيستنى `312.5 µs` عشان يقرأ «أول بت»، فيكون المرسل خلّص بت البداية والبت الأول `b₀` والتاني `b₁` ووقف بالظبط على حافة `b₂`! وعند البت الخامس للأردوينو هتكون الحزمة كلها خلصت أصلاً! عشان كده لازم الطرفين يتفقوا مسبقاً على نفس الـ `bps` (`Slide 20`)."
+        ],
+        examTip: "الفخ الأشهر في الامتحان على `Slides 21 & 23`: نص البت (`52 µs`) بيتجمع **مرة واحدة فقط** عند أول بت بيانات (`104 + 52 = 156 µs`)! أوعى تجمع `156` كل مرة أو تجمع `52` كل مرة — القفزة بين أي بتين متتاليين بعد البت الأول هي دايماً عرض بت كامل (`+104 µs` عند `9,600 bps`، أو `+208 µs` عند `4,800 bps`)."
+      }
+    }
   ]
 });

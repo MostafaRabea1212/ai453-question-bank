@@ -1135,5 +1135,317 @@ window.registerLecture('embedded', {
         whyOthersWrong: "الاختيار (`False` — غلط) خاطئ لأن تصنيف الخوارزميات الثلاث في العبارة يطابق تماماً شجرة التصنيف في `Slide 39`."
       }
     }
+  ],
+  problems: [
+    {
+      id: "1.1",
+      kind: "notebook",
+      slideRef: "Slides 8–11",
+      shortLabelAr: "تعظيم مساحة المستطيل والقيود",
+      titleEn: "Rectangle Area Maximization: Optimization Components, Equality vs. Inequality Constraints & Exact Optimum",
+      titleAr: "تعظيم مساحة المستطيل: صياغة المكونات الأربعة للتحسين، تصنيف قيود المساواة والمتباينة، وإيجاد الحل الأمثل",
+      givenEn: "From Slide 11, consider a rectangle with side lengths a and b and area Area = ab. The optimization problem is formulated as: Maximize f(a, b) = ab, subject to a + b = 10 and a > 0, b > 0, with listed candidate solutions in the Search Space: (9, 1), (2, 8), (3, 7), (4, 6), (5, 5), ... In addition, Slide 9 gives constraint examples to classify: a + b = 10, a*b/(a + b) = 3, two rectangle sides multiplied together is less than five (a*b < 5), a bridge that must hold at least 80,000 pounds, and a chemical mixture that must be at least 99% pure.",
+      requiredEn: "1) Identify all four core optimization components for the rectangle problem (Slide 11). 2) Classify every constraint from Slides 9 and 11 as an Equality or Inequality constraint. 3) Evaluate f(a, b) = ab for all listed candidate pairs in the Search Space. 4) Prove the exact global maximum analytically using substitution and calculus.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Optimization Element (Slide 11)", "Mathematical Representation", "Role in the Problem"],
+          rows: [
+            ["Objective Function", "Maximize f(a, b) = ab", "Main goal: maximize rectangle area"],
+            ["Decision Variables", "a, b", "Controllable inputs (rectangle side lengths)"],
+            ["Constraints", "a + b = 10;  a > 0,  b > 0", "Feasibility rules limiting valid pairs (a, b)"],
+            ["Search Space", "(9,1), (2,8), (3,7), (4,6), (5,5), ...", "Set of all feasible candidate pairs (a, b)"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Rectangle Optimization Formulation (Slides 8 & 11)",
+          math: "Maximize f(a, b) = ab   subject to   a + b = 10,  a > 0,  b > 0",
+          latex: "\\max_{a,b} f(a, b) = ab \\quad \\text{subject to } \\begin{cases} a + b = 10 & \\text{(Equality constraint)} \\\\ a > 0,\\; b > 0 & \\text{(Inequality constraints)} \\end{cases}",
+          noteAr: "دالة الهدف `f(a, b) = ab` هي المساحة المطلوب تعظيمها، و `a, b` هما متغيرات القرار اللي نتحكم في قيمهما ضمن القيود."
+        },
+        {
+          labelEn: "Equality vs. Inequality Constraints (Slide 9)",
+          math: "Equality Constraint: h(x) = c   |   Inequality Constraint: g(x) < c, g(x) <= c, g(x) > c, or g(x) >= c",
+          latex: "\\text{Equality: } h(x) = c \\qquad \\text{vs.} \\qquad \\text{Inequality: } g(x) < c,\\; g(x) \\le c,\\; g(x) > c,\\; g(x) \\ge c",
+          noteAr: "أي شرط بعلامة يساوي `=` هو قيد مساواة `Equality`، وأي شرط بعلامات `<` أو `>` أو «على الأقل `≥`» هو قيد متباينة `Inequality`."
+        },
+        {
+          labelEn: "Single-Variable Reduction & Exact Calculus Optimality Conditions",
+          math: "b = 10 − a  ⇒  f(a) = a(10 − a) = 10a − a^{2};   f'(a) = 0,   f''(a) < 0",
+          latex: "b = 10 - a \\implies f(a) = a(10 - a) = 10a - a^2, \\qquad f'(a) = 0,\\quad f''(a) < 0",
+          noteAr: "نستخدم قيد المساواة `a + b = 10` للتعويض عن `b` وتحويل الدالة لمتغير واحد، ثم نساوي المشتقة الأولى بالصفر ونتأكد إن المشتقة الثانية سالبة (`< 0`) لإثبات النهاية العظمى."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Identify the Four Core Components of Optimization (Slide 11)",
+          textEn: "Extract each of the four optimization components directly from Slide 11: Objective Function = Maximize f(a, b) = ab; Decision Variables = a, b; Constraints = a + b = 10 (equality) and a > 0, b > 0 (inequalities); Search Space = all positive pairs satisfying a + b = 10, including (9, 1), (2, 8), (3, 7), (4, 6), (5, 5), ...",
+          math: "Objective: max f(a,b) = ab  |  Variables: a, b  |  Constraints: a + b = 10, a > 0, b > 0  |  S = {(a,b) : a + b = 10, a > 0, b > 0}",
+          latex: "\\text{Objective: } \\max f(a,b) = ab, \\quad \\text{Variables: } (a,b), \\quad S = \\{(a,b) \\mid a + b = 10,\\; a > 0,\\; b > 0\\}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Classify All Equality & Inequality Constraints (Slides 9 & 11)",
+          textEn: "Classify every constraint statement in Slides 9 and 11 according to its mathematical operator. Remember that 'at least' corresponds to '>=' (inequality).",
+          math: "Equality: a + b = 10, a*b/(a+b) = 3  |  Inequality: a*b < 5, a > 0, b > 0, Load >= 80,000 lbs, Purity >= 99%",
+          latex: "\\begin{aligned} \\text{Equality: } & a + b = 10, \\quad \\frac{ab}{a + b} = 3 \\\\ \\text{Inequality: } & ab < 5, \\quad a > 0,\\; b > 0, \\quad \\text{Load} \\ge 80{,}000\\text{ lbs}, \\quad \\text{Purity} \\ge 99\\% \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Slide", "Constraint Description", "Mathematical Form", "Constraint Type"],
+            rows: [
+              ["Slide 9 & 11", "Sum of rectangle sides equals 10", "a + b = 10", "Equality (=)"],
+              ["Slide 9", "Ratio equals 3", "a*b / (a + b) = 3", "Equality (=)"],
+              ["Slide 9", "Two sides multiplied together is less than 5", "a*b < 5", "Inequality (<)"],
+              ["Slide 11", "Side lengths strictly positive", "a > 0, b > 0", "Inequality (>)"],
+              ["Slide 9", "Bridge must hold at least 80,000 pounds", "Load >= 80,000 lbs", "Inequality (>=)"],
+              ["Slide 9", "Chemical mixture must be at least 99% pure", "Purity >= 99%", "Inequality (>=)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3: Evaluate All Listed Search Space Candidates (Slide 11)",
+          textEn: "Verify feasibility (a + b = 10 and a > 0, b > 0) and compute the area f(a, b) = ab for each candidate pair shown on Slide 11.",
+          math: "f(9,1) = 9,  f(2,8) = 16,  f(3,7) = 21,  f(4,6) = 24,  f(5,5) = 25 (Maximum)",
+          latex: "f(9,1) = 9, \\quad f(2,8) = 16, \\quad f(3,7) = 21, \\quad f(4,6) = 24, \\quad f(5,5) = 25",
+          table: {
+            type: "table",
+            headers: ["Candidate Pair (a, b)", "a + b = 10?", "a > 0, b > 0?", "Area f(a, b) = ab", "Status"],
+            rows: [
+              ["(9, 1)", "9 + 1 = 10 ✓", "Yes ✓", "9 × 1 = 9", "Feasible"],
+              ["(2, 8)", "2 + 8 = 10 ✓", "Yes ✓", "2 × 8 = 16", "Feasible"],
+              ["(3, 7)", "3 + 7 = 10 ✓", "Yes ✓", "3 × 7 = 21", "Feasible"],
+              ["(4, 6)", "4 + 6 = 10 ✓", "Yes ✓", "4 × 6 = 24", "Feasible"],
+              ["(5, 5)", "5 + 5 = 10 ✓", "Yes ✓", "5 × 5 = 25", "Global Maximum ★"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 4: Prove Global Optimality Analytically (Exact Calculus Method — Slide 13 Link)",
+          textEn: "Because f(a, b) = ab over a + b = 10 is smooth and continuous, substitute b = 10 − a to eliminate one variable, set the first derivative to zero, and verify concavity via the second derivative.",
+          math: "f(a) = a(10 − a) = 10a − a^{2}  ⇒  f'(a) = 10 − 2a = 0  ⇒  a* = 5, b* = 5;  f''(a) = −2 < 0 ⇒ Global Maximum f(5, 5) = 25",
+          latex: "\\begin{aligned} b &= 10 - a \\implies f(a) = a(10 - a) = 10a - a^2 \\\\ f'(a) &= 10 - 2a = 0 \\implies a^* = 5,\\quad b^* = 10 - 5 = 5 \\\\ f''(a) &= -2 < 0 \\implies \\text{Global Maximum: } f(5, 5) = 5 \\times 5 = 25 \\end{aligned}",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Optimal Decision Variables: a* = 5, b* = 5 (a square); Global Maximum Area: f*(5, 5) = 25 square units (satisfying a + b = 10 and a > 0, b > 0).",
+      finalAnswerLatex: "a^* = 5, \\quad b^* = 5, \\quad f^*(5, 5) = 25",
+      finalAnswerAr: "الحل الأمثل هو `a* = 5` و `b* = 5` (أي مربع)، ويعطي أكبر مساحة ممكنة وهي `f*(5, 5) = 25` وحدة مربعة مع تحقيق كل القيود (`5 + 5 = 10` و `a, b > 0`).",
+      explanationAr: {
+        overview: "المثال ده في `Slide 11` (ومعاه أمثلة القيود في `Slide 9`) هو أول تطبيق عملي لمكونات مسألة التحسين الأربعة. هدفه يدرّبك في الامتحان إزاي تفصل بوضوح بين دالة الهدف، متغيرات القرار، القيود، وفضاء البحث، ثم تثبت إن `(5, 5)` هو الحل الأمثل بمساحة `25`.",
+        steps: [
+          "الخطوة 1: حدّد المكونات الأربعة من المسألة: دالة الهدف هي `Maximize f(a, b) = ab` (المساحة اللي عايزين نكبّرها)، متغيرات القرار هي `a` و `b` (الأبعاد اللي في إيدنا نغيّرها)، القيود هي `a + b = 10` و `a > 0, b > 0`، وفضاء البحث هو كل الأزواج الموجبة اللي مجموعها `10`.",
+          "الخطوة 2: صنّف القيود بدقة: أي شرط فيه `=` فقط (مثل `a + b = 10` أو `a*b/(a+b) = 3`) هو قيد مساواة `Equality`، وأي شرط فيه `<` أو `>` أو «على الأقل `≥`» (مثل `a*b < 5`، `a > 0`، حمولة الجسر `≥ 80,000` رطل، نقاء الخليط `≥ 99%`) هو قيد متباينة `Inequality`.",
+          "الخطوة 3: جرّب كل زوج مكتوب في فضاء البحث بـ `Slide 11`: نجد `9 × 1 = 9`، `2 × 8 = 16`، `3 × 7 = 21`، `4 × 6 = 24`، وأكبرها `5 × 5 = 25`.",
+          "الخطوة 4: لإثبات إن `25` هو الحد الأقصى العالمي المطلق حتى مع الأعداد الكسرية، نعوّض `b = 10 − a` فنحصل على `f(a) = 10a − a²`، ومشتقتها `10 − 2a = 0` تعطي `a = 5` و `b = 5`، ولأن المشتقة الثانية `−2 < 0` فهذه نهاية عظمى عالمية مضمونة (وهذا مثال عملي على الطرق الدقيقة `Exact Methods` في `Slide 13`)."
+        ],
+        examTip: "انتبه لفخّين مشهورين في الامتحان: (1) لا تكتب `f(a, b)` أو `Area` كمتغيرات قرار؛ متغيرات القرار هي المدخلات القابلة للتغيير فقط `a, b`. (2) عبارة `at least` («على الأقل») زي `80,000 lbs` أو `99%` معناها `≥` يعني قيد متباينة `Inequality` وليس `Equality`!"
+      }
+    },
+    {
+      id: "1.2",
+      kind: "notebook",
+      slideRef: "Slides 19–23, 30 & 32–33",
+      shortLabelAr: "عدد جولات TSP والانفجار التوافقي",
+      titleEn: "TSP Optimization Components, Deriving (n − 1)! / 2 Distinct Tours & Combinatorial Explosion (n = 4, 5, 10, 20)",
+      titleAr: "مكونات التحسين في TSP، اشتقاق قانون عدد الجولات المتميزة (n−1)!/2، وحسابات الانفجار التوافقي لـ 4 و 5 و 10 و 20 مدينة",
+      givenEn: "In the Travelling Salesman Problem (TSP), a salesperson must start from a particular city, visit every city exactly once (no sub-tours, Slide 18), return to the starting city, and minimize the total travel distance (Slide 15). Using Slides 19–23, 30, and 32–33: analyze the 4-city set {A, B, C, D} from all 4! = 24 arrangements down to distinct symmetric tours, evaluate exact tour counts for n = 4, 5, 10, and 20 cities in both Symmetric TSP (d(u, v) = d(v, u)) and Asymmetric TSP (d(u, v) ≠ d(v, u)), and map TSP onto the core components of optimization (Slide 30).",
+      requiredEn: "1) Map TSP to all five optimization concepts from Slide 30 (Objective Function, Decision Variables, Constraints, Search Space, Optimal Solution). 2) Derive step by step why Symmetric TSP has (n − 1)! / 2 distinct tours while Asymmetric TSP has (n − 1)!, illustrating cyclic shifts and reverse-tour pairing on 4 cities {A, B, C, D}. 3) Compute exact distinct tour counts for n = 4, 5, 10, and 20 cities and explain why exact brute-force fails and metaheuristics are required (Slides 32–33).",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["Optimization Component (Slide 30)", "What Does It Mean?", "TSP Example / Formulation"],
+          rows: [
+            ["Objective Function", "What are we trying to optimize?", "Minimize total travel distance"],
+            ["Decision Variables", "What choices do we need to make?", "The order (permutation) in which cities are visited"],
+            ["Constraints", "What rules must the solution satisfy?", "Visit every city exactly once, return to starting city, and allow no sub-tours (Slide 18)"],
+            ["Search Space", "What are all possible feasible candidate solutions?", "All feasible complete tours ((n−1)!/2 symmetric or (n−1)! asymmetric)"],
+            ["Optimal Solution", "Which candidate gives the best objective value?", "The complete tour with the shortest total travel distance"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Stage 1 — All Linear Arrangements of n Cities (Slides 19–20)",
+          math: "All Arrangements = n!",
+          latex: "N_{\\text{all}} = n!",
+          noteAr: "كل التباديل الخطية الممكنة لـ `n` مدينة قبل حذف التكرارات الدورية أو العكسية (مثلاً `4! = 24` ترتيب لـ `4` مدن)."
+        },
+        {
+          labelEn: "Stage 2 — Fix Starting City / Asymmetric TSP (Slides 21 & 23, Box 10)",
+          math: "Distinct Directed (Asymmetric) Tours = n! / n = (n − 1)!   (when d(A, B) ≠ d(B, A))",
+          latex: "N_{\\text{asymmetric}} = \\frac{n!}{n} = (n - 1)! \\qquad (\\text{when } d(A,B) \\neq d(B,A))",
+          noteAr: "لأن الجولة حلقة مغلقة، البدء من أي مدينة من المدن الـ `n` يعطي نفس الجولة؛ فتثبيت مدينة البداية (مثل `A`) يقسم على `n` فيصبح العدد `(n − 1)!` وهو نفسه عدد جولات `Asymmetric TSP`."
+        },
+        {
+          labelEn: "Stage 3 — Remove Reverse Duplicates / Symmetric TSP (Slides 22–23)",
+          math: "Distinct Symmetric Tours = (n − 1)! / 2   (when d(A, B) = d(B, A), n >= 3)",
+          latex: "N_{\\text{symmetric}} = \\frac{(n - 1)!}{2} \\qquad (\\text{when } d(A,B) = d(B,A),\\; n \\ge 3)",
+          noteAr: "في `Symmetric TSP` المسافة ذهاباً تساوي المسافة إياباً (`d(A, B) = d(B, A)`)، فتكون كل جولة وعكسها بنفس الطول بالضبط، لذا نقسم على `2`."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Three-Stage Derivation of (n − 1)! / 2 on 4 Cities {A, B, C, D} (Slides 19–22)",
+          textEn: "1) All linear arrangements of 4 cities give 4! = 4 × 3 × 2 × 1 = 24 orders (Slides 19–20). 2) Because a tour is a closed cycle, the 4 cyclic shifts A→B→C→D→A, B→C→D→A→B, C→D→A→B→C, and D→A→B→C→D represent the exact same tour (Slide 21); fixing A as the starting city reduces 4! to (4 − 1)! = 3! = 6 arrangements of (B, C, D). 3) In a Symmetric TSP (d(u, v) = d(v, u)), traversing a tour forward or in reverse yields the same total distance — e.g., Route 1 (A→B→C→D→A) equals its reverse Route 6 (A→D→C→B→A) (Slide 22) — so dividing by 2 yields 6 / 2 = 3 distinct tours.",
+          math: "4! = 24  →  (4 − 1)! = 3! = 6  →  (4 − 1)! / 2 = 6 / 2 = 3 distinct symmetric tours",
+          latex: "4! = 24 \\;\\xrightarrow{\\text{fix start } A}\\; (4 - 1)! = 3! = 6 \\;\\xrightarrow{\\text{remove reverses}}\\; \\frac{(4 - 1)!}{2} = \\frac{6}{2} = 3",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Symbolic Distance Expressions & Reverse Pairing for 4 Cities (Slide 23, Boxes 4–6)",
+          textEn: "Write all 3! = 6 tours starting at A with their symbolic distance sums (Box 4), pair each tour with its exact reverse (Box 5), and list the 3 distinct tours (Box 6).",
+          math: "Pairs: (#1 ↔ #6), (#2 ↔ #4), (#3 ↔ #5)  ⇒  3 Distinct Tours: (1) A→B→C→D→A, (2) A→B→D→C→A, (3) A→C→B→D→A",
+          latex: "\\begin{aligned} \\text{Pair 1: } & A \\to B \\to C \\to D \\to A \\;\\longleftrightarrow\\; A \\to D \\to C \\to B \\to A \\\\ \\text{Pair 2: } & A \\to B \\to D \\to C \\to A \\;\\longleftrightarrow\\; A \\to C \\to D \\to B \\to A \\\\ \\text{Pair 3: } & A \\to C \\to B \\to D \\to A \\;\\longleftrightarrow\\; A \\to D \\to B \\to C \\to A \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["No.", "Tour Starting at A (Box 4)", "Symbolic Total Distance", "Reverse Pair (Box 5)", "Distinct Status (Box 6)"],
+            rows: [
+              ["1", "A → B → C → D → A", "d(A,B) + d(B,C) + d(C,D) + d(D,A)", "Reverse of #6", "Distinct Tour 1"],
+              ["2", "A → B → D → C → A", "d(A,B) + d(B,D) + d(D,C) + d(C,A)", "Reverse of #4", "Distinct Tour 2"],
+              ["3", "A → C → B → D → A", "d(A,C) + d(C,B) + d(B,D) + d(D,A)", "Reverse of #5", "Distinct Tour 3"],
+              ["4", "A → C → D → B → A", "d(A,C) + d(C,D) + d(D,B) + d(B,A)", "Reverse of #2", "Reverse duplicate of #2"],
+              ["5", "A → D → B → C → A", "d(A,D) + d(D,B) + d(B,C) + d(C,A)", "Reverse of #3", "Reverse duplicate of #3"],
+              ["6", "A → D → C → B → A", "d(A,D) + d(D,C) + d(C,B) + d(B,A)", "Reverse of #1", "Reverse duplicate of #1"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 3: Exact Combinatorial Growth Calculations for n = 4, 5, 10, and 20 Cities (Slide 23, Boxes 6–10)",
+          textEn: "Compute the exact number of tours for every example on Slide 23 (n = 4, 5, 10, 20) under both Symmetric TSP ((n − 1)! / 2) and Asymmetric TSP ((n − 1)!).",
+          math: "n=4: 3!/2 = 3 | n=5: 4!/2 = 12 | n=10: 9!/2 = 362,880/2 = 181,440 | n=20: 19!/2 = 60,822,550,204,416,000 ≈ 6.08 × 10^{16}",
+          latex: "\\begin{aligned} n = 4: &\\quad \\frac{(4-1)!}{2} = \\frac{3!}{2} = \\frac{6}{2} = 3 \\\\ n = 5: &\\quad \\frac{(5-1)!}{2} = \\frac{4!}{2} = \\frac{24}{2} = 12 \\\\ n = 10: &\\quad \\frac{(10-1)!}{2} = \\frac{9!}{2} = \\frac{362{,}880}{2} = 181{,}440 \\\\ n = 20: &\\quad \\frac{(20-1)!}{2} = \\frac{19!}{2} = 60{,}822{,}550{,}204{,}416{,}000 \\approx 6.08 \\times 10^{16} \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["Cities (n)", "All Arrangements n!", "Asymmetric TSP (n − 1)!", "Symmetric TSP (n − 1)! / 2", "Slide 23 Box"],
+            rows: [
+              ["4", "24", "6", "3", "Box 6"],
+              ["5", "120", "24", "12", "Box 7"],
+              ["10", "3,628,800", "362,880", "181,440", "Box 8"],
+              ["20", "2,432,902,008,176,640,000", "121,645,100,408,832,000 (≈ 1.22×10¹⁷)", "60,822,550,204,416,000 (≈ 6.08×10¹⁶)", "Boxes 9 & 10"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 4: Why Brute-Force Exact Search Fails & Metaheuristics Trade-Off (Slides 32–33)",
+          textEn: "Because (n − 1)! / 2 grows factorially, going from 4 cities (3 tours) to just 20 cities jumps to 6.08 × 10^{16} distinct tours. Even checking 1 billion (10^{9}) tours per second would take ~1.93 years for 20 cities, and thousands or millions of years for larger instances (Slide 32). Metaheuristics solve this via the fundamental trade-off (Solution Quality ↔ Computational Time, Slide 33): finding a good-enough (near-optimal) route in reasonable time rather than exhaustively checking every tour.",
+          math: "At 10^{9} tours/s for n = 20: t ≈ (6.08 × 10^{16}) / 10^{9} ≈ 6.08 × 10^{7} s ≈ 1.93 years  ⇒  Trade-off: Solution Quality ↔ Computational Time",
+          latex: "\\text{At } 10^9\\text{ tours/s } (n=20):\\; t \\approx \\frac{6.08 \\times 10^{16}}{10^9} \\approx 1.93\\text{ years} \\implies \\text{Solution Quality} \\leftrightarrow \\text{Computational Time}",
+          table: null
+        }
+      ],
+      finalAnswerEn: "Symmetric TSP distinct tours = (n − 1)! / 2 → 3 (n=4), 12 (n=5), 181,440 (n=10), and 60,822,550,204,416,000 ≈ 6.08 × 10^{16} (n=20). Asymmetric TSP distinct tours = (n − 1)! → 6, 24, 362,880, and ≈ 1.22 × 10^{17}. Factorial explosion forces metaheuristics (Solution Quality ↔ Computational Time).",
+      finalAnswerLatex: "N_{\\text{sym}} = \\frac{(n-1)!}{2}:\\; 3,\\; 12,\\; 181{,}440,\\; 6.08 \\times 10^{16} \\quad | \\quad N_{\\text{asym}} = (n-1)!:\\; 6,\\; 24,\\; 362{,}880,\\; 1.22 \\times 10^{17}",
+      finalAnswerAr: "عدد الجولات المتميزة في `Symmetric TSP` هو `(n − 1)! / 2` (يعطي `3` لـ `4` مدن، `12` لـ `5` مدن، `181,440` لـ `10` مدن، و `6.08 × 10¹⁶` لـ `20` مدينة)، وفي `Asymmetric TSP` هو `(n − 1)!` بدون قسمة على `2`؛ وهذا الانفجار المضروبي يثبت سبب الحاجة لخوارزميات `Metaheuristics`.",
+      explanationAr: {
+        overview: "المسألة دي بتجمع كل حسابات `Slides 19–23` وجدول `Slide 30` واستنتاج `Slides 32–33` في نموذج امتحاني واحد: ليه القانون `(n − 1)! / 2` مش `n!`؟ وإمتى نستخدم `(n − 1)!` بس؟ وإزاي نثبت بالأرقام إن البحث الشامل `Brute Force` ينهار مع زيادة عدد المدن؟",
+        steps: [
+          "الخطوة 1: نفهم الاختزال على 3 مراحل: أولاً كل التباديل الخطية `n!` (`4! = 24`). ثانياً لأن المسار دائرة مغلقة، البدء من `A` أو `B` أو `C` أو `D` بنفس الاتجاه هو نفس الجولة بالظبط، فنثبّت مدينة البداية `A` ونقسم على `n` فيتبقى `(n − 1)!` (`3! = 6`).",
+          "الخطوة 2: ثالثاً في الـ `Symmetric TSP` حيث `d(A, B) = d(B, A)`، السير مع عقارب الساعة (`A→B→C→D→A`) يساوي بالظبط السير عكس عقارب الساعة (`A→D→C→B→A`)؛ فتتجمع الـ `6` جولات في `3` أزواج عكسية (`1↔6`، `2↔4`، `3↔5`) ونقسم على `2` فيبقى `(n − 1)! / 2 = 3` جولات متميزة فقط.",
+          "الخطوة 3: نطبّق نفس القانون على باقي أرقام `Slide 23`: عند `n = 5` نحصل على `4!/2 = 12`، وعند `n = 10` نحصل على `9!/2 = 362,880/2 = 181,440`، وعند `n = 20` ينفجر العدد إلى `19!/2 = 60,822,550,204,416,000 ≈ 6.08 × 10¹⁶` جولة!",
+          "الخطوة 4: لو كانت المسافات غير متماثلة (`Asymmetric TSP` حيث `d(A, B) ≠ d(B, A)`) فالمسار وعكسه مختلفان في الطول ولا نقسم على `2`، بل يكون العدد `(n − 1)!` فقط (`Slide 23, Box 10`). وبسبب هذا الانفجار المضروبي نلجأ للـ `Metaheuristics` بمقايضة `Solution Quality ↔ Computational Time`."
+        ],
+        examTip: "احفظ الثلاثة معاً في الامتحان بدون لخبطة: `n!` = كل التباديل الخطية؛ `(n − 1)!` = عدد الجولات المتميزة في `Asymmetric TSP` (بعد تثبيت البداية فقط)؛ `(n − 1)! / 2` = عدد الجولات المتميزة في `Symmetric TSP` (بعد تثبيت البداية وحذف المسارات العكسية). ولو طلب مكونات التحسين في `TSP` اكتب جدول `Slide 30` كاملاً ولا تنسَ شرط منع الجولات الفرعية `No sub-tours` من `Slide 18`!"
+      }
+    },
+    {
+      id: "1.3",
+      kind: "notebook",
+      slideRef: "Slides 24–29",
+      shortLabelAr: "المثال العددي لمسألة TSP (4 مدن)",
+      titleEn: "4-City Symmetric TSP Numerical Worked Example (A, B, C, D): Exhaustive Enumeration, Reverse-Pair Elimination & Optimal Tour",
+      titleAr: "المثال العددي الكامل لمسألة TSP لأربع مدن (A, B, C, D): حساب كل المسارات، حذف الأزواج العكسية المتكافئة، وإيجاد أقصر مسار أمثل",
+      givenEn: "From Slides 24–29, suppose we have four cities A, B, C, D with pairwise travel distances given by the 4×4 distance matrix below (for example, d(A, B) = 10 units). The salesperson must start at city A, visit every other city exactly once, and return to A.",
+      requiredEn: "1) Verify that the matrix defines a Symmetric TSP and find the number of tours starting at A vs. distinct undirected tours. 2) Compute explicitly the total distance of Route 1 (A → B → C → D → A, Slide 24) and Route 2 (A → B → D → C → A, Slide 25). 3) Enumerate all 3! = 6 tours starting at A, compute every tour's edge-by-edge distance, and pair all reverse duplicates (Slides 25–28). 4) Reduce to the 3 unique tours (Slide 29) and state the optimal shortest tour.",
+      dataBlocks: [
+        {
+          type: "table",
+          headers: ["From / To", "A", "B", "C", "D"],
+          rows: [
+            ["A", "0", "10", "15", "20"],
+            ["B", "10", "0", "35", "25"],
+            ["C", "15", "35", "0", "30"],
+            ["D", "20", "25", "30", "0"]
+          ]
+        }
+      ],
+      formulas: [
+        {
+          labelEn: "Total Distance of a 4-City Complete Tour (Objective Function)",
+          math: "L(c_{1} → c_{2} → c_{3} → c_{4} → c_{1}) = d(c_{1}, c_{2}) + d(c_{2}, c_{3}) + d(c_{3}, c_{4}) + d(c_{4}, c_{1})",
+          latex: "L(c_1 \\to c_2 \\to c_3 \\to c_4 \\to c_1) = d(c_1, c_2) + d(c_2, c_3) + d(c_3, c_4) + d(c_4, c_1)",
+          noteAr: "طول أي جولة كاملة هو مجموع المسافات الأربع بين كل مدينتين متتاليتين بما فيها مسافة الرجوع إلى مدينة البداية `A`."
+        },
+        {
+          labelEn: "Symmetry Property & Distinct Tour Count (n = 4)",
+          math: "d(u, v) = d(v, u)  ⇒  (4 − 1)! = 6 tours from A,   (4 − 1)! / 2 = 3 distinct tours",
+          latex: "d(u,v) = d(v,u) \\implies \\text{Tours from } A = (4 - 1)! = 6, \\qquad \\text{Distinct tours} = \\frac{(4 - 1)!}{2} = 3",
+          noteAr: "بما أن المصفوفة متماثلة حول القطر الصفري، تتساوى كل جولة مع عكسها وتكفي مقارنة `3` جولات متميزة فقط."
+        }
+      ],
+      examSteps: [
+        {
+          titleEn: "Step 1: Verify Symmetry & Determine Search Space Size",
+          textEn: "Check every off-diagonal pair in the Slide 24 matrix: d(A,B) = d(B,A) = 10, d(A,C) = d(C,A) = 15, d(A,D) = d(D,A) = 20, d(B,C) = d(C,B) = 35, d(B,D) = d(D,B) = 25, and d(C,D) = d(D,C) = 30. Thus the problem is a Symmetric TSP. Fixing A as the starting city yields 3! = 6 arrangements of (B, C, D) and 3!/2 = 3 distinct symmetric tours.",
+          math: "d(A,B)=10, d(A,C)=15, d(A,D)=20, d(B,C)=35, d(B,D)=25, d(C,D)=30  (Symmetric)  ⇒  6 directed / 3 distinct tours",
+          latex: "d(u,v) = d(v,u) \\;\\forall u,v \\in \\{A,B,C,D\\} \\implies 3! = 6 \\text{ permutations from } A,\\quad \\frac{3!}{2} = 3 \\text{ distinct tours}",
+          table: null
+        },
+        {
+          titleEn: "Step 2: Evaluate the Two Slide-Highlighted Candidate Routes (Slides 24 & 25)",
+          textEn: "Compute Route 1 (A → B → C → D → A) from Slide 24 and then the improved candidate Route 2 (A → B → D → C → A) from Slide 25 by summing each leg from the distance matrix.",
+          math: "Route 1: 10 + 35 + 30 + 20 = 95   |   Route 2: 10 + 25 + 30 + 15 = 80",
+          latex: "\\begin{aligned} L_1(A \\to B \\to C \\to D \\to A) &= d(A,B) + d(B,C) + d(C,D) + d(D,A) = 10 + 35 + 30 + 20 = 95 \\\\ L_2(A \\to B \\to D \\to C \\to A) &= d(A,B) + d(B,D) + d(D,C) + d(C,A) = 10 + 25 + 30 + 15 = 80 \\end{aligned}",
+          table: null
+        },
+        {
+          titleEn: "Step 3: Enumerate All 6 Tours Starting at A & Pair Reverse Duplicates (Slides 25–28)",
+          textEn: "Evaluate the remaining four permutations starting at A to confirm no shorter tour exists, and group the three symmetric reverse pairs highlighted in Slides 26–28 (Blue: #1 ↔ #6; Orange: #2 ↔ #4; Green: #3 ↔ #5).",
+          math: "L_3 = 15+35+25+20 = 95;  L_4 = 15+30+25+10 = 80;  L_5 = 20+25+35+15 = 95;  L_6 = 20+30+35+10 = 95",
+          latex: "\\begin{aligned} L_3(A \\to C \\to B \\to D \\to A) &= 15 + 35 + 25 + 20 = 95 \\\\ L_4(A \\to C \\to D \\to B \\to A) &= 15 + 30 + 25 + 10 = 80 \\quad (\\text{reverse of } L_2) \\\\ L_5(A \\to D \\to B \\to C \\to A) &= 20 + 25 + 35 + 15 = 95 \\quad (\\text{reverse of } L_3) \\\\ L_6(A \\to D \\to C \\to B \\to A) &= 20 + 30 + 35 + 10 = 95 \\quad (\\text{reverse of } L_1) \\end{aligned}",
+          table: {
+            type: "table",
+            headers: ["No.", "Route (Starting at A)", "Edge-by-Edge Sum", "Total Distance", "Reverse Pair (Slides 26–28)"],
+            rows: [
+              ["1", "A → B → C → D → A", "10 + 35 + 30 + 20", "95", "Pair 1 (Blue, Slide 26) ↔ #6"],
+              ["2", "A → B → D → C → A", "10 + 25 + 30 + 15", "80", "Pair 2 (Orange, Slide 27) ↔ #4 ★ Optimal"],
+              ["3", "A → C → B → D → A", "15 + 35 + 25 + 20", "95", "Pair 3 (Green, Slide 28) ↔ #5"],
+              ["4", "A → C → D → B → A", "15 + 30 + 25 + 10", "80", "Reverse of #2 (Orange) ★ Optimal"],
+              ["5", "A → D → B → C → A", "20 + 25 + 35 + 15", "95", "Reverse of #3 (Green)"],
+              ["6", "A → D → C → B → A", "20 + 30 + 35 + 10", "95", "Reverse of #1 (Blue)"]
+            ]
+          }
+        },
+        {
+          titleEn: "Step 4: Reduce to the 3 Distinct Tours & Identify the Optimal Route (Slide 29)",
+          textEn: "Remove one route from each reverse pair to obtain the final 3-tour table on Slide 29, then select the tour with minimum total distance.",
+          math: "min(95, 80, 95) = 80  ⇒  Optimal Shortest Tour: A → B → D → C → A (equivalent reverse: A → C → D → B → A)",
+          latex: "\\min\\{95,\\; 80,\\; 95\\} = 80 \\implies \\text{Optimal Tour: } A \\to B \\to D \\to C \\to A \\;(\\equiv A \\to C \\to D \\to B \\to A)",
+          table: {
+            type: "table",
+            headers: ["No.", "Distinct Route (Slide 29)", "Total Distance", "Comparison Verdict"],
+            rows: [
+              ["1", "A → B → C → D → A", "95", "Sub-optimal (+15 over optimum)"],
+              ["2", "A → B → D → C → A", "80", "Optimal Shortest Tour ★ (reverse A → C → D → B → A also = 80)"],
+              ["3", "A → C → B → D → A", "95", "Sub-optimal (+15 over optimum)"]
+            ]
+          }
+        }
+      ],
+      finalAnswerEn: "Optimal Shortest Tour: A → B → D → C → A (equivalently its reverse A → C → D → B → A) with minimum total distance = 80 units (avoiding the longest edge d(B, C) = 35).",
+      finalAnswerLatex: "\\text{Optimal Tour: } A \\to B \\to D \\to C \\to A \\;(\\equiv A \\to C \\to D \\to B \\to A), \\qquad L^* = 80",
+      finalAnswerAr: "أقصر مسار أمثل هو `A → B → D → C → A` (ويكافئه في الاتجاه العكسي `A → C → D → B → A`) بإجمالي مسافة `80` وحدة، بينما المساران المتميزان الآخران طول كل منهما `95` وحدة.",
+      explanationAr: {
+        overview: "ده المثال العددي الشهير في `Slides 24–29` لأربع مدن (`A, B, C, D`)، وغالباً بيجي في الامتحان إما بنفس الأرقام أو بمصفوفة `4×4` مشابهة ويطلب منك تحسب كل الجولات وتطلع أقصر مسار أمثل وتشرح ليه بنكتفي بـ `3` جولات متميزة.",
+        steps: [
+          "الخطوة 1: أول حاجة تبص عليها في الجدول هي التماثل: هل `d(A, B) = d(B, A)` لكل زوج؟ هنا كل المسافات متطابقة فوق وتحت القطر الصفري، إذن المسألة `Symmetric TSP`. نثبّت مدينة البداية `A` فيتبقى `3! = 6` تبديلات للمدن `(B, C, D)`، وبعد حذف المعكوسات يتبقى `3` جولات متميزة فقط.",
+          "الخطوة 2: نجمع كل ضلع في الجولة بالترتيب من الجدول وما ننساش أبداً ضلع الرجوع لـ `A`: المسار الأول `A→B→C→D→A = 10 + 35 + 30 + 20 = 95` (`Slide 24`)، والمسار الثاني `A→B→D→C→A = 10 + 25 + 30 + 15 = 80` (`Slide 25`).",
+          "الخطوة 3: نحسب باقي الـ `6` مسارات: نلاحظ إن كل زوج عكسي بيدّي نفس المجموع بالضبط (`#1` و `#6` = `95` باللون الأزرق في `Slide 26`؛ `#2` و `#4` = `80` بالبرتقالي في `Slide 27`؛ `#3` و `#5` = `95` بالأخضر في `Slide 28`).",
+          "الخطوة 4: نحذف التكرارات العكسية فيتبقى جدول `Slide 29` فيه `3` جولات فقط بأطوال `95, 80, 95`، ويكون الحل الأمثل هو `A → B → D → C → A` بطول `80` (ولاحظ السبب البسيط: إنه المسار الوحيد اللي تجنّب أطول ضلع في الجدول وهو `d(B, C) = 35`!)."
+        ],
+        examTip: "خدعتان مهمتان للامتحان: (1) أوعى تنسى تجمع ضلع الرجوع لمدينة البداية `d(last, A)` في آخر كل مسار! (2) لو السؤال سأل عن طول `A → C → D → B → A` بعد ما حسبت `A → B → D → C → A = 80`، اعرف فوراً إنه عكسه في مسألة متماثلة فيساوي `80` أيضاً — وده مثال حي على قاعدة `Slide 12` إن للدالة قيمة واحدة فريدة للـ `Global Minimum` (`80`) ممكن يشترك فيها أكثر من تمثيل للمسار!"
+      }
+    }
   ]
 });
