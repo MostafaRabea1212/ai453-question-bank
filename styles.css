@@ -8609,3 +8609,621 @@ body.has-audio-pill {
     width: 100%;
   }
 }
+
+/* ============================================================================
+   RESTORED AUTHENTIC HANDWRITTEN NOTEBOOK TYPOGRAPHY (Playpen Sans Arabic)
+   + UNIFIED MONOCHROME INK/COBALT HARMONIZATION
+   + TRUE FULL-WIDTH DESKTOP LAYOUT (100% PROTECTED ON MOBILE <= 768px)
+   ============================================================================ */
+
+/* 1. Authentic Fine-Pen Handwritten Font Weight & Family Discipline
+   Playpen Sans Arabic looks like real ballpoint handwriting at weights 400–600;
+   bloated 700/800 turns it chunky/marker-like. Normalize every weight cleanly! */
+html,
+body {
+  font-family: 'Playpen Sans Arabic', cursive, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+button,
+input,
+select,
+textarea,
+code,
+pre,
+kbd,
+table,
+th,
+td,
+a,
+label,
+summary,
+option {
+  font-family: 'Playpen Sans Arabic', cursive, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b,
+th {
+  font-family: 'Playpen Sans Arabic', cursive, sans-serif;
+  font-weight: 600;
+}
+
+/* Keep KaTeX text/numbers/variables in handwritten Playpen even after lazy CSS load */
+.katex {
+  font-family: 'Playpen Sans Arabic', 'KaTeX_Main', cursive, sans-serif !important;
+  font-weight: 400;
+}
+
+.katex .mord,
+.katex .mathnormal,
+.katex .mathdefault,
+.katex .mathit,
+.katex .mathrm,
+.katex .mathsf,
+.katex .mathtt,
+.katex .text,
+.katex .textrm,
+.katex .mbin,
+.katex .mrel,
+.katex .mpunct,
+.katex .minner,
+.katex .mop:not(.op-symbol) {
+  font-family: 'Playpen Sans Arabic', 'KaTeX_Main', 'KaTeX_Math', cursive, sans-serif !important;
+  font-weight: 400 !important;
+}
+
+.katex .mathbf,
+.katex .textbf {
+  font-family: 'Playpen Sans Arabic', 'KaTeX_Main', cursive, sans-serif !important;
+  font-weight: 600 !important;
+}
+
+svg,
+svg text,
+svg tspan {
+  font-family: 'Playpen Sans Arabic', cursive, sans-serif !important;
+  font-weight: 500;
+}
+
+/* Crisp handwritten headings (max 600 — never chunky 700/800!) */
+.brand-badge,
+.brand-text h1,
+.home-hero h2,
+.subject-title-en,
+.lecture-title-en,
+.sidebar-header h2,
+.nb-title-en,
+.problem-title-en,
+.sum-head-en,
+.pdf-card-title-en,
+.pdf-viewer-title-en,
+.score-big,
+.exam-cd-cell strong,
+.exam-row-en,
+.rec-label-ar,
+.formulas-intro-banner h3,
+.recordings-section-head h3,
+.problems-intro-banner h3,
+.continue-study-subj,
+.home-feedback-text strong,
+.owner-kpi-val {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Authentic medium-pen weight (500) — exact gold standard of handwritten labels/subtitles/buttons */
+.subject-title-ar,
+.lecture-title-ar,
+.nb-title-ar,
+.pdf-card-label-ar,
+.sheet-q-ar,
+.home-kicker,
+.dl-kicker,
+.ailab-kicker,
+.lecture-kicker,
+.exam-sched-kicker,
+.recordings-kicker,
+.formulas-kicker,
+.continue-study-kicker,
+.subject-code,
+.subject-progress-pill,
+.subject-meta-row span,
+.subject-exam-date,
+.subject-exam-cd,
+.lec-num-badge,
+.lec-mini-progress,
+.lec-item-title-ar,
+.q-badge,
+.q-type-tag,
+.q-dot,
+.opt-letter,
+.opt-mark,
+.btn-primary,
+.btn-secondary,
+.btn-outline,
+.btn-sm,
+.btn-dl,
+.btn-ailab,
+.btn-sheet,
+.btn-pdf,
+.btn-audio,
+.btn-audio-outline,
+.btn-ailab-outline,
+.btn-pdf-outline,
+.subject-enter-btn,
+.tab-btn,
+.chip-btn,
+.hint-btn,
+.explain-toggle-btn,
+.topic-explain-btn,
+.nb-explain-toggle-btn,
+.feedback-trigger-btn,
+.copy-card-btn,
+.formula-jump-btn,
+.formula-cheat-num,
+.formula-cheat-label,
+.pdf-fs-btn,
+.pdf-viewer-badge,
+.pdf-active-tag,
+.pdf-card-meta-pill,
+.pdf-doc-counter,
+.pdf-page-jump,
+.pdf-page-jump input,
+.pdf-zoom-label,
+.exam-next-label,
+.exam-row-order,
+.exam-row-code,
+.exam-row-date,
+.exam-row-time,
+.exam-row-cd,
+.exam-next-badge,
+.exam-gap-pill,
+.exam-row-alert,
+.rec-badge,
+.audio-track-badge,
+.audio-ctrl-btn,
+.audio-time,
+.audio-play-btn,
+.audio-mini-info-btn,
+.audio-status-msg,
+.nb-page-tag,
+.nb-slide-ref,
+.nb-sec-badge,
+.nb-sec-en,
+.nb-formula-label,
+.nb-step-num,
+.nb-step-title,
+.nb-final-tag,
+.nb-final-en,
+.nb-final-text,
+.nb-explain-title,
+.sum-slide-ref,
+.sum-formula-title,
+.sum-ex-subhead,
+.sum-ex-final,
+.sum-callout-title,
+.sum-badge-orig,
+.sum-badge-supp,
+.sum-badge-ailab,
+.sum-badge-sheet,
+.problem-id-pill,
+.tag-problem,
+.direct-solution-title,
+.direct-sol-item .sol-label,
+.ar-explain-problem-title,
+.topic-explain-head,
+.continue-study-time,
+.owner-tab-btn,
+.owner-tab-pill,
+.fb-label,
+.fb-context-chip {
+  font-weight: 500;
+}
+
+/* Delicate ballpoint body ink (400) for effortless long-form reading */
+.home-hero p,
+.subject-desc,
+.continue-study-crumbs,
+.home-feedback-text span,
+.q-text-en,
+.option-btn,
+.explain-q-text,
+.explain-summary,
+.explain-points,
+.explain-others,
+.hint-panel-text,
+.sum-en-text,
+.sum-list-en,
+.sum-ar-note,
+.nb-given-en,
+.nb-step-text,
+.nb-explain-overview,
+.nb-explain-list,
+.formula-cheat-note,
+.exam-row-sub-line,
+.exam-next-date,
+.exam-sched-note,
+.rec-title-ar,
+.pdf-card-title-ar,
+.pdfs-hero-hint,
+.recordings-section-head p,
+.formulas-intro-banner p {
+  font-weight: 400;
+}
+
+/* 2. Unified Monochrome Notebook Harmonization for ALL v20261227-8..11 Components
+   Strictly Ink (#0f1838) + One Cobalt Pen Blue (#0b5ce6) + Ruled Paper + Sticky Yellow */
+.feedback-trigger-btn {
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+  border-radius: 8px;
+}
+
+.feedback-trigger-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.continue-study-inner {
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+  background: var(--surface);
+}
+
+.continue-study-inner:hover {
+  border-color: var(--border-strong);
+  box-shadow: -4px 5px 0 rgba(15, 24, 56, 0.12);
+}
+
+.continue-resume-btn,
+.home-feedback-btn,
+.exam-img-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  border-radius: 8px;
+}
+
+.continue-resume-btn:hover:not(:disabled),
+.home-feedback-btn:hover:not(:disabled),
+.exam-img-btn:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.home-feedback-strip {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--offset-shadow);
+}
+
+.exam-sched-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+}
+
+.exam-sched-kicker {
+  font-size: 1rem;
+  color: var(--primary);
+  border-bottom: 1.5px solid rgba(11, 92, 230, 0.28);
+  padding-bottom: 2px;
+  width: fit-content;
+}
+
+.exam-cd-cell {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: -2px 2px 0 rgba(15, 24, 56, 0.07);
+}
+
+.exam-row-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+}
+
+button.exam-row-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--offset-shadow);
+}
+
+.exam-row-card.is-next-exam {
+  border-color: var(--border-strong);
+  border-right: 3px solid var(--primary);
+  background: var(--surface);
+  box-shadow: var(--offset-shadow);
+}
+
+.exam-row-card.is-project {
+  border: 1.5px dashed var(--explain-border);
+  background: var(--explain-bg);
+}
+
+.exam-row-code {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.exam-next-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+}
+
+.exam-gap-pill {
+  background: var(--surface-alt);
+  color: var(--text-body);
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.exam-row-cd,
+.subject-exam-cd {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(11, 92, 230, 0.24);
+  border-radius: 6px;
+}
+
+.exam-sched-note {
+  background: var(--explain-bg);
+  border: 1.5px dashed var(--explain-border);
+  border-right: 3px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.subject-exam-strip {
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+/* Harmonize Formulas Banner & Cheat Items to Ruled Notebook Aesthetic */
+.formulas-intro-banner {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-right: 3.5px solid var(--primary);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+}
+
+.formula-cheat-item {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border);
+  border-left: 3px solid var(--margin-line);
+  border-right: 1.5px solid var(--border);
+  border-radius: 9px;
+}
+
+.formula-jump-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  border-radius: 7px;
+}
+
+/* Kill Clashing Teal (#0f766e) — Unify Recordings & Audio Dock to Monochrome Ink + Cobalt Pen */
+.btn-audio,
+.btn-audio-outline {
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+  border-radius: 8px;
+}
+
+.btn-audio:hover:not(:disabled),
+.btn-audio-outline:hover,
+.btn-audio.is-playing,
+.btn-audio-outline.is-playing {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-audio-outline {
+  background: var(--surface);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+[data-theme="dark"] .btn-audio-outline:hover,
+[data-theme="dark"] .btn-audio-outline.is-playing {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.recordings-section {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+}
+
+.recordings-kicker {
+  color: var(--primary);
+  font-size: 0.96rem;
+  border-bottom: 1.5px solid rgba(11, 92, 230, 0.28);
+  padding-bottom: 2px;
+  width: fit-content;
+}
+
+[data-theme="dark"] .recordings-kicker {
+  color: var(--primary);
+}
+
+.rec-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+}
+
+.rec-card:hover,
+.rec-card.is-active {
+  border-color: var(--border-strong);
+  box-shadow: var(--offset-shadow);
+}
+
+.rec-badge,
+.audio-track-badge {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 6.5px;
+}
+
+.audio-dock-inner {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: -3px 4px 0 rgba(15, 24, 56, 0.14), 0 -4px 20px rgba(15, 24, 56, 0.12);
+}
+
+.audio-play-btn {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.audio-seek-bar {
+  accent-color: var(--primary);
+}
+
+.audio-status-msg {
+  color: var(--primary);
+}
+
+.audio-collapsed-pill {
+  background: var(--border-strong);
+  color: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--offset-shadow);
+}
+
+[data-theme="dark"] .audio-collapsed-pill {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+/* 3. TRUE FULL-WIDTH DESKTOP LAYOUT (strictly >= 769px so Mobile <= 768px is 100% untouched!) */
+@media (min-width: 769px) {
+  .topbar {
+    padding-inline: clamp(18px, 2.2vw, 34px);
+  }
+
+  .home-screen,
+  .pdfs-screen,
+  .sheet-screen {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 28px clamp(20px, 2.4vw, 38px) 64px;
+  }
+
+  .home-hero {
+    margin-bottom: 24px;
+  }
+
+  .home-hero p {
+    max-width: 960px;
+  }
+
+  .continue-study-banner,
+  .exam-schedule-section,
+  .home-feedback-strip,
+  .ailab-hub-grid,
+  .hub-grid-3 {
+    max-width: none;
+    width: 100%;
+  }
+
+  .main-content {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 24px clamp(22px, 2.5vw, 40px) 56px;
+  }
+
+  .audio-dock-inner {
+    width: min(1280px, 100%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-screen,
+  .pdfs-screen,
+  .sheet-screen {
+    padding-right: 64px;
+    padding-left: clamp(24px, 2.6vw, 40px);
+  }
+}
+
+@media (min-width: 1080px) {
+  .exam-rows-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .subject-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+
+  .pdfs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .recordings-grid {
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* On wide desktop monitors (1920px etc.), show all 5 subjects cleanly edge-to-edge in 1 balanced row! */
+@media (min-width: 1700px) {
+  .subject-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .subject-card {
+    padding: 22px 20px 20px;
+  }
+
+  .subject-title-en {
+    font-size: 1.32rem;
+  }
+}
