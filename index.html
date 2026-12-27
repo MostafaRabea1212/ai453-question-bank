@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227-9" />
+  <link rel="stylesheet" href="styles.css?v=20261227-10" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -54,8 +54,9 @@
             <strong id="globalCorrect">0</strong>
           </div>
         </div>
-        <button id="feedbackOpenBtn" class="icon-btn feedback-trigger-btn" type="button" aria-label="إرسال ملاحظة أو بلاغ" title="أرسل ملاحظة أو بلاغ خطأ لصاحب المنصة">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <button id="feedbackOpenBtn" class="feedback-trigger-btn" type="button" aria-label="إرسال طلب أو بلاغ مشكلة" title="أرسل ملاحظة أو طلب أو بلاغ مشكلة لصاحب المنصة">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="feedback-trigger-label">بلاغ / طلب</span>
         </button>
         <button id="appFullscreenBtn" class="icon-btn fs-trigger-btn" type="button" aria-label="عرض المنصة بملء الشاشة" aria-pressed="false" title="عرض المنصة بملء الشاشة / العرض الكامل">
           <svg id="fsIconExpand" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -86,6 +87,17 @@
       <div id="continueStudyBanner" class="continue-study-banner hidden" aria-label="استكمال المذاكرة من آخر مكان"></div>
 
       <div class="subject-grid" id="subjectGrid"></div>
+
+      <!-- Clear Home-Page Feedback & Request Strip -->
+      <div class="home-feedback-strip">
+        <div class="home-feedback-text">
+          <strong>عندك اقتراح أو طلب إضافة أو لاحظت خطأ؟</strong>
+          <span>تقدر تبعت أي طلب أو بلاغ مشكلة مباشرة من هنا أو من زر «بلاغ / طلب» في الأعلى في أي وقت.</span>
+        </div>
+        <button class="btn-primary home-feedback-btn" data-open-feedback="1" type="button">
+          💬 إرسال طلب أو بلاغ مشكلة ←
+        </button>
+      </div>
     </section>
 
     <!-- Generic Subject Entry Chooser Hub (dynamically driven by SUBJECT_REGISTRY) -->
@@ -522,9 +534,9 @@
   </div>
 
   <!-- Lightweight Startup Shell ONLY (4 deferred scripts; subject data & KaTeX lazy-loaded on demand + prefetched on hover/hub!) -->
-  <script defer src="data/subjects_config.js?v=20261227-9"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261227-9"></script>
-  <script defer src="app.js?v=20261227-9"></script>
-  <script defer src="analytics.js?v=20261227-9"></script>
+  <script defer src="data/subjects_config.js?v=20261227-10"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261227-10"></script>
+  <script defer src="app.js?v=20261227-10"></script>
+  <script defer src="analytics.js?v=20261227-10"></script>
 </body>
 </html>

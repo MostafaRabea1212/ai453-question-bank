@@ -516,6 +516,9 @@
   }
 
   if (fbEl.openBtn) fbEl.openBtn.addEventListener('click', openFeedbackModal);
+  document.querySelectorAll('[data-open-feedback]').forEach((btn) => {
+    btn.addEventListener('click', openFeedbackModal);
+  });
   if (fbEl.closeBtn) fbEl.closeBtn.addEventListener('click', () => closeFeedbackModal(false));
   if (fbEl.backdrop) {
     fbEl.backdrop.addEventListener('click', (e) => {
