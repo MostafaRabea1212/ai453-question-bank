@@ -40,6 +40,7 @@
     openHints: {}, // { "cp-1-1": true }
     openExplanations: {}, // { "cp-1-1": true }
     openTopicExplains: {}, // { "ail1-ps": true, "sh1-q1": true }
+    openProblemExplains: {}, // { "pattern-3-3.1": true }
     answers: {} // { [subjectId]: { "1-1": "C" | "T" | "F" } }
   };
 
@@ -1702,7 +1703,7 @@
   }
 
   // Build authentic handwritten notebook worked-example sheet (Pattern Recognition & future math subjects)
-  function buildNotebookExampleHtml(prob, idx) {
+  function buildNotebookExampleHtml(prob, idx, subjectId, lecNum) {
     const blocksList = [];
     if (prob.dataBlock) blocksList.push(prob.dataBlock);
     if (Array.isArray(prob.dataBlocks)) {
@@ -1779,16 +1780,32 @@
     const expTipHtml = exp.examTip
       ? `<div class="nb-exam-tip"><strong>تنبيه مهم للامتحان:</strong> ${formatArabicText(exp.examTip)}</div>`
       : '';
-    const explainBlockHtml = (exp.overview || expStepsHtml || expTipHtml || typeof exp === 'string')
+    const hasExplain = Boolean(exp.overview || expStepsHtml || expTipHtml || typeof exp === 'string');
+    const probExplainKey = `${subjectId || 'pattern'}-${lecNum || ''}-${prob.id}`;
+    const isExplainOpen = Boolean(state.openProblemExplains[probExplainKey]);
+    const bookSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+    const explainBlockHtml = hasExplain
       ? `
-        <div class="nb-explain-sheet">
-          <div class="nb-explain-head">
-            <span class="nb-explain-title">شرح بالتفصيل إزاي اتحلت (خطوة بخطوة)</span>
+        <div class="nb-explain-wrap">
+          <button
+            class="nb-explain-toggle-btn ${isExplainOpen ? 'open' : ''}"
+            data-prob-explain-key="${escapeHtml(probExplainKey)}"
+            data-prob-label="${escapeHtml(`${prob.id} — ${prob.titleAr || prob.titleEn || ''}`)}"
+            type="button"
+            aria-expanded="${isExplainOpen}"
+          >
+            ${bookSvg}
+            <span class="nb-explain-btn-text">${isExplainOpen ? 'إخفاء الشرح بالتفصيل' : 'عرض الشرح بالتفصيل إزاي اتحلت'}</span>
+          </button>
+          <div class="nb-explain-sheet ${isExplainOpen ? '' : 'hidden'}">
+            <div class="nb-explain-head">
+              <span class="nb-explain-title">شرح بالتفصيل إزاي اتحلت (خطوة بخطوة)</span>
+            </div>
+            ${typeof exp === 'string' ? `<p class="nb-explain-overview">${formatArabicText(exp)}</p>` : ''}
+            ${exp.overview ? `<p class="nb-explain-overview">${formatArabicText(exp.overview)}</p>` : ''}
+            ${expStepsHtml}
+            ${expTipHtml}
           </div>
-          ${typeof exp === 'string' ? `<p class="nb-explain-overview">${formatArabicText(exp)}</p>` : ''}
-          ${exp.overview ? `<p class="nb-explain-overview">${formatArabicText(exp.overview)}</p>` : ''}
-          ${expStepsHtml}
-          ${expTipHtml}
         </div>
       `
       : '';
@@ -1850,7 +1867,7 @@
 
     if (isNotebookMode) {
       el.problemsIntroDesc.textContent =
-        `كل المسائل والأمثلة الموجودة في سلايدز ${lecLabelAr(lec)} بنفس أرقام المحاضرة بالضبط — مكتوبة بنمط الكشكول: المعطيات، القانون اللي هتكتبه في الامتحان، الحل النموذجي خطوة بخطوة، وتحت كل مثال شرح تفصيلي بالعربي إزاي اتحل.`;
+        `كل المسائل والأمثلة الموجودة في سلايدز ${lecLabelAr(lec)} بنفس أرقام المحاضرة بالضبط — مكتوبة بنمط الكشكول: المعطيات، القانون اللي هتكتبه في الامتحان، الحل النموذجي خطوة بخطوة، وتحت كل مثال زرار لعرض الشرح التفصيلي بالعربي إزاي اتحل.`;
     } else if (s.answered === s.total && s.total > 0) {
       el.problemsIntroDesc.textContent = `أنهيت أسئلة الاختيار في ${lecLabelAr(lec)} بنتيجة ${s.correct} / ${s.total} — إليك الـ ${probs.length} مسائل بالحل النموذجي المباشر، وتحته الشرح المفصل بالعربي لكل نقطة.`;
     } else {
@@ -1887,7 +1904,7 @@
     el.problemsContainer.innerHTML = probs
       .map((prob, idx) => {
         if (prob && (prob.kind === 'notebook' || Array.isArray(prob.examSteps))) {
-          return buildNotebookExampleHtml(prob, idx);
+          return buildNotebookExampleHtml(prob, idx, subj.id, lec.number);
         }
         const statementPartsHtml = (prob.parts || [])
           .map((p) => `<li><span class="part-letter">${escapeHtml(p.label)}.</span>${formatRichInlineMath(p.questionEn)}</li>`)
@@ -2327,6 +2344,38 @@
       if (!btn) return;
       const card = document.getElementById(`problem-${btn.dataset.probJump}`);
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  if (el.problemsContainer) {
+    el.problemsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nb-explain-toggle-btn');
+      if (!btn) return;
+      const key = btn.dataset.probExplainKey;
+      const willOpen = !state.openProblemExplains[key];
+      state.openProblemExplains[key] = willOpen;
+      btn.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+      const textSpan = btn.querySelector('.nb-explain-btn-text');
+      if (textSpan) {
+        textSpan.textContent = willOpen ? 'إخفاء الشرح بالتفصيل' : 'عرض الشرح بالتفصيل إزاي اتحلت';
+      }
+      const wrap = btn.closest('.nb-explain-wrap');
+      const panel = wrap ? wrap.querySelector('.nb-explain-sheet') : null;
+      if (panel) panel.classList.toggle('hidden', !willOpen);
+
+      if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+        const subj = currentSubject();
+        const lec = currentLecture();
+        window.trackAnalyticsEvent('topic_explain', {
+          subject: subj ? subj.id : 'pattern',
+          lectureNum: lec ? String(lec.number) : '',
+          lectureLabel: lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : '',
+          section: 'problems',
+          itemKey: key,
+          itemLabel: btn.dataset.probLabel || key
+        });
+      }
     });
   }
 
