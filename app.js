@@ -2070,29 +2070,19 @@
       const metaTags = [];
       const lecCount = s.lectures.length || (s.stats && s.stats.lectureCount) || 0;
       if (lecCount > 0) {
-        metaTags.push(s.id === 'dl' ? '6 محاضرات (7 أجزاء)' : `${lecCount} محاضرات`);
+        metaTags.push(s.id === 'dl' ? '6 محاضرات PDF' : `${lecCount} محاضرات PDF`);
       }
-      if (pdfs.length > 0) {
-        metaTags.push(`${pdfs.length} ملفات PDF`);
+      if (st.total > 0) {
+        metaTags.push(`${st.total} سؤال`);
+      }
+      if (s.hasProblems && st.totalProblems > 0) {
+        metaTags.push(`${st.totalProblems} مسألة`);
       }
       if (recs.length > 0) {
         metaTags.push(`🎧 ${recs.length} ريكوردات`);
       }
-      if (st.tf > 0) {
-        metaTags.push(`${st.total} سؤال (${st.mcq} MCQ + ${st.tf} صح وغلط)`);
-      } else if (st.total > 0) {
-        metaTags.push(`${st.total} سؤال MCQ`);
-      }
-      if (s.hasProblems && st.totalProblems > 0) {
-        const probTag = s.problemsTabTitleAr
-          ? `${st.totalProblems} مثال ومسألة بالكشكول`
-          : `${st.totalProblems} مسألة محلولة`;
-        metaTags.push(probTag);
-      }
       if (Array.isArray(s.extraMetaTags)) {
         s.extraMetaTags.forEach((tag) => {
-          if (st.tf > 0 && tag === 'MCQ + صح وغلط') return;
-          if (s.hasProblems && st.totalProblems > 0 && /مسألة|مثال/.test(tag)) return;
           metaTags.push(tag);
         });
       }
@@ -2115,7 +2105,7 @@
           <h3 class="subject-title-en" dir="ltr">${escapeHtml(s.titleEn)}</h3>
           <p class="subject-title-ar">${escapeHtml(s.cardSubtitleAr || s.titleAr)}</p>
           ${examStripHtml}
-          <p class="subject-desc">${escapeHtml(s.descAr)}</p>
+          ${s.descAr ? `<p class="subject-desc">${escapeHtml(s.descAr)}</p>` : ''}
           <div class="subject-meta-row">
             ${metaTags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
           </div>
@@ -2157,8 +2147,9 @@
     const hub = subj.hub;
     el.subjectHubKicker.className = `home-kicker ${hub.kickerClass || ''}`.trim();
     el.subjectHubKicker.textContent = hub.kickerAr || subj.titleEn;
-    el.subjectHubTitle.textContent = hub.titleAr || 'اختار عايز تبدأ بإيه';
+    el.subjectHubTitle.textContent = hub.titleAr || 'اختر القسم';
     el.subjectHubDesc.textContent = hub.descAr || '';
+    el.subjectHubDesc.classList.toggle('hidden', !hub.descAr);
     if (el.subjectHubExamTimer) {
       const examItem = getExamItemForSubject(subj.id);
       if (examItem) {
@@ -2189,9 +2180,6 @@
             : '';
         const tags = (card.metaTags || []).slice();
         if (card.showQuestionCountTag && st.total > 0) tags.push(qSummaryTag);
-        if (card.mode === 'curriculum' && subj.hasProblems && st.totalProblems > 0 && subj.problemsTabTitleAr) {
-          tags.push(`${st.totalProblems} مثال ومسألة بالكشكول`);
-        }
         return `
           <article class="subject-card ${escapeHtml(card.cardClass || '')}" data-hub-mode="${escapeHtml(card.mode)}">
             <div class="subject-card-top">
@@ -2200,7 +2188,7 @@
             </div>
             <h3 class="subject-title-en" dir="ltr">${escapeHtml(card.titleEn)}</h3>
             <p class="subject-title-ar">${escapeHtml(card.titleAr)}</p>
-            <p class="subject-desc">${escapeHtml(card.descAr)}</p>
+            ${card.descAr ? `<p class="subject-desc">${escapeHtml(card.descAr)}</p>` : ''}
             <div class="subject-meta-row">
               ${tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
             </div>

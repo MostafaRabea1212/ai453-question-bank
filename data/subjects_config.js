@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-24';
+  window.APP_VERSION = '20261227-25';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -43,14 +43,13 @@
       id: 'cp',
       badge: 'AI453 · CP',
       titleEn: 'Computational Perception',
-      titleAr: 'بنك أسئلة الإدراك الحاسوبي',
-      cardSubtitleAr: 'مادة الإدراك الحاسوبي (المحاضرات 1 – 8 + ملفات PDF 1 – 8)',
+      titleAr: 'الإدراك الحاسوبي',
+      cardSubtitleAr: 'الإدراك الحاسوبي',
       shortLabelAr: 'الإدراك الحاسوبي (CP)',
       shortCode: 'CP',
-      subtitleAr: 'المحاضرات 1 إلى 8 · اختيار من متعدد + 24 مسألة محلولة + 8 ملفات PDF أصلية',
-      descAr:
-        'بنك الأسئلة الكامل لأول 8 محاضرات (أسئلة اختيار من متعدد بتصحيح فوري وشرح عربي مفصل + 24 مسألة بالحل المباشر والشرح خطوة بخطوة) بالإضافة إلى فتح ملفات المحاضرات الأصلية PDF (من 1 إلى 8) مباشرة من المتصفح.',
-      enterBtnAr: 'ادخل مادة الإدراك الحاسوبي ←',
+      subtitleAr: '8 محاضرات · 160 سؤال + 24 مسألة + PDF وريكوردات',
+      descAr: '',
+      enterBtnAr: 'ادخل الإدراك الحاسوبي ←',
       sidebarTitle: 'المحاضرات (1 – 8)',
       storageKey: 'ai453_qbank_state_v1',
       cardClass: 'subject-card-cp',
@@ -63,8 +62,8 @@
       hasSheet: false,
       hasHub: true,
       defaultTab: 'mcq',
-      curriculumBtnAr: '📚 بنك الأسئلة والمسائل',
-      extraMetaTags: ['24 مسألة محلولة'],
+      curriculumBtnAr: '📚 الأسئلة والمسائل',
+      extraMetaTags: [],
       needsKatex: false,
       stats: { lectureCount: 8, mcqCount: 160, tfCount: 0, totalQuestions: 160, problemCount: 24 },
       scripts: [
@@ -79,48 +78,45 @@
         'data/cp_formulas.js'
       ],
       pdfsHeader: {
-        kickerAr: 'AI453 · Computational Perception · المحاضرات الأصلية PDF',
-        titleEn: 'Computational Perception — Original Lecture Slides (8 PDFs)',
-        titleAr: 'ملفات المحاضرات الأصلية (من المحاضرة 1 إلى المحاضرة 8) — فتح مباشر من المتصفح',
+        kickerAr: 'AI453 · المحاضرات الأصلية PDF',
+        titleEn: 'Computational Perception — Lecture Slides (8 PDFs)',
+        titleAr: 'المحاضرات من 1 إلى 8 والريكوردات الصوتية',
         backHubBtnAr: '⇄ شاشة اختيار الإدراك الحاسوبي',
-        goCurriculumBtnAr: '📚 الذهاب لبنك الأسئلة والمسائل (8 محاضرات) ←'
+        goCurriculumBtnAr: '📚 بنك الأسئلة والمسائل ←'
       },
       hub: {
         kickerAr: 'AI453 · Computational Perception',
         kickerClass: '',
-        titleAr: 'اختار عايز تدخل بنك الأسئلة والمسائل ولا المحاضرات الأصلية PDF',
-        descAr:
-          'تقدر تدخل على بنك الأسئلة التفاعلي والـ 24 مسألة المحلولة لأول 8 محاضرات، أو تفتح ملفات المحاضرات الأصلية PDF (من 1 إلى 8) وتقرأها مباشرة من المتصفح.',
+        titleAr: 'اختر القسم',
+        descAr: '',
         cards: [
           {
             mode: 'curriculum',
             cardClass: 'subject-card-cp',
             codeClass: '',
             btnClass: '',
-            codeEn: 'Q-Bank · Lectures 1 – 8',
+            codeEn: 'Q-Bank · Lec 1 – 8',
             showProgress: true,
-            titleEn: 'Question Bank & Solved Problems',
-            titleAr: 'بنك الأسئلة والـ 24 مسألة المحلولة (المحاضرات 1 – 8)',
-            descAr:
-              '160 سؤال اختيار من متعدد مع تلميح قبل الحل وشرح عربي مفصل بعد الإجابة، بالإضافة إلى 3 مسائل محلولة وراء كل محاضرة بالحل النموذجي المباشر والشرح خطوة بخطوة.',
-            metaTags: ['8 محاضرات كاملة', '24 مسألة محلولة'],
-            showQuestionCountTag: true,
-            btnAr: 'ادخل على بنك الأسئلة والمسائل ←'
+            titleEn: 'Question Bank & Problems',
+            titleAr: 'بنك الأسئلة والمسائل المحلولة',
+            descAr: '160 سؤال بتلميح وشرح عربي مفصل + 24 مسألة بالحل المباشر.',
+            metaTags: ['8 محاضرات', '160 سؤال', '24 مسألة'],
+            showQuestionCountTag: false,
+            btnAr: 'ادخل بنك الأسئلة ←'
           },
           {
             mode: 'pdfs',
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 8 Lectures',
-            pillText: 'Lectures 1 – 7',
+            codeEn: 'PDF & Audio · 8 Lec',
+            pillText: 'Lectures 1 – 8',
             pillClass: 'pdf-pill',
-            titleEn: 'Original Lecture Slides (PDF)',
-            titleAr: 'ملفات المحاضرات الأصلية — فتح مباشر من المتصفح',
-            descAr:
-              'ملفات المحاضرات الثمانية الأصلية لمادة Computational Perception بصيغة PDF جاهزة للتصفح المباشر داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
-            metaTags: ['8 ملفات PDF أصلية', 'من المحاضرة 1 إلى 8', 'عرض مباشر بالمتصفح'],
-            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+            titleEn: 'Lectures PDF & Recordings',
+            titleAr: 'ملفات المحاضرات والريكوردات',
+            descAr: 'فتح مباشر داخل المتصفح مع تشغيل الريكوردات في الخلفية.',
+            metaTags: ['8 ملفات PDF', '🎧 8 ريكوردات'],
+            btnAr: 'ادخل المحاضرات والريكوردات ←'
           }
         ]
       }
@@ -129,14 +125,13 @@
       id: 'dl',
       badge: 'DL · ANN',
       titleEn: 'Deep Learning',
-      titleAr: 'مادة التعلم العميق — د. بلال أ. حامد',
-      cardSubtitleAr: 'مادة التعلم العميق — د. بلال أ. حامد (التلخيص + PDF + Practice + Mock Exam)',
+      titleAr: 'التعلم العميق · د. بلال أ. حامد',
+      cardSubtitleAr: 'التعلم العميق · د. بلال أ. حامد',
       shortLabelAr: 'التعلم العميق (Deep Learning)',
       shortCode: 'Deep Learning',
-      subtitleAr: 'التلخيص المنظّم (Weeks 1–6) + ملفات PDF + بنك التدريب Practice (234 سؤال) + الامتحان التجريبي Mock Exam (42 سؤال)',
-      descAr:
-        'اختار تدخل على التلخيص المنظّم وبنك الأسئلة، أو ملفات المحاضرات الأصلية PDF، أو قسم Practice (234 سؤال مع Flashcards وبحث ومؤقت)، أو قسم Mock Exam (امتحان تجريبي 42 سؤال) كل قسم لوحده.',
-      enterBtnAr: 'ادخل مادة التعلم العميق ←',
+      subtitleAr: '6 محاضرات · التلخيص + PDF + Practice + Mock Exam',
+      descAr: '',
+      enterBtnAr: 'ادخل التعلم العميق ←',
       sidebarTitle: 'المحاضرات (1 – 6)',
       storageKey: 'dl_qbank_state_v1',
       cardClass: 'subject-card-dl',
@@ -152,7 +147,7 @@
       hasHub: true,
       defaultTab: 'summary',
       curriculumBtnAr: '📚 التلخيص والأسئلة',
-      extraMetaTags: ['Practice · 234 سؤال', 'Mock Exam · 42 سؤال'],
+      extraMetaTags: ['Practice 234 + Mock 42'],
       needsKatex: true,
       stats: { lectureCount: 7, mcqCount: 153, tfCount: 0, totalQuestions: 153, problemCount: 0 },
       scripts: [
@@ -166,18 +161,17 @@
       ],
       practiceScripts: ['data/dl_practice_mock.js'],
       pdfsHeader: {
-        kickerAr: 'Deep Learning · د. بلال أ. حامد · المحاضرات الأصلية PDF',
-        titleEn: 'Deep Learning — Original Lecture Slides (7 PDFs)',
-        titleAr: 'ملفات المحاضرات الأصلية (الأسابيع 1 إلى 6 شاملة Week 6 الجزأين) — فتح مباشر من المتصفح',
+        kickerAr: 'Deep Learning · المحاضرات الأصلية PDF',
+        titleEn: 'Deep Learning — Lecture Slides (7 PDFs)',
+        titleAr: 'الأسابيع 1 إلى 6 (شامل Week 6 الجزأين) والريكوردات',
         backHubBtnAr: '⇄ شاشة اختيار Deep Learning',
-        goCurriculumBtnAr: '📚 الذهاب للتلخيص والأسئلة (6 محاضرات / 7 أجزاء) ←'
+        goCurriculumBtnAr: '📚 التلخيص والأسئلة ←'
       },
       hub: {
         kickerAr: 'Deep Learning · د. بلال أ. حامد',
         kickerClass: 'dl-kicker',
-        titleAr: 'اختر القسم الذي تريد الدخول إليه في مادة التعلم العميق',
-        descAr:
-          'تقدر تدخل على التلخيص المنظّم وبنك الأسئلة، أو المحاضرات الأصلية PDF والريكوردات، أو قسم Practice (234 سؤال) لوحده، أو قسم Mock Exam (42 سؤال) لوحده.',
+        titleAr: 'اختر القسم',
+        descAr: '',
         cards: [
           {
             mode: 'curriculum',
@@ -187,27 +181,25 @@
             codeEn: 'Summary · Weeks 1 – 6',
             showProgress: true,
             titleEn: 'Summary & Question Bank',
-            titleAr: 'التلخيص المنظّم وبنك الأسئلة (6 محاضرات / 7 أجزاء)',
-            descAr:
-              'تلخيصك المنظّم لأول 4 محاضرات بدون تغيير كلام نهائياً مع استكمال النقاط الناقصة من السلايدز + ترجمات عربية، بالإضافة لتلخيص المحاضرة الخامسة والمحاضرة السادسة بجزأيها كاملة بدون تفويت سلايد مع رسومات توضيحية وبنك أسئلة شامل ورا كل محاضرة.',
-            metaTags: ['6 محاضرات كاملة (7 أجزاء)', 'رسومات وترجمة كاملة'],
-            showQuestionCountTag: true,
-            btnAr: 'ادخل على التلخيص والأسئلة ←'
+            titleAr: 'التلخيص المنظّم وبنك الأسئلة',
+            descAr: 'تلخيص الأسابيع 1 إلى 6 بالكامل مع ترجمة وبنك أسئلة ورا كل محاضرة.',
+            metaTags: ['6 محاضرات (7 أجزاء)', '153 سؤال'],
+            showQuestionCountTag: false,
+            btnAr: 'ادخل التلخيص والأسئلة ←'
           },
           {
             mode: 'pdfs',
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 7 Lectures',
+            codeEn: 'PDF & Audio · 7 Files',
             pillText: 'Weeks 1 – 6',
             pillClass: 'pdf-pill',
-            titleEn: 'Original Lecture Slides (PDF)',
-            titleAr: 'المحاضرات نفسها والريكوردات — فتح مباشر من المتصفح',
-            descAr:
-              'ملفات المحاضرات الأصلية كاملة بصيغة PDF (الأسابيع 1 إلى 5 بالإضافة إلى الأسبوع السادس الجزء الأول والثاني) مع عرض مباشر داخل المتصفح أو فتح في تبويب جديد أو تحميل وتشغيل الريكوردات.',
-            metaTags: ['7 ملفات PDF أصلية', 'شامل Week 6 Part 1 & 2', 'عرض مباشر بالمتصفح'],
-            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+            titleEn: 'Lectures PDF & Recordings',
+            titleAr: 'ملفات المحاضرات والريكوردات',
+            descAr: 'ملفات السلايدز الأصلية والريكوردات الصوتية مباشرة بالمتصفح.',
+            metaTags: ['7 ملفات PDF', '🎧 8 ريكوردات'],
+            btnAr: 'ادخل المحاضرات والريكوردات ←'
           },
           {
             mode: 'practice',
@@ -215,14 +207,13 @@
             codeClass: 'subject-code-drbelal-practice',
             btnClass: 'btn-drbelal-practice',
             codeEn: 'Practice · by Dr Belal',
-            pillText: '234 Qs · Weeks 1–6',
+            pillText: '234 Qs',
             pillClass: 'drbelal-practice-pill',
             titleEn: 'Practice · by Dr Belal',
-            titleAr: 'بنك التدريب التفاعلي الشامل — by Dr Belal (234 سؤال)',
-            descAr:
-              'كل الـ 234 سؤال من بنك د. بلال بنفس نمط المنصة التفاعلي: اختر بين اختيار من متعدد (122) وصح وغلط (54) ومقالي (24) ومسائل (34) مع تصفية حسب الأسبوع وحفظ التقدم تلقائياً ونفس إجابات الدكتور حرفياً.',
-            metaTags: ['by Dr Belal', '122 اختياري + 54 صح وغلط', '24 مقالي + 34 مسألة', 'نفس إجابات الدكتور حرفياً'],
-            btnAr: 'ادخل على Practice (by Dr Belal) ←'
+            titleAr: 'بنك التدريب — by Dr Belal',
+            descAr: 'اختر بين اختياري وصح وغلط ومقالي ومسائل بنفس إجابات الدكتور.',
+            metaTags: ['122 اختياري', '54 صح وغلط', '24 مقالي + 34 مسألة'],
+            btnAr: 'ادخل Practice ←'
           },
           {
             mode: 'mock',
@@ -230,14 +221,13 @@
             codeClass: 'subject-code-drbelal-mock',
             btnClass: 'btn-drbelal-mock',
             codeEn: 'Mock exam · by Dr Belal',
-            pillText: '42 Qs · 30 MCQ + 12 Written',
+            pillText: '42 Qs',
             pillClass: 'drbelal-mock-pill',
             titleEn: 'Mock exam · by Dr Belal',
-            titleAr: 'الامتحان التجريبي الشامل — by Dr Belal (42 سؤال)',
-            descAr:
-              'الامتحان التجريبي الكامل لـ د. بلال بنفس نمط المنصة النظيف: اختر بين اختيار من متعدد (30 سؤال) ومقالي (5) ومسائل Exam Practice (7) بتصحيح فوري ونفس إجابات الدكتور حرفياً.',
-            metaTags: ['by Dr Belal', '30 اختيار من متعدد', '5 مقالي + 7 مسائل', 'نفس إجابات الدكتور حرفياً'],
-            btnAr: 'ابدأ Mock exam (by Dr Belal) ←'
+            titleAr: 'الامتحان التجريبي — by Dr Belal',
+            descAr: '30 سؤال اختيار من متعدد + 12 سؤال مقالي ومسائل بنفس إجابات الدكتور.',
+            metaTags: ['30 اختياري', '5 مقالي', '7 مسائل'],
+            btnAr: 'ابدأ Mock exam ←'
           }
         ]
       }
@@ -246,14 +236,13 @@
       id: 'ailab',
       badge: 'AI Lab · SC',
       titleEn: 'AI Lab (Soft Computing)',
-      titleAr: 'مادة معمل الذكاء الاصطناعي — الحوسبة المرنة',
-      cardSubtitleAr: 'مادة معمل الذكاء الاصطناعي — الحوسبة المرنة (التلخيص + الشيت + المحاضرات PDF)',
+      titleAr: 'معمل الذكاء الاصطناعي · الحوسبة المرنة',
+      cardSubtitleAr: 'معمل الذكاء الاصطناعي · الحوسبة المرنة',
       shortLabelAr: 'معمل الذكاء الاصطناعي (AI Lab)',
       shortCode: 'AI Lab',
-      subtitleAr: '6 محاضرات كاملة + ملفات المحاضرات الأصلية PDF + الشيت الأول المحلول + أسئلة MCQ',
-      descAr:
-        'اختار تدخل على المنهج كامل (6 محاضرات وافية بزرار شرح تفصيلي بالعربي تحت كل توبك + أسئلة MCQ) أو الشيت الأول المحلول بالكامل أو ملفات المحاضرات الستة الأصلية PDF مباشرة من المتصفح.',
-      enterBtnAr: 'ادخل مادة AI Lab ←',
+      subtitleAr: '6 محاضرات · التلخيص + الشيت الأول + PDF وريكوردات',
+      descAr: '',
+      enterBtnAr: 'ادخل AI Lab ←',
       sidebarTitle: 'المحاضرات (1 – 6)',
       storageKey: 'ailab_qbank_state_v1',
       cardClass: 'subject-card-ailab',
@@ -267,7 +256,7 @@
       hasHub: true,
       defaultTab: 'summary',
       curriculumBtnAr: '📚 التلخيص والأسئلة',
-      extraMetaTags: ['الشيت الأول محلول'],
+      extraMetaTags: ['الشيت الأول'],
       needsKatex: true,
       stats: { lectureCount: 6, mcqCount: 118, tfCount: 0, totalQuestions: 118, problemCount: 0 },
       scripts: [
@@ -280,18 +269,17 @@
       ],
       sheetScripts: ['data/ailab_sheet1.js'],
       pdfsHeader: {
-        kickerAr: 'AI Lab · Soft Computing · المحاضرات الأصلية PDF',
-        titleEn: 'AI Lab — Original Lecture Slides (6 PDFs)',
-        titleAr: 'ملفات المحاضرات الستة الأصلية — فتح مباشر من المتصفح',
+        kickerAr: 'AI Lab · المحاضرات الأصلية PDF',
+        titleEn: 'AI Lab — Lecture Slides (6 PDFs)',
+        titleAr: 'المحاضرات الستة والريكوردات الصوتية',
         backHubBtnAr: '⇄ شاشة اختيار AI Lab',
-        goCurriculumBtnAr: '📚 الذهاب للتلخيص والمنهج (6 محاضرات) ←'
+        goCurriculumBtnAr: '📚 التلخيص والمنهج ←'
       },
       hub: {
-        kickerAr: 'AI Lab · Soft Computing & Genetic Algorithms',
+        kickerAr: 'AI Lab · Soft Computing',
         kickerClass: 'ailab-kicker',
-        titleAr: 'اختار عايز تبدأ بإيه في مادة AI Lab',
-        descAr:
-          'تقدر تدخل على التلخيص والأسئلة، أو الشيت الأول المحلول بالكامل، أو تفتح ملفات المحاضرات الأصلية الستة PDF مباشرة داخل المتصفح.',
+        titleAr: 'اختر القسم',
+        descAr: '',
         gridClass: 'hub-grid-3',
         cards: [
           {
@@ -301,42 +289,39 @@
             btnClass: 'btn-ailab',
             codeEn: 'Lectures 1 – 6',
             showProgress: true,
-            titleEn: 'Full Curriculum (6 Lectures)',
-            titleAr: 'التلخيص والمنهج كامل (6 محاضرات + أسئلة MCQ)',
-            descAr:
-              'مقدمة Soft Computing، مقدمة Genetic Algorithms، المسألة المحلولة وكود البايثون كامل، طرق التشفير، تقييم الصلاحية والاختيار، وتقنيات التزاوج — مع زرار شرح تفصيلي بالعربي تحت كل توبك وبنك أسئلة ورا كل محاضرة.',
-            metaTags: ['6 محاضرات شاملة', 'زرار شرح لكل توبك'],
-            showQuestionCountTag: true,
-            btnAr: 'ادخل على التلخيص والمنهج ←'
+            titleEn: 'Curriculum & Q-Bank',
+            titleAr: 'التلخيص والأسئلة',
+            descAr: '6 محاضرات شاملة بزر شرح تفصيلي لكل توبك وبنك أسئلة.',
+            metaTags: ['6 محاضرات', '118 سؤال'],
+            showQuestionCountTag: false,
+            btnAr: 'ادخل التلخيص والمنهج ←'
           },
           {
             mode: 'sheet',
             cardClass: 'subject-card-sheet',
             codeClass: 'subject-code-sheet',
             btnClass: 'btn-sheet',
-            codeEn: 'Sheet 1 · Exam Key',
-            pillText: '4 أسئلة محلولة',
-            titleEn: 'Sheet 1 — Model Answers',
-            titleAr: 'الشيت الأول محلول بالكامل من المحاضرات',
-            descAr:
-              'حل نموذجي دقيق للأسئلة الأربعة بناءً على ملف المحاضرات الرسمي: مقارنة Hard vs Soft Computing، التعريفات السبعة، الـ GA مع الـ Flowchart كامل، وحل المسألة الرابعة للجيل الأول خطوة بخطوة.',
-            metaTags: ['مقارنة + 7 تعريفات', 'رسم GA Flowchart', 'مسألة الجيل الأول كاملة'],
-            btnAr: 'ادخل على الشيت المحلول ←'
+            codeEn: 'Sheet 1 · Model Answers',
+            pillText: '4 أسئلة',
+            titleEn: 'Sheet 1 — Solved',
+            titleAr: 'الشيت الأول محلول',
+            descAr: 'حل نموذجي للأسئلة الأربعة والـ GA Flowchart ومسألة الجيل الأول.',
+            metaTags: ['4 أسئلة محلولة', 'مسألة الجيل الأول'],
+            btnAr: 'ادخل الشيت المحلول ←'
           },
           {
             mode: 'pdfs',
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 6 Lectures',
+            codeEn: 'PDF & Audio · 6 Lec',
             pillText: 'Lectures 1 – 6',
             pillClass: 'pdf-pill',
-            titleEn: 'Original Lecture Slides (PDF)',
-            titleAr: 'المحاضرات نفسها — فتح مباشر من المتصفح',
-            descAr:
-              'ملفات محاضرات AI Lab الأصلية الستة مقسّمة محاضرة بمحاضرة بصيغة PDF، جاهزة للفتح والتصفح مباشرة داخل المتصفح أو الفتح بملء الشاشة في تبويب جديد أو التحميل.',
-            metaTags: ['6 ملفات PDF أصلية', 'من المحاضرة 1 إلى 6', 'عرض مباشر بالمتصفح'],
-            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+            titleEn: 'Lectures PDF & Recordings',
+            titleAr: 'ملفات المحاضرات والريكوردات',
+            descAr: 'ملفات المحاضرات الستة والريكوردات مباشرة بالمتصفح.',
+            metaTags: ['6 ملفات PDF', '🎧 5 ريكوردات'],
+            btnAr: 'ادخل المحاضرات والريكوردات ←'
           }
         ]
       }
@@ -345,14 +330,13 @@
       id: 'embedded',
       badge: 'ES · MCU',
       titleEn: 'Embedded Systems',
-      titleAr: 'مادة الأنظمة المدمجة — د. إيناس الجلداوي',
-      cardSubtitleAr: 'مادة الأنظمة المدمجة — د. إيناس الجلداوي (MCQ وصح وغلط + مسائل وأمثلة بالكشكول + PDF)',
+      titleAr: 'الأنظمة المدمجة · د. إيناس الجلداوي',
+      cardSubtitleAr: 'الأنظمة المدمجة · د. إيناس الجلداوي',
       shortLabelAr: 'الأنظمة المدمجة (Embedded Systems)',
       shortCode: 'Embedded',
-      subtitleAr: '6 محاضرات كاملة · أسئلة MCQ وصح وغلط + كل المسائل والأمثلة المحلولة بالكشكول + ملفات PDF',
-      descAr:
-        'بنك أسئلة شامل لكل سلايد ومعلومة في المحاضرات الستة (اختيار من متعدد + صح وغلط) مع تلميح وشرح تفصيلي، ومع كل محاضرة مسائلها وأمثلتها المحلولة بنمط الكشكول (القانون + الحل للامتحان + زرار شرح بالتفصيل بالعربي) بالإضافة لملفات PDF الأصلية.',
-      enterBtnAr: 'ادخل مادة الأنظمة المدمجة ←',
+      subtitleAr: '6 محاضرات · 191 سؤال + 17 مسألة + PDF وريكوردات',
+      descAr: '',
+      enterBtnAr: 'ادخل الأنظمة المدمجة ←',
       sidebarTitle: 'المحاضرات (1 – 6)',
       storageKey: 'mnu_qbank_state_embedded_v1',
       cardClass: 'subject-card-embedded',
@@ -367,7 +351,7 @@
       defaultTab: 'mcq',
       curriculumBtnAr: '📝 الأسئلة والمسائل',
       problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
-      extraMetaTags: ['MCQ + صح وغلط'],
+      extraMetaTags: [],
       needsKatex: true,
       stats: { lectureCount: 6, mcqCount: 121, tfCount: 70, totalQuestions: 191, problemCount: 17 },
       scripts: [
@@ -379,48 +363,45 @@
         'data/embedded_lec6.js'
       ],
       pdfsHeader: {
-        kickerAr: 'Embedded Systems · د. إيناس الجلداوي · المحاضرات الأصلية PDF',
-        titleEn: 'Embedded Systems — Original Lecture Slides (6 PDFs)',
-        titleAr: 'ملفات المحاضرات الستة الأصلية — فتح مباشر من المتصفح',
+        kickerAr: 'Embedded Systems · المحاضرات الأصلية PDF',
+        titleEn: 'Embedded Systems — Lecture Slides (6 PDFs)',
+        titleAr: 'المحاضرات الستة والريكوردات الصوتية',
         backHubBtnAr: '⇄ شاشة اختيار الأنظمة المدمجة',
-        goCurriculumBtnAr: '📝 الذهاب لبنك الأسئلة والمسائل (6 محاضرات) ←'
+        goCurriculumBtnAr: '📝 بنك الأسئلة والمسائل ←'
       },
       hub: {
         kickerAr: 'Embedded Systems · د. إيناس الجلداوي',
         kickerClass: '',
-        titleAr: 'اختار عايز تدخل الأسئلة والمسائل المحلولة ولا المحاضرات الأصلية PDF',
-        descAr:
-          'تقدر تبدأ حل أسئلة الاختيار من متعدد وصح وغلط وتذاكر كل مسائل وأمثلة المحاضرات المحلولة بنمط الكشكول مع القانون والحل النموذجي للامتحان وزرار الشرح بالتفصيل، أو تفتح ملفات المحاضرات الأصلية PDF مباشرة داخل المتصفح.',
+        titleAr: 'اختر القسم',
+        descAr: '',
         cards: [
           {
             mode: 'curriculum',
             cardClass: 'subject-card-embedded',
             codeClass: '',
             btnClass: '',
-            codeEn: 'Q-Bank & Notebook · Lec 1 – 6',
+            codeEn: 'Q-Bank · Lec 1 – 6',
             showProgress: true,
-            titleEn: 'Question Bank (MCQ + T/F) & Notebook Problems',
-            titleAr: 'بنك الأسئلة (اختيار من متعدد + صح وغلط) + المسائل المحلولة بالكشكول',
-            descAr:
-              'تغطية شاملة لكل معلومة في المحاضرات الستة بأسئلة اختيار من متعدد وصح وغلط، ومعها تبويب الكشكول لكل مسائل المحاضرات (TSP، Hill Climbing، معادلة map والـ LDR، حسابات Clock و Period و Frequency، وتأطير وتوقيت UART) بالقانون والحل للامتحان وزرار الشرح.',
-            metaTags: ['6 محاضرات شاملة', 'MCQ + صح وغلط', 'قانون + حل الامتحان + زرار شرح'],
-            showQuestionCountTag: true,
-            btnAr: 'ادخل على الأسئلة والمسائل المحلولة ←'
+            titleEn: 'Question Bank & Problems',
+            titleAr: 'بنك الأسئلة والمسائل المحلولة',
+            descAr: '121 اختياري + 70 صح وغلط + 17 مسألة بالكشكول مع شرح عربي.',
+            metaTags: ['6 محاضرات', '191 سؤال', '17 مسألة'],
+            showQuestionCountTag: false,
+            btnAr: 'ادخل الأسئلة والمسائل ←'
           },
           {
             mode: 'pdfs',
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 6 Lectures',
+            codeEn: 'PDF & Audio · 6 Lec',
             pillText: 'Lectures 1 – 6',
             pillClass: 'pdf-pill',
-            titleEn: 'Original Lecture Slides (PDF)',
-            titleAr: 'المحاضرات الأصلية — فتح مباشر من المتصفح',
-            descAr:
-              'ملفات المحاضرات الستة الأصلية للدكتورة إيناس الجلداوي بصيغة PDF جاهزة للتصفح مباشرة داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
-            metaTags: ['6 ملفات PDF أصلية', 'من المحاضرة 1 إلى 6', 'عرض مباشر بالمتصفح'],
-            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+            titleEn: 'Lectures PDF & Recordings',
+            titleAr: 'ملفات المحاضرات والريكوردات',
+            descAr: 'ملفات المحاضرات الستة والريكوردات مباشرة بالمتصفح.',
+            metaTags: ['6 ملفات PDF', '🎧 6 ريكوردات'],
+            btnAr: 'ادخل المحاضرات والريكوردات ←'
           }
         ]
       }
@@ -429,14 +410,13 @@
       id: 'pattern',
       badge: 'PR · ML',
       titleEn: 'Pattern Recognition',
-      titleAr: 'مادة التعرف على الأنماط — د. مينا س. يونان',
-      cardSubtitleAr: 'مادة التعرف على الأنماط — HU103 / BIT482 (بنك أسئلة MCQ + كل مسائل وأمثلة المحاضرات بالكشكول + PDF)',
+      titleAr: 'التعرف على الأنماط · د. مينا س. يونان',
+      cardSubtitleAr: 'التعرف على الأنماط · د. مينا س. يونان',
       shortLabelAr: 'التعرف على الأنماط (Pattern Recognition)',
       shortCode: 'Pattern',
-      subtitleAr: '6 محاضرات كاملة (Lec 1, 3, 4, 5, 6–7, 8–9) · أسئلة MCQ شاملة + كل المسائل والأمثلة المحلولة بالكشكول + PDF',
-      descAr:
-        'بنك أسئلة اختيار من متعدد شامل يغطي كل معلومة وقانون وكود في المحاضرات الستة، ومع كل محاضرة كل مسائلها وأمثلتها المحلولة بنمط الكشكول (القانون + الحل النموذجي للامتحان + شرح تفصيلي بالعربي) بالإضافة لملفات PDF الأصلية.',
-      enterBtnAr: 'ادخل مادة التعرف على الأنماط ←',
+      subtitleAr: '6 محاضرات · 252 سؤال + 57 مسألة + PDF وريكوردات',
+      descAr: '',
+      enterBtnAr: 'ادخل التعرف على الأنماط ←',
       sidebarTitle: 'المحاضرات (6 ملفات)',
       storageKey: 'mnu_qbank_state_pattern_v1',
       cardClass: 'subject-card-pattern',
@@ -463,48 +443,45 @@
         'data/pattern_lec8_9.js'
       ],
       pdfsHeader: {
-        kickerAr: 'Pattern Recognition · د. مينا س. يونان · المحاضرات الأصلية PDF',
-        titleEn: 'Pattern Recognition — Original Lecture Slides (7 PDFs)',
-        titleAr: 'ملفات المحاضرات الأصلية (Lec 1, 2, 3, 4, 5, 6–7, 8–9) — فتح مباشر من المتصفح',
+        kickerAr: 'Pattern Recognition · المحاضرات الأصلية PDF',
+        titleEn: 'Pattern Recognition — Lecture Slides (7 PDFs)',
+        titleAr: 'المحاضرات من 1 إلى 9 والريكوردات الصوتية',
         backHubBtnAr: '⇄ شاشة اختيار التعرف على الأنماط',
-        goCurriculumBtnAr: '📝 الذهاب لبنك الأسئلة والمسائل (6 محاضرات) ←'
+        goCurriculumBtnAr: '📝 بنك الأسئلة والمسائل ←'
       },
       hub: {
-        kickerAr: 'Pattern Recognition (HU103 / BIT482) · د. مينا س. يونان',
+        kickerAr: 'Pattern Recognition · د. مينا س. يونان',
         kickerClass: '',
-        titleAr: 'اختار عايز تدخل الأسئلة والمسائل المحلولة ولا المحاضرات الأصلية PDF',
-        descAr:
-          'تقدر تحل بنك أسئلة الاختيار من متعدد الشامل وتذاكر كل مسائل وأمثلة المحاضرات المحلولة بنمط الكشكول مع القانون والحل النموذجي للامتحان والشرح بالعربي، أو تفتح ملفات المحاضرات الأصلية PDF مباشرة داخل المتصفح.',
+        titleAr: 'اختر القسم',
+        descAr: '',
         cards: [
           {
             mode: 'curriculum',
             cardClass: 'subject-card-pattern',
             codeClass: '',
             btnClass: '',
-            codeEn: 'Q-Bank & Notebook · Lec 1 – 9',
+            codeEn: 'Q-Bank · Lec 1 – 9',
             showProgress: true,
-            titleEn: 'MCQ Bank & Notebook Worked Examples',
-            titleAr: 'بنك أسئلة الاختيار من متعدد + كل المسائل والأمثلة المحلولة بالكشكول',
-            descAr:
-              'تغطية كاملة بأسئلة اختيار من متعدد لكل معلومة وقانون وكود في المحاضرات الستة، وجوا كل محاضرة تبويب مستقل بكل المسائل والأمثلة المحلولة من المحاضرة بالضبط بنمط الكشكول: القانون + الحل للامتحان + شرح مفصل إزاي اتحلت.',
-            metaTags: ['6 مجموعات محاضرات', 'كل المسائل والأمثلة بالكشكول', 'قانون + حل الامتحان + شرح عربي'],
-            showQuestionCountTag: true,
-            btnAr: 'ادخل على الأسئلة والمسائل المحلولة ←'
+            titleEn: 'MCQ Bank & Notebook Problems',
+            titleAr: 'بنك الأسئلة والمسائل المحلولة',
+            descAr: '252 سؤال اختياري + 57 مثال ومسألة محلولة بالكشكول.',
+            metaTags: ['6 محاضرات', '252 سؤال', '57 مسألة'],
+            showQuestionCountTag: false,
+            btnAr: 'ادخل الأسئلة والمسائل ←'
           },
           {
             mode: 'pdfs',
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 7 Decks',
-            pillText: 'Lec 1 – 9 (Complete)',
+            codeEn: 'PDF & Audio · 7 Files',
+            pillText: 'Lec 1 – 9',
             pillClass: 'pdf-pill',
-            titleEn: 'Original Lecture Slides (PDF)',
-            titleAr: 'المحاضرات الأصلية — فتح مباشر من المتصفح',
-            descAr:
-              'ملفات محاضرات مادة Pattern Recognition الأصلية للدكتور مينا يونان بصيغة PDF جاهزة للعرض المباشر داخل المتصفح على الكمبيوتر والموبايل أو الفتح في تبويب جديد أو التحميل.',
-            metaTags: ['7 ملفات PDF أصلية', 'شامل SVM ومشروع الوجوه', 'عرض مباشر بالمتصفح'],
-            btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+            titleEn: 'Lectures PDF & Recordings',
+            titleAr: 'ملفات المحاضرات والريكوردات',
+            descAr: 'ملفات المحاضرات الأصلية والريكوردات مباشرة بالمتصفح.',
+            metaTags: ['7 ملفات PDF', '🎧 6 ريكوردات'],
+            btnAr: 'ادخل المحاضرات والريكوردات ←'
           }
         ]
       }
