@@ -726,8 +726,10 @@
         fbEl.submitBtn.textContent = 'جاري الإرسال...';
       }
       try {
+        const viewportStr = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
+        const pageRouteStr = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
         const res = await callRpc(
-          'submit_student_feedback',
+          'submit_student_feedback_v2',
           {
             p_visitor_id: visitorId,
             p_session_id: sessionId,
@@ -737,7 +739,13 @@
             p_subject: ctx.subject || 'home',
             p_lecture_label: [ctx.lectureLabel, ctx.item].filter(Boolean).join(' · '),
             p_section: ctx.section || 'home',
-            p_device_type: deviceType
+            p_device_type: deviceType,
+            p_os_family: osFamily,
+            p_browser_family: browserFamily,
+            p_viewport: viewportStr,
+            p_app_version: String(window.APP_VERSION || ''),
+            p_theme_pref: ctx.theme || 'light',
+            p_page_route: pageRouteStr
           },
           false
         );
@@ -747,6 +755,9 @@
           fbEl.status.textContent = '✓ وصلت رسالتك بنجاح! تقدر تتابع رد صاحب المنصة من تبويب «رسائلك والردود».';
           fbEl.status.className = 'owner-pin-success';
           loadMyFeedbackReplies(false, true);
+        } else if (res && res.error === 'BLOCKED') {
+          fbEl.status.textContent = 'عذراً، تم إيقاف إرسال البلاغات من هذا الجهاز من قِبل إدارة المنصة.';
+          fbEl.status.className = 'owner-pin-error';
         } else if (res && res.error === 'TOO_FAST') {
           fbEl.status.textContent = 'انتظر 25 ثانية قبل إرسال ملاحظة جديدة.';
           fbEl.status.className = 'owner-pin-error';
@@ -792,9 +803,20 @@
     lockOutBtn: null,
     tabNav: null,
     tabLivePill: null,
+    tabVisitorsPill: null,
     tabUnreadPill: null,
     panelOverview: null,
     panelLive: null,
+    panelVisitors: null,
+    visitorsFilterGroup: null,
+    visitorsSortGroup: null,
+    visitorsSearchInput: null,
+    visitorsList: null,
+    visitorsCountNote: null,
+    visitorDrawerBackdrop: null,
+    visitorDrawerTitle: null,
+    visitorDrawerBody: null,
+    visitorDrawerCloseBtn: null,
     panelContent: null,
     panelQuiz: null,
     panelDevices: null,
@@ -816,6 +838,10 @@
   let activeTab = 'overview';
   let activeDailyMetric = 'visits'; // 'visits' | 'minutes' | 'unique_visitors'
   let activeFbFilter = 'all';
+  let activeVisitorFilter = 'all';
+  let activeVisitorSort = 'last_seen';
+  let visitorSearchQuery = '';
+  let activeInspectVisitorId = null;
   let latestData = null;
   let refreshTimer = null;
   let fetchSeq = 0;
@@ -836,13 +862,25 @@
     modalEl.lockOutBtn = null;
     modalEl.tabNav = null;
     modalEl.tabLivePill = null;
+    modalEl.tabVisitorsPill = null;
     modalEl.tabUnreadPill = null;
     modalEl.panelOverview = null;
     modalEl.panelLive = null;
+    modalEl.panelVisitors = null;
+    modalEl.visitorsFilterGroup = null;
+    modalEl.visitorsSortGroup = null;
+    modalEl.visitorsSearchInput = null;
+    modalEl.visitorsList = null;
+    modalEl.visitorsCountNote = null;
+    modalEl.visitorDrawerBackdrop = null;
+    modalEl.visitorDrawerTitle = null;
+    modalEl.visitorDrawerBody = null;
+    modalEl.visitorDrawerCloseBtn = null;
     modalEl.panelContent = null;
     modalEl.panelQuiz = null;
     modalEl.panelDevices = null;
     modalEl.panelInbox = null;
+    activeInspectVisitorId = null;
     modalEl.fbFilterGroup = null;
     modalEl.feedbackList = null;
     modalEl.dbUsageBox = null;
@@ -910,6 +948,7 @@
     const map = {
       overview: modalEl.panelOverview,
       live: modalEl.panelLive,
+      visitors: modalEl.panelVisitors,
       content: modalEl.panelContent,
       quiz: modalEl.panelQuiz,
       devices: modalEl.panelDevices,
@@ -1213,12 +1252,34 @@
             const sec = SECTION_LABELS[s.section] || s.section || '';
             const os = OS_LABELS[s.os_family] || DEVICE_LABELS[s.device] || s.device;
             const br = BROWSER_LABELS[s.browser_family] || s.browser_family || '';
+            const ref = REFERRER_LABELS[s.referrer_source] || s.referrer_source || '';
+            const themeLbl = s.theme_pref === 'dark' ? 'ليلي' : 'نهاري';
+            const viewLbl = s.view_mode_pref === 'all' ? 'كل الأسئلة' : 'سؤال بسؤال';
             const locParts = [s.lecture, sec && s.section !== 'home' ? sec : '', s.item].filter(Boolean);
+            const tag = s.visitor_tag || '—';
+            const visitType = s.is_returning ? `عائد · ${s.total_visits} زيارة` : 'زائر جديد';
+            const studyBits = [
+              `الجلسة: ${formatMinutesAr(s.minutes)}`,
+              `الإجمالي: ${formatMinutesAr(s.total_minutes_all_time)}`
+            ];
+            if (Number(s.solved_questions || 0) > 0) {
+              studyBits.push(`حل ${s.solved_questions} سؤال (${Number(s.accuracy_pct || 0).toFixed(0)}%)`);
+            }
+            if (Number(s.pdf_views || 0) > 0) {
+              studyBits.push(`PDF: ${s.pdf_views}`);
+            }
             return `
-              <div class="owner-row-item">
+              <div class="owner-row-item owner-live-rich-item">
                 <div class="owner-row-main">
+                  <div class="owner-visitor-head-line">
+                    <button class="owner-visitor-tag-btn" type="button" data-inspect-visitor="${escapeHtml(s.visitor_id || '')}" title="عرض ملف هذا المستخدم بالكامل">👤 #${escapeHtml(tag)}</button>
+                    ${s.known_name ? `<strong class="owner-visitor-known-name">${escapeHtml(s.known_name)}</strong>` : ''}
+                    <span class="owner-mini-tag">${escapeHtml(visitType)}</span>
+                    ${s.is_blocked ? '<span class="owner-live-chip chip-danger">محظور</span>' : ''}
+                  </div>
                   <strong>${escapeHtml(subj)} ${locParts.length ? `· ${escapeHtml(locParts.join(' · '))}` : ''}</strong>
-                  <span class="owner-row-meta">${escapeHtml(os)} · ${escapeHtml(br)} · متصل منذ ${formatMinutesAr(s.minutes)}</span>
+                  <span class="owner-row-meta">${escapeHtml(os)} · ${escapeHtml(br)} · ${escapeHtml(ref)} · ${themeLbl} · ${viewLbl}</span>
+                  <span class="owner-row-meta owner-study-meta">${escapeHtml(studyBits.join(' · '))}</span>
                 </div>
                 <span class="owner-live-chip is-live">${formatAgoAr(s.seconds_ago)}</span>
               </div>
@@ -1234,7 +1295,10 @@
             return `
               <div class="owner-row-item owner-ev-item ev-${d.tone}">
                 <div class="owner-row-main">
-                  <strong>${d.icon} ${escapeHtml(d.title)}</strong>
+                  <div class="owner-ev-title-line">
+                    ${ev.visitor_id ? `<button class="owner-visitor-tag-btn is-compact" type="button" data-inspect-visitor="${escapeHtml(ev.visitor_id)}" title="عرض ملف هذا المستخدم">#${escapeHtml(ev.visitor_tag || '—')}</button>` : ''}
+                    <strong>${d.icon} ${escapeHtml(d.title)}</strong>
+                  </div>
                   ${d.detail ? `<span class="owner-row-meta">${escapeHtml(d.detail)}</span>` : ''}
                 </div>
                 <span class="owner-live-chip">${formatAgoAr(ev.seconds_ago)}</span>
@@ -1250,11 +1314,353 @@
           <div class="owner-list">${liveHtml}</div>
         </div>
         <div class="owner-section-box">
-          <h4>سجل الأحداث المباشر (آخر 20 نشاطاً)</h4>
+          <h4>سجل الأحداث المباشر (آخر 25 نشاطاً)</h4>
           <div class="owner-list">${eventsHtml}</div>
         </div>
       </div>
     `;
+  }
+
+  // TAB 3: Detailed Visitors / Users Directory & Study Profiles
+  function renderVisitorsTab(data) {
+    if (!modalEl.visitorsList) return;
+    const rawList = Array.isArray(data.visitors_profiles) ? data.visitors_profiles : [];
+    const q = visitorSearchQuery.trim().toLowerCase();
+
+    let list = rawList.filter((v) => {
+      if (activeVisitorFilter === 'online' && !v.is_online_now) return false;
+      if (activeVisitorFilter === 'returning' && Number(v.total_visits || 0) <= 1) return false;
+      if (activeVisitorFilter === 'feedback' && Number(v.feedback_count || 0) <= 0) return false;
+      if (activeVisitorFilter === 'blocked' && !v.is_blocked) return false;
+      if (q) {
+        const hay = [
+          v.visitor_tag,
+          `#${v.visitor_tag}`,
+          v.known_name,
+          OS_LABELS[v.os_family] || v.os_family,
+          BROWSER_LABELS[v.browser_family] || v.browser_family,
+          REFERRER_LABELS[v.referrer_source] || v.referrer_source,
+          DEVICE_LABELS[v.device_type] || v.device_type,
+          SUBJECT_LABELS[v.last_subject] || v.last_subject,
+          ...(Array.isArray(v.subjects_studied) ? v.subjects_studied.map((s) => `${s} ${SUBJECT_LABELS[s] || ''}`) : [])
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    list = list.slice().sort((a, b) => {
+      if (activeVisitorSort === 'minutes') return Number(b.total_minutes || 0) - Number(a.total_minutes || 0);
+      if (activeVisitorSort === 'solved') return Number(b.solved_questions || 0) - Number(a.solved_questions || 0);
+      if (activeVisitorSort === 'visits') return Number(b.total_visits || 0) - Number(a.total_visits || 0);
+      return Number(a.seconds_ago ?? 99999999) - Number(b.seconds_ago ?? 99999999);
+    });
+
+    if (modalEl.visitorsCountNote) {
+      modalEl.visitorsCountNote.textContent = `عرض ${list.length} من أصل ${rawList.length} مستخدم (أحدث 60 مستخدماً في الفترة المحددة) — اضغط على أي مستخدم لفتح ملفه الكامل وسجل نشاطه.`;
+    }
+
+    if (!list.length) {
+      modalEl.visitorsList.innerHTML = `<div class="owner-empty">${
+        rawList.length ? 'لا يوجد مستخدمون مطابقون للبحث أو الفلتر الحالي.' : 'لا يوجد زوار مسجلون في هذه الفترة بعد.'
+      }</div>`;
+      return;
+    }
+
+    modalEl.visitorsList.innerHTML = list
+      .map((v) => {
+        const tag = v.visitor_tag || '—';
+        const os = OS_LABELS[v.os_family] || v.os_family || '—';
+        const br = BROWSER_LABELS[v.browser_family] || v.browser_family || '—';
+        const dev = DEVICE_LABELS[v.device_type] || v.device_type || '—';
+        const ref = REFERRER_LABELS[v.referrer_source] || v.referrer_source || '—';
+        const themeLbl = v.theme_pref === 'dark' ? 'ليلي' : 'نهاري';
+        const viewLbl = v.view_mode_pref === 'all' ? 'كل الأسئلة' : 'سؤال بسؤال';
+        const lastLoc = [
+          SUBJECT_SHORT[v.last_subject] || v.last_subject || 'الرئيسية',
+          v.last_lecture,
+          v.last_section && v.last_section !== 'home' ? (SECTION_LABELS[v.last_section] || v.last_section) : ''
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const subjs = Array.isArray(v.subjects_studied) && v.subjects_studied.length
+          ? v.subjects_studied.map((s) => `<span class="owner-mini-tag">${escapeHtml(SUBJECT_SHORT[s] || s)}</span>`).join('')
+          : '<span class="owner-row-meta">الرئيسية فقط</span>';
+
+        return `
+          <article class="owner-visitor-card ${v.is_online_now ? 'is-online' : ''} ${v.is_blocked ? 'is-blocked' : ''}">
+            <div class="owner-visitor-card-top">
+              <div class="owner-visitor-head-line">
+                <button class="owner-visitor-tag-btn" type="button" data-inspect-visitor="${escapeHtml(v.visitor_id)}" title="افتح الملف الكامل">👤 طالب #${escapeHtml(tag)}</button>
+                ${v.known_name ? `<strong class="owner-visitor-known-name">${escapeHtml(v.known_name)}</strong>` : ''}
+                ${v.is_online_now ? '<span class="owner-live-chip is-live">● متصل الآن</span>' : `<span class="owner-live-chip">آخر ظهور ${escapeHtml(formatAgoAr(v.seconds_ago))}</span>`}
+                ${v.is_blocked ? '<span class="owner-live-chip chip-danger">🚫 محظور من البلاغات</span>' : ''}
+              </div>
+              <span class="owner-row-meta">أول زيارة: ${escapeHtml(formatDateTimeAr(v.first_seen))}</span>
+            </div>
+
+            <div class="owner-visitor-kpis">
+              <div class="owner-visitor-kpi"><span>الزيارات</span><strong>${v.total_visits} <small>(${v.active_days} ي)</small></strong></div>
+              <div class="owner-visitor-kpi"><span>وقت المذاكرة</span><strong>${formatMinutesAr(v.total_minutes)}</strong></div>
+              <div class="owner-visitor-kpi"><span>الأسئلة المحلولة</span><strong>${v.solved_questions} ${v.solved_questions > 0 ? `<small>(${Number(v.accuracy_pct || 0).toFixed(0)}%)</small>` : ''}</strong></div>
+              <div class="owner-visitor-kpi"><span>ملفات PDF</span><strong>${v.pdf_views} عرض · ${v.pdf_downloads} تحميل</strong></div>
+              <div class="owner-visitor-kpi"><span>تلميحات / شروحات</span><strong>${v.hints_opened} / ${v.explains_opened}</strong></div>
+              <div class="owner-visitor-kpi"><span>بلاغات مرسلة</span><strong>${v.feedback_count}</strong></div>
+            </div>
+
+            <div class="owner-fb-intel-grid">
+              <div class="owner-fb-intel-chip"><span>الجهاز والنظام:</span> <strong>${escapeHtml(dev)} · ${escapeHtml(os)} · ${escapeHtml(br)}</strong></div>
+              <div class="owner-fb-intel-chip"><span>المصدر والتفضيل:</span> <strong>${escapeHtml(ref)} · ${themeLbl} · ${viewLbl}</strong></div>
+              <div class="owner-fb-intel-chip"><span>آخر مكان:</span> <strong>${escapeHtml(lastLoc)}</strong></div>
+            </div>
+
+            <div class="owner-visitor-card-foot">
+              <div class="owner-visitor-subjects">
+                <span class="owner-row-meta">المواد:</span>
+                ${subjs}
+              </div>
+              <div class="owner-fb-actions">
+                <button class="btn-sm btn-primary" type="button" data-inspect-visitor="${escapeHtml(v.visitor_id)}">👤 فتح الملف والسجل ←</button>
+                <button class="btn-sm btn-outline ${v.is_blocked ? '' : 'owner-fb-del'}" type="button" data-toggle-block-visitor="${escapeHtml(v.visitor_id)}" data-block-state="${v.is_blocked ? '0' : '1'}">${v.is_blocked ? '✓ فك الحظر' : '🚫 حظر البلاغات'}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function closeVisitorDrawer() {
+    activeInspectVisitorId = null;
+    if (modalEl.visitorDrawerBackdrop) modalEl.visitorDrawerBackdrop.classList.add('hidden');
+  }
+
+  function renderVisitorDrawer(d) {
+    if (!modalEl.visitorDrawerBody) return;
+    const tag = d.visitor_tag || '—';
+    const titleParts = [`ملف المستخدم #${tag}`];
+    if (d.known_name) titleParts.push(`· ${d.known_name}`);
+    if (modalEl.visitorDrawerTitle) modalEl.visitorDrawerTitle.textContent = titleParts.join(' ');
+
+    const os = OS_LABELS[d.os_family] || d.os_family || '—';
+    const br = BROWSER_LABELS[d.browser_family] || d.browser_family || '—';
+    const dev = DEVICE_LABELS[d.device_type] || d.device_type || '—';
+    const ref = REFERRER_LABELS[d.referrer_source] || d.referrer_source || '—';
+    const themeLbl = d.theme_pref === 'dark' ? 'الوضع الليلي' : 'الوضع النهاري';
+    const viewLbl = d.view_mode_pref === 'all' ? 'كل الأسئلة معاً' : 'سؤال بسؤال';
+    const lastLoc = [
+      SUBJECT_LABELS[d.last_subject] || d.last_subject || 'الرئيسية',
+      d.last_lecture,
+      d.last_section && d.last_section !== 'home' ? (SECTION_LABELS[d.last_section] || d.last_section) : '',
+      d.last_item
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+    const subjs = Array.isArray(d.subjects) ? d.subjects : [];
+    const sessions = Array.isArray(d.recent_sessions) ? d.recent_sessions : [];
+    const events = Array.isArray(d.recent_events) ? d.recent_events : [];
+    const fbs = Array.isArray(d.feedback_items) ? d.feedback_items : [];
+
+    const subjHtml = !subjs.length
+      ? '<div class="owner-empty">لم يدخل أي مادة بعد (زار الشاشة الرئيسية فقط).</div>'
+      : subjs
+          .map(
+            (s) => `
+              <div class="owner-row-item">
+                <div class="owner-row-main">
+                  <strong>${escapeHtml(SUBJECT_LABELS[s.subject] || s.subject)}</strong>
+                  <span class="owner-row-meta">${s.visits} زيارة · ${formatMinutesAr(s.minutes)} · حل ${s.solved} سؤال (${s.correct} صح · ${Number(s.accuracy_pct || 0).toFixed(0)}%) · PDF: ${s.pdf_views}</span>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+    const sessHtml = !sessions.length
+      ? '<div class="owner-empty">لا توجد جلسات مسجلة.</div>'
+      : sessions
+          .map((s) => {
+            const loc = [SUBJECT_SHORT[s.subject] || s.subject, s.lecture, SECTION_LABELS[s.section] || ''].filter(Boolean).join(' · ');
+            return `
+              <div class="owner-row-item">
+                <div class="owner-row-main">
+                  <strong>${escapeHtml(loc || 'الرئيسية')} · ${formatMinutesAr(s.minutes)}</strong>
+                  <span class="owner-row-meta">بدأ ${escapeHtml(formatDateTimeAr(s.started_at))} · ${escapeHtml(OS_LABELS[s.os_family] || s.os_family)} · ${escapeHtml(BROWSER_LABELS[s.browser_family] || s.browser_family)} · ${escapeHtml(REFERRER_LABELS[s.referrer_source] || s.referrer_source)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+    const evHtml = !events.length
+      ? '<div class="owner-empty">لا توجد أحداث مذاكرة مسجلة لهذا المستخدم بعد.</div>'
+      : events
+          .map((ev) => {
+            const desc = describeEventAr(ev);
+            return `
+              <div class="owner-row-item owner-ev-item ev-${desc.tone}">
+                <div class="owner-row-main">
+                  <strong>${desc.icon} ${escapeHtml(desc.title)}</strong>
+                  ${desc.detail ? `<span class="owner-row-meta">${escapeHtml(desc.detail)}</span>` : ''}
+                </div>
+                <span class="owner-live-chip">${escapeHtml(formatDateTimeAr(ev.created_at))}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+    const fbHtml = !fbs.length
+      ? '<div class="owner-empty">لم يرسل هذا المستخدم أي بلاغات أو رسائل.</div>'
+      : fbs
+          .map((f) => {
+            const hasReply = Boolean(f.owner_reply && String(f.owner_reply).trim());
+            const diag = [f.viewport ? `شاشة ${f.viewport}` : '', f.app_version ? `v${f.app_version}` : '', f.page_route || ''].filter(Boolean).join(' · ');
+            return `
+              <div class="owner-fb-card status-${escapeHtml(f.status)}">
+                <div class="owner-fb-top">
+                  <div class="owner-fb-meta-left">
+                    <span class="owner-fb-cat cat-${escapeHtml(f.category)}">${escapeHtml(CATEGORY_LABELS[f.category] || f.category)}</span>
+                    ${f.sender_name ? `<strong>${escapeHtml(f.sender_name)}</strong>` : ''}
+                    <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(f.created_at))}</span>
+                  </div>
+                  <span class="owner-live-chip ${f.status === 'new' ? 'chip-danger' : f.status === 'resolved' ? 'is-live' : ''}">${escapeHtml(STATUS_LABELS[f.status] || f.status)}</span>
+                </div>
+                <p class="owner-fb-msg">${escapeHtml(f.message)}</p>
+                ${diag ? `<span class="owner-row-meta" dir="ltr">${escapeHtml(diag)}</span>` : ''}
+                ${
+                  hasReply
+                    ? `<div class="owner-fb-reply-box"><div class="owner-fb-reply-head"><strong>↩ ردك</strong><span class="owner-row-meta">${escapeHtml(formatDateTimeAr(f.replied_at))} · ${f.reply_seen_at ? '✓ قرأه الطالب' : '• لم يقرأه بعد'}</span></div><p class="owner-fb-reply-text">${escapeHtml(f.owner_reply)}</p></div>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('');
+
+    modalEl.visitorDrawerBody.innerHTML = `
+      <div class="owner-drawer-status-bar">
+        <div class="owner-visitor-head-line">
+          ${d.is_online_now ? '<span class="owner-live-chip is-live">● متصل على المنصة الآن</span>' : `<span class="owner-live-chip">آخر نشاط ${d.seconds_ago != null ? escapeHtml(formatAgoAr(d.seconds_ago)) : '—'}</span>`}
+          ${d.is_blocked ? '<span class="owner-live-chip chip-danger">🚫 محظور من إرسال البلاغات</span>' : ''}
+        </div>
+        <button class="btn-sm btn-outline ${d.is_blocked ? '' : 'owner-fb-del'}" type="button" data-toggle-block-visitor="${escapeHtml(d.visitor_id)}" data-block-state="${d.is_blocked ? '0' : '1'}">${d.is_blocked ? '✓ فك الحظر عن هذا المستخدم' : '🚫 حظر هذا المستخدم من البلاغات'}</button>
+      </div>
+
+      <div class="owner-kpi-grid owner-kpi-grid-4">
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">إجمالي الزيارات</span>
+          <strong class="owner-kpi-val">${d.total_visits}</strong>
+          <span class="owner-kpi-sub">على مدار ${d.active_days} يوم مختلف</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">وقت المذاكرة</span>
+          <strong class="owner-kpi-val">${formatMinutesAr(d.total_minutes)}</strong>
+          <span class="owner-kpi-sub">متوسط ${formatMinutesAr(d.avg_minutes)} · أطول ${formatMinutesAr(d.longest_minutes)}</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">بنك الأسئلة</span>
+          <strong class="owner-kpi-val">${d.solved_questions}</strong>
+          <span class="owner-kpi-sub">دقة ${Number(d.accuracy_pct || 0).toFixed(1)}% · ${d.correct_questions} صح / ${d.wrong_questions} غلط</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">الملفات والشروحات</span>
+          <strong class="owner-kpi-val">${d.pdf_views} / ${d.pdf_downloads}</strong>
+          <span class="owner-kpi-sub">عرض / تحميل PDF · ${d.hints_opened} تلميح · ${d.explains_opened} شرح</span>
+        </div>
+      </div>
+
+      <div class="owner-section-box">
+        <h4>بيانات الجهاز والاتصال والتفضيلات</h4>
+        <div class="owner-drawer-env-grid">
+          <div class="owner-mini-stat"><span>نوع الجهاز</span><strong>${escapeHtml(dev)}</strong></div>
+          <div class="owner-mini-stat"><span>نظام التشغيل</span><strong>${escapeHtml(os)}</strong></div>
+          <div class="owner-mini-stat"><span>المتصفح</span><strong>${escapeHtml(br)}</strong></div>
+          <div class="owner-mini-stat"><span>مصدر الدخول</span><strong>${escapeHtml(ref)}</strong></div>
+          <div class="owner-mini-stat"><span>المظهر</span><strong>${escapeHtml(themeLbl)}</strong></div>
+          <div class="owner-mini-stat"><span>وضع الأسئلة</span><strong>${escapeHtml(viewLbl)}</strong></div>
+          <div class="owner-mini-stat"><span>أول زيارة</span><strong>${escapeHtml(formatDateTimeAr(d.first_seen))}</strong></div>
+          <div class="owner-mini-stat"><span>آخر نشاط</span><strong>${escapeHtml(formatDateTimeAr(d.last_seen))}</strong></div>
+        </div>
+        <div class="owner-fb-intel-chip" style="margin-top:8px;"><span>آخر مكان وصل له:</span> <strong>${escapeHtml(lastLoc)}</strong></div>
+      </div>
+
+      <div class="owner-section-box">
+        <h4>توزيع مذاكرته على المواد (${subjs.length})</h4>
+        <div class="owner-list">${subjHtml}</div>
+      </div>
+
+      <div class="owner-section-box">
+        <h4>رسائله وبلاغاته (${fbs.length})</h4>
+        <div class="owner-list">${fbHtml}</div>
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>آخر الجلسات (${sessions.length})</h4>
+          <div class="owner-list">${sessHtml}</div>
+        </div>
+        <div class="owner-section-box">
+          <h4>سجل نشاطه التفصيلي (آخر ${events.length} حركة)</h4>
+          <div class="owner-list">${evHtml}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function openVisitorProfile(vid) {
+    if (!vid || !activeOwnerToken || !modalEl.visitorDrawerBackdrop || !modalEl.visitorDrawerBody) return;
+    activeInspectVisitorId = vid;
+    modalEl.visitorDrawerBackdrop.classList.remove('hidden');
+    if (modalEl.visitorDrawerTitle) modalEl.visitorDrawerTitle.textContent = 'جاري تحميل ملف المستخدم...';
+    modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">جاري تحميل بيانات المستخدم وسجل نشاطه...</div>';
+    try {
+      const res = await callRpc('get_visitor_detail_v1', { p_token: activeOwnerToken, p_visitor_id: vid }, false);
+      if (activeInspectVisitorId !== vid) return;
+      if (res && res.authorized === false) {
+        closeVisitorDrawer();
+        handleSessionExpired();
+        return;
+      }
+      if (!res || !res.ok) {
+        modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">تعذر تحميل بيانات هذا المستخدم.</div>';
+        return;
+      }
+      renderVisitorDrawer(res);
+    } catch (_) {
+      if (activeInspectVisitorId === vid && modalEl.visitorDrawerBody) {
+        modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">حدث خطأ أثناء الاتصال بالخادم. حاول مرة أخرى.</div>';
+      }
+    }
+  }
+
+  async function toggleBlockVisitor(vid, shouldBlock, triggerBtn) {
+    if (!vid || !activeOwnerToken) return;
+    const msg = shouldBlock
+      ? 'هل تريد حظر هذا المستخدم من إرسال بلاغات أو رسائل جديدة؟ (يمكنك فك الحظر في أي وقت)'
+      : 'هل تريد فك الحظر والسماح لهذا المستخدم بإرسال البلاغات مجدداً؟';
+    if (!confirm(msg)) return;
+    if (triggerBtn) triggerBtn.disabled = true;
+    try {
+      const res = await callRpc('toggle_block_visitor_v2', {
+        p_token: activeOwnerToken,
+        p_visitor_id: vid,
+        p_block: Boolean(shouldBlock),
+        p_reason: shouldBlock ? 'blocked_by_owner' : ''
+      }, false);
+      if (res && res.error === 'SESSION_EXPIRED') {
+        handleSessionExpired();
+        return;
+      }
+      await fetchAnalyticsWithToken(activeOwnerToken, true, false);
+      if (activeInspectVisitorId === vid) {
+        await openVisitorProfile(vid);
+      }
+    } catch (_) {
+      if (triggerBtn) triggerBtn.disabled = false;
+    }
   }
 
   // TAB 3: Subjects, Top Lectures, Section Split, PDFs & Hardest Topics
@@ -1582,17 +1988,51 @@
             const replySeenTag = item.reply_seen_at
               ? '<span class="owner-reply-seen is-seen">✓ الطالب قرأ الرد</span>'
               : '<span class="owner-reply-seen">• لم يقرأه بعد</span>';
+            const tag = item.visitor_tag || '—';
+            const osLbl = OS_LABELS[item.os_family] || item.os_family || '—';
+            const brLbl = BROWSER_LABELS[item.browser_family] || item.browser_family || '—';
+            const devLbl = DEVICE_LABELS[item.device_type] || item.device_type || '—';
+            const refLbl = REFERRER_LABELS[item.referrer_source] || item.referrer_source || '—';
+            const themeLbl = item.theme_pref === 'dark' ? 'ليلي' : 'نهاري';
+            const techPieces = [devLbl, osLbl, brLbl];
+            if (item.viewport) techPieces.push(`شاشة ${item.viewport}`);
+            techPieces.push(`مظهر ${themeLbl}`);
+            if (item.app_version) techPieces.push(`v${item.app_version}`);
+            const activityPieces = [
+              `${item.visitor_total_visits || 0} زيارة (${item.visitor_active_days || 0} ي)`,
+              `مذاكرة ${formatMinutesAr(item.visitor_total_minutes || 0)}`
+            ];
+            if (Number(item.visitor_solved_questions || 0) > 0) {
+              activityPieces.push(`حل ${item.visitor_solved_questions} سؤال (${Number(item.visitor_accuracy_pct || 0).toFixed(0)}%)`);
+            }
+            if (Number(item.visitor_pdf_views || 0) > 0) {
+              activityPieces.push(`PDF: ${item.visitor_pdf_views}`);
+            }
+            if (Number(item.visitor_feedback_count || 0) > 1) {
+              activityPieces.push(`إجمالي رسائله: ${item.visitor_feedback_count}`);
+            }
+            const studiedStr = Array.isArray(item.visitor_subjects) && item.visitor_subjects.length
+              ? item.visitor_subjects.map((s) => SUBJECT_SHORT[s] || s).join('، ')
+              : '';
             return `
-              <div class="owner-fb-card status-${escapeHtml(item.status)}" data-fb-card-id="${item.id}">
+              <div class="owner-fb-card status-${escapeHtml(item.status)} ${item.is_blocked ? 'is-blocked' : ''}" data-fb-card-id="${item.id}">
                 <div class="owner-fb-top">
                   <div class="owner-fb-meta-left">
                     <span class="owner-fb-cat cat-${escapeHtml(item.category)}">${escapeHtml(cat)}</span>
+                    ${item.visitor_id ? `<button class="owner-visitor-tag-btn is-compact" type="button" data-inspect-visitor="${escapeHtml(item.visitor_id)}" title="افتح ملف هذا المستخدم بالكامل">👤 #${escapeHtml(tag)}</button>` : ''}
                     <strong>${escapeHtml(sender)}</strong>
                     <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.created_at))}</span>
+                    ${item.visitor_online_now ? '<span class="owner-live-chip is-live">● متصل الآن</span>' : (item.visitor_seconds_ago != null ? `<span class="owner-mini-tag">آخر ظهور ${escapeHtml(formatAgoAr(item.visitor_seconds_ago))}</span>` : '')}
+                    ${item.is_blocked ? '<span class="owner-live-chip chip-danger">🚫 محظور</span>' : ''}
                   </div>
                   <span class="owner-live-chip ${item.status === 'new' ? 'chip-danger' : item.status === 'resolved' ? 'is-live' : ''}">${escapeHtml(st)}</span>
                 </div>
                 <p class="owner-fb-msg">${escapeHtml(item.message)}</p>
+                <div class="owner-fb-intel-grid">
+                  <div class="owner-fb-intel-chip"><span>الجهاز والبيئة:</span> <strong>${escapeHtml(techPieces.join(' · '))}</strong></div>
+                  <div class="owner-fb-intel-chip"><span>المكان والمصدر:</span> <strong>${escapeHtml(ctxStr || 'الرئيسية')} · ${escapeHtml(refLbl)}${item.page_route ? ` · ${escapeHtml(item.page_route)}` : ''}</strong></div>
+                  <div class="owner-fb-intel-chip"><span>نشاطه على المنصة:</span> <strong>${escapeHtml(activityPieces.join(' · '))}${studiedStr ? ` · المواد: ${escapeHtml(studiedStr)}` : ''}${item.visitor_first_seen ? ` · أول زيارة: ${escapeHtml(formatDateTimeAr(item.visitor_first_seen))}` : ''}</strong></div>
+                </div>
                 ${
                   hasReply
                     ? `
@@ -1610,11 +2050,12 @@
                     : ''
                 }
                 <div class="owner-fb-foot">
-                  <span class="owner-row-meta">المكان: ${escapeHtml(ctxStr || 'الرئيسية')} · ${escapeHtml(DEVICE_LABELS[item.device_type] || item.device_type)}</span>
                   <div class="owner-fb-actions">
+                    ${item.visitor_id ? `<button class="btn-sm btn-outline" data-inspect-visitor="${escapeHtml(item.visitor_id)}" type="button">👤 ملف المستخدم</button>` : ''}
                     <button class="btn-sm btn-outline owner-fb-reply-btn" data-fb-toggle-reply="${item.id}" type="button">${hasReply ? '✏️ تعديل الرد' : '💬 رد على الطالب'}</button>
                     ${item.status === 'new' ? `<button class="btn-sm btn-outline" data-fb-act="mark_read" data-fb-id="${item.id}" type="button">✓ مقروء</button>` : ''}
                     ${item.status !== 'resolved' ? `<button class="btn-sm btn-outline" data-fb-act="mark_resolved" data-fb-id="${item.id}" type="button">✅ تم الحل</button>` : `<button class="btn-sm btn-outline" data-fb-act="reopen" data-fb-id="${item.id}" type="button">↺ إعادة فتح</button>`}
+                    ${item.visitor_id ? `<button class="btn-sm btn-outline ${item.is_blocked ? '' : 'owner-fb-del'}" data-toggle-block-visitor="${escapeHtml(item.visitor_id)}" data-block-state="${item.is_blocked ? '0' : '1'}" type="button">${item.is_blocked ? '✓ فك الحظر' : '🚫 حظر'}</button>` : ''}
                     <button class="btn-sm btn-outline owner-fb-del" data-fb-act="delete" data-fb-id="${item.id}" type="button">🗑 حذف</button>
                   </div>
                 </div>
@@ -1665,11 +2106,15 @@
     latestData = data;
     const liveNum = data.live_online_now ?? 0;
     const unreadNum = (data.feedback && data.feedback.unread_count) || 0;
+    const visitorsNum = Array.isArray(data.visitors_profiles) ? data.visitors_profiles.length : 0;
 
     if (modalEl.headLiveNum) modalEl.headLiveNum.textContent = String(liveNum);
     if (modalEl.tabLivePill) {
       modalEl.tabLivePill.textContent = String(liveNum);
       modalEl.tabLivePill.classList.toggle('is-alert', liveNum > 0);
+    }
+    if (modalEl.tabVisitorsPill) {
+      modalEl.tabVisitorsPill.textContent = String(visitorsNum);
     }
     if (modalEl.tabUnreadPill) {
       modalEl.tabUnreadPill.textContent = String(unreadNum);
@@ -1678,6 +2123,7 @@
 
     renderOverviewTab(data);
     renderLiveTab(data);
+    renderVisitorsTab(data);
     renderContentTab(data);
     renderQuizTab(data);
     renderDevicesTab(data);
@@ -1774,9 +2220,42 @@
     rows.push('');
 
     add('=== 9. ملاحظات الطلاب ===');
-    add('التاريخ', 'النوع', 'الاسم', 'الحالة', 'المكان', 'الرسالة', 'رد صاحب المنصة');
+    add('التاريخ', 'المستخدم', 'النوع', 'الاسم', 'الحالة', 'الجهاز والنظام', 'الشاشة والإصدار', 'المكان', 'الرسالة', 'رد صاحب المنصة');
     ((d.feedback && d.feedback.items) || []).forEach((x) =>
-      add(x.created_at, CATEGORY_LABELS[x.category] || x.category, x.sender_name || 'مجهول', STATUS_LABELS[x.status] || x.status, `${x.subject} ${x.lecture_label}`, x.message, x.owner_reply || '')
+      add(
+        x.created_at,
+        `#${x.visitor_tag || ''}`,
+        CATEGORY_LABELS[x.category] || x.category,
+        x.sender_name || 'مجهول',
+        STATUS_LABELS[x.status] || x.status,
+        `${DEVICE_LABELS[x.device_type] || x.device_type} / ${OS_LABELS[x.os_family] || x.os_family} / ${BROWSER_LABELS[x.browser_family] || x.browser_family}`,
+        `${x.viewport || ''} ${x.app_version ? `v${x.app_version}` : ''}`.trim(),
+        `${x.subject} ${x.lecture_label}`,
+        x.message,
+        x.owner_reply || ''
+      )
+    );
+    rows.push('');
+
+    add('=== 10. ملفات المستخدمين (أحدث 60) ===');
+    add('رمز المستخدم', 'الاسم', 'الزيارات', 'الأيام', 'إجمالي الدقائق', 'الأسئلة المحلولة', 'الدقة %', 'PDF عرض', 'الجهاز', 'النظام', 'المتصفح', 'المصدر', 'أول زيارة', 'آخر نشاط');
+    (d.visitors_profiles || []).forEach((v) =>
+      add(
+        `#${v.visitor_tag || ''}`,
+        v.known_name || '',
+        v.total_visits,
+        v.active_days,
+        v.total_minutes,
+        v.solved_questions,
+        v.accuracy_pct,
+        v.pdf_views,
+        DEVICE_LABELS[v.device_type] || v.device_type,
+        OS_LABELS[v.os_family] || v.os_family,
+        BROWSER_LABELS[v.browser_family] || v.browser_family,
+        REFERRER_LABELS[v.referrer_source] || v.referrer_source,
+        v.first_seen,
+        v.last_seen
+      )
     );
 
     const stamp = new Date().toISOString().slice(0, 10);
@@ -1822,6 +2301,10 @@
           <span>البث المباشر</span>
           <span id="ownerTabLivePill" class="owner-tab-pill">0</span>
         </button>
+        <button class="owner-tab-btn" data-owner-tab="visitors" role="tab" aria-selected="false" type="button">
+          <span>المستخدمون والملفات</span>
+          <span id="ownerTabVisitorsPill" class="owner-tab-pill">0</span>
+        </button>
         <button class="owner-tab-btn" data-owner-tab="content" role="tab" aria-selected="false" type="button">
           <span>المواد والملفات</span>
         </button>
@@ -1840,6 +2323,31 @@
       <div class="owner-tab-panels">
         <div id="ownerPanelOverview" class="owner-tab-panel" data-panel="overview"></div>
         <div id="ownerPanelLive" class="owner-tab-panel hidden" data-panel="live"></div>
+        <div id="ownerPanelVisitors" class="owner-tab-panel hidden" data-panel="visitors">
+          <div class="owner-section-box">
+            <div class="owner-sec-head-row">
+              <h4>دليل المستخدمين والملفات التفصيلية</h4>
+              <div id="ownerVisitorsFilterGroup" class="owner-mini-pills">
+                <button class="chip-btn active" data-vfilter="all" type="button">الكل</button>
+                <button class="chip-btn" data-vfilter="online" type="button">متصل الآن</button>
+                <button class="chip-btn" data-vfilter="returning" type="button">عائدون</button>
+                <button class="chip-btn" data-vfilter="feedback" type="button">أرسلوا بلاغات</button>
+                <button class="chip-btn" data-vfilter="blocked" type="button">محظورون</button>
+              </div>
+            </div>
+            <div class="owner-visitors-toolbar">
+              <input id="ownerVisitorsSearchInput" class="owner-visitors-search" type="search" maxlength="60" placeholder="ابحث برمز المستخدم #... أو الاسم أو المتصفح أو المادة..." />
+              <div id="ownerVisitorsSortGroup" class="owner-mini-pills">
+                <button class="chip-btn active" data-vsort="last_seen" type="button">الأحدث نشاطاً</button>
+                <button class="chip-btn" data-vsort="minutes" type="button">الأكثر وقتاً</button>
+                <button class="chip-btn" data-vsort="solved" type="button">الأكثر أسئلة</button>
+                <button class="chip-btn" data-vsort="visits" type="button">الأكثر زيارات</button>
+              </div>
+            </div>
+            <p id="ownerVisitorsCountNote" class="owner-row-meta" style="margin:0 0 10px;"></p>
+            <div id="ownerVisitorsList" class="owner-list"></div>
+          </div>
+        </div>
         <div id="ownerPanelContent" class="owner-tab-panel hidden" data-panel="content"></div>
         <div id="ownerPanelQuiz" class="owner-tab-panel hidden" data-panel="quiz"></div>
         <div id="ownerPanelDevices" class="owner-tab-panel hidden" data-panel="devices"></div>
@@ -1879,6 +2387,20 @@
           </div>
         </div>
       </div>
+
+      <!-- Per-User Full Study Profile & Timeline Drawer -->
+      <div id="ownerVisitorDrawerBackdrop" class="owner-visitor-drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerVisitorDrawerTitle">
+        <div class="owner-visitor-drawer">
+          <div class="owner-drawer-head">
+            <div>
+              <span class="owner-secret-badge">ملف مستخدم تفصيلي</span>
+              <h4 id="ownerVisitorDrawerTitle">ملف المستخدم</h4>
+            </div>
+            <button id="ownerVisitorDrawerCloseBtn" class="icon-btn" type="button" aria-label="إغلاق ملف المستخدم">✕</button>
+          </div>
+          <div id="ownerVisitorDrawerBody" class="owner-drawer-body"></div>
+        </div>
+      </div>
     `;
 
     modalEl.rangeGroup = document.getElementById('ownerRangeGroup');
@@ -1889,9 +2411,20 @@
     modalEl.lockOutBtn = document.getElementById('ownerLockOutBtn');
     modalEl.tabNav = document.getElementById('ownerTabNav');
     modalEl.tabLivePill = document.getElementById('ownerTabLivePill');
+    modalEl.tabVisitorsPill = document.getElementById('ownerTabVisitorsPill');
     modalEl.tabUnreadPill = document.getElementById('ownerTabUnreadPill');
     modalEl.panelOverview = document.getElementById('ownerPanelOverview');
     modalEl.panelLive = document.getElementById('ownerPanelLive');
+    modalEl.panelVisitors = document.getElementById('ownerPanelVisitors');
+    modalEl.visitorsFilterGroup = document.getElementById('ownerVisitorsFilterGroup');
+    modalEl.visitorsSortGroup = document.getElementById('ownerVisitorsSortGroup');
+    modalEl.visitorsSearchInput = document.getElementById('ownerVisitorsSearchInput');
+    modalEl.visitorsList = document.getElementById('ownerVisitorsList');
+    modalEl.visitorsCountNote = document.getElementById('ownerVisitorsCountNote');
+    modalEl.visitorDrawerBackdrop = document.getElementById('ownerVisitorDrawerBackdrop');
+    modalEl.visitorDrawerTitle = document.getElementById('ownerVisitorDrawerTitle');
+    modalEl.visitorDrawerBody = document.getElementById('ownerVisitorDrawerBody');
+    modalEl.visitorDrawerCloseBtn = document.getElementById('ownerVisitorDrawerCloseBtn');
     modalEl.panelContent = document.getElementById('ownerPanelContent');
     modalEl.panelQuiz = document.getElementById('ownerPanelQuiz');
     modalEl.panelDevices = document.getElementById('ownerPanelDevices');
@@ -1923,6 +2456,61 @@
         const btn = e.target.closest('[data-owner-tab]');
         if (!btn) return;
         switchOwnerTab(btn.dataset.ownerTab);
+      });
+    }
+    if (modalEl.visitorsFilterGroup) {
+      modalEl.visitorsFilterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-vfilter]');
+        if (!btn || !latestData) return;
+        activeVisitorFilter = btn.dataset.vfilter;
+        modalEl.visitorsFilterGroup.querySelectorAll('[data-vfilter]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.vfilter === activeVisitorFilter);
+        });
+        renderVisitorsTab(latestData);
+      });
+    }
+    if (modalEl.visitorsSortGroup) {
+      modalEl.visitorsSortGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-vsort]');
+        if (!btn || !latestData) return;
+        activeVisitorSort = btn.dataset.vsort;
+        modalEl.visitorsSortGroup.querySelectorAll('[data-vsort]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.vsort === activeVisitorSort);
+        });
+        renderVisitorsTab(latestData);
+      });
+    }
+    if (modalEl.visitorsSearchInput) {
+      modalEl.visitorsSearchInput.value = visitorSearchQuery;
+      modalEl.visitorsSearchInput.addEventListener('input', () => {
+        visitorSearchQuery = modalEl.visitorsSearchInput.value || '';
+        if (latestData) renderVisitorsTab(latestData);
+      });
+    }
+    if (modalEl.visitorDrawerCloseBtn) {
+      modalEl.visitorDrawerCloseBtn.addEventListener('click', closeVisitorDrawer);
+    }
+    if (modalEl.visitorDrawerBackdrop) {
+      modalEl.visitorDrawerBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalEl.visitorDrawerBackdrop) closeVisitorDrawer();
+      });
+    }
+    // Unified click delegation across all tabs + drawer for Inspect Profile & Block/Unblock
+    if (!modalEl.dashView.dataset.visitorEventsBound) {
+      modalEl.dashView.dataset.visitorEventsBound = '1';
+      modalEl.dashView.addEventListener('click', (e) => {
+        const inspectBtn = e.target.closest('[data-inspect-visitor]');
+        if (inspectBtn) {
+          const vid = inspectBtn.dataset.inspectVisitor;
+          if (vid) openVisitorProfile(vid);
+          return;
+        }
+        const blockBtn = e.target.closest('[data-toggle-block-visitor]');
+        if (blockBtn) {
+          const vid = blockBtn.dataset.toggleBlockVisitor;
+          const shouldBlock = blockBtn.dataset.blockState === '1';
+          if (vid) toggleBlockVisitor(vid, shouldBlock, blockBtn);
+        }
       });
     }
     if (modalEl.panelOverview) {
@@ -2344,7 +2932,8 @@
       return;
     }
     if (e.key === 'Escape') {
-      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal(false);
+      if (modalEl.visitorDrawerBackdrop && !modalEl.visitorDrawerBackdrop.classList.contains('hidden')) closeVisitorDrawer();
+      else if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal(false);
       else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal(false);
     }
   });
