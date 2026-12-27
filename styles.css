@@ -7376,3 +7376,174 @@ a,
     font-size: 0.75rem;
   }
 }
+
+/* ===========================
+   PLATFORM FULLSCREEN / WIDE FOCUS MODE & FULLSCREEN PDF READER
+   =========================== */
+.fs-trigger-btn.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.pdf-fs-btn {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pdf-fs-btn.is-active {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.pdf-fs-btn.is-active:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Platform Fullscreen / Edge-to-Edge Wide Focus Mode */
+body.app-fullscreen-mode .topbar {
+  padding-inline: 14px;
+}
+
+body.app-fullscreen-mode .home-screen,
+body.app-fullscreen-mode .pdfs-screen,
+body.app-fullscreen-mode .sheet-screen,
+body.app-fullscreen-mode .continue-study-banner,
+body.app-fullscreen-mode .hub-grid-3 {
+  max-width: none;
+  width: 100%;
+  padding-inline: 18px;
+}
+
+body.app-fullscreen-mode .layout {
+  grid-template-columns: 1fr;
+}
+
+body.app-fullscreen-mode .main-content {
+  max-width: none;
+  width: 100%;
+  padding: 18px 22px 48px;
+}
+
+/* Keep Lectures list accessible on demand as a sleek slide-over drawer in Desktop Wide Mode */
+body.app-fullscreen-mode .topbar #menuToggle:not(.hidden) {
+  display: inline-flex;
+}
+
+body.app-fullscreen-mode #sidebarCloseBtn {
+  display: inline-flex;
+}
+
+body.app-fullscreen-mode .sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 88vw);
+  height: 100dvh;
+  z-index: 950;
+  box-shadow: -8px 0 32px rgba(15, 24, 56, 0.18);
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+}
+
+body.app-fullscreen-mode .sidebar.open {
+  transform: translateX(0);
+}
+
+/* Fullscreen PDF Reader (Hybrid: Native Fullscreen + iOS/Mobile Viewport Overlay) */
+body.pdf-fs-lock {
+  overflow: hidden;
+}
+
+.pdf-viewer-panel.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  z-index: 2400;
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-viewer-bar {
+  padding: 9px 14px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-viewer-nav-strip {
+  padding: 6px 14px;
+  flex-shrink: 0;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-native-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-viewer-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-canvas-toolbar {
+  padding: 7px 14px;
+  flex-shrink: 0;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-canvas-stage {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 10px;
+}
+
+.pdf-viewer-panel.is-fullscreen .pdf-viewer-footnote {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  body.app-fullscreen-mode .home-screen,
+  body.app-fullscreen-mode .pdfs-screen,
+  body.app-fullscreen-mode .sheet-screen,
+  body.app-fullscreen-mode .main-content {
+    padding-inline: 8px;
+  }
+
+  .pdf-viewer-panel.is-fullscreen .pdf-viewer-bar {
+    padding: 8px 10px;
+  }
+
+  .pdf-viewer-panel.is-fullscreen .pdf-viewer-meta {
+    display: none;
+  }
+
+  .pdf-viewer-panel.is-fullscreen .pdf-viewer-title-en {
+    font-size: 0.9rem;
+  }
+
+  .pdf-viewer-panel.is-fullscreen .pdf-canvas-stage {
+    padding: 6px;
+  }
+}

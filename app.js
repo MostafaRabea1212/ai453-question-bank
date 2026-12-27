@@ -182,6 +182,8 @@
     pdfZoom: 1.15,
     pdfPage: 1,
     pdfTotalPages: 1,
+    pdfFullscreen: false,
+    appFullscreen: false,
     lectureIndex: {}, // { [subjectId]: number }
     activeTab: 'mcq', // 'summary' | 'mcq' | 'problems' | 'formulas'
     summaryFilter: 'all', // 'all' | 'original' | 'supplement'
@@ -522,6 +524,9 @@
     globalStatsWrap: document.getElementById('globalStatsWrap'),
     globalAnswered: document.getElementById('globalAnswered'),
     globalCorrect: document.getElementById('globalCorrect'),
+    appFullscreenBtn: document.getElementById('appFullscreenBtn'),
+    fsIconExpand: document.getElementById('fsIconExpand'),
+    fsIconCompress: document.getElementById('fsIconCompress'),
     themeToggle: document.getElementById('themeToggle'),
 
     homeScreen: document.getElementById('homeScreen'),
@@ -547,6 +552,7 @@
     pdfViewerMeta: document.getElementById('pdfViewerMeta'),
     pdfEngineNativeBtn: document.getElementById('pdfEngineNativeBtn'),
     pdfEngineCanvasBtn: document.getElementById('pdfEngineCanvasBtn'),
+    pdfFullscreenBtn: document.getElementById('pdfFullscreenBtn'),
     pdfOpenTabLink: document.getElementById('pdfOpenTabLink'),
     pdfDownloadLink: document.getElementById('pdfDownloadLink'),
     pdfCloseViewerBtn: document.getElementById('pdfCloseViewerBtn'),
@@ -688,7 +694,158 @@
     el.pdfIframe = fresh;
   }
 
-  function unloadPdfIframe() {
+  // =========================================================================
+  // Platform Fullscreen / Wide Mode & Fullscreen PDF Reader (PC + Mobile + iOS)
+  // =========================================================================
+  let nativeAppFsActive = false;
+  let nativePdfFsActive = false;
+
+  function getNativeFsEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function requestNativeFullscreen(targetEl) {
+    if (!targetEl) return Promise.resolve(false);
+    const fn = targetEl.requestFullscreen || targetEl.webkitRequestFullscreen;
+    if (typeof fn !== 'function') return Promise.resolve(false);
+    try {
+      const res = fn.call(targetEl);
+      if (res && typeof res.then === 'function') {
+        return res.then(() => true).catch(() => false);
+      }
+      return Promise.resolve(true);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function exitNativeFullscreen() {
+    if (!getNativeFsEl()) return;
+    const fn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (typeof fn === 'function') {
+      try {
+        const res = fn.call(document);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  function syncAppFullscreenUI() {
+    const on = Boolean(state.appFullscreen);
+    document.body.classList.toggle('app-fullscreen-mode', on);
+    if (el.appFullscreenBtn) {
+      el.appFullscreenBtn.classList.toggle('is-active', on);
+      el.appFullscreenBtn.setAttribute('aria-pressed', String(on));
+      el.appFullscreenBtn.title = on ? 'إلغاء وضع ملء الشاشة (Esc)' : 'عرض المنصة بملء الشاشة / العرض الكامل';
+    }
+    if (el.fsIconExpand) el.fsIconExpand.classList.toggle('hidden', on);
+    if (el.fsIconCompress) el.fsIconCompress.classList.toggle('hidden', !on);
+  }
+
+  function enterAppFullscreen() {
+    if (state.appFullscreen) return;
+    state.appFullscreen = true;
+    syncAppFullscreenUI();
+    closeSidebar(true);
+    requestNativeFullscreen(document.documentElement).then((entered) => {
+      if (entered && state.appFullscreen) nativeAppFsActive = true;
+    });
+    showUpdateToast('✓ تم تفعيل عرض المنصة بملء الشاشة');
+    if (state.subjectId && getSubjectMode(state.subjectId) === 'pdfs' && state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
+      setTimeout(() => renderCanvasPage(state.pdfPage), 180);
+    }
+  }
+
+  function exitAppFullscreen() {
+    if (!state.appFullscreen) return;
+    state.appFullscreen = false;
+    nativeAppFsActive = false;
+    syncAppFullscreenUI();
+    if (getNativeFsEl() === document.documentElement) {
+      exitNativeFullscreen();
+    }
+    if (state.subjectId && getSubjectMode(state.subjectId) === 'pdfs' && state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
+      setTimeout(() => renderCanvasPage(state.pdfPage), 180);
+    }
+  }
+
+  function toggleAppFullscreen() {
+    if (state.appFullscreen) exitAppFullscreen();
+    else enterAppFullscreen();
+  }
+
+  function syncPdfFullscreenUI() {
+    const on = Boolean(state.pdfFullscreen);
+    if (el.pdfViewerPanel) el.pdfViewerPanel.classList.toggle('is-fullscreen', on);
+    document.body.classList.toggle('pdf-fs-lock', on);
+    if (el.pdfFullscreenBtn) {
+      el.pdfFullscreenBtn.classList.toggle('is-active', on);
+      el.pdfFullscreenBtn.setAttribute('aria-pressed', String(on));
+      el.pdfFullscreenBtn.textContent = on ? '✕ خروج من ملء الشاشة' : '⛶ ملء الشاشة';
+      el.pdfFullscreenBtn.title = on ? 'الخروج من عرض ملء الشاشة (Esc)' : 'عرض ملف PDF بملء الشاشة الكاملة';
+    }
+  }
+
+  function enterPdfFullscreen() {
+    if (!el.pdfViewerPanel || el.pdfViewerPanel.classList.contains('hidden')) return;
+    if (state.pdfFullscreen) return;
+    state.pdfFullscreen = true;
+    syncPdfFullscreenUI();
+    if (!(window.history.state && window.history.state.mnuOverlay === 'pdf-fs')) {
+      try {
+        window.history.pushState({ ...buildHistorySnapshot(), mnuOverlay: 'pdf-fs' }, '', getNavUrl(false));
+      } catch (_) {}
+    }
+    requestNativeFullscreen(el.pdfViewerPanel).then((entered) => {
+      if (entered && state.pdfFullscreen) nativePdfFsActive = true;
+    });
+    if (state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
+      setTimeout(() => renderCanvasPage(state.pdfPage), 160);
+    }
+  }
+
+  function exitPdfFullscreen(skipHistoryPop) {
+    const wasOn = Boolean(state.pdfFullscreen);
+    state.pdfFullscreen = false;
+    nativePdfFsActive = false;
+    syncPdfFullscreenUI();
+    if (el.pdfViewerPanel && getNativeFsEl() === el.pdfViewerPanel) {
+      exitNativeFullscreen();
+    }
+    if (wasOn && skipHistoryPop !== true && window.history.state && window.history.state.mnuOverlay === 'pdf-fs') {
+      try { window.history.back(); } catch (_) {}
+    }
+    if (wasOn && state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
+      setTimeout(() => renderCanvasPage(state.pdfPage), 160);
+    }
+  }
+
+  function togglePdfFullscreen() {
+    if (state.pdfFullscreen) exitPdfFullscreen(false);
+    else enterPdfFullscreen();
+  }
+
+  function handleNativeFullscreenChange() {
+    const fsEl = getNativeFsEl();
+    if (!fsEl) {
+      if (nativePdfFsActive && state.pdfFullscreen) {
+        nativePdfFsActive = false;
+        exitPdfFullscreen(false);
+      } else if (nativeAppFsActive && state.appFullscreen) {
+        nativeAppFsActive = false;
+        exitAppFullscreen();
+      }
+    } else if (fsEl === el.pdfViewerPanel) {
+      nativePdfFsActive = true;
+    } else if (fsEl === document.documentElement) {
+      nativeAppFsActive = true;
+    }
+  }
+  document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
+
+  function unloadPdfIframe(keepFullscreen) {
+    if (!keepFullscreen && state.pdfFullscreen) exitPdfFullscreen(true);
     if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
       try { pdfRenderTask.cancel(); } catch (_) {}
       pdfRenderTask = null;
@@ -1333,9 +1490,11 @@
       const page = await activeCanvasPdfDoc.getPage(clamped);
       if (seq !== pdfLoadSeq) return;
 
-      const stageWidth = Math.max(280, (el.pdfCanvas.parentElement ? el.pdfCanvas.parentElement.clientWidth - 36 : 820));
+      const pad = state.pdfFullscreen ? 20 : 36;
+      const stageWidth = Math.max(280, (el.pdfCanvas.parentElement ? el.pdfCanvas.parentElement.clientWidth - pad : 820));
       const baseViewport = page.getViewport({ scale: 1 });
-      const fitScale = Math.min(1.6, stageWidth / baseViewport.width);
+      const maxFit = state.pdfFullscreen ? 2.4 : 1.6;
+      const fitScale = Math.min(maxFit, stageWidth / baseViewport.width);
       const effectiveScale = fitScale * state.pdfZoom;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const viewport = page.getViewport({ scale: effectiveScale * dpr });
@@ -1415,7 +1574,7 @@
     el.pdfCanvasWrap.classList.toggle('hidden', !isCanvas);
 
     if (isCanvas) {
-      unloadPdfIframe();
+      unloadPdfIframe(true);
       loadCanvasPdf(pdf.file);
     } else {
       const targetSrc = `${pdf.file}#toolbar=1&view=FitH`;
@@ -3121,6 +3280,12 @@
     const curr = window.history.state;
     const hasOverlay = Boolean(curr && typeof curr === 'object' && curr.mnuOverlay);
     try {
+      if (state.pdfFullscreen && curr && curr.mnuOverlay === 'pdf-fs') {
+        if (historySig(snap) === historySig(curr)) return;
+        window.history.replaceState(snap, '', getNavUrl(false));
+        window.history.pushState({ ...snap, mnuOverlay: 'pdf-fs' }, '', getNavUrl(false));
+        return;
+      }
       if (hasOverlay) {
         if (historySig(snap) === historySig(curr)) {
           window.history.back();
@@ -3201,6 +3366,9 @@
     if (window.location.hash === '#owner-stats') return;
     const target = e.state;
     if (target && target.mnuAppNav) {
+      if (target.mnuOverlay !== 'pdf-fs' && state.pdfFullscreen) {
+        exitPdfFullscreen(true);
+      }
       if (target.mnuOverlay !== 'sidebar' && el.sidebar && el.sidebar.classList.contains('open')) {
         closeSidebar(true);
       }
@@ -3209,6 +3377,9 @@
       }
       applyHistorySnapshot(target);
       return;
+    }
+    if (state.pdfFullscreen) {
+      exitPdfFullscreen(true);
     }
     if (el.sidebar && el.sidebar.classList.contains('open')) {
       closeSidebar(true);
@@ -3700,8 +3871,13 @@
     });
   }
 
+  if (el.pdfFullscreenBtn) {
+    el.pdfFullscreenBtn.addEventListener('click', togglePdfFullscreen);
+  }
+
   if (el.pdfCloseViewerBtn) {
     el.pdfCloseViewerBtn.addEventListener('click', () => {
+      if (state.pdfFullscreen) exitPdfFullscreen(true);
       if (state.subjectId) state.activePdfIndex[state.subjectId] = null;
       renderPdfsScreen();
       saveLastStudy();
@@ -3783,6 +3959,10 @@
   el.menuToggle.addEventListener('click', openSidebar);
   el.sidebarOverlay.addEventListener('click', () => closeSidebar(false));
   if (el.sidebarCloseBtn) el.sidebarCloseBtn.addEventListener('click', () => closeSidebar(false));
+
+  if (el.appFullscreenBtn) {
+    el.appFullscreenBtn.addEventListener('click', toggleAppFullscreen);
+  }
 
   el.themeToggle.addEventListener('click', () => {
     const curr = document.documentElement.getAttribute('data-theme');
@@ -4105,6 +4285,19 @@
     const fbModal = document.getElementById('studentFeedbackModal');
     if ((ownerModal && !ownerModal.classList.contains('hidden')) || (fbModal && !fbModal.classList.contains('hidden'))) {
       return;
+    }
+
+    if (e.key === 'Escape') {
+      if (state.pdfFullscreen) {
+        e.preventDefault();
+        exitPdfFullscreen(false);
+        return;
+      }
+      if (state.appFullscreen) {
+        e.preventDefault();
+        exitAppFullscreen();
+        return;
+      }
     }
 
     const mode = getSubjectMode(state.subjectId);
