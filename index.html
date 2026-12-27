@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227-23" />
+  <link rel="stylesheet" href="styles.css?v=20261227-24" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -74,6 +74,19 @@
     <div id="updateBanner" class="update-banner hidden" role="status" aria-live="polite">
       <span id="updateBannerText">يتوفر تحديث جديد للمنصة بأحدث الأسئلة والميزات</span>
       <button id="updateNowBtn" class="btn-sm btn-primary" type="button">تحديث الآن ↻</button>
+    </div>
+
+    <!-- Live Owner Broadcast Banner (shown when owner publishes a banner-style notification) -->
+    <div id="siteAnnouncementBanner" class="site-ann-banner hidden" role="status" aria-live="polite">
+      <div class="site-ann-banner-main">
+        <span class="site-ann-badge">📢 إشعار جديد</span>
+        <strong id="siteAnnBannerTitle"></strong>
+        <span id="siteAnnBannerMsg"></span>
+      </div>
+      <div class="site-ann-banner-actions">
+        <button id="siteAnnBannerActionBtn" class="btn-sm btn-primary hidden" type="button"></button>
+        <button id="siteAnnBannerCloseBtn" class="icon-btn site-ann-close-btn" type="button" aria-label="إغلاق الإشعار">✕</button>
+      </div>
     </div>
 
     <!-- Subject Picker Home Screen (dynamically rendered from data/subjects_config.js) -->
@@ -512,6 +525,25 @@
     </div>
   </div>
 
+  <!-- Live Owner Broadcast Modal (shown once per new notification for every visitor) -->
+  <div id="siteAnnouncementModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="siteAnnModalTitle">
+    <div class="owner-modal-card site-ann-modal-card">
+      <div class="owner-modal-head">
+        <div>
+          <span class="owner-secret-badge">📢 إشعار وتحديث من إدارة المنصة</span>
+          <h3 id="siteAnnModalTitle">تحديث جديد في المنصة</h3>
+        </div>
+        <button id="siteAnnModalCloseBtn" class="icon-btn" type="button" aria-label="إغلاق الإشعار">✕</button>
+      </div>
+      <div id="siteAnnModalTime" class="site-ann-time"></div>
+      <div id="siteAnnModalBody" class="site-ann-body"></div>
+      <div class="site-ann-modal-actions">
+        <button id="siteAnnModalActionBtn" class="btn-primary hidden" type="button"></button>
+        <button id="siteAnnModalDismissBtn" class="btn-secondary" type="button">✓ تمام، فهمت</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Student Feedback & Bug Report Modal (Visible to all students via subtle topbar icon) -->
   <div id="studentFeedbackModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
     <div class="owner-modal-card feedback-modal-card">
@@ -665,17 +697,17 @@
         </div>
       </div>
       <div class="exam-image-stage">
-        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261227-23" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
+        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261227-24" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
       </div>
     </div>
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data & KaTeX lazy-loaded on demand + prefetched on hover/hub!) -->
-  <script defer src="data/subjects_config.js?v=20261227-23"></script>
-  <script defer src="data/exam_schedule.js?v=20261227-23"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261227-23"></script>
-  <script defer src="data/lecture_recordings.js?v=20261227-23"></script>
-  <script defer src="app.js?v=20261227-23"></script>
-  <script defer src="analytics.js?v=20261227-23"></script>
+  <script defer src="data/subjects_config.js?v=20261227-24"></script>
+  <script defer src="data/exam_schedule.js?v=20261227-24"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261227-24"></script>
+  <script defer src="data/lecture_recordings.js?v=20261227-24"></script>
+  <script defer src="app.js?v=20261227-24"></script>
+  <script defer src="analytics.js?v=20261227-24"></script>
 </body>
 </html>

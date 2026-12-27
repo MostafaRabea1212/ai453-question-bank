@@ -4356,6 +4356,12 @@
   }
 
   window.getNavHistorySnapshot = buildHistorySnapshot;
+  window.navigateToRouteHash = function (hashStr) {
+    const snap = parseRouteHash(hashStr);
+    if (!snap) return;
+    applyHistorySnapshot(snap);
+    pushNavHistory();
+  };
 
   window.addEventListener('popstate', (e) => {
     if (window.location.hash === '#owner-stats') return;

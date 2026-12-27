@@ -823,6 +823,14 @@
     panelQuiz: null,
     panelDevices: null,
     panelInbox: null,
+    annForm: null,
+    annTitleInput: null,
+    annMsgInput: null,
+    annStyleSelect: null,
+    annTargetSelect: null,
+    annSubmitBtn: null,
+    annStatus: null,
+    annList: null,
     fbFilterGroup: null,
     feedbackList: null,
     dbUsageBox: null,
@@ -882,6 +890,14 @@
     modalEl.panelQuiz = null;
     modalEl.panelDevices = null;
     modalEl.panelInbox = null;
+    modalEl.annForm = null;
+    modalEl.annTitleInput = null;
+    modalEl.annMsgInput = null;
+    modalEl.annStyleSelect = null;
+    modalEl.annTargetSelect = null;
+    modalEl.annSubmitBtn = null;
+    modalEl.annStatus = null;
+    modalEl.annList = null;
     activeInspectVisitorId = null;
     modalEl.fbFilterGroup = null;
     modalEl.feedbackList = null;
@@ -2317,7 +2333,7 @@
           <span>الأجهزة والتفضيلات</span>
         </button>
         <button class="owner-tab-btn" data-owner-tab="inbox" role="tab" aria-selected="false" type="button">
-          <span>الملاحظات والإعدادات</span>
+          <span>الإشعارات والملاحظات</span>
           <span id="ownerTabUnreadPill" class="owner-tab-pill">0</span>
         </button>
       </nav>
@@ -2354,6 +2370,37 @@
         <div id="ownerPanelQuiz" class="owner-tab-panel hidden" data-panel="quiz"></div>
         <div id="ownerPanelDevices" class="owner-tab-panel hidden" data-panel="devices"></div>
         <div id="ownerPanelInbox" class="owner-tab-panel hidden" data-panel="inbox">
+          <div class="owner-section-box owner-ann-section">
+            <div class="owner-sec-head-row">
+              <h4>📢 إرسال إشعار فوري للدفعة كلها (يظهر أول ما يفتحوا الموقع)</h4>
+            </div>
+            <form id="ownerAnnForm" class="owner-ann-form" autocomplete="off">
+              <div class="owner-ann-grid">
+                <input id="ownerAnnTitle" type="text" maxlength="120" required placeholder="عنوان الإشعار (مثال: تحديث جديد في Deep Learning 🔥)" />
+                <select id="ownerAnnStyle" aria-label="طريقة عرض الإشعار">
+                  <option value="modal" selected>نافذة بارزة عند فتح الموقع (موصى به)</option>
+                  <option value="banner">شريط إعلان علوي تحت الهيدر</option>
+                </select>
+              </div>
+              <textarea id="ownerAnnMessage" rows="3" maxlength="1500" required placeholder="اكتب رسالتك أو التحديثات الجديدة للدفعة... هتظهر تلقائياً مرة واحدة لكل طالب يفتح الموقع."></textarea>
+              <div class="owner-ann-foot">
+                <select id="ownerAnnTarget" aria-label="زر انتقال مباشر اختياري">
+                  <option value="">بدون زر انتقال مباشر</option>
+                  <option value="#s=dl&m=practice|افتح Practice · by Dr Belal ←">زر يفتح: Deep Learning · Practice (by Dr Belal)</option>
+                  <option value="#s=dl&m=mock|افتح Mock exam · by Dr Belal ←">زر يفتح: Deep Learning · Mock exam (by Dr Belal)</option>
+                  <option value="#s=dl&m=hub|ادخل مادة Deep Learning ←">زر يفتح: مادة Deep Learning</option>
+                  <option value="#s=pattern&m=hub|ادخل مادة Pattern Recognition ←">زر يفتح: مادة Pattern Recognition</option>
+                  <option value="#s=embedded&m=hub|ادخل مادة Embedded Systems ←">زر يفتح: مادة Embedded Systems</option>
+                  <option value="#s=ailab&m=hub|ادخل مادة AI Lab ←">زر يفتح: مادة AI Lab</option>
+                  <option value="#s=cp&m=hub|ادخل مادة CP ←">زر يفتح: مادة Computational Perception (CP)</option>
+                </select>
+                <button id="ownerAnnSubmitBtn" class="btn-sm btn-primary" type="submit">📢 نشر الإشعار للدفعة الآن ←</button>
+              </div>
+              <div id="ownerAnnStatus" class="hidden"></div>
+            </form>
+            <div id="ownerAnnList" class="owner-list" style="margin-top:12px;"></div>
+          </div>
+
           <div class="owner-section-box">
             <div class="owner-sec-head-row">
               <h4>صندوق ملاحظات وبلاغات الدفعة السري</h4>
@@ -2431,6 +2478,14 @@
     modalEl.panelQuiz = document.getElementById('ownerPanelQuiz');
     modalEl.panelDevices = document.getElementById('ownerPanelDevices');
     modalEl.panelInbox = document.getElementById('ownerPanelInbox');
+    modalEl.annForm = document.getElementById('ownerAnnForm');
+    modalEl.annTitleInput = document.getElementById('ownerAnnTitle');
+    modalEl.annMsgInput = document.getElementById('ownerAnnMessage');
+    modalEl.annStyleSelect = document.getElementById('ownerAnnStyle');
+    modalEl.annTargetSelect = document.getElementById('ownerAnnTarget');
+    modalEl.annSubmitBtn = document.getElementById('ownerAnnSubmitBtn');
+    modalEl.annStatus = document.getElementById('ownerAnnStatus');
+    modalEl.annList = document.getElementById('ownerAnnList');
     modalEl.fbFilterGroup = document.getElementById('ownerFbFilterGroup');
     modalEl.feedbackList = document.getElementById('ownerFeedbackList');
     modalEl.dbUsageBox = document.getElementById('ownerDbUsageBox');
@@ -2521,6 +2576,85 @@
         if (!btn || !latestData) return;
         activeDailyMetric = btn.dataset.dailyMetric;
         renderOverviewTab(latestData);
+      });
+    }
+    if (modalEl.annForm) {
+      modalEl.annForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeOwnerToken) return;
+        const title = (modalEl.annTitleInput ? modalEl.annTitleInput.value : '').trim();
+        const msg = (modalEl.annMsgInput ? modalEl.annMsgInput.value : '').trim();
+        const style = modalEl.annStyleSelect ? modalEl.annStyleSelect.value : 'modal';
+        const targetRaw = modalEl.annTargetSelect ? modalEl.annTargetSelect.value : '';
+        const [actionRoute, actionLabel] = targetRaw ? targetRaw.split('|') : ['', ''];
+        if (title.length < 2 || msg.length < 2) {
+          if (modalEl.annStatus) {
+            modalEl.annStatus.textContent = 'من فضلك اكتب عنوان ونص الإشعار أولاً.';
+            modalEl.annStatus.className = 'owner-pin-error';
+          }
+          return;
+        }
+        if (modalEl.annSubmitBtn) {
+          modalEl.annSubmitBtn.disabled = true;
+          modalEl.annSubmitBtn.textContent = 'جاري النشر...';
+        }
+        try {
+          const res = await callRpc('publish_announcement_v1', {
+            p_token: activeOwnerToken,
+            p_title: title,
+            p_message: msg,
+            p_display_style: style,
+            p_action_route: actionRoute || '',
+            p_action_label: actionLabel || ''
+          }, false);
+          if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+            return;
+          }
+          if (res && res.ok) {
+            if (modalEl.annTitleInput) modalEl.annTitleInput.value = '';
+            if (modalEl.annMsgInput) modalEl.annMsgInput.value = '';
+            if (modalEl.annTargetSelect) modalEl.annTargetSelect.value = '';
+            if (modalEl.annStatus) {
+              modalEl.annStatus.textContent = '✓ تم نشر الإشعار للدفعة بنجاح! سيظهر تلقائياً لكل طالب يفتح الموقع.';
+              modalEl.annStatus.className = 'owner-pin-success';
+            }
+            fetchOwnerAnnouncements();
+          } else if (modalEl.annStatus) {
+            modalEl.annStatus.textContent = 'تعذر نشر الإشعار. حاول مرة أخرى.';
+            modalEl.annStatus.className = 'owner-pin-error';
+          }
+        } catch (_) {
+          if (modalEl.annStatus) {
+            modalEl.annStatus.textContent = 'حدث خطأ في الاتصال بالخادم.';
+            modalEl.annStatus.className = 'owner-pin-error';
+          }
+        } finally {
+          if (modalEl.annSubmitBtn) {
+            modalEl.annSubmitBtn.disabled = false;
+            modalEl.annSubmitBtn.textContent = '📢 نشر الإشعار للدفعة الآن ←';
+          }
+        }
+      });
+    }
+    if (modalEl.annList) {
+      modalEl.annList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-ann-act]');
+        if (!btn || !activeOwnerToken) return;
+        const action = btn.dataset.annAct;
+        const id = Number(btn.dataset.annId);
+        if (action === 'delete' && !confirm('هل تريد حذف هذا الإشعار نهائياً؟')) return;
+        btn.disabled = true;
+        try {
+          const res = await callRpc('manage_announcement_v1', { p_token: activeOwnerToken, p_id: id, p_action: action }, false);
+          if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+            return;
+          }
+          await fetchOwnerAnnouncements();
+        } catch (_) {
+          btn.disabled = false;
+        }
       });
     }
     if (modalEl.fbFilterGroup) {
@@ -2748,6 +2882,7 @@
       switchOwnerTab(activeTab);
       if (modalEl.ignoreSelfChk) modalEl.ignoreSelfChk.checked = isOwnerIgnored();
       renderDashboardData(data, fromAutoRefresh);
+      fetchOwnerAnnouncements();
       return true;
     } catch (_) {
       if (!silent && seq === fetchSeq && modalEl.pinError && !activeOwnerToken) {
@@ -2934,22 +3069,212 @@
       return;
     }
     if (e.key === 'Escape') {
-      if (modalEl.visitorDrawerBackdrop && !modalEl.visitorDrawerBackdrop.classList.contains('hidden')) closeVisitorDrawer();
+      if (annEl.modal && !annEl.modal.classList.contains('hidden')) dismissActiveAnnouncement();
+      else if (modalEl.visitorDrawerBackdrop && !modalEl.visitorDrawerBackdrop.classList.contains('hidden')) closeVisitorDrawer();
       else if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal(false);
       else if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) closeOwnerModal(false);
     }
   });
 
-  // Auto-check owner replies ONLY for students who have previously sent feedback from this browser
+  // =========================================================================
+  // LIVE OWNER BROADCAST NOTIFICATIONS (STUDENT DISPLAY + OWNER LIST MANAGER)
+  // =========================================================================
+  const DISMISSED_ANN_KEY = 'mnu_dismissed_ann_ids_v1';
+  const annEl = {
+    banner: document.getElementById('siteAnnouncementBanner'),
+    bannerTitle: document.getElementById('siteAnnBannerTitle'),
+    bannerMsg: document.getElementById('siteAnnBannerMsg'),
+    bannerActionBtn: document.getElementById('siteAnnBannerActionBtn'),
+    bannerCloseBtn: document.getElementById('siteAnnBannerCloseBtn'),
+    modal: document.getElementById('siteAnnouncementModal'),
+    modalTitle: document.getElementById('siteAnnModalTitle'),
+    modalTime: document.getElementById('siteAnnModalTime'),
+    modalBody: document.getElementById('siteAnnModalBody'),
+    modalActionBtn: document.getElementById('siteAnnModalActionBtn'),
+    modalDismissBtn: document.getElementById('siteAnnModalDismissBtn'),
+    modalCloseBtn: document.getElementById('siteAnnModalCloseBtn')
+  };
+
+  let currentAnnouncement = null;
+  let lastAnnCheckAt = 0;
+  const recordedSeenAnnIds = new Set();
+
+  function loadDismissedAnnIds() {
+    try {
+      const raw = localStorage.getItem(DISMISSED_ANN_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.map(Number) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveDismissedAnnId(id) {
+    const num = Number(id);
+    if (!num) return;
+    const arr = loadDismissedAnnIds().filter((x) => x !== num);
+    arr.push(num);
+    try {
+      localStorage.setItem(DISMISSED_ANN_KEY, JSON.stringify(arr.slice(-30)));
+    } catch (_) {}
+  }
+
+  function markAnnouncementSeenOnce(id) {
+    const num = Number(id);
+    if (!num || recordedSeenAnnIds.has(num) || !isConfigured() || isOwnerIgnored()) return;
+    recordedSeenAnnIds.add(num);
+    callRpc('mark_announcement_seen', { p_announcement_id: num, p_visitor_id: visitorId }, false).catch(() => {});
+  }
+
+  function hideAnnouncementUI() {
+    if (annEl.modal) annEl.modal.classList.add('hidden');
+    if (annEl.banner) annEl.banner.classList.add('hidden');
+  }
+
+  function dismissActiveAnnouncement() {
+    if (currentAnnouncement && currentAnnouncement.id) {
+      saveDismissedAnnId(currentAnnouncement.id);
+    }
+    hideAnnouncementUI();
+  }
+
+  function handleAnnouncementActionClick() {
+    const route = currentAnnouncement && currentAnnouncement.action_route ? currentAnnouncement.action_route : '';
+    dismissActiveAnnouncement();
+    if (route) {
+      if (typeof window.navigateToRouteHash === 'function') {
+        window.navigateToRouteHash(route);
+      } else {
+        window.location.hash = route;
+      }
+    }
+  }
+
+  function renderStudentAnnouncement(ann) {
+    if (!ann || !ann.id) return;
+    if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) return;
+    currentAnnouncement = ann;
+    const hasRoute = Boolean(ann.action_route);
+    const ctaText = ann.action_label || 'افتح الآن ←';
+
+    if (ann.display_style === 'banner' && annEl.banner) {
+      if (annEl.modal) annEl.modal.classList.add('hidden');
+      if (annEl.bannerTitle) annEl.bannerTitle.textContent = ann.title;
+      if (annEl.bannerMsg) annEl.bannerMsg.textContent = ann.message;
+      if (annEl.bannerActionBtn) {
+        annEl.bannerActionBtn.textContent = ctaText;
+        annEl.bannerActionBtn.classList.toggle('hidden', !hasRoute);
+      }
+      annEl.banner.classList.remove('hidden');
+    } else if (annEl.modal) {
+      if (annEl.banner) annEl.banner.classList.add('hidden');
+      if (annEl.modalTitle) annEl.modalTitle.textContent = ann.title;
+      if (annEl.modalTime) annEl.modalTime.textContent = `نُشر في: ${formatDateTimeAr(ann.created_at)}`;
+      if (annEl.modalBody) annEl.modalBody.textContent = ann.message;
+      if (annEl.modalActionBtn) {
+        annEl.modalActionBtn.textContent = ctaText;
+        annEl.modalActionBtn.classList.toggle('hidden', !hasRoute);
+      }
+      annEl.modal.classList.remove('hidden');
+    }
+
+    markAnnouncementSeenOnce(ann.id);
+  }
+
+  async function checkSiteAnnouncement(forceNow) {
+    if (!isConfigured()) return;
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    const now = Date.now();
+    if (!forceNow && now - lastAnnCheckAt < 45000) return;
+    lastAnnCheckAt = now;
+    try {
+      const res = await callRpc('get_active_announcement', {}, false);
+      if (!res || !res.ok) return;
+      const ann = res.announcement;
+      if (!ann || !ann.id) {
+        if (currentAnnouncement) {
+          currentAnnouncement = null;
+          hideAnnouncementUI();
+        }
+        return;
+      }
+      const dismissed = loadDismissedAnnIds();
+      if (dismissed.includes(Number(ann.id))) return;
+      if (currentAnnouncement && Number(currentAnnouncement.id) === Number(ann.id)) return;
+      renderStudentAnnouncement(ann);
+    } catch (_) {}
+  }
+
+  async function fetchOwnerAnnouncements() {
+    if (!activeOwnerToken || !modalEl.annList) return;
+    try {
+      const res = await callRpc('get_owner_announcements_v1', { p_token: activeOwnerToken }, false);
+      if (!res || res.authorized === false) return;
+      const items = Array.isArray(res.items) ? res.items : [];
+      if (!items.length) {
+        modalEl.annList.innerHTML = '<div class="owner-empty">لم تنشر أي إشعار للدفعة بعد. اكتب أول إشعار بالأعلى واضغط نشر ليظهر فوراً لكل طالب يفتح الموقع.</div>';
+        return;
+      }
+      modalEl.annList.innerHTML = items
+        .map((a) => {
+          const styleLbl = a.display_style === 'banner' ? 'شريط علوي' : 'نافذة بارزة';
+          return `
+            <div class="owner-ann-card ${a.is_active ? 'is-active' : ''}">
+              <div class="owner-fb-top">
+                <div class="owner-fb-meta-left">
+                  <span class="owner-live-chip ${a.is_active ? 'is-live' : ''}">${a.is_active ? '● نشط الآن' : 'متوقف'}</span>
+                  <span class="owner-mini-tag">${styleLbl}</span>
+                  <strong>${escapeHtml(a.title)}</strong>
+                </div>
+                <span class="owner-live-chip">👁 شاهده ${a.seen_count ?? 0} طالب</span>
+              </div>
+              <p class="owner-fb-msg">${escapeHtml(a.message)}</p>
+              <div class="owner-fb-foot">
+                <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(a.created_at))}${a.action_label ? ` · زر: ${escapeHtml(a.action_label)}` : ''}</span>
+                <div class="owner-fb-actions">
+                  ${
+                    a.is_active
+                      ? `<button class="btn-sm btn-outline" data-ann-act="deactivate" data-ann-id="${a.id}" type="button">⏸ إيقاف</button>`
+                      : `<button class="btn-sm btn-outline" data-ann-act="activate" data-ann-id="${a.id}" type="button">▶ إعادة تفعيل</button>`
+                  }
+                  <button class="btn-sm btn-outline owner-fb-del" data-ann-act="delete" data-ann-id="${a.id}" type="button">🗑 حذف</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    } catch (_) {}
+  }
+
+  if (annEl.bannerCloseBtn) annEl.bannerCloseBtn.addEventListener('click', dismissActiveAnnouncement);
+  if (annEl.bannerActionBtn) annEl.bannerActionBtn.addEventListener('click', handleAnnouncementActionClick);
+  if (annEl.modalCloseBtn) annEl.modalCloseBtn.addEventListener('click', dismissActiveAnnouncement);
+  if (annEl.modalDismissBtn) annEl.modalDismissBtn.addEventListener('click', dismissActiveAnnouncement);
+  if (annEl.modalActionBtn) annEl.modalActionBtn.addEventListener('click', handleAnnouncementActionClick);
+  if (annEl.modal) {
+    annEl.modal.addEventListener('click', (e) => {
+      if (e.target === annEl.modal) dismissActiveAnnouncement();
+    });
+  }
+
+  // Auto-check owner broadcasts (all visitors) & owner replies (feedback senders)
   if (isConfigured() && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+    setTimeout(() => checkSiteAnnouncement(true), 900);
     if (hasSentFeedbackBefore()) {
       setTimeout(() => loadMyFeedbackReplies(true, true), 1800);
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && hasSentFeedbackBefore()) {
-        loadMyFeedbackReplies(true, false);
+      if (document.visibilityState === 'visible') {
+        checkSiteAnnouncement(false);
+        if (hasSentFeedbackBefore()) loadMyFeedbackReplies(true, false);
       }
     });
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        checkSiteAnnouncement(false);
+      }
+    }, 90000);
     setInterval(() => {
       if (document.visibilityState === 'visible' && hasSentFeedbackBefore()) {
         loadMyFeedbackReplies(true, false);
