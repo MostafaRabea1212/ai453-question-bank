@@ -3967,12 +3967,96 @@
   }
 
   // =========================================================================
-  // Browser History API Navigation Stack (PC & Mobile Back / Forward Support)
+  // Browser History API + Refresh-Proof URL Hash / Session Route Persistence
   // =========================================================================
   let isRestoringHistory = false;
+  const SESSION_ROUTE_KEY = 'mnu_active_route_v1';
 
-  function getNavUrl(preserveHash) {
-    return window.location.pathname + window.location.search + (preserveHash ? window.location.hash : '');
+  function encodeRouteHash(snap) {
+    if (!snap || !snap.subjectId || !SUBJECTS[snap.subjectId]) return '';
+    const params = new URLSearchParams();
+    params.set('s', snap.subjectId);
+    const mode = snap.mode || (SUBJECTS[snap.subjectId].hasHub ? 'hub' : 'curriculum');
+    params.set('m', mode);
+    if (mode === 'curriculum') {
+      const lIdx = Number(snap.lectureIndex || 0);
+      if (lIdx > 0) params.set('l', String(lIdx));
+      if (snap.activeTab) params.set('t', snap.activeTab);
+      if (snap.activeTab === 'mcq' && typeof snap.qIndex === 'number' && snap.qIndex > 0) {
+        params.set('q', String(snap.qIndex));
+      }
+    } else if (mode === 'pdfs' && typeof snap.pdfIndex === 'number' && snap.pdfIndex >= 0) {
+      params.set('p', String(snap.pdfIndex));
+    }
+    return `#${params.toString()}`;
+  }
+
+  function parseRouteHash(hashStr) {
+    const raw = String(hashStr || '').trim();
+    if (!raw || raw === '#' || raw === '#owner-stats') return null;
+    try {
+      const params = new URLSearchParams(raw.replace(/^#/, ''));
+      const sid = params.get('s');
+      if (!sid || !SUBJECTS[sid]) return null;
+      const subj = SUBJECTS[sid];
+      const rawMode = params.get('m') || (subj.hasHub ? 'hub' : 'curriculum');
+      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet'];
+      const mode = allowedModes.includes(rawMode) ? rawMode : (subj.hasHub ? 'hub' : 'curriculum');
+      const lNum = parseInt(params.get('l') || '0', 10);
+      const lectureIndex = Number.isInteger(lNum) && lNum >= 0 ? lNum : 0;
+      const rawTab = params.get('t') || subj.defaultTab || 'mcq';
+      const activeTab = ['summary', 'mcq', 'problems', 'formulas'].includes(rawTab)
+        ? rawTab
+        : (subj.defaultTab || 'mcq');
+      const qParam = params.get('q');
+      const qNum = qParam !== null ? parseInt(qParam, 10) : null;
+      const qIndex = qNum !== null && Number.isInteger(qNum) && qNum >= 0 ? qNum : null;
+      const pParam = params.get('p');
+      const pNum = pParam !== null ? parseInt(pParam, 10) : null;
+      const pdfIndex = mode === 'pdfs' && pNum !== null && Number.isInteger(pNum) && pNum >= 0 ? pNum : null;
+      return {
+        mnuAppNav: true,
+        subjectId: sid,
+        mode,
+        lectureIndex,
+        activeTab,
+        qIndex,
+        pdfIndex
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveSessionRoute(snap) {
+    try {
+      if (!snap || !snap.subjectId) {
+        sessionStorage.removeItem(SESSION_ROUTE_KEY);
+      } else {
+        sessionStorage.setItem(SESSION_ROUTE_KEY, JSON.stringify(snap));
+      }
+    } catch (_) {}
+  }
+
+  function loadSessionRoute() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_ROUTE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.subjectId && SUBJECTS[parsed.subjectId]) {
+        return { ...parsed, mnuAppNav: true };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function getNavUrl(preserveOwnerHash, snapOverride) {
+    const base = window.location.pathname + window.location.search;
+    if (preserveOwnerHash && window.location.hash === '#owner-stats') {
+      return base + '#owner-stats';
+    }
+    const hash = encodeRouteHash(snapOverride || buildHistorySnapshot());
+    return base + hash;
   }
 
   function buildHistorySnapshot() {
@@ -3984,16 +4068,22 @@
         mode: null,
         lectureIndex: 0,
         activeTab: 'mcq',
+        qIndex: null,
         pdfIndex: null
       };
     }
     const mode = getSubjectMode(sid);
+    const activeTab = state.activeTab || SUBJECTS[sid].defaultTab || 'mcq';
+    const qIdx = mode === 'curriculum' && activeTab === 'mcq'
+      ? Number(state.pendingResumeQIdx !== null ? state.pendingResumeQIdx : (state.currentQuestionIndex || 0))
+      : null;
     return {
       mnuAppNav: true,
       subjectId: sid,
       mode,
       lectureIndex: Number(state.lectureIndex[sid] || 0),
-      activeTab: state.activeTab || SUBJECTS[sid].defaultTab || 'mcq',
+      activeTab,
+      qIndex: Number.isInteger(qIdx) && qIdx >= 0 ? qIdx : null,
       pdfIndex: mode === 'pdfs' && typeof state.activePdfIndex[sid] === 'number'
         ? state.activePdfIndex[sid]
         : null
@@ -4012,22 +4102,26 @@
     return `${sid}|curriculum|${Number(snap.lectureIndex || 0)}|${snap.activeTab || ''}`;
   }
 
-  function replaceNavHistory(preserveHash) {
+  function replaceNavHistory(preserveOwnerHash) {
+    const snap = buildHistorySnapshot();
+    saveSessionRoute(snap);
     try {
-      window.history.replaceState(buildHistorySnapshot(), '', getNavUrl(Boolean(preserveHash)));
+      window.history.replaceState(snap, '', getNavUrl(Boolean(preserveOwnerHash), snap));
     } catch (_) {}
   }
 
   function pushNavHistory() {
     if (isRestoringHistory) return;
     const snap = buildHistorySnapshot();
+    saveSessionRoute(snap);
+    const url = getNavUrl(false, snap);
     const curr = window.history.state;
     const hasOverlay = Boolean(curr && typeof curr === 'object' && curr.mnuOverlay);
     try {
       if (state.pdfFullscreen && curr && curr.mnuOverlay === 'pdf-fs') {
         if (historySig(snap) === historySig(curr)) return;
-        window.history.replaceState(snap, '', getNavUrl(false));
-        window.history.pushState({ ...snap, mnuOverlay: 'pdf-fs' }, '', getNavUrl(false));
+        window.history.replaceState(snap, '', url);
+        window.history.pushState({ ...snap, mnuOverlay: 'pdf-fs' }, '', url);
         return;
       }
       if (hasOverlay) {
@@ -4035,11 +4129,14 @@
           window.history.back();
           return;
         }
-        window.history.replaceState(snap, '', getNavUrl(false));
+        window.history.replaceState(snap, '', url);
         return;
       }
-      if (curr && curr.mnuAppNav && historySig(snap) === historySig(curr)) return;
-      window.history.pushState(snap, '', getNavUrl(false));
+      if (curr && curr.mnuAppNav && historySig(snap) === historySig(curr)) {
+        window.history.replaceState(snap, '', url);
+        return;
+      }
+      window.history.pushState(snap, '', url);
     } catch (_) {}
   }
 
@@ -4070,11 +4167,18 @@
 
         if (mode === 'curriculum') {
           prefetchSubject(sid);
+          const wantedQ = typeof snap.qIndex === 'number' && snap.qIndex >= 0 ? snap.qIndex : null;
+          state.pendingResumeQIdx = wantedQ;
           const lec = currentLecture();
           if (lec && Array.isArray(lec.mcqs)) {
-            const ansMap = state.answers[sid] || {};
-            const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
-            state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+            if (wantedQ !== null) {
+              state.currentQuestionIndex = Math.max(0, Math.min(wantedQ, Math.max(0, lec.mcqs.length - 1)));
+              state.pendingResumeQIdx = null;
+            } else {
+              const ansMap = state.answers[sid] || {};
+              const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
+              state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+            }
           }
         } else if (mode === 'sheet') {
           ensureSheetLoaded(sid).catch(() => {});
@@ -4086,6 +4190,7 @@
         lastTrackedSectionSig = '';
       }
 
+      saveSessionRoute(buildHistorySnapshot());
       closeSidebar(true);
       renderAll();
       emitViewTracking();
@@ -5012,6 +5117,7 @@
     const idx = Number(dot.dataset.qidx);
     state.currentQuestionIndex = idx;
     saveLastStudy();
+    replaceNavHistory(false);
     if (state.viewMode === 'single') {
       renderMcqSection();
     } else {
@@ -5107,6 +5213,7 @@
     if (pos > 0) {
       state.currentQuestionIndex = entries[pos - 1].origIdx;
       saveLastStudy();
+      replaceNavHistory(false);
       renderMcqSection();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -5119,6 +5226,7 @@
     if (pos >= 0 && pos < entries.length - 1) {
       state.currentQuestionIndex = entries[pos + 1].origIdx;
       saveLastStudy();
+      replaceNavHistory(false);
       renderMcqSection();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
@@ -5422,12 +5530,46 @@
   };
   window.getCurrentAnalyticsContext = getAnalyticsContextSnapshot;
 
-  // Init (starts on Subject Picker Home Screen!)
+  function isBrowserReload() {
+    try {
+      const navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+      if (navEntries && navEntries[0] && navEntries[0].type === 'reload') return true;
+      if (performance.navigation && performance.navigation.type === 1) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function resolveInitialRoute(hadAutoRefresh) {
+    const fromHash = parseRouteHash(window.location.hash);
+    if (fromHash) return fromHash;
+    const hs = window.history.state;
+    if (hs && hs.mnuAppNav && hs.subjectId && SUBJECTS[hs.subjectId]) return hs;
+    if (isBrowserReload() || hadAutoRefresh) {
+      const fromSession = loadSessionRoute();
+      if (fromSession) return fromSession;
+    }
+    return null;
+  }
+
+  window.addEventListener('beforeunload', () => {
+    saveSessionRoute(buildHistorySnapshot());
+  });
+
+  // Init (preserves exact screen/lecture/question/PDF on Refresh, while clean new root visits start on Home!)
+  const hadAutoRefreshParam = (() => {
+    try { return new URL(window.location.href).searchParams.has('r'); } catch (_) { return false; }
+  })();
   cleanCacheBustParam();
   initTheme();
   loadState();
-  renderAll();
-  replaceNavHistory(true);
+  const initialRoute = resolveInitialRoute(hadAutoRefreshParam);
+  if (initialRoute) {
+    applyHistorySnapshot(initialRoute);
+    replaceNavHistory(true);
+  } else {
+    renderAll();
+    replaceNavHistory(true);
+  }
   setInterval(updateLiveExamCountdowns, 1000);
   setTimeout(() => checkForUpdates(true), 600);
   setInterval(() => checkForUpdates(false), 120000);
