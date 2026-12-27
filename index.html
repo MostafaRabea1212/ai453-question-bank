@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@100..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227-25" />
+  <link rel="stylesheet" href="styles.css?v=20261227-26" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -91,6 +91,35 @@
 
     <!-- Subject Picker Home Screen (dynamically rendered from data/subjects_config.js) -->
     <section id="homeScreen" class="home-screen">
+      <!-- Margin Handwritten Salawat & Creative Minya Prayer Ribbon -->
+      <div class="home-spiritual-bar">
+        <div class="salawat-margin-note" aria-label="صلِّ على النبي">
+          <span class="salawat-text">صلِّ على النبي ﷺ</span>
+          <svg class="salawat-swoosh" viewBox="0 0 180 14" fill="none" aria-hidden="true">
+            <path d="M6 10 C55 2, 125 2, 174 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+          </svg>
+        </div>
+
+        <div id="minyaPrayerWidget" class="minya-prayer-widget">
+          <button id="minyaPrayerToggleBtn" class="minya-prayer-pill" type="button" aria-expanded="false" aria-controls="minyaPrayerSlip" title="مواقيت الصلاة بتوقيت المنيا — اضغط لعرض جدول اليوم">
+            <span class="minya-crescent" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+            <span class="minya-prayer-pill-body">
+              <span id="minyaPrayerHeadline" class="minya-prayer-headline">مواقيت المنيا</span>
+              <span id="minyaPrayerSub" class="minya-prayer-sub">جاري الحساب...</span>
+            </span>
+          </button>
+          <div id="minyaPrayerSlip" class="minya-prayer-slip hidden" role="region" aria-label="مواقيت الصلاة اليوم في المنيا">
+            <div class="minya-slip-head">
+              <strong>🕌 مواقيت الصلاة · المنيا</strong>
+              <span id="minyaSlipDate" class="minya-slip-date"></span>
+            </div>
+            <div id="minyaSlipRows" class="minya-slip-rows"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="home-hero">
         <div class="home-kicker">منصة مذاكرة تفاعلية للدفعة</div>
         <h2>اختر المادة التي تريد مذاكرتها</h2>
@@ -523,7 +552,23 @@
         </section>
       </main>
     </div>
+
+    <footer id="siteCreditFooter" class="site-credit-footer" aria-label="توقيع المطور">
+      <span class="site-credit-sig" dir="ltr">BY Mostafa Rabea</span>
+    </footer>
   </div>
+
+  <!-- Creative Floating Minya Adhan Reminder Slip (auto-appears across the site when prayer time arrives) -->
+  <aside id="minyaPrayerAlert" class="minya-prayer-alert hidden" role="status" aria-live="polite">
+    <div class="minya-alert-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </div>
+    <div class="minya-alert-body">
+      <strong id="minyaAlertTitle">حان الآن وقت الصلاة بتوقيت المنيا</strong>
+      <p id="minyaAlertMsg"></p>
+    </div>
+    <button id="minyaAlertCloseBtn" class="btn-sm btn-outline minya-alert-close" type="button">تقبّل الله 🤍</button>
+  </aside>
 
   <!-- Live Owner Broadcast Modal (shown once per new notification for every visitor) -->
   <div id="siteAnnouncementModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="siteAnnModalTitle">
@@ -697,17 +742,17 @@
         </div>
       </div>
       <div class="exam-image-stage">
-        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261227-25" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
+        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261227-26" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
       </div>
     </div>
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data & KaTeX lazy-loaded on demand + prefetched on hover/hub!) -->
-  <script defer src="data/subjects_config.js?v=20261227-25"></script>
-  <script defer src="data/exam_schedule.js?v=20261227-25"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261227-25"></script>
-  <script defer src="data/lecture_recordings.js?v=20261227-25"></script>
-  <script defer src="app.js?v=20261227-25"></script>
-  <script defer src="analytics.js?v=20261227-25"></script>
+  <script defer src="data/subjects_config.js?v=20261227-26"></script>
+  <script defer src="data/exam_schedule.js?v=20261227-26"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261227-26"></script>
+  <script defer src="data/lecture_recordings.js?v=20261227-26"></script>
+  <script defer src="app.js?v=20261227-26"></script>
+  <script defer src="analytics.js?v=20261227-26"></script>
 </body>
 </html>

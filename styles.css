@@ -11219,3 +11219,444 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
     align-items: stretch;
   }
 }
+
+/* ============================================================================
+   TILTE-LEFT BREATHING SALAWAT + CREATIVE MINYA PRAYER TIMES + SIGNATURE FOOTER
+   ============================================================================ */
+#homeScreen {
+  position: relative;
+}
+
+.home-spiritual-bar {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin: -18px 0 6px;
+  min-height: 54px;
+  z-index: 6;
+}
+
+/* Tilted-left slowly breathing handwritten "صلِّ على النبي ﷺ" in the top-right margin */
+@keyframes salawatBreathe {
+  0%, 100% {
+    opacity: 0.96;
+    transform: rotate(-22deg) translateY(0);
+  }
+  50% {
+    opacity: 0.08;
+    transform: rotate(-22deg) translateY(-3px);
+  }
+}
+
+.salawat-margin-note {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 14px;
+  margin-right: 12px;
+  color: var(--primary);
+  transform-origin: center center;
+  animation: salawatBreathe 7.5s ease-in-out infinite;
+  user-select: none;
+  pointer-events: none;
+}
+
+.salawat-text {
+  font-family: var(--font-hand-ar);
+  font-size: 1.38rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.salawat-swoosh {
+  width: 132px;
+  height: 11px;
+  margin-top: -3px;
+}
+
+/* Creative Minya Prayer Time Pill & Expandable Notebook Sticky Slip */
+.minya-prayer-widget {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.minya-prayer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: right;
+  box-shadow: var(--offset-shadow);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.minya-prayer-pill:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.minya-crescent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1.5px dashed var(--primary);
+  flex-shrink: 0;
+}
+
+.minya-prayer-pill-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.minya-prayer-headline {
+  font-family: var(--font-hand-ar);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.minya-prayer-sub {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.minya-prayer-pill.is-adhan-soon {
+  border-color: #b45309;
+  background: #fffaf0;
+}
+
+.minya-prayer-pill.is-adhan-soon .minya-crescent {
+  background: rgba(180, 83, 9, 0.12);
+  color: #b45309;
+  border-color: #b45309;
+}
+
+@keyframes adhanGlow {
+  0%, 100% {
+    box-shadow: 0 3px 0 #047857, 0 0 0 0 rgba(4, 120, 87, 0.35);
+  }
+  50% {
+    box-shadow: 0 3px 0 #047857, 0 0 0 8px rgba(4, 120, 87, 0);
+  }
+}
+
+.minya-prayer-pill.is-adhan-now {
+  border-color: #047857;
+  background: #f0fbf6;
+  animation: adhanGlow 2.4s ease-in-out infinite;
+}
+
+.minya-prayer-pill.is-adhan-now .minya-crescent {
+  background: #047857;
+  color: #ffffff;
+  border-color: #047857;
+}
+
+.minya-prayer-pill.is-adhan-now .minya-prayer-headline {
+  color: #047857;
+  font-size: 0.96rem;
+}
+
+.minya-prayer-pill.is-adhan-now .minya-prayer-sub {
+  color: #065f46;
+  font-weight: 500;
+}
+
+.minya-prayer-slip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 268px;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  border: 1.5px solid var(--border-strong);
+  border-right: 3.5px solid var(--primary);
+  border-radius: 10px;
+  box-shadow: var(--offset-shadow);
+  padding: 12px 14px;
+  z-index: 30;
+}
+
+.minya-slip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1.5px dashed var(--border);
+  font-size: 0.86rem;
+  color: var(--primary);
+}
+
+.minya-slip-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.minya-slip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.minya-slip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.minya-slip-row.is-done {
+  color: var(--text-muted);
+}
+
+.minya-slip-row.is-next {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.minya-slip-row.is-now {
+  background: rgba(4, 120, 87, 0.14);
+  color: #047857;
+  font-weight: 600;
+}
+
+/* Site-Wide Floating Creative Adhan Slip */
+.minya-prayer-alert {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 2800;
+  max-width: min(410px, calc(100vw - 28px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 2px solid #047857;
+  border-right: 5px solid #047857;
+  background: #f0fbf6;
+  color: #0f1838;
+  box-shadow: 0 6px 24px rgba(4, 120, 87, 0.22);
+}
+
+.minya-alert-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #047857;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.minya-alert-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.minya-alert-body strong {
+  display: block;
+  font-family: var(--font-hand-ar);
+  font-size: 0.94rem;
+  color: #047857;
+  line-height: 1.4;
+}
+
+.minya-alert-body p {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: #065f46;
+  line-height: 1.5;
+}
+
+.minya-alert-close {
+  border-color: #047857;
+  color: #047857;
+  white-space: nowrap;
+}
+
+.minya-alert-close:hover {
+  background: #047857;
+  color: #ffffff;
+}
+
+/* Handwritten Bottom Signature Footer: BY Mostafa Rabea */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-credit-footer {
+  width: 100%;
+  margin-top: auto;
+  padding: 20px 16px 28px;
+  text-align: center;
+  border-top: 1.5px dashed var(--border);
+}
+
+.site-credit-sig {
+  display: inline-block;
+  font-family: var(--font-hand-ar);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  opacity: 0.9;
+}
+
+body.has-audio-dock .site-credit-footer {
+  padding-bottom: 104px;
+}
+
+body.pdf-fs-lock .site-credit-footer,
+body.pdf-fs-lock .minya-prayer-alert {
+  display: none !important;
+}
+
+/* Dark Mode Harmony */
+[data-theme="dark"] .minya-prayer-pill.is-adhan-now,
+[data-theme="dark"] .minya-prayer-alert {
+  background: #0d221c;
+  border-color: #10b981;
+  color: #ecfdf5;
+}
+
+[data-theme="dark"] .minya-prayer-pill.is-adhan-now .minya-prayer-headline,
+[data-theme="dark"] .minya-alert-body strong,
+[data-theme="dark"] .minya-slip-row.is-now {
+  color: #34d399;
+}
+
+[data-theme="dark"] .minya-prayer-pill.is-adhan-now .minya-prayer-sub,
+[data-theme="dark"] .minya-alert-body p {
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .minya-prayer-pill.is-adhan-soon {
+  background: #231a0e;
+  border-color: #f59e0b;
+}
+
+[data-theme="dark"] .minya-prayer-pill.is-adhan-soon .minya-crescent {
+  color: #fbbf24;
+  border-color: #f59e0b;
+}
+
+/* Desktop wide positioning — place salawat cleanly in top-right margin corner */
+@media (min-width: 960px) {
+  .home-spiritual-bar {
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    right: 36px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .minya-prayer-widget {
+    pointer-events: auto;
+  }
+
+  .salawat-margin-note {
+    margin-top: 24px;
+    margin-right: 16px;
+  }
+
+  .salawat-text {
+    font-size: 1.52rem;
+  }
+}
+
+@media (max-width: 959px) {
+  .home-spiritual-bar {
+    margin: -14px 0 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .salawat-margin-note {
+    margin: 8px 6px 8px 0;
+  }
+
+  .salawat-text {
+    font-size: 1.18rem;
+  }
+
+  .salawat-swoosh {
+    width: 108px;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-spiritual-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin: -8px 0 16px;
+  }
+
+  .salawat-margin-note {
+    align-self: flex-start;
+    margin: 12px 10px 4px 0;
+  }
+
+  .minya-prayer-widget {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .minya-prayer-pill {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .minya-prayer-slip {
+    width: 100%;
+    left: 0;
+    right: 0;
+  }
+
+  .minya-prayer-alert {
+    right: 10px;
+    left: 10px;
+    bottom: 14px;
+    max-width: none;
+    flex-wrap: wrap;
+  }
+}

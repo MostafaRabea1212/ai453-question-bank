@@ -5744,6 +5744,292 @@
     renderAll();
     replaceNavHistory(true);
   }
+  // =========================================================================
+  // Creative Minya, Egypt Prayer Times Engine (Egyptian Survey Authority)
+  // Coordinates: 28.1099° N, 30.7503° E | Fajr 19.5°, Isha 17.5°, Shafi'i Asr
+  // Pure offline astronomical calculation synced to Africa/Cairo local clock!
+  // =========================================================================
+  const MINYA_LAT = 28.1099;
+  const MINYA_LNG = 30.7503;
+  const PRAYER_ALERT_STORE_KEY = 'mnu_minya_prayer_alerted_v1';
+  const MINYA_PRAYER_META = [
+    { key: 'fajr', nameAr: 'الفجر', noteAr: 'الصلاة خيرٌ من النوم — بارك الله في يومك ومذاكرتك' },
+    { key: 'dhuhr', nameAr: 'الظهر', noteAr: 'خُذ استراحة قصيرة للصلاة وارجع بنشاط وتركيز أعلى' },
+    { key: 'asr', nameAr: 'العصر', noteAr: 'حافظوا على الصلاة الوسطى — 5 دقايق راحة وبركة في الوقت' },
+    { key: 'maghrib', nameAr: 'المغرب', noteAr: 'اركن المذاكرة لحظة وصلِّ المغرب — تقبّل الله منك' },
+    { key: 'isha', nameAr: 'العشاء', noteAr: 'اختم يومك بصلاة العشاء وراحة البال — ربنا يوفقك' }
+  ];
+
+  function getCairoNowParts() {
+    const now = new Date();
+    try {
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Africa/Cairo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const parts = {};
+      fmt.formatToParts(now).forEach((p) => { parts[p.type] = p.value; });
+      const year = Number(parts.year);
+      const month = Number(parts.month);
+      const day = Number(parts.day);
+      let hour = Number(parts.hour);
+      if (hour === 24) hour = 0;
+      const minute = Number(parts.minute);
+      const second = Number(parts.second);
+      const cairoAsUtcMs = Date.UTC(year, month - 1, day, hour, minute, second);
+      const tzHours = Math.round(((cairoAsUtcMs - now.getTime()) / 3600000) * 2) / 2;
+      return { year, month, day, hour, minute, second, tzHours: Number.isFinite(tzHours) ? tzHours : 2 };
+    } catch (_) {
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const d = new Date(utcMs + 2 * 3600000);
+      return {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+        hour: d.getUTCHours(),
+        minute: d.getUTCMinutes(),
+        second: d.getUTCSeconds(),
+        tzHours: 2
+      };
+    }
+  }
+
+  let cachedMinyaDayKey = '';
+  let cachedMinyaTimes = null;
+
+  function computeMinyaPrayerMinutes(year, month, day, tzHours) {
+    const key = `${year}-${month}-${day}-${tzHours}`;
+    if (cachedMinyaDayKey === key && cachedMinyaTimes) return cachedMinyaTimes;
+
+    const toRad = (d) => (d * Math.PI) / 180;
+    const toDeg = (r) => (r * 180) / Math.PI;
+    const fixAngle = (a) => ((a % 360) + 360) % 360;
+    const fixHour = (h) => ((h % 24) + 24) % 24;
+
+    let y = year;
+    let m = month;
+    if (m <= 2) { y -= 1; m += 12; }
+    const A = Math.floor(y / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + B - 1524.5;
+
+    function sunPos(jdVal) {
+      const D = jdVal - 2451545.0;
+      const g = fixAngle(357.529 + 0.98560028 * D);
+      const q = fixAngle(280.459 + 0.98564736 * D);
+      const L = fixAngle(q + 1.915 * Math.sin(toRad(g)) + 0.02 * Math.sin(toRad(2 * g)));
+      const e = 23.439 - 0.00000036 * D;
+      const RA = fixHour(toDeg(Math.atan2(Math.cos(toRad(e)) * Math.sin(toRad(L)), Math.cos(toRad(L)))) / 15.0);
+      const decl = toDeg(Math.asin(Math.sin(toRad(e)) * Math.sin(toRad(L))));
+      let eqt = q / 15.0 - RA;
+      if (eqt > 12) eqt -= 24;
+      if (eqt < -12) eqt += 24;
+      return { decl, eqt };
+    }
+
+    function midDay(tFrac) {
+      return fixHour(12.0 - sunPos(jd + tFrac - MINYA_LNG / 360.0).eqt);
+    }
+
+    function sunAngleTime(angle, tFrac, ccw) {
+      const { decl } = sunPos(jd + tFrac - MINYA_LNG / 360.0);
+      const noon = midDay(tFrac);
+      const num = -Math.sin(toRad(angle)) - Math.sin(toRad(MINYA_LAT)) * Math.sin(toRad(decl));
+      const den = Math.cos(toRad(MINYA_LAT)) * Math.cos(toRad(decl));
+      const val = Math.max(-1, Math.min(1, num / den));
+      const T = toDeg(Math.acos(val)) / 15.0;
+      return ccw ? noon - T : noon + T;
+    }
+
+    function asrTime(factor, tFrac) {
+      const { decl } = sunPos(jd + tFrac - MINYA_LNG / 360.0);
+      const angle = -toDeg(Math.atan(1.0 / (factor + Math.tan(toRad(Math.abs(MINYA_LAT - decl))))));
+      return sunAngleTime(angle, tFrac, false);
+    }
+
+    let t = { fajr: 5 / 24, dhuhr: 12 / 24, asr: 15 / 24, maghrib: 18 / 24, isha: 19 / 24 };
+    for (let iter = 0; iter < 2; iter++) {
+      t = {
+        fajr: sunAngleTime(19.5, t.fajr, true) / 24.0,
+        dhuhr: midDay(t.dhuhr) / 24.0,
+        asr: asrTime(1.0, t.asr) / 24.0,
+        maghrib: sunAngleTime(0.833, t.maghrib, false) / 24.0,
+        isha: sunAngleTime(17.5, t.isha, false) / 24.0
+      };
+    }
+
+    const out = {};
+    Object.keys(t).forEach((k) => {
+      const hrs = fixHour(t[k] * 24.0 + tzHours - MINYA_LNG / 15.0);
+      out[k] = Math.round(hrs * 60);
+    });
+    cachedMinyaDayKey = key;
+    cachedMinyaTimes = out;
+    return out;
+  }
+
+  function formatPrayerTime12Ar(totalMins) {
+    const m = ((totalMins % 1440) + 1440) % 1440;
+    const h24 = Math.floor(m / 60);
+    const min = m % 60;
+    const period = h24 >= 12 ? 'م' : 'ص';
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${h12}:${String(min).padStart(2, '0')} ${period}`;
+  }
+
+  function formatPrayerCountdownAr(diffSecs) {
+    const s = Math.max(0, Math.floor(diffSecs));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const secs = s % 60;
+    if (hrs > 0) return `باقي ${hrs}س : ${String(mins).padStart(2, '0')}د`;
+    if (mins > 0) return `باقي ${mins}د : ${String(secs).padStart(2, '0')}ث`;
+    return `باقي ${secs}ث`;
+  }
+
+  const prayerEl = {
+    widget: document.getElementById('minyaPrayerWidget'),
+    toggleBtn: document.getElementById('minyaPrayerToggleBtn'),
+    headline: document.getElementById('minyaPrayerHeadline'),
+    sub: document.getElementById('minyaPrayerSub'),
+    slip: document.getElementById('minyaPrayerSlip'),
+    slipDate: document.getElementById('minyaSlipDate'),
+    slipRows: document.getElementById('minyaSlipRows'),
+    alert: document.getElementById('minyaPrayerAlert'),
+    alertTitle: document.getElementById('minyaAlertTitle'),
+    alertMsg: document.getElementById('minyaAlertMsg'),
+    alertCloseBtn: document.getElementById('minyaAlertCloseBtn')
+  };
+
+  let activePrayerAlertSig = '';
+
+  function getDismissedPrayerSig() {
+    try { return localStorage.getItem(PRAYER_ALERT_STORE_KEY) || ''; } catch (_) { return ''; }
+  }
+
+  function setDismissedPrayerSig(sig) {
+    try { localStorage.setItem(PRAYER_ALERT_STORE_KEY, sig); } catch (_) {}
+  }
+
+  if (prayerEl.toggleBtn && prayerEl.slip) {
+    prayerEl.toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = prayerEl.slip.classList.contains('hidden');
+      prayerEl.slip.classList.toggle('hidden', !willOpen);
+      prayerEl.toggleBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (prayerEl.widget && !prayerEl.widget.contains(e.target) && !prayerEl.slip.classList.contains('hidden')) {
+        prayerEl.slip.classList.add('hidden');
+        prayerEl.toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  if (prayerEl.alertCloseBtn && prayerEl.alert) {
+    prayerEl.alertCloseBtn.addEventListener('click', () => {
+      if (activePrayerAlertSig) setDismissedPrayerSig(activePrayerAlertSig);
+      prayerEl.alert.classList.add('hidden');
+    });
+  }
+
+  function updateMinyaPrayerUI() {
+    if (!prayerEl.toggleBtn) return;
+    const nowP = getCairoNowParts();
+    const todayTimes = computeMinyaPrayerMinutes(nowP.year, nowP.month, nowP.day, nowP.tzHours);
+    const nowTotalSecs = nowP.hour * 3600 + nowP.minute * 60 + nowP.second;
+    const dayTag = `${nowP.year}-${nowP.month}-${nowP.day}`;
+
+    // Check if we are currently inside the active Adhan window (0 to 20 minutes after prayer start)
+    let activeNow = null;
+    for (let idx = MINYA_PRAYER_META.length - 1; idx >= 0; idx--) {
+      const p = MINYA_PRAYER_META[idx];
+      const startSec = todayTimes[p.key] * 60;
+      const elapsed = nowTotalSecs - startSec;
+      if (elapsed >= 0 && elapsed < 20 * 60) {
+        activeNow = { ...p, mins: todayTimes[p.key], elapsedMins: Math.floor(elapsed / 60) };
+        break;
+      }
+    }
+
+    // Find next upcoming prayer
+    let nextP = null;
+    let secsUntilNext = 0;
+    for (const p of MINYA_PRAYER_META) {
+      const startSec = todayTimes[p.key] * 60;
+      if (startSec > nowTotalSecs) {
+        nextP = { ...p, mins: todayTimes[p.key] };
+        secsUntilNext = startSec - nowTotalSecs;
+        break;
+      }
+    }
+    if (!nextP) {
+      const tomorrow = new Date(Date.UTC(nowP.year, nowP.month - 1, nowP.day + 1));
+      const tomTimes = computeMinyaPrayerMinutes(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1, tomorrow.getUTCDate(), nowP.tzHours);
+      nextP = { ...MINYA_PRAYER_META[0], mins: tomTimes.fajr, isTomorrow: true };
+      secsUntilNext = (24 * 3600 - nowTotalSecs) + tomTimes.fajr * 60;
+    }
+
+    const isSoon = !activeNow && secsUntilNext <= 5 * 60;
+    prayerEl.toggleBtn.classList.toggle('is-adhan-now', Boolean(activeNow));
+    prayerEl.toggleBtn.classList.toggle('is-adhan-soon', isSoon);
+
+    if (activeNow) {
+      prayerEl.headline.textContent = `حان وقت صلاة ${activeNow.nameAr} · المنيا`;
+      prayerEl.sub.textContent = activeNow.noteAr;
+
+      const sig = `${dayTag}:${activeNow.key}`;
+      if (prayerEl.alert && getDismissedPrayerSig() !== sig && activePrayerAlertSig !== sig) {
+        activePrayerAlertSig = sig;
+        if (prayerEl.alertTitle) {
+          prayerEl.alertTitle.textContent = `حان الآن وقت صلاة ${activeNow.nameAr} بتوقيت المنيا`;
+        }
+        if (prayerEl.alertMsg) {
+          prayerEl.alertMsg.textContent = activeNow.noteAr;
+        }
+        prayerEl.alert.classList.remove('hidden');
+      }
+    } else {
+      prayerEl.headline.textContent = isSoon
+        ? `اقترب أذان ${nextP.nameAr} · المنيا`
+        : `الصلاة القادمة: ${nextP.nameAr} (${formatPrayerTime12Ar(nextP.mins)})`;
+      prayerEl.sub.textContent = `توقيت المنيا · ${formatPrayerCountdownAr(secsUntilNext)}`;
+      if (prayerEl.alert && !prayerEl.alert.classList.contains('hidden')) {
+        prayerEl.alert.classList.add('hidden');
+      }
+    }
+
+    if (prayerEl.slipDate) {
+      prayerEl.slipDate.textContent = `${nowP.day}/${nowP.month}/${nowP.year}`;
+    }
+    if (prayerEl.slipRows) {
+      const sigHtml = MINYA_PRAYER_META.map((p) => {
+        const startSec = todayTimes[p.key] * 60;
+        const isCurrent = activeNow && activeNow.key === p.key;
+        const isNext = !activeNow && !nextP.isTomorrow && nextP.key === p.key;
+        const isPassed = !isCurrent && nowTotalSecs > startSec;
+        return `
+          <div class="minya-slip-row ${isCurrent ? 'is-now' : ''} ${isNext ? 'is-next' : ''} ${isPassed ? 'is-done' : ''}">
+            <span class="minya-slip-name">${isCurrent ? '🕌 ' : isPassed ? '✓ ' : '• '}صلاة ${p.nameAr}</span>
+            <strong class="minya-slip-time">${formatPrayerTime12Ar(todayTimes[p.key])}</strong>
+          </div>
+        `;
+      }).join('');
+      if (prayerEl.slipRows.dataset.lastHtml !== sigHtml) {
+        prayerEl.slipRows.dataset.lastHtml = sigHtml;
+        prayerEl.slipRows.innerHTML = sigHtml;
+      }
+    }
+  }
+
+  updateMinyaPrayerUI();
+  setInterval(updateMinyaPrayerUI, 1000);
   setInterval(updateLiveExamCountdowns, 1000);
   setTimeout(() => checkForUpdates(true), 600);
   setInterval(() => checkForUpdates(false), 120000);
