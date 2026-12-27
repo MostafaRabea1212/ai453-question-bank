@@ -11225,6 +11225,7 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
    ============================================================================ */
 #homeScreen {
   position: relative;
+  padding-top: 22px;
 }
 
 .home-spiritual-bar {
@@ -11277,6 +11278,25 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
   width: 132px;
   height: 11px;
   margin-top: -3px;
+}
+
+/* Global Persistent Minya Prayer Strip (visible on EVERY screen!) */
+.global-prayer-strip {
+  position: relative;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 24px 0;
+  pointer-events: none;
+}
+
+.global-prayer-strip .minya-prayer-widget {
+  pointer-events: auto;
+}
+
+body.pdf-fs-lock .global-prayer-strip {
+  display: none !important;
 }
 
 /* Creative Minya Prayer Time Pill & Expandable Notebook Sticky Slip */
@@ -11400,7 +11420,7 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
   border-radius: 10px;
   box-shadow: var(--offset-shadow);
   padding: 12px 14px;
-  z-index: 30;
+  z-index: 80;
 }
 
 .minya-slip-head {
@@ -11624,11 +11644,16 @@ body.pdf-fs-lock .minya-prayer-alert {
 }
 
 @media (max-width: 640px) {
+  .global-prayer-strip {
+    padding: 8px 12px 0;
+    justify-content: stretch;
+  }
+
   .home-spiritual-bar {
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
-    margin: -8px 0 16px;
+    gap: 10px;
+    margin: -14px 0 12px;
   }
 
   .salawat-margin-note {
