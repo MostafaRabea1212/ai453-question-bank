@@ -159,6 +159,31 @@
     return p;
   }
 
+  let dlStudioLoadPromise = null;
+  function ensureDlStudioLoaded(subjectId) {
+    const subj = SUBJECTS[subjectId];
+    if (!subj || (!subj.hasPractice && !subj.hasMock)) return Promise.resolve(null);
+    if (typeof window.mountDlStudioScreen === 'function') {
+      subj.practiceLoaded = true;
+      return Promise.resolve(window.DL_PRACTICE_MOCK_DATA || true);
+    }
+    if (dlStudioLoadPromise) return dlStudioLoadPromise;
+    const tasks = [];
+    if (Array.isArray(subj.practiceScripts)) {
+      subj.practiceScripts.forEach((src) => tasks.push(loadScriptOnce(src)));
+    }
+    dlStudioLoadPromise = Promise.all(tasks)
+      .then(() => {
+        subj.practiceLoaded = typeof window.mountDlStudioScreen === 'function';
+        return window.DL_PRACTICE_MOCK_DATA || true;
+      })
+      .catch((err) => {
+        dlStudioLoadPromise = null;
+        throw err;
+      });
+    return dlStudioLoadPromise;
+  }
+
   function prefetchSubject(subjectId) {
     const subj = SUBJECTS[subjectId];
     if (!subj) return;
@@ -167,6 +192,9 @@
     }
     if (subj.hasSheet && !subj.sheetLoaded) {
       ensureSheetLoaded(subjectId).catch(() => {});
+    }
+    if ((subj.hasPractice || subj.hasMock) && !subj.practiceLoaded) {
+      ensureDlStudioLoaded(subjectId).catch(() => {});
     }
   }
 
@@ -627,6 +655,16 @@
     sheetBackHubBtn: document.getElementById('sheetBackHubBtn'),
     sheetQuickNav: document.getElementById('sheetQuickNav'),
     sheetContainer: document.getElementById('sheetContainer'),
+
+    dlStudioScreen: document.getElementById('dlStudioScreen'),
+    dlStudioKicker: document.getElementById('dlStudioKicker'),
+    dlStudioTitleEn: document.getElementById('dlStudioTitleEn'),
+    dlStudioTitleAr: document.getElementById('dlStudioTitleAr'),
+    dlStudioSwitchOtherBtn: document.getElementById('dlStudioSwitchOtherBtn'),
+    dlStudioGoCurriculumBtn: document.getElementById('dlStudioGoCurriculumBtn'),
+    dlStudioGoPdfsBtn: document.getElementById('dlStudioGoPdfsBtn'),
+    dlStudioBackHubBtn: document.getElementById('dlStudioBackHubBtn'),
+    dlStudioContainer: document.getElementById('dlStudioContainer'),
 
     workspaceLayout: document.getElementById('workspaceLayout'),
     sidebar: document.getElementById('sidebar'),
@@ -1322,6 +1360,12 @@
     if (mode === 'sheet') {
       sectionLabel = 'الشيت الأول المحلول';
       lectureLabel = 'الشيت الأول';
+    } else if (mode === 'practice') {
+      sectionLabel = 'Practice · بنك التدريب';
+      lectureLabel = '234 سؤال (Weeks 1–6)';
+    } else if (mode === 'mock') {
+      sectionLabel = 'Mock Exam · امتحان تجريبي';
+      lectureLabel = '42 سؤال (30 MCQ + 12 Written)';
     } else if (mode === 'pdfs') {
       sectionLabel = 'المحاضرات الأصلية PDF';
       lectureLabel = pdf ? `${pdf.labelAr || pdf.badgeEn}` : 'مكتبة ملفات PDF';
@@ -1992,10 +2036,12 @@
   // Render Home Screen dynamically from window.SUBJECT_REGISTRY
   function renderHome() {
     unloadPdfIframe();
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
     el.homeScreen.classList.remove('hidden');
     if (el.subjectHubScreen) el.subjectHubScreen.classList.add('hidden');
     if (el.pdfsScreen) el.pdfsScreen.classList.add('hidden');
     if (el.ailabSheetScreen) el.ailabSheetScreen.classList.add('hidden');
+    if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
@@ -2083,6 +2129,7 @@
   // Render Generic Subject Entry Chooser Hub dynamically from subj.hub
   function renderSubjectHub() {
     unloadPdfIframe();
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
     const subj = currentSubject();
     if (!subj || !subj.hub) {
       setSubjectMode(subj ? subj.id : null, 'curriculum');
@@ -2093,6 +2140,7 @@
     el.subjectHubScreen.classList.remove('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
+    if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     el.pdfsModeToggleBtn.classList.add('hidden');
@@ -2328,9 +2376,11 @@
     const activeIdx = state.activePdfIndex[subj.id];
     const hdr = subj.pdfsHeader || {};
 
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
+    if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.pdfsScreen.classList.remove('hidden');
 
@@ -2498,14 +2548,98 @@
     }
   }
 
+  // Render Deep Learning Standalone Practice (234 Qs) or Mock Exam (42 Qs) View
+  function renderDlStudioScreen(studioMode) {
+    unloadPdfIframe();
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    const subj = currentSubject();
+    if (!subj || !el.dlStudioScreen) return;
+    const isMock = studioMode === 'mock';
+
+    el.homeScreen.classList.add('hidden');
+    el.subjectHubScreen.classList.add('hidden');
+    el.pdfsScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.dlStudioScreen.classList.remove('hidden');
+
+    el.menuToggle.classList.add('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+    if (el.pdfsModeToggleBtn) {
+      el.pdfsModeToggleBtn.classList.remove('hidden');
+      el.pdfsModeToggleBtn.textContent = '📄 المحاضرات PDF';
+    }
+    if (el.ailabModeToggleBtn) el.ailabModeToggleBtn.classList.add('hidden');
+
+    setBrandBadge(subj.badge);
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = isMock
+      ? 'الامتحان التجريبي الشامل Mock Exam (42 سؤال · Weeks 1–6)'
+      : 'بنك التدريب التفاعلي الشامل Practice (234 سؤال · Weeks 1–6)';
+
+    if (el.dlStudioKicker) {
+      el.dlStudioKicker.textContent = isMock
+        ? 'Deep Learning · Mock Exam · امتحان تجريبي مستقل'
+        : 'Deep Learning · Practice · بنك التدريب المستقل';
+    }
+    if (el.dlStudioTitleEn) {
+      el.dlStudioTitleEn.textContent = isMock
+        ? 'Mock exam — 42 Questions (30 MCQ + 12 Written)'
+        : 'Practice — 234 Questions (Weeks 1 – 6)';
+    }
+    if (el.dlStudioTitleAr) {
+      el.dlStudioTitleAr.textContent = isMock
+        ? 'الامتحان التجريبي الشامل على المحاضرات الستة مع تقرير النتيجة لكل أسبوع ومراجعة الأخطاء'
+        : 'تدريب مخصص (اختياري + صح وغلط + مقالي + مسائل) + وضع الامتحان بالمؤقت + Flashcards + بحث وسجل درجات';
+    }
+    if (el.dlStudioSwitchOtherBtn) {
+      el.dlStudioSwitchOtherBtn.textContent = isMock
+        ? '📝 الانتقال إلى Practice (234 سؤال) ←'
+        : '🎯 الانتقال إلى Mock exam (42 سؤال) ←';
+    }
+
+    if (typeof window.mountDlStudioScreen !== 'function') {
+      if (el.dlStudioContainer) {
+        el.dlStudioContainer.innerHTML = `
+          <div class="subject-loading-card">
+            <div class="subject-loading-spinner" aria-hidden="true"></div>
+            <p class="subject-loading-title">${isMock ? 'جاري تجهيز Mock exam (42 سؤال)...' : 'جاري تجهيز Practice (234 سؤال)...'}</p>
+            <p class="subject-loading-sub">تحميل سريع لمرة واحدة فقط</p>
+          </div>
+        `;
+      }
+      const seq = ++navSeq;
+      ensureDlStudioLoaded(subj.id)
+        .then(() => {
+          if (seq === navSeq && state.subjectId === subj.id && getSubjectMode(subj.id) === studioMode) {
+            renderDlStudioScreen(studioMode);
+          }
+        })
+        .catch(() => {
+          if (seq === navSeq && el.dlStudioContainer) {
+            el.dlStudioContainer.innerHTML = '<div class="empty-state">تعذر تحميل بيانات القسم. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.</div>';
+          }
+        });
+      return;
+    }
+
+    window.mountDlStudioScreen(el.dlStudioContainer, studioMode, {
+      onBackHub: () => setSubjectMode(subj.id, 'hub'),
+      onSwitchMode: () => setSubjectMode(subj.id, isMock ? 'practice' : 'mock')
+    });
+  }
+
   // Render AI Lab Sheet 1 View
   function renderAilabSheet() {
     unloadPdfIframe();
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
     const subj = SUBJECTS.ailab;
     const sheet = window.AILAB_SHEET1;
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
+    if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.remove('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
@@ -3834,12 +3968,18 @@
       renderAilabSheet();
       return;
     }
+    if ((subj.hasPractice && mode === 'practice') || (subj.hasMock && mode === 'mock')) {
+      renderDlStudioScreen(mode);
+      return;
+    }
 
     unloadPdfIframe();
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
+    if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     el.workspaceLayout.classList.remove('hidden');
     el.menuToggle.classList.remove('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
@@ -4000,7 +4140,7 @@
       if (!sid || !SUBJECTS[sid]) return null;
       const subj = SUBJECTS[sid];
       const rawMode = params.get('m') || (subj.hasHub ? 'hub' : 'curriculum');
-      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet'];
+      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet', 'practice', 'mock'];
       const mode = allowedModes.includes(rawMode) ? rawMode : (subj.hasHub ? 'hub' : 'curriculum');
       const lNum = parseInt(params.get('l') || '0', 10);
       const lectureIndex = Number.isInteger(lNum) && lNum >= 0 ? lNum : 0;
@@ -4095,7 +4235,7 @@
     const sid = snap.subjectId || '';
     if (!sid) return 'home';
     const mode = snap.mode || '';
-    if (mode === 'hub' || mode === 'sheet') return `${sid}|${mode}`;
+    if (mode === 'hub' || mode === 'sheet' || mode === 'practice' || mode === 'mock') return `${sid}|${mode}`;
     if (mode === 'pdfs') {
       return `${sid}|pdfs|${snap.pdfIndex === null || snap.pdfIndex === undefined ? 'grid' : snap.pdfIndex}`;
     }
@@ -4182,6 +4322,8 @@
           }
         } else if (mode === 'sheet') {
           ensureSheetLoaded(sid).catch(() => {});
+        } else if (mode === 'practice' || mode === 'mock') {
+          ensureDlStudioLoaded(sid).catch(() => {});
         } else if (mode === 'hub') {
           prefetchSubject(sid);
         }
@@ -4298,6 +4440,8 @@
       }
     } else if (mode === 'sheet') {
       ensureSheetLoaded(subjectId).catch(() => {});
+    } else if (mode === 'practice' || mode === 'mock') {
+      ensureDlStudioLoaded(subjectId).catch(() => {});
     }
     closeSidebar(true);
     renderAll();
@@ -4568,6 +4712,32 @@
 
   if (el.sheetBackHubBtn) {
     el.sheetBackHubBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
+    });
+  }
+
+  if (el.dlStudioSwitchOtherBtn) {
+    el.dlStudioSwitchOtherBtn.addEventListener('click', () => {
+      if (!state.subjectId) return;
+      const curr = getSubjectMode(state.subjectId);
+      setSubjectMode(state.subjectId, curr === 'mock' ? 'practice' : 'mock');
+    });
+  }
+
+  if (el.dlStudioGoCurriculumBtn) {
+    el.dlStudioGoCurriculumBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'curriculum');
+    });
+  }
+
+  if (el.dlStudioGoPdfsBtn) {
+    el.dlStudioGoPdfsBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'pdfs');
+    });
+  }
+
+  if (el.dlStudioBackHubBtn) {
+    el.dlStudioBackHubBtn.addEventListener('click', () => {
       if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
     });
   }
@@ -5495,6 +5665,12 @@
     }
     if (mode === 'sheet') {
       return { subject, lectureNum: 'sheet1', lectureLabel: 'الشيت الأول المحلول', section: 'sheet', item: 'Sheet 1', theme, viewMode };
+    }
+    if (mode === 'practice') {
+      return { subject, lectureNum: 'practice', lectureLabel: 'بنك التدريب Practice (234 سؤال)', section: 'practice', item: 'Practice', theme, viewMode };
+    }
+    if (mode === 'mock') {
+      return { subject, lectureNum: 'mock', lectureLabel: 'الامتحان التجريبي Mock Exam (42 سؤال)', section: 'mock', item: 'Mock Exam', theme, viewMode };
     }
     if (mode === 'pdfs') {
       const list = getSubjectPdfs(state.subjectId);

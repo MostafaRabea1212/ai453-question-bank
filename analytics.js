@@ -336,6 +336,8 @@
     problems: 'المسائل المحلولة',
     formulas: 'ملخص القوانين',
     sheet: 'الشيت الأول',
+    practice: 'بنك التدريب Practice',
+    mock: 'الامتحان التجريبي Mock Exam',
     pdfs: 'ملفات المحاضرات PDF'
   };
 

@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-20';
+  window.APP_VERSION = '20261227-21';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -130,12 +130,12 @@
       badge: 'DL · ANN',
       titleEn: 'Deep Learning',
       titleAr: 'مادة التعلم العميق — د. بلال أ. حامد',
-      cardSubtitleAr: 'مادة التعلم العميق — د. بلال أ. حامد (التلخيص + المحاضرات PDF)',
+      cardSubtitleAr: 'مادة التعلم العميق — د. بلال أ. حامد (التلخيص + PDF + Practice + Mock Exam)',
       shortLabelAr: 'التعلم العميق (Deep Learning)',
       shortCode: 'Deep Learning',
-      subtitleAr: 'التلخيص المنظّم (Weeks 1–6) + ملفات المحاضرات الأصلية PDF + أسئلة بالإنجليزية بشرح عربي مفصل',
+      subtitleAr: 'التلخيص المنظّم (Weeks 1–6) + ملفات PDF + بنك التدريب Practice (234 سؤال) + الامتحان التجريبي Mock Exam (42 سؤال)',
       descAr:
-        'اختار تدخل على التلخيص المنظّم وبنك الأسئلة (المحاضرات 1 إلى 6 كاملة شاملة الأسبوع السادس بجزأيه + أسئلة MCQ بشرح عربي مفصل) أو تفتح ملفات المحاضرات الأصلية PDF مباشرة من المتصفح.',
+        'اختار تدخل على التلخيص المنظّم وبنك الأسئلة، أو ملفات المحاضرات الأصلية PDF، أو قسم Practice (234 سؤال مع Flashcards وبحث ومؤقت)، أو قسم Mock Exam (امتحان تجريبي 42 سؤال) كل قسم لوحده.',
       enterBtnAr: 'ادخل مادة التعلم العميق ←',
       sidebarTitle: 'المحاضرات (1 – 6)',
       storageKey: 'dl_qbank_state_v1',
@@ -147,9 +147,12 @@
       hasProblems: false,
       hasPdfs: true,
       hasSheet: false,
+      hasPractice: true,
+      hasMock: true,
       hasHub: true,
       defaultTab: 'summary',
       curriculumBtnAr: '📚 التلخيص والأسئلة',
+      extraMetaTags: ['Practice · 234 سؤال', 'Mock Exam · 42 سؤال'],
       needsKatex: true,
       stats: { lectureCount: 7, mcqCount: 153, tfCount: 0, totalQuestions: 153, problemCount: 0 },
       scripts: [
@@ -161,6 +164,7 @@
         'data/dl_lecture6_part1.js',
         'data/dl_lecture6_part2.js'
       ],
+      practiceScripts: ['data/dl_practice_mock.js'],
       pdfsHeader: {
         kickerAr: 'Deep Learning · د. بلال أ. حامد · المحاضرات الأصلية PDF',
         titleEn: 'Deep Learning — Original Lecture Slides (7 PDFs)',
@@ -171,9 +175,9 @@
       hub: {
         kickerAr: 'Deep Learning · د. بلال أ. حامد',
         kickerClass: 'dl-kicker',
-        titleAr: 'اختار عايز تدخل التلخيص ولا المحاضرات نفسها',
+        titleAr: 'اختر القسم الذي تريد الدخول إليه في مادة التعلم العميق',
         descAr:
-          'تقدر تذاكر من التلخيص المنظّم وبنك الأسئلة التفاعلي، أو تفتح ملفات المحاضرات الأصلية PDF وتقرأها مباشرة داخل المتصفح.',
+          'تقدر تدخل على التلخيص المنظّم وبنك الأسئلة، أو المحاضرات الأصلية PDF والريكوردات، أو قسم Practice (234 سؤال) لوحده، أو قسم Mock Exam (42 سؤال) لوحده.',
         cards: [
           {
             mode: 'curriculum',
@@ -195,15 +199,45 @@
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF · 8 Lectures',
+            codeEn: 'PDF · 7 Lectures',
             pillText: 'Weeks 1 – 6',
             pillClass: 'pdf-pill',
             titleEn: 'Original Lecture Slides (PDF)',
-            titleAr: 'المحاضرات نفسها — فتح مباشر من المتصفح',
+            titleAr: 'المحاضرات نفسها والريكوردات — فتح مباشر من المتصفح',
             descAr:
-              'ملفات المحاضرات الأصلية كاملة بصيغة PDF (الأسابيع 1 إلى 5 بالإضافة إلى الأسبوع السادس الجزء الأول والثاني) مع عرض مباشر داخل المتصفح أو فتح في تبويب جديد أو تحميل.',
+              'ملفات المحاضرات الأصلية كاملة بصيغة PDF (الأسابيع 1 إلى 5 بالإضافة إلى الأسبوع السادس الجزء الأول والثاني) مع عرض مباشر داخل المتصفح أو فتح في تبويب جديد أو تحميل وتشغيل الريكوردات.',
             metaTags: ['7 ملفات PDF أصلية', 'شامل Week 6 Part 1 & 2', 'عرض مباشر بالمتصفح'],
             btnAr: 'ادخل على المحاضرات الأصلية (PDF) ←'
+          },
+          {
+            mode: 'practice',
+            cardClass: 'subject-card-dl',
+            codeClass: 'subject-code-dl',
+            btnClass: 'btn-dl',
+            codeEn: 'Practice · 234 Qs',
+            pillText: 'Weeks 1 – 6',
+            pillClass: 'pdf-pill',
+            titleEn: 'Practice',
+            titleAr: 'بنك التدريب التفاعلي الشامل (234 سؤال)',
+            descAr:
+              'تدريب مخصص على الأسابيع 1 إلى 6 (اختياري + صح وغلط + مقالي + مسائل) مع اختيار عدد الأسئلة، وضع الامتحان بالمؤقت (دقيقة لكل سؤال)، بطاقات المراجعة Flashcards، مراجعة أخطائك، تصفح وبحث، وحفظ سجل الدرجات.',
+            metaTags: ['122 MCQ + 54 صح وغلط', '24 مقالي + 34 مسألة', 'Flashcards + بحث + مؤقت'],
+            btnAr: 'ادخل على Practice ←'
+          },
+          {
+            mode: 'mock',
+            cardClass: 'subject-card-dl',
+            codeClass: 'subject-code-dl',
+            btnClass: 'btn-dl',
+            codeEn: 'Mock Exam · 42 Qs',
+            pillText: '30 MCQ + 12 Written',
+            pillClass: 'pdf-pill',
+            titleEn: 'Mock exam',
+            titleAr: 'الامتحان التجريبي الشامل (42 سؤال)',
+            descAr:
+              'امتحان تجريبي كامل يغطي المحاضرات الستة: 30 سؤال اختيار من متعدد بتصحيح فوري تلقائي + 12 سؤال مقالي ومسائل Exam Practice بتصحيح ذاتي ومقارنة بالإجابة النموذجية، مع تحليل النتيجة لكل أسبوع ومراجعة الأخطاء.',
+            metaTags: ['30 سؤال MCQ تلقائي', '12 سؤال Exam Practice', 'تقرير مفصل لكل أسبوع'],
+            btnAr: 'ابدأ Mock exam ←'
           }
         ]
       }
