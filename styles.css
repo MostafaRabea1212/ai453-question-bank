@@ -12202,3 +12202,16 @@ body.tab-hidden .owner-pulse-dot {
     padding-bottom: 196px;
   }
 }
+
+/* ============================================================================
+   CRITICAL FIX: Force LTR Direction on PDF.js Canvases (v20261227-31)
+   Without this, <html dir="rtl"> flips canvas ctx.direction to 'rtl' and turns
+   PDF.js fillText() right-aligned, breaking letter spacing/kerning on mobile!
+   ============================================================================ */
+.pdf-canvas-stage,
+.pdf-canvas-stage canvas,
+.pdf-fs-scroll-pages,
+.pdf-fs-page-slot,
+.pdf-fs-page-slot canvas {
+  direction: ltr !important;
+}

@@ -912,17 +912,23 @@
         const w = Math.max(280, stage ? stage.clientWidth : window.innerWidth);
         const baseVp = page.getViewport({ scale: 1 });
         const fitScale = w / baseVp.width;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const vp = page.getViewport({ scale: fitScale * dpr });
+        const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+        const minPixelScale = Math.min(1.8, 1150 / Math.max(1, baseVp.width));
+        const renderScale = Math.max(fitScale * dpr, minPixelScale);
+        const vp = page.getViewport({ scale: renderScale });
         const canvas = document.createElement('canvas');
+        canvas.setAttribute('dir', 'ltr');
         canvas.width = Math.floor(vp.width);
         canvas.height = Math.floor(vp.height);
-        canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
-        canvas.style.height = `${Math.floor(vp.height / dpr)}px`;
+        canvas.style.width = `${Math.floor(w)}px`;
+        canvas.style.height = `${Math.floor((w / baseVp.width) * baseVp.height)}px`;
         slot.innerHTML = '';
         slot.style.minHeight = '';
         slot.appendChild(canvas);
         const ctx = canvas.getContext('2d');
+        // CRITICAL: Force LTR on PDF.js canvas context (page <html dir="rtl"> otherwise flips fillText alignment & scrambles kerning!)
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'left';
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
       } catch (_) {
         renderedPages.delete(pageNum);
@@ -2243,15 +2249,22 @@
       const maxFit = state.pdfFullscreen ? 2.4 : 1.6;
       const fitScale = Math.min(maxFit, stageWidth / baseViewport.width);
       const effectiveScale = fitScale * state.pdfZoom;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const viewport = page.getViewport({ scale: effectiveScale * dpr });
+      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+      const minPixelScale = Math.min(1.8, 1150 / Math.max(1, baseViewport.width));
+      const renderScale = Math.max(effectiveScale * dpr, minPixelScale);
+      const viewport = page.getViewport({ scale: renderScale });
 
       const canvas = el.pdfCanvas;
-      const ctx = canvas.getContext('2d');
+      canvas.setAttribute('dir', 'ltr');
       canvas.width = Math.floor(viewport.width);
       canvas.height = Math.floor(viewport.height);
-      canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
-      canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+      const cssW = Math.floor(baseViewport.width * effectiveScale);
+      const cssH = Math.floor(baseViewport.height * effectiveScale);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+      const ctx = canvas.getContext('2d');
+      ctx.direction = 'ltr';
+      ctx.textAlign = 'left';
 
       pdfRenderTask = page.render({ canvasContext: ctx, viewport });
       await pdfRenderTask.promise;
@@ -2273,7 +2286,12 @@
       if (seq !== pdfLoadSeq) return;
       let doc = pdfDocCache[fileUrl];
       if (!doc) {
-        doc = await pdfjsLib.getDocument(fileUrl).promise;
+        doc = await pdfjsLib.getDocument({
+          url: fileUrl,
+          cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'
+        }).promise;
         pdfDocCache[fileUrl] = doc;
       }
       if (seq !== pdfLoadSeq) return;
