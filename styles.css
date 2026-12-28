@@ -12215,3 +12215,44 @@ body.tab-hidden .owner-pulse-dot {
 .pdf-fs-page-slot canvas {
   direction: ltr !important;
 }
+
+/* Continuous vertical scroll for ALL PDF pages inside inline mobile/desktop canvas mode too! */
+.pdf-viewer-panel:not(.is-fullscreen) .pdf-canvas-stage {
+  display: block;
+  height: min(74dvh, 760px);
+  max-height: 78dvh;
+  min-height: 420px;
+  padding: 10px 8px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
+  background: #1e293b;
+}
+
+.pdf-viewer-panel:not(.is-fullscreen) #pdfCanvas {
+  display: none !important;
+}
+
+.pdf-viewer-panel:not(.is-fullscreen) .pdf-fs-scroll-pages {
+  padding: 2px 0 18px;
+  gap: 10px;
+  background: transparent;
+}
+
+.pdf-viewer-panel:not(.is-fullscreen) .pdf-fs-page-slot {
+  background: transparent;
+}
+
+.pdf-viewer-panel:not(.is-fullscreen) .pdf-fs-page-slot canvas {
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+@media (max-width: 640px) {
+  .pdf-viewer-panel:not(.is-fullscreen) .pdf-canvas-stage {
+    height: 70dvh;
+    max-height: 74dvh;
+    min-height: 360px;
+    padding: 8px 6px;
+  }
+}

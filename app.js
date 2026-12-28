@@ -209,7 +209,7 @@
     subjectMode: {}, // { [subjectId]: 'hub' | 'curriculum' | 'pdfs' | 'sheet' }
     activePdfIndex: {}, // { [subjectId]: number | null }
     pdfViewerEngine: isMobileTouch ? 'canvas' : 'native', // 'native' | 'canvas'
-    pdfZoom: 1.15,
+    pdfZoom: isMobileTouch ? 1.0 : 1.1,
     pdfPage: 1,
     pdfTotalPages: 1,
     pdfFullscreen: false,
@@ -836,7 +836,7 @@
     });
     showUpdateToast('✓ تم تفعيل عرض المنصة بملء الشاشة');
     if (state.subjectId && getSubjectMode(state.subjectId) === 'pdfs' && state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
-      setTimeout(() => renderCanvasPage(state.pdfPage), 180);
+      setTimeout(() => renderCanvasPage(state.pdfPage, true), 180);
     }
   }
 
@@ -849,7 +849,7 @@
       exitNativeFullscreen();
     }
     if (state.subjectId && getSubjectMode(state.subjectId) === 'pdfs' && state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
-      setTimeout(() => renderCanvasPage(state.pdfPage), 180);
+      setTimeout(() => renderCanvasPage(state.pdfPage, true), 180);
     }
   }
 
@@ -860,9 +860,56 @@
 
   let pdfFsObserver = null;
   let pdfFsBuildSeq = 0;
+  let pdfStageScrollBound = false;
+  let pdfScrollRaf = 0;
+  let activeContinuousRenderSlot = null;
+
+  function syncCanvasToolbarUI() {
+    const total = Math.max(1, state.pdfTotalPages || 1);
+    const cur = Math.max(1, Math.min(state.pdfPage || 1, total));
+    state.pdfPage = cur;
+    if (el.pdfPageInput) {
+      el.pdfPageInput.value = String(cur);
+      el.pdfPageInput.max = String(total);
+    }
+    if (el.pdfPageTotal) el.pdfPageTotal.textContent = `/ ${total}`;
+    if (el.pdfPrevPageBtn) el.pdfPrevPageBtn.disabled = cur <= 1;
+    if (el.pdfNextPageBtn) el.pdfNextPageBtn.disabled = cur >= total;
+    if (el.pdfZoomLabel) el.pdfZoomLabel.textContent = `${Math.round(state.pdfZoom * 100)}%`;
+  }
+
+  function updateCurrentPageFromScroll() {
+    if (!el.pdfFsScrollPages || el.pdfFsScrollPages.classList.contains('hidden')) return;
+    const stage = el.pdfFsScrollPages.parentElement;
+    if (!stage) return;
+    const slots = el.pdfFsScrollPages.querySelectorAll('.pdf-fs-page-slot');
+    if (!slots.length) return;
+    const stageRect = stage.getBoundingClientRect();
+    const probeY = stageRect.top + stageRect.height * 0.35;
+    let bestPage = state.pdfPage || 1;
+    let bestDist = Infinity;
+    for (let i = 0; i < slots.length; i++) {
+      const r = slots[i].getBoundingClientRect();
+      if (r.top <= probeY && r.bottom >= probeY) {
+        bestPage = Number(slots[i].dataset.fsPage) || bestPage;
+        break;
+      }
+      const center = (r.top + r.bottom) * 0.5;
+      const dist = Math.abs(center - probeY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestPage = Number(slots[i].dataset.fsPage) || bestPage;
+      }
+    }
+    if (bestPage !== state.pdfPage) {
+      state.pdfPage = bestPage;
+      syncCanvasToolbarUI();
+    }
+  }
 
   function teardownFullscreenCanvasPages() {
     pdfFsBuildSeq++;
+    activeContinuousRenderSlot = null;
     if (pdfFsObserver) {
       try { pdfFsObserver.disconnect(); } catch (_) {}
       pdfFsObserver = null;
@@ -873,21 +920,57 @@
     }
   }
 
-  async function buildFullscreenCanvasPages() {
+  function scrollToCanvasPage(pageNum, smooth = true) {
+    if (!activeCanvasPdfDoc || !el.pdfFsScrollPages) return;
+    const total = activeCanvasPdfDoc.numPages || 1;
+    const clamped = Math.max(1, Math.min(Number(pageNum) || 1, total));
+    state.pdfPage = clamped;
+    syncCanvasToolbarUI();
+
+    const targetSlot = el.pdfFsScrollPages.querySelector(`.pdf-fs-page-slot[data-fs-page="${clamped}"]`);
+    if (!targetSlot) {
+      buildFullscreenCanvasPages(clamped);
+      return;
+    }
+    if (typeof activeContinuousRenderSlot === 'function') {
+      activeContinuousRenderSlot(targetSlot);
+    }
+    const stage = el.pdfFsScrollPages.parentElement;
+    if (stage) {
+      const topPad = state.pdfFullscreen ? 56 : 8;
+      const targetTop = Math.max(0, targetSlot.offsetTop - topPad);
+      try {
+        stage.scrollTo({ top: targetTop, behavior: smooth ? 'smooth' : 'auto' });
+      } catch (_) {
+        stage.scrollTop = targetTop;
+      }
+    }
+  }
+
+  async function buildFullscreenCanvasPages(jumpToPage) {
     if (!activeCanvasPdfDoc || !el.pdfFsScrollPages) return;
     teardownFullscreenCanvasPages();
     const buildSeq = ++pdfFsBuildSeq;
     const total = activeCanvasPdfDoc.numPages || 1;
+    state.pdfTotalPages = total;
     const stage = el.pdfFsScrollPages.parentElement;
-    const stageWidth = Math.max(280, stage ? stage.clientWidth : window.innerWidth);
+    const isFs = Boolean(state.pdfFullscreen);
+    const hPad = isFs ? 0 : (isMobileTouch ? 12 : 24);
+    const stageWidth = Math.max(260, (stage ? stage.clientWidth : window.innerWidth) - hPad);
+    const zoomFactor = isFs ? 1 : Math.max(0.6, Math.min(3.0, state.pdfZoom || 1));
+    const displayWidth = Math.floor(stageWidth * zoomFactor);
 
-    // Estimate page aspect ratio from page 1 for smooth jump-free placeholders
-    let estHeight = Math.round(stageWidth * 0.72);
+    // Estimate page aspect ratio from target page for jump-free placeholders
+    const targetPage = Math.max(1, Math.min(Number(jumpToPage || state.pdfPage || 1), total));
+    state.pdfPage = targetPage;
+    syncCanvasToolbarUI();
+
+    let estHeight = Math.round(displayWidth * 0.72);
     try {
-      const p1 = await activeCanvasPdfDoc.getPage(Math.max(1, Math.min(state.pdfPage || 1, total)));
-      if (buildSeq !== pdfFsBuildSeq || !state.pdfFullscreen) return;
+      const p1 = await activeCanvasPdfDoc.getPage(targetPage);
+      if (buildSeq !== pdfFsBuildSeq || !activeCanvasPdfDoc) return;
       const vp1 = p1.getViewport({ scale: 1 });
-      if (vp1.width > 0) estHeight = Math.max(180, Math.round((stageWidth / vp1.width) * vp1.height));
+      if (vp1.width > 0) estHeight = Math.max(160, Math.round((displayWidth / vp1.width) * vp1.height));
     } catch (_) {}
 
     const frag = document.createDocumentFragment();
@@ -901,6 +984,21 @@
     el.pdfFsScrollPages.appendChild(frag);
     el.pdfFsScrollPages.classList.remove('hidden');
 
+    if (stage && !pdfStageScrollBound) {
+      pdfStageScrollBound = true;
+      stage.addEventListener(
+        'scroll',
+        () => {
+          if (pdfScrollRaf) return;
+          pdfScrollRaf = requestAnimationFrame(() => {
+            pdfScrollRaf = 0;
+            updateCurrentPageFromScroll();
+          });
+        },
+        { passive: true }
+      );
+    }
+
     const renderedPages = new Set();
     async function renderSlot(slot) {
       const pageNum = Number(slot.dataset.fsPage);
@@ -908,10 +1006,14 @@
       renderedPages.add(pageNum);
       try {
         const page = await activeCanvasPdfDoc.getPage(pageNum);
-        if (buildSeq !== pdfFsBuildSeq || !state.pdfFullscreen) return;
-        const w = Math.max(280, stage ? stage.clientWidth : window.innerWidth);
+        if (buildSeq !== pdfFsBuildSeq || !activeCanvasPdfDoc) return;
+        const curIsFs = Boolean(state.pdfFullscreen);
+        const curPad = curIsFs ? 0 : (isMobileTouch ? 12 : 24);
+        const w = Math.max(260, (stage ? stage.clientWidth : window.innerWidth) - curPad);
+        const z = curIsFs ? 1 : Math.max(0.6, Math.min(3.0, state.pdfZoom || 1));
+        const cssW = Math.floor(w * z);
         const baseVp = page.getViewport({ scale: 1 });
-        const fitScale = w / baseVp.width;
+        const fitScale = cssW / baseVp.width;
         const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
         const minPixelScale = Math.min(1.8, 1150 / Math.max(1, baseVp.width));
         const renderScale = Math.max(fitScale * dpr, minPixelScale);
@@ -920,8 +1022,9 @@
         canvas.setAttribute('dir', 'ltr');
         canvas.width = Math.floor(vp.width);
         canvas.height = Math.floor(vp.height);
-        canvas.style.width = `${Math.floor(w)}px`;
-        canvas.style.height = `${Math.floor((w / baseVp.width) * baseVp.height)}px`;
+        canvas.style.width = `${cssW}px`;
+        canvas.style.height = `${Math.floor((cssW / baseVp.width) * baseVp.height)}px`;
+        if (z > 1.02) canvas.style.maxWidth = 'none';
         slot.innerHTML = '';
         slot.style.minHeight = '';
         slot.appendChild(canvas);
@@ -934,14 +1037,13 @@
         renderedPages.delete(pageNum);
       }
     }
+    activeContinuousRenderSlot = renderSlot;
 
     if ('IntersectionObserver' in window && stage) {
       pdfFsObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) {
-              const pNum = Number(entry.target.dataset.fsPage);
-              if (pNum) state.pdfPage = pNum;
               renderSlot(entry.target);
             }
           }
@@ -955,15 +1057,20 @@
       for (let i = 0; i < Math.min(slots.length, 6); i++) renderSlot(slots[i]);
     }
 
-    // Jump directly to the page the user was already viewing
-    const targetPage = Math.max(1, Math.min(state.pdfPage || 1, total));
+    // Render target page & neighbors immediately and scroll cleanly to target page
     const targetSlot = el.pdfFsScrollPages.querySelector(`.pdf-fs-page-slot[data-fs-page="${targetPage}"]`);
     if (targetSlot) {
-      renderSlot(targetSlot);
-      if (targetPage > 1) {
+      await renderSlot(targetSlot);
+      if (buildSeq !== pdfFsBuildSeq) return;
+      const nextSlot = el.pdfFsScrollPages.querySelector(`.pdf-fs-page-slot[data-fs-page="${targetPage + 1}"]`);
+      if (nextSlot) renderSlot(nextSlot);
+      if (targetPage > 1 && stage) {
         requestAnimationFrame(() => {
-          try { targetSlot.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (_) {}
+          const topPad = state.pdfFullscreen ? 56 : 8;
+          stage.scrollTop = Math.max(0, targetSlot.offsetTop - topPad);
         });
+      } else if (stage) {
+        stage.scrollTop = 0;
       }
     }
   }
@@ -1035,7 +1142,7 @@
       try { window.history.back(); } catch (_) {}
     }
     if (wasOn && state.pdfViewerEngine === 'canvas' && activeCanvasPdfDoc) {
-      setTimeout(() => renderCanvasPage(state.pdfPage), 120);
+      setTimeout(() => buildFullscreenCanvasPages(state.pdfPage), 120);
     }
   }
 
@@ -1065,7 +1172,7 @@
 
   function unloadPdfIframe(keepFullscreen) {
     if (!keepFullscreen && state.pdfFullscreen) exitPdfFullscreen(true);
-    else if (state.pdfFullscreen) teardownFullscreenCanvasPages();
+    else teardownFullscreenCanvasPages();
     if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
       try { pdfRenderTask.cancel(); } catch (_) {}
       pdfRenderTask = null;
@@ -2221,60 +2328,14 @@
     return pdfJsPromise;
   }
 
-  async function renderCanvasPage(pageNum) {
-    if (!activeCanvasPdfDoc || !el.pdfCanvas) return;
-    const total = activeCanvasPdfDoc.numPages || 1;
-    const clamped = Math.max(1, Math.min(pageNum, total));
-    state.pdfPage = clamped;
-    state.pdfTotalPages = total;
-
-    el.pdfPageInput.value = String(clamped);
-    el.pdfPageInput.max = String(total);
-    el.pdfPageTotal.textContent = `/ ${total}`;
-    el.pdfPrevPageBtn.disabled = clamped <= 1;
-    el.pdfNextPageBtn.disabled = clamped >= total;
-    el.pdfZoomLabel.textContent = `${Math.round(state.pdfZoom * 100)}%`;
-
-    const seq = ++pdfLoadSeq;
-    try {
-      if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
-        try { pdfRenderTask.cancel(); } catch (_) {}
-      }
-      const page = await activeCanvasPdfDoc.getPage(clamped);
-      if (seq !== pdfLoadSeq) return;
-
-      const pad = state.pdfFullscreen ? (isMobileTouch ? 8 : 20) : 36;
-      const stageWidth = Math.max(280, (el.pdfCanvas.parentElement ? el.pdfCanvas.parentElement.clientWidth - pad : 820));
-      const baseViewport = page.getViewport({ scale: 1 });
-      const maxFit = state.pdfFullscreen ? 2.4 : 1.6;
-      const fitScale = Math.min(maxFit, stageWidth / baseViewport.width);
-      const effectiveScale = fitScale * state.pdfZoom;
-      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
-      const minPixelScale = Math.min(1.8, 1150 / Math.max(1, baseViewport.width));
-      const renderScale = Math.max(effectiveScale * dpr, minPixelScale);
-      const viewport = page.getViewport({ scale: renderScale });
-
-      const canvas = el.pdfCanvas;
-      canvas.setAttribute('dir', 'ltr');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      const cssW = Math.floor(baseViewport.width * effectiveScale);
-      const cssH = Math.floor(baseViewport.height * effectiveScale);
-      canvas.style.width = `${cssW}px`;
-      canvas.style.height = `${cssH}px`;
-      const ctx = canvas.getContext('2d');
-      ctx.direction = 'ltr';
-      ctx.textAlign = 'left';
-
-      pdfRenderTask = page.render({ canvasContext: ctx, viewport });
-      await pdfRenderTask.promise;
-      if (seq !== pdfLoadSeq) return;
-      el.pdfCanvasStatus.classList.add('hidden');
-    } catch (err) {
-      if (err && err.name === 'RenderingCancelledException') return;
-      el.pdfCanvasStatus.textContent = 'تعذر عرض الصفحة هنا — يمكنك استخدام "عارض المتصفح" أو "تبويب جديد".';
-      el.pdfCanvasStatus.classList.remove('hidden');
+  async function renderCanvasPage(pageNum, forceRebuild = false) {
+    if (!activeCanvasPdfDoc) return;
+    if (forceRebuild || !el.pdfFsScrollPages || !el.pdfFsScrollPages.childElementCount) {
+      await buildFullscreenCanvasPages(pageNum);
+      if (el.pdfCanvasStatus) el.pdfCanvasStatus.classList.add('hidden');
+      return;
     }
+    scrollToCanvasPage(pageNum, true);
   }
 
   async function loadCanvasPdf(fileUrl) {
@@ -2298,12 +2359,9 @@
       activeCanvasPdfDoc = doc;
       state.pdfPage = 1;
       state.pdfTotalPages = doc.numPages || 1;
-      if (state.pdfFullscreen) {
-        await buildFullscreenCanvasPages();
-        el.pdfCanvasStatus.classList.add('hidden');
-      } else {
-        await renderCanvasPage(1);
-      }
+      await buildFullscreenCanvasPages(1);
+      if (seq !== pdfLoadSeq) return;
+      el.pdfCanvasStatus.classList.add('hidden');
     } catch (_) {
       if (seq !== pdfLoadSeq) return;
       el.pdfCanvasStatus.textContent =
@@ -5172,14 +5230,14 @@
   if (el.pdfZoomOutBtn) {
     el.pdfZoomOutBtn.addEventListener('click', () => {
       state.pdfZoom = Math.max(0.6, Math.round((state.pdfZoom - 0.15) * 100) / 100);
-      renderCanvasPage(state.pdfPage);
+      renderCanvasPage(state.pdfPage, true);
     });
   }
 
   if (el.pdfZoomInBtn) {
     el.pdfZoomInBtn.addEventListener('click', () => {
       state.pdfZoom = Math.min(3.0, Math.round((state.pdfZoom + 0.2) * 100) / 100);
-      renderCanvasPage(state.pdfPage);
+      renderCanvasPage(state.pdfPage, true);
     });
   }
 
@@ -5523,7 +5581,7 @@
     if (pdfResizeTimer) clearTimeout(pdfResizeTimer);
     pdfResizeTimer = setTimeout(() => {
       if (activeCanvasPdfDoc && state.pdfViewerEngine === 'canvas') {
-        renderCanvasPage(state.pdfPage);
+        renderCanvasPage(state.pdfPage, true);
       }
     }, 220);
   });
