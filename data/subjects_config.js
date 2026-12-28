@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-29';
+  window.APP_VERSION = '20261227-30';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -226,7 +226,7 @@
             titleEn: 'Mock exam · by Dr Belal',
             titleAr: 'الامتحان التجريبي — by Dr Belal',
             descAr: '30 سؤال اختيار من متعدد + 12 سؤال مقالي ومسائل بنفس إجابات الدكتور.',
-            metaTags: ['30 اختياري', '5 مقالي', '7 مسائل'],
+            metaTags: ['30 اختياري', '6 مقالي', '6 مسائل'],
             btnAr: 'ابدأ Mock exam ←'
           }
         ]

@@ -6936,12 +6936,15 @@ a,
   touch-action: manipulation;
 }
 
-/* Skip off-screen layout & paint for long lists (20+ notebook sheets, 52+ MCQs, summaries) */
+/* Skip off-screen layout & paint for long lists (20+ notebook sheets, 122+ MCQs, summaries, formulas) */
 .nb-sheet,
 .mcq-card,
 .sum-card,
 .problem-card,
-.pdf-card {
+.pdf-card,
+.formula-card,
+.sheet-q-card,
+.dlb-written-card {
   content-visibility: auto;
   contain-intrinsic-size: auto 340px;
 }
@@ -11348,6 +11351,7 @@ body.pdf-fs-lock.has-audio-dock .pdf-viewer-panel.is-fullscreen .pdf-viewer-fram
   margin-right: 12px;
   color: var(--primary);
   transform-origin: center center;
+  will-change: transform, opacity;
   animation: salawatBreathe 7.5s ease-in-out infinite;
   user-select: none;
   pointer-events: none;
@@ -11460,19 +11464,38 @@ body.pdf-fs-lock .global-prayer-strip {
   border-color: #b45309;
 }
 
-@keyframes adhanGlow {
-  0%, 100% {
-    box-shadow: 0 3px 0 #047857, 0 0 0 0 rgba(4, 120, 87, 0.35);
+/* GPU-composited Adhan ring pulse (zero box-shadow main-thread repaints!) */
+@keyframes adhanGlowRing {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
   }
-  50% {
-    box-shadow: 0 3px 0 #047857, 0 0 0 8px rgba(4, 120, 87, 0);
+  70% {
+    opacity: 0;
+    transform: scale(1.06, 1.24);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06, 1.24);
   }
 }
 
 .minya-prayer-pill.is-adhan-now {
+  position: relative;
   border-color: #047857;
   background: #f0fbf6;
-  animation: adhanGlow 2.4s ease-in-out infinite;
+  box-shadow: 0 3px 0 #047857;
+}
+
+.minya-prayer-pill.is-adhan-now::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 2px solid rgba(4, 120, 87, 0.55);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: adhanGlowRing 2.4s ease-out infinite;
 }
 
 .minya-prayer-pill.is-adhan-now .minya-crescent {
@@ -11898,5 +11921,284 @@ body.pdf-fs-lock .minya-prayer-alert {
   .dlb-progress-nums {
     gap: 10px;
     font-size: 0.82rem;
+  }
+}
+
+/* ============================================================================
+   MOBILE BUG FIXES + GPU/VIEWPORT PERFORMANCE HARDENING (v20261227-30)
+   ============================================================================ */
+
+/* 1. Modern dynamic viewport & scroll containment (prevents scroll chaining on mobile) */
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.sidebar,
+.owner-modal-card,
+.fb-modal-card,
+.site-ann-modal-card,
+.pdf-canvas-stage,
+.exam-image-stage {
+  overscroll-behavior: contain;
+}
+
+/* 2. Pause infinite keyframe animations when tab is hidden or user prefers reduced motion */
+body.tab-hidden .salawat-margin-note,
+body.tab-hidden .minya-prayer-pill.is-adhan-now::after,
+body.tab-hidden .owner-pulse-dot {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salawat-margin-note,
+  .minya-prayer-pill.is-adhan-now::after,
+  .owner-pulse-dot {
+    animation: none !important;
+  }
+  .salawat-margin-note {
+    opacity: 0.92;
+    transform: rotate(-22deg);
+  }
+}
+
+/* 3. Clear floating PDF Fullscreen "تصغير" button cleanly above Slide 1 */
+.pdf-fs-exit-float {
+  min-height: 36px;
+  padding: 8px 14px;
+}
+
+.pdf-fs-scroll-pages {
+  padding-top: max(56px, calc(env(safe-area-inset-top) + 48px));
+}
+
+/* 4. Mobile iOS Safari auto-zoom fix (all inputs >= 16px on touch viewports) + 36px+ touch targets */
+@media (max-width: 768px) {
+  input[type="text"],
+  input[type="search"],
+  input[type="password"],
+  input[type="number"],
+  input[type="email"],
+  textarea,
+  select,
+  .pdf-page-jump input,
+  .fb-field input[type="text"],
+  .fb-field textarea,
+  .dl-studio-input,
+  .dl-studio-select,
+  .dl-studio-textarea,
+  .owner-pin-form input[type="password"],
+  .owner-change-pin-form input[type="password"],
+  .owner-fb-reply-input,
+  .owner-ann-form input,
+  .owner-ann-form select,
+  .owner-ann-form textarea,
+  .owner-visitors-search {
+    font-size: 16px !important;
+  }
+
+  /* Comfortable >= 36px mobile touch targets across chips, copy buttons, PDF actions & dots */
+  .chip-btn,
+  .copy-action-btn,
+  .copy-card-btn,
+  .pdf-card-actions .btn-sm,
+  .pdf-card-rec-row .btn-sm,
+  .pdf-viewer-controls .btn-sm,
+  .pdf-viewer-controls .chip-btn {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .q-dot {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  /* Safe-area bottom padding on floating mobile bars */
+  .audio-dock-inner {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .audio-collapsed-pill {
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+
+  .minya-prayer-alert {
+    bottom: max(14px, calc(10px + env(safe-area-inset-bottom)));
+  }
+
+  /* Ensure audio dock sits cleanly above normal-mode PDF viewer on mobile */
+  .audio-player-dock {
+    z-index: 2660;
+  }
+}
+
+/* 5. Fix Mobile Topbar Badge Clipping, Salawat Topbar Overlap, Stretched Lecture Tabs & Audio Dock Overlap */
+@media (max-width: 640px) {
+  /* Topbar: crisp 36px+ touch buttons & zero badge clipping inside subjects down to 345px */
+  .topbar {
+    padding: 6px 7px;
+    gap: 4px;
+    min-height: 56px;
+  }
+
+  .topbar-left {
+    gap: 4px;
+  }
+
+  .topbar .icon-btn,
+  #menuToggle,
+  #appFullscreenBtn,
+  #themeToggle {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  #homeBrandBtn {
+    min-height: 36px;
+    padding: 2px;
+  }
+
+  #feedbackOpenBtn,
+  .feedback-trigger-btn {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 7px;
+    gap: 3px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  body.in-subject #feedbackOpenBtn svg {
+    display: none;
+  }
+
+  #switchSubjectBtn {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 7px;
+    font-size: 0.71rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Inside any subject, hide crushed 1-letter brandTitle so #brandBadge stays 100% unclipped & zero overlap */
+  body.in-subject .topbar .brand-text {
+    display: none !important;
+  }
+
+  body.in-subject .topbar-right {
+    flex: 0 1 auto;
+    overflow: visible;
+    gap: 4px;
+  }
+
+  body.in-subject #homeBrandBtn {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  body.in-subject #brandBadge {
+    font-size: 0.7rem;
+    padding: 4px 6px;
+  }
+
+  /* Clear tilted "صلِّ على النبي ﷺ" cleanly below topbar (zero vertical collision!) */
+  .global-prayer-strip {
+    padding: 20px 12px 4px;
+    gap: 14px;
+  }
+
+  .salawat-margin-note {
+    margin: 16px 12px 6px 0;
+  }
+
+  /* Fix stretched 144px–165px tall lecture tabs: clean stacked/wrapped compact pills (~42px–56px) */
+  .section-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .section-tabs .tab-btn {
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 11px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+
+  /* Fix Audio Dock top-row overlap (31px–46px collision) + comfortable touch controls */
+  .audio-dock-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .audio-dock-meta {
+    width: 100%;
+    flex: none;
+    min-width: 0;
+  }
+
+  .audio-dock-top-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .audio-dock-top-actions .btn-sm,
+  .audio-ctrl-btn {
+    min-height: 36px;
+    height: auto;
+    padding: 6px 10px;
+  }
+
+  .audio-mini-icon-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .audio-play-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .audio-seek-bar {
+    min-height: 28px;
+  }
+
+  .audio-collapsed-pill {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .audio-mini-play-btn,
+  .audio-mini-close-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .audio-mini-info-btn {
+    min-height: 36px;
+    padding: 4px 2px;
+  }
+
+  body.pdf-fs-lock.has-audio-dock .pdf-fs-scroll-pages {
+    padding-bottom: 196px;
   }
 }

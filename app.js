@@ -201,6 +201,7 @@
   const isMobileTouch =
     typeof window !== 'undefined' &&
     ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      window.innerWidth <= 768 ||
       /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
 
   const state = {
@@ -1564,9 +1565,14 @@
 
   function updateLiveExamCountdowns() {
     if (document.hidden) return;
+    const homeHidden = !el.homeScreen || el.homeScreen.classList.contains('hidden');
+    const hubHidden = !el.subjectHubScreen || el.subjectHubScreen.classList.contains('hidden');
+    if (homeHidden && hubHidden) return;
+
     document.querySelectorAll('[data-exam-cd-inline]').forEach((node) => {
       const cd = computeExamCountdown(node.dataset.examStart, node.dataset.examEnd);
-      node.textContent = formatCountdownInlineAr(cd);
+      const nextTxt = formatCountdownInlineAr(cd);
+      if (node.textContent !== nextTxt) node.textContent = nextTxt;
       node.classList.toggle('is-urgent', cd.status === 'upcoming' && cd.isUrgent);
       node.classList.toggle('is-live', cd.status === 'live');
       node.classList.toggle('is-done', cd.status === 'done');
@@ -1577,10 +1583,14 @@
       const hEl = box.querySelector('[data-cd-unit="h"]');
       const mEl = box.querySelector('[data-cd-unit="m"]');
       const sEl = box.querySelector('[data-cd-unit="s"]');
-      if (dEl) dEl.textContent = String(cd.days);
-      if (hEl) hEl.textContent = pad2(cd.hours);
-      if (mEl) mEl.textContent = pad2(cd.mins);
-      if (sEl) sEl.textContent = pad2(cd.secs);
+      const dStr = String(cd.days);
+      const hStr = pad2(cd.hours);
+      const mStr = pad2(cd.mins);
+      const sStr = pad2(cd.secs);
+      if (dEl && dEl.textContent !== dStr) dEl.textContent = dStr;
+      if (hEl && hEl.textContent !== hStr) hEl.textContent = hStr;
+      if (mEl && mEl.textContent !== mStr) mEl.textContent = mStr;
+      if (sEl && sEl.textContent !== sStr) sEl.textContent = sStr;
     });
   }
 
@@ -1769,13 +1779,29 @@
     document.body.classList.toggle('has-audio-dock', visible && !state.audioCollapsed);
     document.body.classList.toggle('has-audio-pill', visible && state.audioCollapsed);
 
+    const isPlaying = Boolean(visible && !audio.paused && !audio.ended);
+
+    // Always keep PDF card audio buttons & PDF viewer audio button in live sync (including on pause/stop/close!)
+    document.querySelectorAll('[data-play-rec-id]').forEach((btn) => {
+      const same = Boolean(rec && btn.dataset.playRecId === rec.id);
+      btn.classList.toggle('is-playing', same && isPlaying);
+      if (btn.classList.contains('rec-play-btn')) {
+        btn.textContent = same ? (isPlaying ? '⏸ إيقاف مؤقت' : '▶ استكمال التشغيل') : '▶ تشغيل في الخلفية';
+      } else {
+        btn.classList.toggle('btn-primary', same);
+        btn.classList.toggle('btn-audio-outline', !same);
+        const defLabel = btn.dataset.defaultLabel || '🎧 استمع للريكورد';
+        btn.textContent = same ? (isPlaying ? '⏸ إيقاف الريكورد' : '▶ استكمال الريكورد') : defLabel;
+      }
+    });
+    updatePdfViewerAudioButton();
+
     if (!visible) return;
 
     if (el.audioExpandedView) el.audioExpandedView.classList.toggle('hidden', state.audioCollapsed);
     if (el.audioCollapsedPill) el.audioCollapsedPill.classList.toggle('hidden', !state.audioCollapsed);
 
     const subj = SUBJECTS[rec.subjectId];
-    const isPlaying = !audio.paused && !audio.ended;
     const playGlyph = isPlaying ? '⏸' : '▶';
 
     if (el.audioTrackBadge) el.audioTrackBadge.textContent = rec.badgeEn || 'Audio';
@@ -1793,16 +1819,6 @@
     if (el.audioMiniPlayBtn) el.audioMiniPlayBtn.textContent = playGlyph;
     if (el.audioSpeedBtn) el.audioSpeedBtn.textContent = `${state.audioSpeed}x`;
     if (el.audioMiniTitle) el.audioMiniTitle.textContent = `🎧 إظهار الريكورد · ${rec.labelAr}`;
-
-    // Refresh active states on recording cards & PDF viewer audio button
-    document.querySelectorAll('[data-play-rec-id]').forEach((btn) => {
-      const same = btn.dataset.playRecId === rec.id;
-      btn.classList.toggle('is-playing', same && isPlaying);
-      if (btn.classList.contains('rec-play-btn')) {
-        btn.textContent = same ? (isPlaying ? '⏸ إيقاف مؤقت' : '▶ استكمال التشغيل') : '▶ تشغيل في الخلفية';
-      }
-    });
-    updatePdfViewerAudioButton();
   }
 
   function updateMediaSession(rec) {
@@ -1997,6 +2013,7 @@
 
   // Render Home Screen dynamically from window.SUBJECT_REGISTRY
   function renderHome() {
+    document.body.classList.remove('in-subject');
     unloadPdfIframe();
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
     el.homeScreen.classList.remove('hidden');
@@ -2381,19 +2398,18 @@
                 const isCur = activeAudioId === rec.id;
                 const dlHref = rec.downloadUrl || rec.streamUrl || '';
                 const dlName = rec.downloadName || `${rec.id}.mp3`;
+                const defaultLabel = multiRec ? `🎧 ${rec.labelAr}` : '🎧 استمع للريكورد';
                 const playLabel = isCur && isAudioPlaying
                   ? '⏸ إيقاف الريكورد'
                   : isCur
                     ? '▶ استكمال الريكورد'
-                    : multiRec
-                      ? `🎧 ${rec.labelAr}`
-                      : '🎧 استمع للريكورد';
+                    : defaultLabel;
                 const driveBtn = rec.driveViewUrl
                   ? `<a class="btn-sm btn-outline" href="${escapeHtml(rec.driveViewUrl)}" target="_blank" rel="noopener noreferrer" title="فتح الريكورد على Google Drive">↗ Drive</a>`
                   : '';
                 return `
                   <div class="pdf-card-rec-row">
-                    <button class="btn-sm ${isCur ? 'btn-primary' : 'btn-audio-outline'}" data-play-rec-id="${escapeHtml(rec.id)}" data-play-rec-subj="${escapeHtml(subj.id)}" type="button">${escapeHtml(playLabel)}</button>
+                    <button class="btn-sm ${isCur ? 'btn-primary' : 'btn-audio-outline'}" data-play-rec-id="${escapeHtml(rec.id)}" data-play-rec-subj="${escapeHtml(subj.id)}" data-default-label="${escapeHtml(defaultLabel)}" type="button">${escapeHtml(playLabel)}</button>
                     ${dlHref ? `<a class="btn-sm btn-outline" href="${escapeHtml(dlHref)}" download="${escapeHtml(dlName)}" title="تحميل الريكورد (${escapeHtml(rec.sizeMb || '')})">⬇ الريكورد</a>` : ''}
                     ${driveBtn}
                   </div>
@@ -2569,7 +2585,7 @@
     }
     if (el.dlStudioTitleAr) {
       el.dlStudioTitleAr.textContent = isMock
-        ? 'اختر بين اختيار من متعدد (30) أو مقالي (5) أو مسائل (7) — بنفس إجابات الدكتور حرفياً'
+        ? 'اختر بين اختيار من متعدد (30) أو مقالي (6) أو مسائل (6) — بنفس إجابات الدكتور حرفياً'
         : 'اختر بين اختيار من متعدد (122) أو صح وغلط (54) أو مقالي (24) أو مسائل (34) — بنفس إجابات الدكتور حرفياً';
     }
     if (el.dlStudioSwitchOtherBtn) {
@@ -3933,6 +3949,7 @@
       renderHome();
       return;
     }
+    document.body.classList.add('in-subject');
     const mode = getSubjectMode(subj.id);
 
     if (subj.hasHub && mode === 'hub') {
@@ -4337,6 +4354,22 @@
     applyHistorySnapshot(snap);
     pushNavHistory();
   };
+
+  // Support direct URL hash navigation (e.g. shared links or address-bar hash switches)
+  window.addEventListener('hashchange', () => {
+    const rawHash = window.location.hash || '';
+    if (rawHash === '#owner-stats') return;
+    const snap = parseRouteHash(rawHash);
+    if (snap) {
+      if (historySig(snap) !== historySig(buildHistorySnapshot())) {
+        applyHistorySnapshot(snap);
+        replaceNavHistory(false);
+      }
+    } else if ((!rawHash || rawHash === '#') && state.subjectId) {
+      applyHistorySnapshot({ mnuAppNav: true, subjectId: null });
+      replaceNavHistory(false);
+    }
+  });
 
   window.addEventListener('popstate', (e) => {
     if (window.location.hash === '#owner-stats') return;
@@ -5632,7 +5665,12 @@
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkForUpdates(false);
+    document.body.classList.toggle('tab-hidden', document.hidden);
+    if (document.visibilityState === 'visible') {
+      checkForUpdates(false);
+      updateMinyaPrayerUI();
+      updateLiveExamCountdowns();
+    }
   });
 
   // Expose rich live analytics context snapshot for private analytics tracker & student feedback
@@ -5926,10 +5964,31 @@
     });
   }
 
+  let cachedPrayerDayKey = '';
+  let cachedPrayerTimes = null;
+  let cachedTomorrowKey = '';
+  let cachedTomorrowTimes = null;
+
+  function getCachedMinyaPrayerMinutes(year, month, day, tzHours, isTomorrow) {
+    const key = `${year}-${month}-${day}-${tzHours}`;
+    if (isTomorrow) {
+      if (cachedTomorrowKey !== key || !cachedTomorrowTimes) {
+        cachedTomorrowKey = key;
+        cachedTomorrowTimes = computeMinyaPrayerMinutes(year, month, day, tzHours);
+      }
+      return cachedTomorrowTimes;
+    }
+    if (cachedPrayerDayKey !== key || !cachedPrayerTimes) {
+      cachedPrayerDayKey = key;
+      cachedPrayerTimes = computeMinyaPrayerMinutes(year, month, day, tzHours);
+    }
+    return cachedPrayerTimes;
+  }
+
   function updateMinyaPrayerUI() {
-    if (!prayerEl.toggleBtn) return;
+    if (!prayerEl.toggleBtn || document.hidden) return;
     const nowP = getCairoNowParts();
-    const todayTimes = computeMinyaPrayerMinutes(nowP.year, nowP.month, nowP.day, nowP.tzHours);
+    const todayTimes = getCachedMinyaPrayerMinutes(nowP.year, nowP.month, nowP.day, nowP.tzHours, false);
     const nowTotalSecs = nowP.hour * 3600 + nowP.minute * 60 + nowP.second;
     const dayTag = `${nowP.year}-${nowP.month}-${nowP.day}`;
 
@@ -5958,7 +6017,7 @@
     }
     if (!nextP) {
       const tomorrow = new Date(Date.UTC(nowP.year, nowP.month - 1, nowP.day + 1));
-      const tomTimes = computeMinyaPrayerMinutes(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1, tomorrow.getUTCDate(), nowP.tzHours);
+      const tomTimes = getCachedMinyaPrayerMinutes(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1, tomorrow.getUTCDate(), nowP.tzHours, true);
       nextP = { ...MINYA_PRAYER_META[0], mins: tomTimes.fajr, isTomorrow: true };
       secsUntilNext = (24 * 3600 - nowTotalSecs) + tomTimes.fajr * 60;
     }
@@ -5968,8 +6027,9 @@
     prayerEl.toggleBtn.classList.toggle('is-adhan-soon', isSoon);
 
     if (activeNow) {
-      prayerEl.headline.textContent = `حان وقت صلاة ${activeNow.nameAr} · المنيا`;
-      prayerEl.sub.textContent = activeNow.noteAr;
+      const hTxt = `حان وقت صلاة ${activeNow.nameAr} · المنيا`;
+      if (prayerEl.headline.textContent !== hTxt) prayerEl.headline.textContent = hTxt;
+      if (prayerEl.sub.textContent !== activeNow.noteAr) prayerEl.sub.textContent = activeNow.noteAr;
 
       const sig = `${dayTag}:${activeNow.key}`;
       if (prayerEl.alert && getDismissedPrayerSig() !== sig && activePrayerAlertSig !== sig) {
@@ -5983,17 +6043,20 @@
         prayerEl.alert.classList.remove('hidden');
       }
     } else {
-      prayerEl.headline.textContent = isSoon
+      const hTxt = isSoon
         ? `اقترب أذان ${nextP.nameAr} · المنيا`
         : `الصلاة القادمة: ${nextP.nameAr} (${formatPrayerTime12Ar(nextP.mins)})`;
-      prayerEl.sub.textContent = `توقيت المنيا · ${formatPrayerCountdownAr(secsUntilNext)}`;
+      const sTxt = `توقيت المنيا · ${formatPrayerCountdownAr(secsUntilNext)}`;
+      if (prayerEl.headline.textContent !== hTxt) prayerEl.headline.textContent = hTxt;
+      if (prayerEl.sub.textContent !== sTxt) prayerEl.sub.textContent = sTxt;
       if (prayerEl.alert && !prayerEl.alert.classList.contains('hidden')) {
         prayerEl.alert.classList.add('hidden');
       }
     }
 
     if (prayerEl.slipDate) {
-      prayerEl.slipDate.textContent = `${nowP.day}/${nowP.month}/${nowP.year}`;
+      const dTxt = `${nowP.day}/${nowP.month}/${nowP.year}`;
+      if (prayerEl.slipDate.textContent !== dTxt) prayerEl.slipDate.textContent = dTxt;
     }
     if (prayerEl.slipRows) {
       const sigHtml = MINYA_PRAYER_META.map((p) => {

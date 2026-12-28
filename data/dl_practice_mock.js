@@ -517,6 +517,72 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
       return { total: list.length, answered, correct, wrong };
     }
 
+    function patchObjectiveAnswerInPlace(item) {
+      const weekScoped = getWeekScopedItems();
+      const idx = weekScoped.indexOf(item);
+      if (idx < 0) {
+        render();
+        return;
+      }
+      const stats = computeStats(weekScoped);
+      const pct = stats.total ? Math.round((stats.answered / stats.total) * 100) : 0;
+
+      // 1. Update progress strip & bar in place
+      const numsEl = containerEl.querySelector('.dlb-progress-nums');
+      if (numsEl) {
+        numsEl.innerHTML = `
+          <span>تم حل <strong>${stats.answered}</strong> من <strong>${stats.total}</strong></span>
+          <span class="dlb-stat-ok">صح: <strong>${stats.correct}</strong></span>
+          <span class="dlb-stat-no">غلط: <strong>${stats.wrong}</strong></span>
+        `;
+      }
+      const actionsEl = containerEl.querySelector('.dlb-progress-actions');
+      if (actionsEl) {
+        actionsEl.innerHTML = `
+          ${stats.wrong > 0 ? '<button id="dlbRetryWrongBtn" class="btn-sm btn-outline" type="button">↻ إعادة الغلط فقط</button>' : ''}
+          ${stats.answered > 0 ? '<button id="dlbResetScopeBtn" class="btn-sm btn-outline" type="button">🗑 تصفير القسم</button>' : ''}
+        `;
+      }
+      const barFill = containerEl.querySelector('.dl-studio-progress-fill');
+      if (barFill) barFill.style.width = `${pct}%`;
+
+      // 2. Update status filter counts in place (when in 'all' view)
+      if (ui.viewMode === 'all') {
+        const setChip = (st, txt) => {
+          const b = containerEl.querySelector(`[data-dlb-status="${st}"]`);
+          if (b) b.textContent = txt;
+        };
+        setChip('all', `الكل (${stats.total})`);
+        setChip('unanswered', `لم يُحل (${stats.total - stats.answered})`);
+        setChip('wrong', `الغلط (${stats.wrong})`);
+        setChip('correct', `الصح (${stats.correct})`);
+      }
+
+      // 3. Update question-map dot in place
+      const dot = containerEl.querySelector(`.q-dot[data-dlb-jump="${idx}"]`);
+      if (dot) {
+        const chosen = store.answers[item.id];
+        dot.classList.remove('correct', 'wrong');
+        if (chosen) dot.classList.add(chosen === item.correctAnswer ? 'correct' : 'wrong');
+      }
+
+      // 4. Patch ONLY this single card in place (zero 122-card DOM rebuild, zero scroll jump!)
+      const cardEl = containerEl.querySelector(`[data-dlb-card-id="${item.id}"]`);
+      if (cardEl) {
+        if (ui.viewMode === 'all' && ui.statusFilter === 'unanswered') {
+          cardEl.remove();
+          const listWrap = containerEl.querySelector('.mcq-container');
+          if (listWrap && !listWrap.querySelector('.mcq-card')) {
+            listWrap.innerHTML = '<div class="empty-state">لا توجد أسئلة مطابقة للتصفية الحالية.</div>';
+          }
+        } else {
+          cardEl.outerHTML = renderObjectiveCard(item, idx + 1, weekScoped.length);
+        }
+      } else {
+        render();
+      }
+    }
+
     function selectAnswer(item, chosenText) {
       if (store.answers[item.id]) return;
       store.answers[item.id] = chosenText;
@@ -533,7 +599,7 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
           isCorrect: isOk
         });
       }
-      render();
+      patchObjectiveAnswerInPlace(item);
     }
 
     function renderObjectiveCard(item, displayNum, totalCount) {
@@ -572,7 +638,7 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
         : '';
 
       return `
-        <article class="mcq-card ${isAnswered ? (isOk ? 'card-correct' : 'card-wrong') : ''}">
+        <article class="mcq-card ${isAnswered ? (isOk ? 'card-correct' : 'card-wrong') : ''}" data-dlb-card-id="${esc(item.id)}">
           <div class="mcq-card-head">
             <div class="dlb-card-badges">
               <span class="q-badge">سؤال ${displayNum} من ${totalCount}</span>
@@ -591,7 +657,7 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
       const isOpen = ui.revealAllWritten || Boolean(ui.revealedWritten[item.id]);
       const typeAr = TYPE_META[item.k].labelAr;
       return `
-        <article class="mcq-card dlb-written-card">
+        <article class="mcq-card dlb-written-card" data-dlb-card-id="${esc(item.id)}">
           <div class="mcq-card-head">
             <div class="dlb-card-badges">
               <span class="q-badge">${esc(typeAr)} ${displayNum} من ${totalCount}</span>
@@ -768,17 +834,26 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
         ${bodyHtml}
       `;
 
+      let searchDebounce = null;
       const searchInp = containerEl.querySelector('#dlbSearchInput');
       if (searchInp) {
         searchInp.addEventListener('input', () => {
           ui.searchQuery = searchInp.value || '';
-          const pos = searchInp.selectionStart || ui.searchQuery.length;
-          render();
-          const refreshed = containerEl.querySelector('#dlbSearchInput');
-          if (refreshed) {
-            refreshed.focus();
-            try { refreshed.setSelectionRange(pos, pos); } catch (_) {}
-          }
+          if (searchDebounce) clearTimeout(searchDebounce);
+          searchDebounce = setTimeout(() => {
+            const listWrap = containerEl.querySelector('.mcq-container');
+            if (!listWrap) return;
+            const scoped = getWeekScopedItems();
+            const vis = getVisibleItems();
+            listWrap.innerHTML = !vis.length
+              ? '<div class="empty-state">لا توجد أسئلة مطابقة للبحث.</div>'
+              : vis
+                  .map((it) => {
+                    const p = scoped.indexOf(it);
+                    return renderWrittenCard(it, p + 1, scoped.length);
+                  })
+                  .join('');
+          }, 70);
         });
       }
     }
@@ -854,13 +929,22 @@ Sigmoid hidden unit z=0.8, next deltas (0.1,−0.2), weights (2,0.5). Find δ.|0
       const toggleWrittenBtn = e.target.closest('[data-dlb-toggle-written]');
       if (toggleWrittenBtn) {
         const id = toggleWrittenBtn.dataset.dlbToggleWritten;
+        const scoped = getWeekScopedItems();
         if (ui.revealAllWritten) {
           ui.revealAllWritten = false;
-          getWeekScopedItems().forEach((it) => { ui.revealedWritten[it.id] = it.id !== id; });
+          scoped.forEach((it) => { ui.revealedWritten[it.id] = it.id !== id; });
+          const allBtn = containerEl.querySelector('#dlbToggleAllWrittenBtn');
+          if (allBtn) allBtn.textContent = '👁 إظهار كل الإجابات النموذجية';
         } else {
           ui.revealedWritten[id] = !ui.revealedWritten[id];
         }
-        render();
+        const idx = scoped.findIndex((it) => it.id === id);
+        const cardEl = containerEl.querySelector(`[data-dlb-card-id="${id}"]`);
+        if (idx >= 0 && cardEl) {
+          cardEl.outerHTML = renderWrittenCard(scoped[idx], idx + 1, scoped.length);
+        } else {
+          render();
+        }
         return;
       }
 
