@@ -1711,7 +1711,10 @@
   function findRecordingsForPdf(subjectId, pdf) {
     if (!pdf) return [];
     const recs = getSubjectRecordings(subjectId);
-    return recs.filter((r) => (r.pdfId && r.pdfId === pdf.id) || (typeof pdf.lectureNum === 'number' && r.lectureNum === pdf.lectureNum));
+    return recs.filter((r) => {
+      if (r.pdfId) return r.pdfId === pdf.id;
+      return typeof pdf.lectureNum === 'number' && r.lectureNum === pdf.lectureNum;
+    });
   }
 
   function findPdfIndexForRecording(rec) {
@@ -1986,53 +1989,10 @@
     el.pdfViewerAudioBtn.classList.toggle('is-playing', isThisPlaying);
   }
 
-  function renderRecordingsSection(subj) {
-    if (!el.recordingsSection || !el.recordingsGrid) return;
-    const recs = getSubjectRecordings(subj.id);
-    if (!recs.length) {
-      el.recordingsSection.classList.add('hidden');
-      if (el.pdfsSubTabs) el.pdfsSubTabs.classList.add('hidden');
-      return;
-    }
-
-    el.recordingsSection.classList.remove('hidden');
-    if (el.pdfsSubTabs) el.pdfsSubTabs.classList.remove('hidden');
-    if (el.pdfsJumpRecsBtn) el.pdfsJumpRecsBtn.textContent = `🎧 ريكوردات المحاضرات (${recs.length})`;
-    if (el.recordingsHeading) {
-      el.recordingsHeading.textContent = `ريكوردات ${subj.shortLabelAr || subj.titleAr} (${recs.length} ريكوردات متاحة للبث والتحميل)`;
-    }
-
-    const activeId = state.activeAudioTrack ? state.activeAudioTrack.id : null;
-    const isPlayingNow = Boolean(el.globalAudioEl && !el.globalAudioEl.paused);
-
-    el.recordingsGrid.innerHTML = recs
-      .map((rec) => {
-        const isCurrent = activeId === rec.id;
-        const pdfIdx = findPdfIndexForRecording(rec);
-        return `
-          <article class="rec-card ${isCurrent ? 'is-active' : ''}">
-            <div class="rec-card-top">
-              <span class="rec-badge" dir="ltr">${escapeHtml(rec.badgeEn)}</span>
-              <span class="pdf-card-meta-pill">${escapeHtml(rec.sizeMb)}</span>
-            </div>
-            <div class="rec-label-ar">${escapeHtml(rec.labelAr)}</div>
-            <p class="rec-title-ar">${escapeHtml(rec.titleAr)}</p>
-            <div class="rec-card-actions">
-              <button class="btn-primary btn-audio rec-play-btn ${isCurrent && isPlayingNow ? 'is-playing' : ''}" data-play-rec-id="${escapeHtml(rec.id)}" data-play-rec-subj="${escapeHtml(rec.subjectId)}" type="button">
-                ${isCurrent ? (isPlayingNow ? '⏸ إيقاف مؤقت' : '▶ استكمال التشغيل') : '▶ تشغيل في الخلفية'}
-              </button>
-              ${
-                pdfIdx >= 0
-                  ? `<button class="btn-sm btn-pdf-outline" data-play-with-pdf="${escapeHtml(rec.id)}" data-play-rec-subj="${escapeHtml(rec.subjectId)}" type="button">📖 افتح PDF مع الريكورد</button>`
-                  : ''
-              }
-              <a class="btn-sm btn-outline" href="${escapeHtml(rec.downloadUrl)}" download="${escapeHtml(rec.downloadName)}">⬇ تحميل</a>
-              ${rec.driveViewUrl ? `<a class="btn-sm btn-outline" href="${escapeHtml(rec.driveViewUrl)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>` : ''}
-            </div>
-          </article>
-        `;
-      })
-      .join('');
+  function renderRecordingsSection() {
+    // Recordings + Drive links live directly inside each lecture's PDF card above (no duplicate bottom list)
+    if (el.recordingsSection) el.recordingsSection.classList.add('hidden');
+    if (el.pdfsSubTabs) el.pdfsSubTabs.classList.add('hidden');
   }
 
   // Render Home Screen dynamically from window.SUBJECT_REGISTRY
@@ -2407,12 +2367,39 @@
     el.brandTitle.textContent = subj.titleAr;
     el.brandSubtitle.textContent = 'ملفات المحاضرات الأصلية PDF — عرض مباشر داخل المتصفح';
 
+    const activeAudioId = state.activeAudioTrack ? state.activeAudioTrack.id : null;
+    const isAudioPlaying = Boolean(el.globalAudioEl && !el.globalAudioEl.paused);
+
     el.pdfsGrid.innerHTML = list
       .map((pdf, idx) => {
         const isActive = activeIdx === idx;
         const matchedRecs = findRecordingsForPdf(subj.id, pdf);
-        const recBtnHtml = matchedRecs.length
-          ? `<button class="btn-sm btn-audio-outline" data-play-rec-id="${escapeHtml(matchedRecs[0].id)}" data-play-rec-subj="${escapeHtml(subj.id)}" type="button">🎧 استمع للريكورد</button>`
+        const multiRec = matchedRecs.length > 1;
+        const recStripHtml = matchedRecs.length
+          ? `<div class="pdf-card-rec-strip">${matchedRecs
+              .map((rec) => {
+                const isCur = activeAudioId === rec.id;
+                const dlHref = rec.downloadUrl || rec.streamUrl || '';
+                const dlName = rec.downloadName || `${rec.id}.mp3`;
+                const playLabel = isCur && isAudioPlaying
+                  ? '⏸ إيقاف الريكورد'
+                  : isCur
+                    ? '▶ استكمال الريكورد'
+                    : multiRec
+                      ? `🎧 ${rec.labelAr}`
+                      : '🎧 استمع للريكورد';
+                const driveBtn = rec.driveViewUrl
+                  ? `<a class="btn-sm btn-outline" href="${escapeHtml(rec.driveViewUrl)}" target="_blank" rel="noopener noreferrer" title="فتح الريكورد على Google Drive">↗ Drive</a>`
+                  : '';
+                return `
+                  <div class="pdf-card-rec-row">
+                    <button class="btn-sm ${isCur ? 'btn-primary' : 'btn-audio-outline'}" data-play-rec-id="${escapeHtml(rec.id)}" data-play-rec-subj="${escapeHtml(subj.id)}" type="button">${escapeHtml(playLabel)}</button>
+                    ${dlHref ? `<a class="btn-sm btn-outline" href="${escapeHtml(dlHref)}" download="${escapeHtml(dlName)}" title="تحميل الريكورد (${escapeHtml(rec.sizeMb || '')})">⬇ الريكورد</a>` : ''}
+                    ${driveBtn}
+                  </div>
+                `;
+              })
+              .join('')}</div>`
           : '';
         return `
           <article class="pdf-card ${isActive ? 'is-active' : ''}" data-pdf-card-idx="${idx}">
@@ -2433,20 +2420,20 @@
               <button class="btn-primary btn-pdf pdf-open-btn" data-open-pdf-idx="${idx}" type="button">
                 ${isActive ? '📖 معروض الآن بالمتصفح' : '📖 فتح في المتصفح'}
               </button>
-              ${recBtnHtml}
               <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" target="_blank" rel="noopener noreferrer" data-pdf-action="view" data-pdf-idx="${idx}">
                 ↗ تبويب جديد
               </a>
               <a class="btn-sm btn-outline" href="${escapeHtml(pdf.file)}" download="${escapeHtml(pdf.downloadName)}" data-pdf-action="download" data-pdf-idx="${idx}">
-                ⬇ تحميل
+                ⬇ تحميل PDF
               </a>
             </div>
+            ${recStripHtml}
           </article>
         `;
       })
       .join('');
 
-    renderRecordingsSection(subj);
+    renderRecordingsSection();
     renderPdfViewer();
   }
 

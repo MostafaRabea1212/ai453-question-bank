@@ -11762,3 +11762,141 @@ body.pdf-fs-lock .minya-prayer-alert {
     flex-wrap: wrap;
   }
 }
+
+/* ============================================================================
+   MOBILE FLEX-WIDTH LOCK + INTEGRATED PDF RECORDING / DRIVE ROW (v20261227-29)
+   ============================================================================ */
+.app-shell > section,
+.app-shell > .home-screen,
+.app-shell > .pdfs-screen,
+.app-shell > .sheet-screen,
+.app-shell > .layout {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pdf-card-rec-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+  padding-top: 9px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.pdf-card-rec-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .home-screen,
+  .pdfs-screen,
+  .sheet-screen {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 14px 12px 48px;
+  }
+
+  .sheet-hero,
+  .pdfs-hero {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px 13px;
+    box-sizing: border-box;
+  }
+
+  .sheet-hero-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .sheet-hero-top > div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .sheet-hero-top h2,
+  .sheet-hero-top p,
+  .sheet-hero .lecture-kicker {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .sheet-hero-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .sheet-hero-actions .btn-primary,
+  .sheet-hero-actions .btn-outline,
+  .sheet-hero-actions .btn-secondary {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .dl-studio-container,
+  .dlb-controls-card,
+  .dlb-type-tabs,
+  .dlb-week-bar,
+  .dlb-progress-strip,
+  .dlb-written-toolbar,
+  .mcq-toolbar,
+  .question-map,
+  .mcq-container,
+  .mcq-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .dlb-controls-card {
+    padding: 12px;
+  }
+
+  .dlb-type-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .dlb-type-tab {
+    min-width: 0;
+    padding: 9px 6px;
+    font-size: 0.8rem;
+    gap: 5px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .dlb-week-bar {
+    gap: 6px;
+  }
+
+  .dlb-week-bar .chip-btn {
+    font-size: 0.78rem;
+    padding: 5px 9px;
+  }
+
+  .dlb-progress-strip {
+    padding: 9px 11px;
+  }
+
+  .dlb-progress-nums {
+    gap: 10px;
+    font-size: 0.82rem;
+  }
+}
