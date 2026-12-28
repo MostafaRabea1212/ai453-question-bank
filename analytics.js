@@ -653,7 +653,7 @@
 
   function openFeedbackModal(preferredTab) {
     if (!fbEl.backdrop) return;
-    if (modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden')) return;
+    if (window.__MNU_OWNER_DASHBOARD__ && window.__MNU_OWNER_DASHBOARD__.isOpen()) return;
     const wasOpen = !fbEl.backdrop.classList.contains('hidden');
     const ctx = getContext();
     const subjName = SUBJECT_LABELS[ctx.subject] || ctx.subject;
@@ -966,7 +966,7 @@
     const pending = activeAnnouncementsList.filter((a) => a && a.id && !dismissed.has(Number(a.id)));
     const banners = pending.filter((a) => a.display_style === 'banner');
     const modals = pending.filter((a) => a.display_style !== 'banner');
-    const ownerOpen = Boolean(modalEl.backdrop && !modalEl.backdrop.classList.contains('hidden'));
+    const ownerOpen = Boolean(window.__MNU_OWNER_DASHBOARD__ && window.__MNU_OWNER_DASHBOARD__.isOpen());
 
     // 1. Render ALL active banners simultaneously
     if (annEl.bannersWrap) {
