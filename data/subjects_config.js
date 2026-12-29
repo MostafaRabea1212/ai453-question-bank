@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261227-33';
+  window.APP_VERSION = '20261229-1';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -414,10 +414,10 @@
       cardSubtitleAr: 'التعرف على الأنماط · د. مينا س. يونان',
       shortLabelAr: 'التعرف على الأنماط (Pattern Recognition)',
       shortCode: 'Pattern',
-      subtitleAr: '6 محاضرات · 252 سؤال + 57 مسألة + PDF وريكوردات',
+      subtitleAr: '7 محاضرات · 292 سؤال + 61 مسألة + PDF وريكوردات',
       descAr: '',
       enterBtnAr: 'ادخل التعرف على الأنماط ←',
-      sidebarTitle: 'المحاضرات (6 ملفات)',
+      sidebarTitle: 'المحاضرات (7 ملفات)',
       storageKey: 'mnu_qbank_state_pattern_v1',
       cardClass: 'subject-card-pattern',
       codeClass: '',
@@ -433,9 +433,10 @@
       problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
       extraMetaTags: [],
       needsKatex: true,
-      stats: { lectureCount: 6, mcqCount: 252, tfCount: 0, totalQuestions: 252, problemCount: 57 },
+      stats: { lectureCount: 7, mcqCount: 292, tfCount: 0, totalQuestions: 292, problemCount: 61 },
       scripts: [
         'data/pattern_lec1.js',
+        'data/pattern_lec2.js',
         'data/pattern_lec3.js',
         'data/pattern_lec4.js',
         'data/pattern_lec5.js',
@@ -464,8 +465,8 @@
             showProgress: true,
             titleEn: 'MCQ Bank & Notebook Problems',
             titleAr: 'بنك الأسئلة والمسائل المحلولة',
-            descAr: '252 سؤال اختياري + 57 مثال ومسألة محلولة بالكشكول.',
-            metaTags: ['6 محاضرات', '252 سؤال', '57 مسألة'],
+            descAr: '292 سؤال اختياري + 61 مثال ومسألة محلولة بالكشكول.',
+            metaTags: ['7 محاضرات', '292 سؤال', '61 مسألة'],
             showQuestionCountTag: false,
             btnAr: 'ادخل الأسئلة والمسائل ←'
           },
@@ -480,7 +481,7 @@
             titleEn: 'Lectures PDF & Recordings',
             titleAr: 'ملفات المحاضرات والريكوردات',
             descAr: 'ملفات المحاضرات الأصلية والريكوردات مباشرة بالمتصفح.',
-            metaTags: ['7 ملفات PDF', '🎧 6 ريكوردات'],
+            metaTags: ['7 ملفات PDF', '🎧 8 ريكوردات'],
             btnAr: 'ادخل المحاضرات والريكوردات ←'
           }
         ]

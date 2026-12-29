@@ -12256,3 +12256,31 @@ body.tab-hidden .owner-pulse-dot {
     padding: 8px 6px;
   }
 }
+
+/* Lock Notebook Worked-Example sheets & KaTeX blocks to viewport width on mobile (0px overflow) */
+.problems-container,
+.nb-sheet,
+.nb-sheet-content,
+.nb-section,
+.nb-formulas-stack,
+.nb-formula-item,
+.nb-steps-list,
+.nb-exam-step,
+.nb-final-answer,
+.nb-explain-wrap,
+.nb-explain-sheet,
+.nb-sheet .data-table-wrap,
+.nb-sheet .katex-notebook-math,
+.nb-sheet .katex-display {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.nb-sheet .katex-notebook-math,
+.nb-sheet .katex-display,
+.nb-sheet .data-table-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
