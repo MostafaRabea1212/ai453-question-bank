@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-29';
+  window.APP_VERSION = '20261231-30';
 
   // Global Top-Center Quran MP3 Player (trimmed accurately from 13.5s — edit/replace/null here!)
   window.SITE_QURAN_AUDIO = {
@@ -23,6 +23,14 @@
     shortReciterAr: 'سعيد الدباح',
     file: 'audio/quran_tawbah_said_dabbah.mp3',
     sourceStartSec: 13.5
+  };
+
+  // Global Salawat Top Notice Schedule (10 times per rolling 24 hours, every 2h 24m, 3s each)
+  window.SITE_SALAWAT_CONFIG = {
+    maxPer24h: 10,
+    windowMs: 24 * 60 * 60 * 1000,
+    minGapMs: (24 * 60 * 60 * 1000) / 10,
+    durationMs: 3000
   };
 
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};

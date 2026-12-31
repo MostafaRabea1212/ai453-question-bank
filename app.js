@@ -6983,28 +6983,73 @@
   }
 
   // =========================================================================
-  // EVERY-VISIT TOP SALAWAT NOTIFICATION (Always appears on every site open!)
+  // TOP SALAWAT NOTIFICATION (Max 10 times per rolling 24 hours, every 2h 24m)
+  // Driven declaratively by window.SITE_SALAWAT_CONFIG in data/subjects_config.js
   // =========================================================================
   function initSalawatTopNotice() {
     const notice = document.getElementById('salawatTopNotice');
     if (!notice) return;
     if (window.location.hash === '#owner-stats') return;
+
+    const cfg = window.SITE_SALAWAT_CONFIG || {};
+    const SALAWAT_LOG_KEY = 'mnu_salawat_log_v1';
+    const DURATION_MS = 3000;
+    const activeDurationMs = Number(cfg.durationMs) > 0 ? Number(cfg.durationMs) : DURATION_MS;
+    const WINDOW_MS = Number(cfg.windowMs) > 0 ? Number(cfg.windowMs) : 24 * 60 * 60 * 1000;
+    const MAX_PER_24H = Number(cfg.maxPer24h) > 0 ? Math.floor(Number(cfg.maxPer24h)) : 10;
+    const MIN_GAP_MS = Number(cfg.minGapMs) > 0 ? Number(cfg.minGapMs) : WINDOW_MS / MAX_PER_24H;
+
     const closeBtn = document.getElementById('salawatTopCloseBtn');
     const replyBtn = document.getElementById('salawatTopReplyBtn');
     const barEl = document.getElementById('salawatTopBar');
-    const DURATION_MS = 3000;
-    let remainingMs = DURATION_MS;
+    const defaultReplyText = replyBtn ? replyBtn.textContent : 'عليه أفضل الصلاة والسلام';
+
+    let remainingMs = activeDurationMs;
     let startedAt = 0;
     let hideTimer = null;
-    let dismissed = false;
+    let leaveTimer = null;
+    let isShowing = false;
+    let dismissed = true;
+
+    function readRecentTimestamps(now) {
+      try {
+        const raw = localStorage.getItem(SALAWAT_LOG_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .map((t) => Number(t))
+          .filter((t) => Number.isFinite(t) && t <= now + 60000 && now - t < WINDOW_MS)
+          .sort((a, b) => a - b);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeRecentTimestamps(list) {
+      try {
+        localStorage.setItem(SALAWAT_LOG_KEY, JSON.stringify(list.slice(-MAX_PER_24H)));
+      } catch (_) {}
+    }
+
+    function isBlockedByOverlay() {
+      if (window.location.hash === '#owner-stats') return true;
+      const ratingModal = document.getElementById('platformRatingModal');
+      if (ratingModal && !ratingModal.classList.contains('hidden')) return true;
+      const ownerModal = document.getElementById('ownerStatsModal');
+      if (ownerModal && !ownerModal.classList.contains('hidden')) return true;
+      return false;
+    }
 
     function dismissNotice() {
       if (dismissed) return;
       dismissed = true;
+      isShowing = false;
       if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
       notice.classList.remove('is-visible');
       notice.classList.add('is-leaving');
-      setTimeout(() => {
+      if (leaveTimer) clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
         notice.classList.add('hidden');
         notice.classList.remove('is-leaving');
       }, 360);
@@ -7030,10 +7075,53 @@
       const elapsed = Date.now() - startedAt;
       remainingMs = Math.max(800, remainingMs - elapsed);
       if (barEl) {
-        const frac = Math.max(0.05, Math.min(1, remainingMs / DURATION_MS));
+        const frac = Math.max(0.05, Math.min(1, remainingMs / activeDurationMs));
         barEl.style.transition = 'none';
         barEl.style.transform = `scaleX(${frac})`;
       }
+    }
+
+    function tryShowSalawat() {
+      if (isShowing) return;
+      if (document.visibilityState !== 'visible') return;
+      if (isBlockedByOverlay()) return;
+
+      const now = Date.now();
+      const recent = readRecentTimestamps(now);
+      if (recent.length >= MAX_PER_24H) {
+        writeRecentTimestamps(recent);
+        return;
+      }
+      const lastAt = recent.length ? recent[recent.length - 1] : 0;
+      if (lastAt > 0 && now - lastAt < MIN_GAP_MS) {
+        return;
+      }
+
+      // Record this appearance immediately (prevents duplicate bursts across tabs/reloads)
+      recent.push(now);
+      writeRecentTimestamps(recent);
+
+      if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+      isShowing = true;
+      dismissed = false;
+      remainingMs = activeDurationMs;
+
+      if (replyBtn) {
+        replyBtn.disabled = false;
+        replyBtn.classList.remove('is-confirmed');
+        replyBtn.textContent = defaultReplyText;
+      }
+
+      notice.classList.remove('hidden', 'is-leaving');
+      if (barEl) {
+        barEl.style.transition = 'none';
+        barEl.style.transform = 'scaleX(1)';
+      }
+      requestAnimationFrame(() => {
+        if (dismissed) return;
+        notice.classList.add('is-visible');
+        scheduleAutoHide(activeDurationMs);
+      });
     }
 
     if (closeBtn) closeBtn.addEventListener('click', dismissNotice);
@@ -7052,18 +7140,14 @@
       if (!dismissed && !(replyBtn && replyBtn.disabled)) scheduleAutoHide(remainingMs);
     });
 
-    setTimeout(() => {
-      if (dismissed) return;
-      notice.classList.remove('hidden');
-      if (barEl) {
-        barEl.style.transition = 'none';
-        barEl.style.transform = 'scaleX(1)';
+    // Check shortly after open, on tab return, and every 60s during continuous study sessions
+    setTimeout(tryShowSalawat, 420);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        setTimeout(tryShowSalawat, 450);
       }
-      requestAnimationFrame(() => {
-        notice.classList.add('is-visible');
-        scheduleAutoHide(DURATION_MS);
-      });
-    }, 380);
+    });
+    setInterval(tryShowSalawat, 60000);
   }
 
   // =========================================================================
