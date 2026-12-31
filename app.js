@@ -1770,6 +1770,12 @@
           strip.classList.toggle(`strip-heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
         }
       }
+      const card = node.closest('.subject-card');
+      if (card) {
+        for (let i = 0; i <= 6; i++) {
+          card.classList.toggle(`card-heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
+        }
+      }
     });
     document.querySelectorAll('[data-exam-cd-box]').forEach((box) => {
       const cd = computeExamCountdown(box.dataset.examStart, box.dataset.examEnd);
@@ -2313,8 +2319,10 @@
         `
         : '';
 
+      const cardHeatClass = !seasonOver && examCd && !isExamDone ? `card-heat-${examCd.heatLevel}` : '';
+
       return `
-        <article class="subject-card ${escapeHtml(s.cardClass || '')} ${isExamDone ? 'is-exam-done' : ''}" data-subject="${escapeHtml(s.id)}">
+        <article class="subject-card ${escapeHtml(s.cardClass || '')} ${cardHeatClass} ${isExamDone ? 'is-exam-done' : ''}" data-subject="${escapeHtml(s.id)}">
           ${doneBannerHtml}
           <div class="subject-card-top">
             <span class="subject-code ${escapeHtml(s.codeClass || '')}" dir="ltr">${escapeHtml(s.badge)}</span>
