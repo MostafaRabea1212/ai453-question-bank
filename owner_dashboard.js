@@ -139,6 +139,7 @@
   let latestData = null;
   let latestSecurityData = null;
   let refreshTimer = null;
+  let adminChatPollTimer = null;
   let fetchSeq = 0;
 
   function revokeAdminImageUrls() {
@@ -163,6 +164,10 @@
     if (refreshTimer) {
       clearInterval(refreshTimer);
       refreshTimer = null;
+    }
+    if (adminChatPollTimer) {
+      clearInterval(adminChatPollTimer);
+      adminChatPollTimer = null;
     }
   }
 
@@ -3083,6 +3088,18 @@
             fetchAnalyticsWithToken(activeOwnerToken, true, true);
           }
         }, DASHBOARD_REFRESH_MS);
+        adminChatPollTimer = setInterval(() => {
+          if (
+            activeOwnerToken &&
+            unlockedKeyHandles &&
+            modalEl.backdrop &&
+            !modalEl.backdrop.classList.contains('hidden') &&
+            modalEl.panelInbox &&
+            !modalEl.panelInbox.classList.contains('hidden')
+          ) {
+            fetchAdminChats();
+          }
+        }, 4000);
       }
     } catch (err) {
       const msg = String(err && err.message ? err.message : '');

@@ -503,6 +503,10 @@
   let activeStudentThreadId = null;
   let studentPinnedListView = false;
   let studentPollTimer = null;
+  let lastKnownChatSig = '';
+  let lastNotifiedMsgId = '';
+  let liveUnreadBusy = false;
+  const baseDocumentTitle = document.title || 'منصة المراجعة والأسئلة التفاعلية';
   let pendingComposeImage = null;
   let pendingReplyImage = null;
   const studentImageUrlCache = new Map();
@@ -513,6 +517,70 @@
 
   const fbFingerprintEl = document.getElementById('fbSafetyFingerprint');
   const fbSameChatHintEl = document.getElementById('fbSameChatHint');
+  const fbEnableNotifyBtn = document.getElementById('fbEnableNotifyBtn');
+
+  function syncNotifyBtnUI() {
+    if (!fbEnableNotifyBtn) return;
+    if (!('Notification' in window) || Notification.permission !== 'default') {
+      fbEnableNotifyBtn.classList.add('hidden');
+      return;
+    }
+    fbEnableNotifyBtn.classList.remove('hidden');
+  }
+
+  if (fbEnableNotifyBtn) {
+    fbEnableNotifyBtn.addEventListener('click', () => {
+      if (!('Notification' in window)) return;
+      Notification.requestPermission().then(() => {
+        syncNotifyBtnUI();
+        if (Notification.permission === 'granted') {
+          setStatus(fbEl.keyBackupStatus, '✓ تم تفعيل تنبيهات المتصفح! سيصلك إشعار فوري عند وصول أي رد جديد.', true);
+        }
+      }).catch(() => {});
+    });
+  }
+
+  function playReplyChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(784, now);
+      osc.frequency.setValueAtTime(1046.5, now + 0.09);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.29);
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 400);
+    } catch (_) {}
+  }
+
+  function triggerNativeBrowserNotification(senderLabel, previewText, threadId) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const n = new Notification(`💬 ${senderLabel}`, {
+        body: previewText || 'وصلك رد جديد في الشات المشفّر',
+        tag: `mnu-chat-${threadId || 'reply'}`,
+        renotify: true
+      });
+      n.onclick = () => {
+        try { window.focus(); } catch (_) {}
+        if (threadId) {
+          studentPinnedListView = false;
+          activeStudentThreadId = threadId;
+        }
+        openFeedbackModal('replies');
+        n.close();
+      };
+    } catch (_) {}
+  }
 
   function updateSameChatHintUI() {
     if (!fbSameChatHintEl) return;
@@ -648,37 +716,149 @@
       fbEl.replyBadge.textContent = String(cnt);
       fbEl.replyBadge.classList.toggle('hidden', cnt <= 0);
     }
+    if (fbEl.openBtn) {
+      fbEl.openBtn.classList.toggle('has-unread-reply', cnt > 0);
+    }
     if (fbEl.tabRepliesBadge) {
       fbEl.tabRepliesBadge.textContent = String(cnt);
       fbEl.tabRepliesBadge.classList.toggle('hidden', cnt <= 0);
     }
+    try {
+      document.title = cnt > 0 ? `(${cnt}) ${baseDocumentTitle}` : baseDocumentTitle;
+    } catch (_) {}
   }
 
-  function showReplyNotificationToast(cnt) {
-    if (cnt <= 0) return;
-    const unreadThread = myChatThreads.find((t) => Number(t.unread_for_student || 0) > 0);
-    const latestKey = unreadThread ? `${unreadThread.id}:${unreadThread.last_message_at}` : String(cnt);
-    if (shownReplyToastKey === latestKey) return;
-    shownReplyToastKey = latestKey;
+  function dismissLiveReplyCard() {
     const existing = document.getElementById('fbReplyToast');
     if (existing) existing.remove();
-    const toast = document.createElement('button');
-    toast.id = 'fbReplyToast';
-    toast.type = 'button';
-    toast.className = 'update-toast fb-reply-toast';
-    toast.setAttribute('role', 'status');
-    toast.textContent = cnt === 1
-      ? '🔒 وصلك رد جديد مشفّر وموقّع رقمياً في الشات — اضغط هنا للعرض'
-      : `🔒 وصلك ${cnt} رسائل جديدة مشفّرة وموقّعة — اضغط هنا لفتح الشات`;
-    toast.addEventListener('click', () => {
-      toast.remove();
-      openFeedbackModal('replies');
+  }
+
+  async function findLatestIncomingAdminReply() {
+    let best = null;
+    for (const t of myChatThreads) {
+      const msgs = Array.isArray(t.messages) ? t.messages : [];
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        const m = msgs[i];
+        if (m.sender_role !== 'student') {
+          const ts = new Date(m.created_at || 0).getTime();
+          if (!best || ts > best.ts) {
+            best = { thread: t, msg: m, ts };
+          }
+          break;
+        }
+      }
+    }
+    if (!best) return null;
+    let preview = '';
+    const C = cryptoApi();
+    await ensureStudentVaultLoaded();
+    const id = studentVaultState.identity;
+    if (C && id && id.privateKeyJwk) {
+      try {
+        const dec = await C.decryptAndVerifyMessage({
+          msg: best.msg,
+          keyId: 'student',
+          myPrivateHandle: id.privateKeyJwk,
+          threadTokenHash: best.thread.thread_token_hash || '',
+          senderSignPubJwk: best.msg.sender_sign_pub_key_jwk || null
+        });
+        if (dec.ok) {
+          preview = dec.text ? dec.text.trim() : (best.msg.has_image ? '📷 أرسل لك صورة مشفّرة' : '');
+        }
+      } catch (_) {}
+    }
+    const senderLabel = best.msg.sender_role === 'owner' ? 'صاحب المنصة' : 'مشرف المنصة';
+    return {
+      threadId: best.thread.id,
+      msgId: best.msg.id,
+      senderLabel,
+      preview: preview || (best.msg.has_image ? '📷 صورة مشفّرة جديدة' : 'رسالة جديدة مشفّرة')
+    };
+  }
+
+  function showReplyNotificationToast(cnt, incoming) {
+    if (cnt <= 0) return;
+    const latestKey = incoming && incoming.msgId ? `${incoming.msgId}:${cnt}` : String(cnt);
+    if (shownReplyToastKey === latestKey) return;
+    shownReplyToastKey = latestKey;
+    dismissLiveReplyCard();
+
+    const senderLabel = (incoming && incoming.senderLabel) || 'صاحب المنصة';
+    const preview = (incoming && incoming.preview) || 'وصلك رد جديد مشفّر في الشات';
+    const shortPreview = preview.length > 150 ? `${preview.slice(0, 150)}...` : preview;
+    const targetThreadId = incoming && incoming.threadId ? incoming.threadId : null;
+
+    const card = document.createElement('aside');
+    card.id = 'fbReplyToast';
+    card.className = 'fb-live-notify-card';
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+
+    const head = document.createElement('div');
+    head.className = 'fb-live-notify-head';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'fb-live-notify-title';
+    const dot = document.createElement('span');
+    dot.className = 'fb-live-notify-dot';
+    const strong = document.createElement('strong');
+    strong.textContent = `💬 رسالة جديدة من ${senderLabel}`;
+    const pill = document.createElement('span');
+    pill.className = 'fb-live-notify-pill';
+    pill.textContent = cnt === 1 ? '1 جديد' : `${cnt} جديد`;
+    titleWrap.appendChild(dot);
+    titleWrap.appendChild(strong);
+    titleWrap.appendChild(pill);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'fb-live-notify-close';
+    closeBtn.setAttribute('aria-label', 'إغلاق الإشعار');
+    closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      card.remove();
     });
-    document.body.appendChild(toast);
+    head.appendChild(titleWrap);
+    head.appendChild(closeBtn);
+
+    const body = document.createElement('p');
+    body.className = 'fb-live-notify-body';
+    body.textContent = shortPreview;
+
+    const foot = document.createElement('div');
+    foot.className = 'fb-live-notify-foot';
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'btn-sm btn-primary fb-live-notify-cta';
+    openBtn.textContent = '💬 افتح الشات ورد الآن ←';
+    const openNow = () => {
+      card.remove();
+      if (targetThreadId) {
+        studentPinnedListView = false;
+        activeStudentThreadId = targetThreadId;
+      }
+      openFeedbackModal('replies');
+    };
+    openBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openNow();
+    });
+    foot.appendChild(openBtn);
+
+    card.addEventListener('click', openNow);
+    card.appendChild(head);
+    card.appendChild(body);
+    card.appendChild(foot);
+    document.body.appendChild(card);
+
+    playReplyChime();
+    triggerNativeBrowserNotification(senderLabel, shortPreview, targetThreadId);
+
     setTimeout(() => {
-      toast.classList.add('is-hiding');
-      setTimeout(() => toast.remove(), 350);
-    }, 6500);
+      if (!document.body.contains(card)) return;
+      card.classList.add('is-hiding');
+      setTimeout(() => { if (document.body.contains(card)) card.remove(); }, 350);
+    }, 18000);
   }
 
   async function decryptThreadMessagesForStudent(thread) {
@@ -900,6 +1080,7 @@
             });
             myUnreadReplyCount = myChatThreads.reduce((a, t) => a + Number(t.unread_for_student || 0), 0);
             updateReplyBadgesUI();
+            if (myUnreadReplyCount === 0) dismissLiveReplyCard();
           })
           .catch(() => {});
       }
@@ -918,7 +1099,7 @@
       return;
     }
     const now = Date.now();
-    if (!forceNow && now - lastReplyCheckAt < 10000) return;
+    if (!forceNow && now - lastReplyCheckAt < 2500) return;
     lastReplyCheckAt = now;
     try {
       const res = await callRpc(
@@ -931,22 +1112,72 @@
       myUnreadReplyCount = Number(res.unread_count || 0);
       updateReplyBadgesUI();
       updateSameChatHintUI();
+      const incoming = await findLatestIncomingAdminReply();
       const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
+      const viewingIncomingThread = Boolean(
+        modalOpen &&
+        activeFbModalTab === 'replies' &&
+        incoming &&
+        (activeStudentThreadId === incoming.threadId || (!activeStudentThreadId && !studentPinnedListView && myChatThreads.length === 1))
+      );
+
       if (modalOpen && activeFbModalTab === 'replies') {
         await renderMyFeedbackReplies();
-      } else if (showToastIfUnread && myUnreadReplyCount > 0) {
-        showReplyNotificationToast(myUnreadReplyCount);
+        if (viewingIncomingThread && incoming && incoming.msgId !== lastNotifiedMsgId) {
+          if (lastNotifiedMsgId) playReplyChime();
+          lastNotifiedMsgId = incoming.msgId;
+        }
+      }
+
+      if (!viewingIncomingThread && showToastIfUnread && myUnreadReplyCount > 0) {
+        if (!incoming || incoming.msgId !== lastNotifiedMsgId) {
+          if (incoming) lastNotifiedMsgId = incoming.msgId;
+          showReplyNotificationToast(myUnreadReplyCount, incoming);
+        }
       }
     } catch (_) {}
+  }
+
+  async function pollStudentChatLightweight(forceFullIfChanged) {
+    if (!isConfigured() || liveUnreadBusy) return;
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    liveUnreadBusy = true;
+    try {
+      await ensureStudentVaultLoaded();
+      const creds = loadStudentCreds();
+      if (!creds.length) return;
+      const res = await callRpc(
+        'chat_check_student_unread_v1',
+        { p_credentials: creds.map((c) => ({ thread_id: c.thread_id, token: c.token })) },
+        false
+      );
+      if (!res || !res.ok) return;
+      const unread = Number(res.unread_count || 0);
+      const sig = `${unread}|${res.latest_msg_id || ''}|${res.latest_seen_at || ''}`;
+      if (unread !== myUnreadReplyCount) {
+        myUnreadReplyCount = unread;
+        updateReplyBadgesUI();
+      }
+      const hasFreshUnreadMsg = unread > 0 && res.latest_msg_id && res.latest_msg_id !== lastNotifiedMsgId;
+      if (sig !== lastKnownChatSig || hasFreshUnreadMsg) {
+        lastKnownChatSig = sig;
+        if (forceFullIfChanged || hasFreshUnreadMsg) {
+          await loadMyFeedbackReplies(true, true);
+        }
+      }
+    } catch (_) {
+    } finally {
+      liveUnreadBusy = false;
+    }
   }
 
   function startStudentChatPoll() {
     stopStudentChatPoll();
     studentPollTimer = setInterval(() => {
-      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden') && activeFbModalTab === 'replies') {
-        loadMyFeedbackReplies(false, true);
+      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) {
+        pollStudentChatLightweight(true);
       }
-    }, 12000);
+    }, 3000);
   }
 
   function stopStudentChatPoll() {
@@ -983,14 +1214,16 @@
 
     if (isReplies) {
       if (!activeStudentThreadId) studentPinnedListView = false;
+      syncNotifyBtnUI();
       renderMyFeedbackReplies();
       loadMyFeedbackReplies(false, true);
-      startStudentChatPoll();
     } else {
-      stopStudentChatPoll();
       activeStudentThreadId = null;
       ensureStudentVaultLoaded().then(updateSameChatHintUI).catch(() => {});
       if (fbEl.message) setTimeout(() => fbEl.message.focus(), 50);
+    }
+    if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) {
+      startStudentChatPoll();
     }
   }
 
@@ -1801,19 +2034,20 @@
     });
   }
 
-  // Auto-check owner broadcasts (all visitors) & encrypted chat replies
+  // Auto-check owner broadcasts (all visitors) & INSTANT encrypted chat reply monitor (5s lightweight)
   if (isConfigured() && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
     setTimeout(() => checkSiteAnnouncement(true), 900);
     setTimeout(() => {
-      ensureStudentVaultLoaded().then(() => {
-        if (loadStudentCreds().length > 0) loadMyFeedbackReplies(true, true);
-      });
-    }, 1800);
+      pollStudentChatLightweight(true);
+    }, 600);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         checkSiteAnnouncement(false);
-        if (loadStudentCreds().length > 0) loadMyFeedbackReplies(true, false);
+        pollStudentChatLightweight(true);
       }
+    });
+    window.addEventListener('focus', () => {
+      pollStudentChatLightweight(true);
     });
     setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -1821,9 +2055,10 @@
       }
     }, 90000);
     setInterval(() => {
-      if (document.visibilityState === 'visible' && loadStudentCreds().length > 0) {
-        loadMyFeedbackReplies(true, false);
+      const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
+      if (document.visibilityState === 'visible' && !modalOpen) {
+        pollStudentChatLightweight(true);
       }
-    }, 180000);
+    }, 5000);
   }
 })();
