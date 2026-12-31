@@ -857,12 +857,17 @@
       fbEl.threadMessages.scrollTop = fbEl.threadMessages.scrollHeight;
     }
 
-    if (Number(thread.unread_for_student || 0) > 0) {
+    const hasUnseenAdminMsgs = msgs.some((m) => m.sender_role !== 'student' && !m.seen_at);
+    if (Number(thread.unread_for_student || 0) > 0 || hasUnseenAdminMsgs) {
       const token = findThreadToken(thread.id);
       if (token) {
         callRpc('chat_mark_student_seen_v1', { p_thread_id: thread.id, p_thread_token: token }, false)
           .then(() => {
+            const nowIso = new Date().toISOString();
             thread.unread_for_student = 0;
+            (thread.messages || []).forEach((m) => {
+              if (m.sender_role !== 'student' && !m.seen_at) m.seen_at = nowIso;
+            });
             myUnreadReplyCount = myChatThreads.reduce((a, t) => a + Number(t.unread_for_student || 0), 0);
             updateReplyBadgesUI();
           })

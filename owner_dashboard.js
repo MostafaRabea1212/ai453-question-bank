@@ -2636,12 +2636,21 @@
     const tech = [DEVICE_LABELS[t.device_type] || t.device_type, OS_LABELS[t.os_family] || t.os_family, BROWSER_LABELS[t.browser_family] || t.browser_family, t.viewport].filter(Boolean).join(' · ');
     const ctx = [SUBJECT_SHORT[t.subject] || t.subject, t.lecture_label].filter(Boolean).join(' · ');
 
+    const msgs = Array.isArray(t.messages) ? t.messages : [];
+    const unseenStudentCount = msgs.filter((m) => m.sender_role === 'student' && !m.seen_at).length;
+    const hasStudentMsgs = msgs.some((m) => m.sender_role === 'student');
+
     modalEl.chatActiveHead.innerHTML = `
       <div class="admin-chat-head-info">
         <strong>${escapeHtml(name || `طالب #${t.visitor_tag}`)}</strong>
         <span class="owner-row-meta">${escapeHtml(ctx || 'الرئيسية')} · ${escapeHtml(tech)}</span>
       </div>
       <div class="owner-fb-actions">
+        ${
+          unseenStudentCount > 0
+            ? `<button class="btn-sm btn-primary" type="button" data-chat-act="send_seen" title="إرسال علامة المشاهدة للطالب على رسائله">👁 تأكيد المشاهدة للطالب (${unseenStudentCount})</button>`
+            : (hasStudentMsgs ? '<span class="owner-mini-tag">✓✓ أُرسلت المشاهدة</span>' : '')
+        }
         <button class="btn-sm btn-outline" type="button" data-inspect-visitor="${escapeHtml(t.visitor_id)}">👤 ملفه</button>
         <button class="btn-sm btn-outline" type="button" data-chat-act="${t.status === 'resolved' ? 'reopen' : 'resolve'}">${t.status === 'resolved' ? '↺ إعادة فتح' : '✅ تم الحل'}</button>
         <button class="btn-sm btn-outline ${t.is_blocked ? '' : 'owner-fb-del'}" type="button" data-toggle-block-visitor="${escapeHtml(t.visitor_id)}" data-block-state="${t.is_blocked ? '0' : '1'}">${t.is_blocked ? 'فك حظر' : 'حظر'}</button>
@@ -2652,7 +2661,6 @@
     modalEl.chatReplyForm.classList.remove('hidden');
     modalEl.chatActiveStream.innerHTML = '';
 
-    const msgs = Array.isArray(t.messages) ? t.messages : [];
     for (const m of msgs) {
       const isStudent = m.sender_role === 'student';
       const bubble = document.createElement('div');
@@ -2711,7 +2719,11 @@
 
       const foot = document.createElement('div');
       foot.className = 'chat-bubble-foot';
-      foot.textContent = `${formatDateTimeAr(m.created_at)}${!isStudent && m.seen_at ? ' · ✓✓ قرأها الطالب' : ''}`;
+      if (isStudent) {
+        foot.textContent = `${formatDateTimeAr(m.created_at)} · ${m.seen_at ? '✓✓ أظهرت للطالب إنك شفتها' : '🕶 مخفية عن الطالب (لم ترسل علامة المشاهدة)'}`;
+      } else {
+        foot.textContent = `${formatDateTimeAr(m.created_at)} · ${m.seen_at ? `✓✓ قرأها الطالب (${formatDateTimeAr(m.seen_at)})` : '• لم يقرأها الطالب بعد'}`;
+      }
       bubble.appendChild(foot);
       modalEl.chatActiveStream.appendChild(bubble);
     }
