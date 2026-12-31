@@ -13850,3 +13850,28 @@ body.tab-hidden .owner-pulse-dot {
     padding: 12px 14px;
   }
 }
+
+/* ============================================================================
+   Pattern Review Sheet Part Filters & Notebook Wrapper (v20261231-17)
+   ============================================================================ */
+.sheet-parts-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.sheet-part-pill {
+  font-weight: 600;
+}
+
+.sheet-nb-wrap {
+  width: 100%;
+  scroll-margin-top: 84px;
+}
+
+.sheet-q-card {
+  scroll-margin-top: 84px;
+}

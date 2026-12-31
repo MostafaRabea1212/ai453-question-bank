@@ -129,17 +129,25 @@
     return p;
   }
 
+  function getSubjectSheet(subjectId) {
+    if (!subjectId) return null;
+    if (window.SUBJECT_SHEETS && window.SUBJECT_SHEETS[subjectId]) return window.SUBJECT_SHEETS[subjectId];
+    if (subjectId === 'ailab' && window.AILAB_SHEET1) return window.AILAB_SHEET1;
+    return null;
+  }
+
   function ensureSheetLoaded(subjectId) {
     const subj = SUBJECTS[subjectId];
     if (!subj || !subj.hasSheet) return Promise.resolve(null);
-    if (window.AILAB_SHEET1 && (!subj.needsKatex || typeof window.katex !== 'undefined')) {
+    const existing = getSubjectSheet(subjectId);
+    if (existing && (!subj.needsKatex || typeof window.katex !== 'undefined')) {
       subj.sheetLoaded = true;
-      return Promise.resolve(window.AILAB_SHEET1);
+      return Promise.resolve(existing);
     }
     if (sheetLoadPromises[subjectId]) return sheetLoadPromises[subjectId];
 
     const tasks = [];
-    if (!window.AILAB_SHEET1 && Array.isArray(subj.sheetScripts)) {
+    if (!existing && Array.isArray(subj.sheetScripts)) {
       subj.sheetScripts.forEach((src) => tasks.push(loadScriptOnce(src)));
     }
     if (subj.needsKatex) {
@@ -148,8 +156,9 @@
 
     const p = Promise.all(tasks)
       .then(() => {
-        subj.sheetLoaded = Boolean(window.AILAB_SHEET1);
-        return window.AILAB_SHEET1;
+        const loadedSheet = getSubjectSheet(subjectId);
+        subj.sheetLoaded = Boolean(loadedSheet);
+        return loadedSheet;
       })
       .catch((err) => {
         delete sheetLoadPromises[subjectId];
@@ -258,6 +267,7 @@
     lectureIndex: {}, // { [subjectId]: number }
     activeTab: 'mcq', // 'summary' | 'mcq' | 'problems' | 'formulas'
     summaryFilter: 'all', // 'all' | 'original' | 'supplement'
+    sheetPartFilter: 'all', // 'all' | 'part1' | 'part2' | 'part3'
     formulasFilter: 'all', // 'all' | String(lectureNum)
     typeFilter: 'all', // 'all' | 'mcq' | 'tf'
     viewMode: 'single', // 'single' | 'all'
@@ -716,8 +726,10 @@
     sheetTitleEn: document.getElementById('sheetTitleEn'),
     sheetTitleAr: document.getElementById('sheetTitleAr'),
     sheetGoCurriculumBtn: document.getElementById('sheetGoCurriculumBtn'),
+    sheetOpenPdfBtn: document.getElementById('sheetOpenPdfBtn'),
     sheetGoPdfsBtn: document.getElementById('sheetGoPdfsBtn'),
     sheetBackHubBtn: document.getElementById('sheetBackHubBtn'),
+    sheetPartsFilter: document.getElementById('sheetPartsFilter'),
     sheetQuickNav: document.getElementById('sheetQuickNav'),
     sheetContainer: document.getElementById('sheetContainer'),
 
@@ -1561,8 +1573,9 @@
     let detailLabel = '';
 
     if (mode === 'sheet') {
-      sectionLabel = 'الشيت الأول المحلول';
-      lectureLabel = 'الشيت الأول';
+      const sh = getSubjectSheet(sid);
+      sectionLabel = (sh && sh.titleAr) || (subj.sheetBtnAr ? subj.sheetBtnAr.replace(/^📝\s*/, '') : 'الشيت المحلول');
+      lectureLabel = sid === 'pattern' ? 'شيت المراجعة (19 سؤالاً)' : 'الشيت الأول';
     } else if (mode === 'midterm') {
       sectionLabel = 'امتحان الميدتيرم المحلول';
       lectureLabel = 'Midterm Exam (10 درجات)';
@@ -2683,8 +2696,9 @@
 
     if (subj.hasSheet) {
       el.ailabModeToggleBtn.classList.remove('hidden');
-      el.ailabModeToggleBtn.textContent = '📝 الشيت الأول';
+      el.ailabModeToggleBtn.textContent = subj.sheetBtnAr || '📝 الشيت الأول';
       el.pdfsGoSheetBtn.classList.remove('hidden');
+      el.pdfsGoSheetBtn.textContent = subj.sheetBtnAr || '📝 الشيت الأول المحلول';
     } else {
       el.ailabModeToggleBtn.classList.add('hidden');
       el.pdfsGoSheetBtn.classList.add('hidden');
@@ -2853,12 +2867,13 @@
       const subj = currentSubject();
       const lec = currentLecture();
       const isSheet = sectionName === 'sheet';
+      const sh = isSheet && subj ? getSubjectSheet(subj.id) : null;
       window.trackAnalyticsEvent('topic_explain', {
-        subject: isSheet ? 'ailab' : (subj ? subj.id : 'home'),
-        lectureNum: isSheet ? 'sheet1' : (lec ? String(lec.number) : ''),
-        lectureLabel: isSheet ? 'الشيت الأول المحلول' : (lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : ''),
+        subject: subj ? subj.id : (isSheet ? 'ailab' : 'home'),
+        lectureNum: isSheet ? ((sh && sh.id) || 'sheet1') : (lec ? String(lec.number) : ''),
+        lectureLabel: isSheet ? ((sh && sh.titleAr) || 'الشيت المحلول') : (lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : ''),
         section: sectionName,
-        itemKey: isSheet ? `ailab-sheet1-${key}` : `${subj ? subj.id : 'x'}-${key}`,
+        itemKey: isSheet ? `${subj ? subj.id : 'ailab'}-sheet-${key}` : `${subj ? subj.id : 'x'}-${key}`,
         itemLabel: btn.dataset.topicLabel || key
       });
     }
@@ -2889,7 +2904,10 @@
       el.pdfsModeToggleBtn.classList.remove('hidden');
       el.pdfsModeToggleBtn.textContent = '📄 المحاضرات PDF';
     }
-    if (el.ailabModeToggleBtn) el.ailabModeToggleBtn.classList.add('hidden');
+    if (el.ailabModeToggleBtn) {
+      el.ailabModeToggleBtn.classList.toggle('hidden', !subj.hasSheet);
+      if (subj.hasSheet) el.ailabModeToggleBtn.textContent = subj.sheetBtnAr || '📝 الشيت المحلول';
+    }
 
     setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
@@ -2949,12 +2967,15 @@
     });
   }
 
-  // Render AI Lab Sheet 1 View
+  // Render Generic Solved Sheet View (AI Lab Sheet 1, Pattern Review Sheet, & future subjects!)
   function renderAilabSheet() {
     unloadPdfIframe();
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
-    const subj = SUBJECTS.ailab;
-    const sheet = window.AILAB_SHEET1;
+    const subj = currentSubject() || SUBJECTS.ailab;
+    if (!subj) return;
+    const sheet = getSubjectSheet(subj.id);
+    const katexReady = !subj.needsKatex || typeof window.katex !== 'undefined';
+
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
@@ -2966,55 +2987,113 @@
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
-    el.pdfsModeToggleBtn.classList.remove('hidden');
+    el.pdfsModeToggleBtn.classList.toggle('hidden', !subj.hasPdfs);
     el.pdfsModeToggleBtn.textContent = '📄 المحاضرات PDF';
     el.ailabModeToggleBtn.classList.remove('hidden');
-    el.ailabModeToggleBtn.textContent = '📚 المنهج (6 محاضرات)';
+    el.ailabModeToggleBtn.textContent = subj.curriculumBtnAr || '📚 المنهج';
+
+    if (el.sheetGoCurriculumBtn) {
+      el.sheetGoCurriculumBtn.className = `btn-primary ${subj.btnClass || ''}`.trim();
+      el.sheetGoCurriculumBtn.textContent = subj.hasSummary
+        ? `📚 الذهاب للمنهج (${subj.stats ? subj.stats.lectureCount : subj.lectures.length} محاضرات) ←`
+        : `${subj.curriculumBtnAr || '📝 بنك الأسئلة والمسائل'} ←`;
+    }
+    if (el.sheetGoPdfsBtn) {
+      el.sheetGoPdfsBtn.classList.toggle('hidden', !subj.hasPdfs);
+    }
+    if (el.sheetBackHubBtn) {
+      el.sheetBackHubBtn.textContent = `⇄ شاشة اختيار ${subj.shortCode || subj.titleEn}`;
+      el.sheetBackHubBtn.classList.toggle('hidden', !subj.hasHub);
+    }
 
     setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
-    el.brandSubtitle.textContent = 'الشيت الأول المحلول بالكامل بناءً على المحاضرات الرسمية';
+    el.brandSubtitle.textContent = (sheet && sheet.titleAr) || 'الشيت المحلول بالكامل بناءً على المحاضرات الرسمية';
 
-    if (!sheet || !Array.isArray(sheet.questions)) {
+    if (!sheet || !Array.isArray(sheet.questions) || !katexReady) {
+      if (el.sheetPartsFilter) {
+        el.sheetPartsFilter.classList.add('hidden');
+        el.sheetPartsFilter.innerHTML = '';
+      }
+      if (el.sheetOpenPdfBtn) el.sheetOpenPdfBtn.classList.add('hidden');
       el.sheetQuickNav.innerHTML = '';
       el.sheetContainer.innerHTML = `
         <div class="subject-loading-card">
           <div class="subject-loading-spinner" aria-hidden="true"></div>
-          <p class="subject-loading-title">جاري تحميل الشيت الأول المحلول...</p>
+          <p class="subject-loading-title">جاري تحميل الشيت المحلول...</p>
           <p class="subject-loading-sub">لحظة واحدة ويتم عرض كل الإجابات النموذجية</p>
         </div>
       `;
       const seq = ++navSeq;
-      ensureSheetLoaded('ailab')
+      ensureSheetLoaded(subj.id)
         .then(() => {
-          if (seq === navSeq && state.subjectId === 'ailab' && getSubjectMode('ailab') === 'sheet') {
+          if (seq === navSeq && state.subjectId === subj.id && getSubjectMode(subj.id) === 'sheet') {
             renderAilabSheet();
           }
         })
         .catch(() => {
           if (seq === navSeq) {
-            el.sheetContainer.innerHTML = '<div class="empty-state">تعذر تحميل بيانات الشيت الأول. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.</div>';
+            el.sheetContainer.innerHTML = '<div class="empty-state">تعذر تحميل بيانات الشيت. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.</div>';
           }
         });
       return;
     }
 
-    el.sheetTitleEn.textContent = sheet.titleEn || 'Sheet 1 — Model Answers';
-    el.sheetTitleAr.textContent = sheet.titleAr || 'الشيت الأول المحلول بالكامل';
-    el.sheetKicker.textContent = sheet.subtitleAr || 'AI Lab · Soft Computing · الشيت الأول';
+    el.sheetTitleEn.textContent = sheet.titleEn || 'Solved Sheet — Model Answers';
+    el.sheetTitleAr.textContent = sheet.titleAr || 'الشيت المحلول بالكامل';
+    el.sheetKicker.textContent = sheet.subtitleAr || `${subj.titleEn} · الشيت المحلول`;
 
-    el.sheetQuickNav.innerHTML = sheet.questions
+    // Direct button to open original Review Sheet PDF inside browser viewer if linked
+    if (el.sheetOpenPdfBtn) {
+      const pdfs = getSubjectPdfs(subj.id);
+      const pdfIdx = sheet.pdfId ? pdfs.findIndex((p) => p.id === sheet.pdfId) : -1;
+      if (pdfIdx >= 0) {
+        el.sheetOpenPdfBtn.classList.remove('hidden');
+        el.sheetOpenPdfBtn.dataset.sheetPdfIdx = String(pdfIdx);
+      } else {
+        el.sheetOpenPdfBtn.classList.add('hidden');
+      }
+    }
+
+    const parts = Array.isArray(sheet.parts) && sheet.parts.length ? sheet.parts : null;
+    if (parts && !parts.some((p) => p.id === state.sheetPartFilter)) {
+      state.sheetPartFilter = 'all';
+    }
+    if (el.sheetPartsFilter) {
+      if (parts) {
+        el.sheetPartsFilter.classList.remove('hidden');
+        el.sheetPartsFilter.innerHTML = parts
+          .map(
+            (p) =>
+              `<button class="chip-btn sheet-part-pill ${state.sheetPartFilter === p.id ? 'active' : ''}" data-sheet-part="${escapeHtml(p.id)}" type="button">${escapeHtml(p.labelAr)}</button>`
+          )
+          .join('');
+      } else {
+        el.sheetPartsFilter.classList.add('hidden');
+        el.sheetPartsFilter.innerHTML = '';
+      }
+    }
+
+    const visibleQuestions = parts && state.sheetPartFilter !== 'all'
+      ? sheet.questions.filter((q) => q.part === state.sheetPartFilter)
+      : sheet.questions;
+
+    el.sheetQuickNav.innerHTML = visibleQuestions
       .map(
         (q) =>
-          `<button class="chip-btn" data-sheet-jump="${escapeHtml(q.id)}" type="button">السؤال ${q.num}: ${escapeHtml(q.shortLabelAr || q.titleAr || '')}</button>`
+          `<button class="chip-btn" data-sheet-jump="${escapeHtml(q.id)}" type="button">س${q.num}: ${escapeHtml(q.shortLabelAr || q.titleAr || '')}</button>`
       )
       .join('');
 
-    el.sheetContainer.innerHTML = sheet.questions
-      .map((q) => {
+    el.sheetContainer.innerHTML = visibleQuestions
+      .map((q, idx) => {
+        if (q.kind === 'notebook' || Array.isArray(q.examSteps)) {
+          return `<div class="sheet-nb-wrap" id="sheet-card-${escapeHtml(q.id)}">${buildNotebookExampleHtml(q, idx, subj.id, 'sheet')}</div>`;
+        }
         const blocksHtml = (q.blocks || []).map(buildSummaryBlockHtml).join('');
         const refHtml = q.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(q.slideRef)}</span>` : '';
-        const explainHtml = buildTopicExplainHtml(q.id, q.detailExplainAr, `Sheet 1 · Q${q.num}: ${q.titleAr || q.titleEn}`);
+        const partBadgeHtml = q.partLabelAr ? `<span class="sum-badge-sheet">${escapeHtml(q.partLabelAr)}</span>` : '<span class="sum-badge-sheet">حل نموذجي من المحاضرات</span>';
+        const explainHtml = buildTopicExplainHtml(q.id, q.detailExplainAr, `Sheet · Q${q.num}: ${q.titleAr || q.titleEn}`);
         return `
           <article class="sum-card sheet-q-card" id="sheet-card-${escapeHtml(q.id)}">
             <div class="sum-card-head">
@@ -3023,7 +3102,7 @@
                 ${q.titleAr ? `<div class="sheet-q-ar">${escapeHtml(q.titleAr)}</div>` : ''}
               </div>
               <div class="sum-head-meta">
-                <span class="sum-badge-sheet">حل نموذجي من المحاضرات</span>
+                ${partBadgeHtml}
                 ${refHtml}
               </div>
             </div>
@@ -3308,7 +3387,7 @@
       return `
         <div class="sum-code-wrap">
           ${b.titleEn ? `<div class="sum-list-title" style="margin-bottom:6px;">${escapeHtml(b.titleEn)}</div>` : ''}
-          <pre class="data-code-block">${escapeHtml(b.content || '')}</pre>
+          <pre class="data-code-block" dir="ltr">${escapeHtml(b.content || b.code || '')}</pre>
           ${b.captionAr ? `<p class="sum-ar-note">${formatArabicText(b.captionAr)}</p>` : ''}
         </div>
       `;
@@ -3519,7 +3598,10 @@
       el.pdfsModeToggleBtn.classList.toggle('hidden', !subj.hasPdfs);
       el.pdfsModeToggleBtn.textContent = '📄 المحاضرات PDF';
     }
-    if (el.ailabModeToggleBtn) el.ailabModeToggleBtn.classList.add('hidden');
+    if (el.ailabModeToggleBtn) {
+      el.ailabModeToggleBtn.classList.toggle('hidden', !subj.hasSheet);
+      if (subj.hasSheet) el.ailabModeToggleBtn.textContent = subj.sheetBtnAr || '📝 الشيت المحلول';
+    }
 
     setBrandBadge(subj.badge);
     el.brandTitle.textContent = subj.titleAr;
@@ -4549,8 +4631,9 @@
 
     if (subj.hasSheet) {
       el.ailabModeToggleBtn.classList.remove('hidden');
-      el.ailabModeToggleBtn.textContent = '📝 الشيت الأول المحلول';
+      el.ailabModeToggleBtn.textContent = subj.sheetBtnAr || '📝 الشيت الأول المحلول';
       el.sidebarAilabSheetBtn.classList.remove('hidden');
+      el.sidebarAilabSheetBtn.textContent = subj.sheetSidebarBtnAr || '📝 فتح الشيت الأول المحلول';
     } else {
       el.ailabModeToggleBtn.classList.add('hidden');
       el.sidebarAilabSheetBtn.classList.add('hidden');
@@ -5033,6 +5116,7 @@
         state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
       }
     } else if (mode === 'sheet') {
+      state.sheetPartFilter = 'all';
       ensureSheetLoaded(subjectId).catch(() => {});
     } else if (mode === 'midterm') {
       ensureMidtermLoaded(subjectId).catch(() => {});
@@ -5955,6 +6039,24 @@
     });
   }
 
+  if (el.sheetOpenPdfBtn) {
+    el.sheetOpenPdfBtn.addEventListener('click', () => {
+      const idx = Number(el.sheetOpenPdfBtn.dataset.sheetPdfIdx);
+      if (state.subjectId && Number.isInteger(idx) && idx >= 0) {
+        openPdfAt(state.subjectId, idx, true);
+      }
+    });
+  }
+
+  if (el.sheetPartsFilter) {
+    el.sheetPartsFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sheet-part]');
+      if (!btn) return;
+      state.sheetPartFilter = btn.dataset.sheetPart || 'all';
+      renderAilabSheet();
+    });
+  }
+
   if (el.sheetQuickNav) {
     el.sheetQuickNav.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-sheet-jump]');
@@ -5972,6 +6074,61 @@
 
   if (el.sheetContainer) {
     el.sheetContainer.addEventListener('click', (e) => {
+      const copyProbBtn = e.target.closest('[data-copy-prob-id]');
+      if (copyProbBtn) {
+        const subj = currentSubject();
+        const sheet = subj ? getSubjectSheet(subj.id) : null;
+        const pid = copyProbBtn.dataset.copyProbId;
+        const prob = sheet && Array.isArray(sheet.questions)
+          ? sheet.questions.find((x) => String(x.id) === String(pid))
+          : null;
+        if (subj && sheet && prob) {
+          const pseudoLec = { number: 'sheet', badgeAr: sheet.titleAr || 'الشيت المحلول', titleAr: sheet.titleAr || '', titleEn: sheet.titleEn || '' };
+          copyToClipboard(formatProblemForCopy(subj, pseudoLec, prob), copyProbBtn, '✓ تم نسخ المسألة والحل بشكل منظم');
+          if (typeof window.trackAnalyticsEvent === 'function') {
+            window.trackAnalyticsEvent('question_copy', {
+              subject: subj.id,
+              lectureNum: sheet.id || 'sheet',
+              lectureLabel: sheet.titleAr || 'الشيت المحلول',
+              section: 'sheet',
+              itemKey: `sheet-prob-${pid}`,
+              itemLabel: prob.titleAr || prob.titleEn || `سؤال ${pid}`
+            });
+          }
+        }
+        return;
+      }
+
+      const nbBtn = e.target.closest('.nb-explain-toggle-btn');
+      if (nbBtn) {
+        const key = nbBtn.dataset.probExplainKey;
+        const willOpen = !state.openProblemExplains[key];
+        state.openProblemExplains[key] = willOpen;
+        nbBtn.classList.toggle('open', willOpen);
+        nbBtn.setAttribute('aria-expanded', String(willOpen));
+        const textSpan = nbBtn.querySelector('.nb-explain-btn-text');
+        if (textSpan) {
+          textSpan.textContent = willOpen ? 'إخفاء الشرح بالتفصيل' : 'عرض الشرح بالتفصيل إزاي اتحلت';
+        }
+        const wrap = nbBtn.closest('.nb-explain-wrap');
+        const panel = wrap ? wrap.querySelector('.nb-explain-sheet') : null;
+        if (panel) panel.classList.toggle('hidden', !willOpen);
+
+        if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+          const subj = currentSubject();
+          const sheet = subj ? getSubjectSheet(subj.id) : null;
+          window.trackAnalyticsEvent('problem_explain', {
+            subject: subj ? subj.id : 'pattern',
+            lectureNum: (sheet && sheet.id) || 'sheet',
+            lectureLabel: (sheet && sheet.titleAr) || 'الشيت المحلول',
+            section: 'sheet',
+            itemKey: key,
+            itemLabel: nbBtn.dataset.probLabel || key
+          });
+        }
+        return;
+      }
+
       const btn = e.target.closest('.topic-explain-btn');
       if (!btn) return;
       toggleTopicExplainInPlace(btn, 'sheet');
@@ -6477,7 +6634,16 @@
       return { subject, lectureNum: '', lectureLabel: 'شاشة اختيار المادة', section: 'hub', item: '', theme, viewMode };
     }
     if (mode === 'sheet') {
-      return { subject, lectureNum: 'sheet1', lectureLabel: 'الشيت الأول المحلول', section: 'sheet', item: 'Sheet 1', theme, viewMode };
+      const sh = getSubjectSheet(subject);
+      return {
+        subject,
+        lectureNum: (sh && sh.id) || 'sheet1',
+        lectureLabel: (sh && sh.titleAr) || 'الشيت المحلول',
+        section: 'sheet',
+        item: (sh && sh.titleEn) || 'Sheet',
+        theme,
+        viewMode
+      };
     }
     if (mode === 'midterm') {
       const mid = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subject];

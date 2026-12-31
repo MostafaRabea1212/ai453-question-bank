@@ -351,7 +351,7 @@
     mcq: 'بنك الأسئلة MCQ',
     problems: 'المسائل المحلولة',
     formulas: 'ملخص القوانين',
-    sheet: 'الشيت الأول',
+    sheet: 'الشيت المحلول',
     midterm: 'امتحان الميدتيرم',
     practice: 'بنك التدريب Practice',
     mock: 'الامتحان التجريبي Mock Exam',

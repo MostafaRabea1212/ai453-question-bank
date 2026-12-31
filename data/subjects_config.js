@@ -13,15 +13,21 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-16';
+  window.APP_VERSION = '20261231-17';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
   window.SUBJECT_MIDTERMS = window.SUBJECT_MIDTERMS || {};
+  window.SUBJECT_SHEETS = window.SUBJECT_SHEETS || {};
 
   window.registerMidterm = function (subjectId, midtermObj) {
     if (!subjectId || !midtermObj) return;
     window.SUBJECT_MIDTERMS[subjectId] = midtermObj;
+  };
+
+  window.registerSheet = function (subjectId, sheetObj) {
+    if (!subjectId || !sheetObj) return;
+    window.SUBJECT_SHEETS[subjectId] = sheetObj;
   };
 
   // Unified lecture store (backward-compatible with legacy subject arrays)
@@ -420,7 +426,7 @@
       cardSubtitleAr: 'التعرف على الأنماط · د. مينا س. يونان',
       shortLabelAr: 'التعرف على الأنماط (Pattern Recognition)',
       shortCode: 'Pattern',
-      subtitleAr: '7 محاضرات · 292 سؤال + 61 مسألة + امتحان الميدتيرم + PDF وريكوردات',
+      subtitleAr: '7 محاضرات · 292 سؤال + 61 مسألة + الميدتيرم + الشيت + PDF وريكوردات',
       descAr: '',
       enterBtnAr: 'ادخل التعرف على الأنماط ←',
       sidebarTitle: 'المحاضرات (7 ملفات)',
@@ -432,14 +438,16 @@
       hasSummary: false,
       hasProblems: true,
       hasPdfs: true,
-      hasSheet: false,
+      hasSheet: true,
+      sheetBtnAr: '📝 شيت المراجعة',
+      sheetSidebarBtnAr: '📝 فتح شيت المراجعة المحلول',
       hasMidterm: true,
       midtermTotalMcqs: 10,
       hasHub: true,
       defaultTab: 'mcq',
       curriculumBtnAr: '📝 الأسئلة والمسائل',
       problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
-      extraMetaTags: ['امتحان الميدتيرم'],
+      extraMetaTags: ['امتحان الميدتيرم', 'شيت المراجعة'],
       needsKatex: true,
       stats: { lectureCount: 7, mcqCount: 292, tfCount: 0, totalQuestions: 292, problemCount: 61 },
       scripts: [
@@ -452,10 +460,11 @@
         'data/pattern_lec8_9.js'
       ],
       midtermScripts: ['data/pattern_midterm.js'],
+      sheetScripts: ['data/pattern_review_sheet.js'],
       pdfsHeader: {
         kickerAr: 'Pattern Recognition · المحاضرات الأصلية PDF',
-        titleEn: 'Pattern Recognition — Lecture Slides & Labs (10 PDFs)',
-        titleAr: 'المحاضرات من 1 إلى 9 + ملفات العملي وشرح الكود والريكوردات الصوتية',
+        titleEn: 'Pattern Recognition — Lecture Slides, Labs & Sheet (11 PDFs)',
+        titleAr: 'المحاضرات من 1 إلى 9 + ملفات العملي وشرح الكود وشيت المراجعة والريكوردات الصوتية',
         backHubBtnAr: '⇄ شاشة اختيار التعرف على الأنماط',
         goCurriculumBtnAr: '📝 بنك الأسئلة والمسائل ←'
       },
@@ -464,7 +473,6 @@
         kickerClass: '',
         titleAr: 'اختر القسم',
         descAr: '',
-        gridClass: 'hub-grid-3',
         cards: [
           {
             mode: 'curriculum',
@@ -494,17 +502,30 @@
             btnAr: 'ادخل امتحان الميدتيرم ←'
           },
           {
+            mode: 'sheet',
+            cardClass: 'subject-card-pattern',
+            codeClass: '',
+            btnClass: '',
+            codeEn: 'Review Sheet · 19 Qs',
+            pillText: '19 سؤالاً محلولاً',
+            titleEn: 'Review Sheet — Solved',
+            titleAr: 'شيت المراجعة الشامل محلول',
+            descAr: 'حل نموذجي من المحاضرات: 7 أسئلة نظرية ومقارنات + 10 مسائل بالكشكول + كشف الوجوه وكود SVM.',
+            metaTags: ['7 نظري', '10 مسائل بالكشكول', '2 كشف وجوه + Python'],
+            btnAr: 'ادخل شيت المراجعة ←'
+          },
+          {
             mode: 'pdfs',
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF & Audio · 10 Files',
+            codeEn: 'PDF & Audio · 11 Files',
             pillText: 'Lec 1 – 9 + Labs',
             pillClass: 'pdf-pill',
             titleEn: 'Lectures PDF, Labs & Recordings',
             titleAr: 'ملفات المحاضرات والعملي والريكوردات',
-            descAr: 'المحاضرات الأصلية وملفات العملي وشرح الكود والريكوردات مباشرة بالمتصفح.',
-            metaTags: ['10 ملفات PDF', '🎧 8 ريكوردات'],
+            descAr: 'المحاضرات الأصلية وملفات العملي وشرح الكود وشيت المراجعة والريكوردات مباشرة بالمتصفح.',
+            metaTags: ['11 ملف PDF', '🎧 8 ريكوردات'],
             btnAr: 'ادخل المحاضرات والريكوردات ←'
           }
         ]

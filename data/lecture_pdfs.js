@@ -451,6 +451,18 @@ window.LECTURE_PDFS = {
       sizeMb: '0.34 MB',
       file: 'pdfs/pattern/pattern_orl_code_explain.pdf',
       downloadName: 'PR_ORL_Code_Explanation_Arabic.pdf'
+    },
+    {
+      id: 'pattern-review-sheet',
+      lectureNum: null,
+      badgeEn: 'Review Sheet',
+      labelAr: 'شيت المراجعة الرسمي (PDF)',
+      titleEn: 'Pattern Recognition — Review Sheet (Questions & Practice Problems)',
+      titleAr: 'ملف شيت المراجعة الشامل الأصلي (19 سؤالاً — نظري + مسائل + كشف الوجوه)',
+      pages: 2,
+      sizeMb: '0.20 MB',
+      file: 'pdfs/pattern/pattern_review_sheet.pdf',
+      downloadName: 'PR_Review_Sheet.pdf'
     }
   ]
 };
