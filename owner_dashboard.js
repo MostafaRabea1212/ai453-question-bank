@@ -60,11 +60,13 @@
     tabNav: null,
     tabLivePill: null,
     tabVisitorsPill: null,
+    tabRatingsPill: null,
     tabUnreadPill: null,
     tabSecurityBtn: null,
     panelOverview: null,
     panelLive: null,
     panelVisitors: null,
+    panelRatings: null,
     visitorsFilterGroup: null,
     visitorsSortGroup: null,
     visitorsSearchInput: null,
@@ -144,6 +146,10 @@
   let visitorDrawerPollTimer = null;
   let visitorDrawerFetchBusy = false;
   let latestData = null;
+  let latestRatingsData = null;
+  let activeRatingFilter = 'all'; // 'all' | '5' | '4' | '3' | '2' | '1' | 'commented'
+  let activeRatingSort = 'newest'; // 'newest' | 'lowest' | 'highest'
+  let ratingSearchQuery = '';
   let latestSecurityData = null;
   let refreshTimer = null;
   let adminChatPollTimer = null;
@@ -188,11 +194,13 @@
     modalEl.tabNav = null;
     modalEl.tabLivePill = null;
     modalEl.tabVisitorsPill = null;
+    modalEl.tabRatingsPill = null;
     modalEl.tabUnreadPill = null;
     modalEl.tabSecurityBtn = null;
     modalEl.panelOverview = null;
     modalEl.panelLive = null;
     modalEl.panelVisitors = null;
+    modalEl.panelRatings = null;
     modalEl.visitorsFilterGroup = null;
     modalEl.visitorsSortGroup = null;
     modalEl.visitorsSearchInput = null;
@@ -272,6 +280,7 @@
     activeAdminThreadId = null;
     lastRenderedAdminChatSig = '';
     latestData = null;
+    latestRatingsData = null;
     latestSecurityData = null;
     clearPendingAdminImage();
     revokeAdminImageUrls();
@@ -328,6 +337,7 @@
       overview: modalEl.panelOverview,
       live: modalEl.panelLive,
       visitors: modalEl.panelVisitors,
+      ratings: modalEl.panelRatings,
       content: modalEl.panelContent,
       quiz: modalEl.panelQuiz,
       devices: modalEl.panelDevices,
@@ -337,6 +347,9 @@
     Object.keys(map).forEach((k) => {
       if (map[k]) map[k].classList.toggle('hidden', k !== tab);
     });
+    if (tab === 'ratings' && activeOwnerToken) {
+      fetchOwnerRatings(false);
+    }
     if (tab === 'inbox' && activeOwnerToken) {
       renderChatVaultSection();
       fetchAdminChats();
@@ -1931,6 +1944,32 @@
       )
     );
 
+    if (latestRatingsData && Array.isArray(latestRatingsData.items) && latestRatingsData.items.length) {
+      rows.push('');
+      add('=== 11. تقييمات المنصة (من 5 نجوم) ===');
+      add('التاريخ', 'المستخدم', 'التقييم (من 5)', 'التعليق', 'الجهاز', 'النظام', 'المتصفح', 'المصدر', 'الشاشة', 'المنطقة الزمنية', 'الزيارات', 'إجمالي الدقائق', 'الأسئلة المحلولة', 'الدقة %', 'المادة عند التقييم', 'الإصدار');
+      latestRatingsData.items.forEach((r) =>
+        add(
+          r.created_at,
+          `#${r.visitor_tag || ''}`,
+          r.rating,
+          r.comment || '',
+          DEVICE_LABELS[r.device_type] || r.device_type,
+          OS_LABELS[r.os_family] || r.os_family,
+          BROWSER_LABELS[r.browser_family] || r.browser_family,
+          REFERRER_LABELS[r.referrer_source] || r.referrer_source,
+          r.viewport || r.screen_res || '',
+          r.timezone || '',
+          r.total_visits,
+          r.total_minutes,
+          r.solved_questions,
+          r.accuracy_pct,
+          SUBJECT_LABELS[r.subject] || r.subject,
+          r.app_version || ''
+        )
+      );
+    }
+
     const stamp = new Date().toISOString().slice(0, 10);
     downloadFile(`mnu-analytics-${d.range}-${stamp}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
   }
@@ -1978,6 +2017,10 @@
           <span>المستخدمون والملفات</span>
           <span id="ownerTabVisitorsPill" class="owner-tab-pill">0</span>
         </button>
+        <button class="owner-tab-btn" data-owner-tab="ratings" role="tab" aria-selected="false" type="button">
+          <span>⭐ التقييمات</span>
+          <span id="ownerTabRatingsPill" class="owner-tab-pill">0</span>
+        </button>
         <button class="owner-tab-btn" data-owner-tab="content" role="tab" aria-selected="false" type="button">
           <span>المواد والملفات</span>
         </button>
@@ -2024,6 +2067,7 @@
             <div id="ownerVisitorsList" class="owner-list"></div>
           </div>
         </div>
+        <div id="ownerPanelRatings" class="owner-tab-panel hidden" data-panel="ratings"></div>
         <div id="ownerPanelContent" class="owner-tab-panel hidden" data-panel="content"></div>
         <div id="ownerPanelQuiz" class="owner-tab-panel hidden" data-panel="quiz"></div>
         <div id="ownerPanelDevices" class="owner-tab-panel hidden" data-panel="devices"></div>
@@ -2168,11 +2212,13 @@
     modalEl.tabNav = document.getElementById('ownerTabNav');
     modalEl.tabLivePill = document.getElementById('ownerTabLivePill');
     modalEl.tabVisitorsPill = document.getElementById('ownerTabVisitorsPill');
+    modalEl.tabRatingsPill = document.getElementById('ownerTabRatingsPill');
     modalEl.tabUnreadPill = document.getElementById('ownerTabUnreadPill');
     modalEl.tabSecurityBtn = document.getElementById('ownerTabSecurityBtn');
     modalEl.panelOverview = document.getElementById('ownerPanelOverview');
     modalEl.panelLive = document.getElementById('ownerPanelLive');
     modalEl.panelVisitors = document.getElementById('ownerPanelVisitors');
+    modalEl.panelRatings = document.getElementById('ownerPanelRatings');
     modalEl.visitorsFilterGroup = document.getElementById('ownerVisitorsFilterGroup');
     modalEl.visitorsSortGroup = document.getElementById('ownerVisitorsSortGroup');
     modalEl.visitorsSearchInput = document.getElementById('ownerVisitorsSearchInput');
@@ -3374,6 +3420,331 @@
     if (modalEl.pinInput) setTimeout(() => modalEl.pinInput.focus(), 40);
   }
 
+  // =========================================================================
+  // DEDICATED PLATFORM RATINGS TAB (5-Star Summary + Detailed Student Cards)
+  // =========================================================================
+  function renderStarsVisual(rating) {
+    const n = Math.max(0, Math.min(5, Math.round(Number(rating || 0))));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function exportRatingsCsv() {
+    if (!latestRatingsData || !Array.isArray(latestRatingsData.items)) return;
+    const rows = [];
+    const add = (...cols) => rows.push(cols.map(csvCell).join(','));
+    add('تقرير تقييمات المنصة', `الفترة: ${latestRatingsData.range}`, `متوسط التقييم: ${latestRatingsData.avg_rating} / 5`, `الإجمالي: ${latestRatingsData.total_count}`);
+    rows.push('');
+    add('التاريخ', 'رمز المستخدم', 'التقييم (من 5)', 'التعليق', 'متصل الآن', 'الزيارات', 'أيام النشاط', 'إجمالي الدقائق', 'الأسئلة المحلولة', 'الدقة %', 'PDF عرض', 'ريكوردات', 'الجهاز', 'النظام', 'المتصفح', 'المصدر', 'الأبعاد', 'دقة الشاشة', 'المنطقة الزمنية', 'اللغة', 'المظهر', 'المادة عند التقييم', 'الرابط', 'الإصدار');
+    latestRatingsData.items.forEach((r) =>
+      add(
+        r.created_at,
+        `#${r.visitor_tag || ''}`,
+        r.rating,
+        r.comment || '',
+        r.is_online_now ? 'نعم' : 'لا',
+        r.total_visits,
+        r.active_days,
+        r.total_minutes,
+        r.solved_questions,
+        r.accuracy_pct,
+        r.pdf_views,
+        r.audio_plays,
+        DEVICE_LABELS[r.device_type] || r.device_type,
+        OS_LABELS[r.os_family] || r.os_family,
+        BROWSER_LABELS[r.browser_family] || r.browser_family,
+        REFERRER_LABELS[r.referrer_source] || r.referrer_source,
+        r.viewport || '',
+        r.screen_res || '',
+        r.timezone || '',
+        r.language || '',
+        r.theme_pref === 'dark' ? 'ليلي' : 'نهاري',
+        SUBJECT_LABELS[r.subject] || r.subject,
+        r.page_route || '',
+        r.app_version || ''
+      )
+    );
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadFile(`mnu-ratings-${latestRatingsData.range || 'all'}-${stamp}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
+  }
+
+  function renderRatingsTab(rdata) {
+    if (!modalEl.panelRatings) return;
+    if (!rdata || rdata.ok !== true) {
+      modalEl.panelRatings.innerHTML = '<div class="owner-section-box"><div class="owner-empty">جاري تحميل تقييمات المنصة...</div></div>';
+      return;
+    }
+
+    const allItems = Array.isArray(rdata.items) ? rdata.items : [];
+    const dist = Array.isArray(rdata.distribution) ? rdata.distribution : [];
+    const isOwnerRole = Boolean(activeAdminProfile && activeAdminProfile.role === 'owner');
+    const q = ratingSearchQuery.trim().toLowerCase();
+
+    const filtered = allItems
+      .filter((item) => {
+        if (activeRatingFilter === 'commented') {
+          if (!item.comment || !item.comment.trim()) return false;
+        } else if (/^[1-5]$/.test(activeRatingFilter)) {
+          if (Number(item.rating) !== Number(activeRatingFilter)) return false;
+        }
+        if (q) {
+          const hay = [
+            `#${item.visitor_tag || ''}`,
+            item.visitor_id || '',
+            item.comment || '',
+            DEVICE_LABELS[item.device_type] || item.device_type || '',
+            OS_LABELS[item.os_family] || item.os_family || '',
+            BROWSER_LABELS[item.browser_family] || item.browser_family || '',
+            REFERRER_LABELS[item.referrer_source] || item.referrer_source || '',
+            SUBJECT_LABELS[item.subject] || item.subject || '',
+            item.page_route || '',
+            item.app_version || ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (activeRatingSort === 'lowest') return (Number(a.rating) - Number(b.rating)) || (Number(b.id) - Number(a.id));
+        if (activeRatingSort === 'highest') return (Number(b.rating) - Number(a.rating)) || (Number(b.id) - Number(a.id));
+        return Number(b.id) - Number(a.id);
+      });
+
+    const avgNum = Number(rdata.avg_rating || 0);
+    const distHtml = dist.map((d) => {
+      const activeCls = activeRatingFilter === String(d.stars) ? ' is-active' : '';
+      return `
+        <button class="owner-rating-dist-row${activeCls}" type="button" data-rdist="${d.stars}">
+          <span class="owner-rating-dist-label">${d.stars} ★</span>
+          <span class="owner-rating-dist-track"><span class="owner-rating-dist-fill star-${d.stars}" style="width:${Math.max(d.count > 0 ? 3 : 0, Number(d.pct || 0))}%"></span></span>
+          <span class="owner-rating-dist-meta">${d.count} (${d.pct}%)</span>
+        </button>
+      `;
+    }).join('');
+
+    const cardsHtml = !filtered.length
+      ? `<div class="owner-empty">${allItems.length ? 'لا توجد تقييمات مطابقة للفلتر أو البحث الحالي.' : 'لم يقم أي طالب بالتقييم بعد في هذه الفترة.'}</div>`
+      : filtered.map((item) => {
+          const starsNum = Number(item.rating || 0);
+          const starsCls = starsNum >= 4 ? 'is-high' : starsNum === 3 ? 'is-mid' : 'is-low';
+          const devTxt = DEVICE_LABELS[item.device_type] || item.device_type || '—';
+          const osTxt = OS_LABELS[item.os_family] || item.os_family || '—';
+          const brTxt = BROWSER_LABELS[item.browser_family] || item.browser_family || '—';
+          const refTxt = REFERRER_LABELS[item.referrer_source] || item.referrer_source || 'مباشر';
+          const subjTxt = SUBJECT_LABELS[item.subject] || item.subject || 'الرئيسية';
+          const themeTxt = item.theme_pref === 'dark' ? 'الوضع الليلي' : 'الوضع النهاري';
+          const commentTrim = String(item.comment || '').trim();
+          const hasComment = commentTrim.length > 0;
+
+          return `
+            <article class="owner-rating-card ${starsCls}">
+              <div class="owner-rating-card-head">
+                <div class="owner-rating-user">
+                  <span class="owner-visitor-tag" dir="ltr">#${escapeHtml(item.visitor_tag || '')}</span>
+                  ${item.is_online_now ? '<span class="owner-live-chip is-live"><span class="live-pulse-dot"></span> متصل الآن</span>' : ''}
+                  ${item.is_blocked ? '<span class="owner-status-chip st-blocked">محظور</span>' : ''}
+                  <span class="owner-rating-stars ${starsCls}" aria-label="${starsNum} من 5">
+                    <span class="stars-glyphs">${renderStarsVisual(starsNum)}</span>
+                    <strong>${starsNum} / 5</strong>
+                  </span>
+                </div>
+                <div class="owner-rating-time">
+                  <span>${escapeHtml(formatDateTimeAr(item.created_at))}</span>
+                  <span class="owner-row-meta">· ${escapeHtml(formatAgoAr(item.seconds_ago))}</span>
+                </div>
+              </div>
+
+              ${
+                hasComment
+                  ? `<div class="owner-rating-comment"><strong>💬 تعليق واقتراح الطالب:</strong><p>${escapeHtml(commentTrim)}</p></div>`
+                  : `<div class="owner-rating-no-comment">قيّم بالنجوم فقط بدون تعليق إضافي.</div>`
+              }
+
+              <div class="owner-rating-meta-grid">
+                <div class="owner-rating-meta-pill"><span>الجهاز والنظام</span><strong>${escapeHtml(devTxt)} · ${escapeHtml(osTxt)} · ${escapeHtml(brTxt)}</strong></div>
+                <div class="owner-rating-meta-pill"><span>المصدر والمظهر</span><strong>${escapeHtml(refTxt)} · ${escapeHtml(themeTxt)}</strong></div>
+                <div class="owner-rating-meta-pill"><span>الأبعاد والشاشة</span><strong dir="ltr">${escapeHtml(item.viewport || '—')}${item.screen_res && item.screen_res !== item.viewport ? ` / ${escapeHtml(item.screen_res)}` : ''}</strong></div>
+                <div class="owner-rating-meta-pill"><span>المنطقة واللغة</span><strong dir="ltr">${escapeHtml(item.timezone || '—')}${item.language ? ` · ${escapeHtml(item.language)}` : ''}</strong></div>
+                <div class="owner-rating-meta-pill"><span>المكان والإصدار</span><strong>${escapeHtml(subjTxt)}${item.app_version ? ` · v${escapeHtml(item.app_version)}` : ''}</strong></div>
+                <div class="owner-rating-meta-pill"><span>نشاط الطالب بالمنصة</span><strong>${item.total_visits} زيارة · ${formatMinutesAr(item.total_minutes)} · ${item.active_days} أيام</strong></div>
+                <div class="owner-rating-meta-pill"><span>المذاكرة والملفات</span><strong>${item.solved_questions} سؤال (${item.accuracy_pct}% دقة) · ${item.pdf_views} PDF · ${item.audio_plays} ريكورد</strong></div>
+                <div class="owner-rating-meta-pill"><span>تواصل وأول ظهور</span><strong>${item.chat_count} شات مشفّر · ${item.first_seen ? escapeHtml(formatDateTimeAr(item.first_seen)) : 'أول زيارة'}</strong></div>
+              </div>
+
+              <div class="owner-rating-actions">
+                <button class="btn-sm btn-outline" type="button" data-inspect-visitor="${escapeHtml(item.visitor_id)}">👤 فتح ملف الطالب بالكامل</button>
+                ${isOwnerRole ? `<button class="btn-sm btn-outline owner-fb-del" type="button" data-del-rating-id="${item.id}">🗑 حذف التقييم</button>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+    modalEl.panelRatings.innerHTML = `
+      <div class="owner-kpi-grid">
+        <div class="owner-kpi-card owner-kpi-accent">
+          <div class="owner-kpi-label">متوسط التقييم العام</div>
+          <div class="owner-kpi-val" dir="ltr">${avgNum.toFixed(2)} / 5</div>
+          <div class="owner-kpi-sub"><span class="stars-glyphs">${renderStarsVisual(avgNum)}</span></div>
+        </div>
+        <div class="owner-kpi-card">
+          <div class="owner-kpi-label">إجمالي التقييمات (الفترة)</div>
+          <div class="owner-kpi-val">${rdata.total_count ?? 0}</div>
+          <div class="owner-kpi-sub">الكل منذ البداية: ${rdata.all_time_count ?? 0}</div>
+        </div>
+        <div class="owner-kpi-card">
+          <div class="owner-kpi-label">نسبة 5 نجوم</div>
+          <div class="owner-kpi-val">${rdata.five_star_pct ?? 0}%</div>
+          <div class="owner-kpi-sub">رضا ممتاز عن المنصة</div>
+        </div>
+        <div class="owner-kpi-card">
+          <div class="owner-kpi-label">تقييمات بها تعليقات</div>
+          <div class="owner-kpi-val">${rdata.with_comment_count ?? 0}</div>
+          <div class="owner-kpi-sub">ملاحظات واقتراحات تطوير</div>
+        </div>
+        <div class="owner-kpi-card">
+          <div class="owner-kpi-label">تقييمات منخفضة (1–2 ★)</div>
+          <div class="owner-kpi-val">${rdata.low_rating_count ?? 0}</div>
+          <div class="owner-kpi-sub">تحتاج مراجعة وتحسين</div>
+        </div>
+      </div>
+
+      <div class="owner-section-box">
+        <div class="owner-sec-head-row">
+          <h4>توزيع التقييمات (اضغط على أي صف للفلترة)</h4>
+          <div class="owner-mini-pills">
+            <button id="ownerRatingsExportCsvBtn" class="btn-sm btn-outline" type="button">⬇ تصدير التقييمات CSV</button>
+            <button id="ownerRatingsRefreshBtn" class="btn-sm btn-outline" type="button">↻ تحديث</button>
+          </div>
+        </div>
+        <div class="owner-rating-dist-list">${distHtml}</div>
+      </div>
+
+      <div class="owner-section-box">
+        <div class="owner-sec-head-row">
+          <h4>تفاصيل كل طالب قيّم المنصة (${filtered.length} من ${allItems.length})</h4>
+          <div id="ownerRatingsFilterGroup" class="owner-mini-pills">
+            <button class="chip-btn ${activeRatingFilter === 'all' ? 'active' : ''}" data-rfilter="all" type="button">الكل</button>
+            <button class="chip-btn ${activeRatingFilter === 'commented' ? 'active' : ''}" data-rfilter="commented" type="button">💬 بتعليق فقط (${rdata.with_comment_count ?? 0})</button>
+            <button class="chip-btn ${activeRatingFilter === '5' ? 'active' : ''}" data-rfilter="5" type="button">5 ★</button>
+            <button class="chip-btn ${activeRatingFilter === '4' ? 'active' : ''}" data-rfilter="4" type="button">4 ★</button>
+            <button class="chip-btn ${activeRatingFilter === '3' ? 'active' : ''}" data-rfilter="3" type="button">3 ★</button>
+            <button class="chip-btn ${activeRatingFilter === '2' ? 'active' : ''}" data-rfilter="2" type="button">2 ★</button>
+            <button class="chip-btn ${activeRatingFilter === '1' ? 'active' : ''}" data-rfilter="1" type="button">1 ★</button>
+          </div>
+        </div>
+
+        <div class="owner-visitors-toolbar">
+          <input id="ownerRatingsSearchInput" class="owner-visitors-search" type="search" maxlength="80" placeholder="ابحث داخل التعليقات أو برمز المستخدم #... أو نوع الجهاز أو المادة..." value="${escapeHtml(ratingSearchQuery)}" />
+          <div id="ownerRatingsSortGroup" class="owner-mini-pills">
+            <button class="chip-btn ${activeRatingSort === 'newest' ? 'active' : ''}" data-rsort="newest" type="button">الأحدث</button>
+            <button class="chip-btn ${activeRatingSort === 'lowest' ? 'active' : ''}" data-rsort="lowest" type="button">الأقل تقييماً</button>
+            <button class="chip-btn ${activeRatingSort === 'highest' ? 'active' : ''}" data-rsort="highest" type="button">الأعلى تقييماً</button>
+          </div>
+        </div>
+
+        <div class="owner-ratings-list">${cardsHtml}</div>
+      </div>
+    `;
+
+    const refBtn = document.getElementById('ownerRatingsRefreshBtn');
+    if (refBtn) refBtn.addEventListener('click', () => fetchOwnerRatings(false));
+
+    const expBtn = document.getElementById('ownerRatingsExportCsvBtn');
+    if (expBtn) expBtn.addEventListener('click', exportRatingsCsv);
+
+    const fGroup = document.getElementById('ownerRatingsFilterGroup');
+    if (fGroup) {
+      fGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rfilter]');
+        if (!btn) return;
+        activeRatingFilter = btn.dataset.rfilter;
+        renderRatingsTab(latestRatingsData);
+      });
+    }
+
+    modalEl.panelRatings.querySelectorAll('[data-rdist]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.rdist;
+        activeRatingFilter = activeRatingFilter === s ? 'all' : s;
+        renderRatingsTab(latestRatingsData);
+      });
+    });
+
+    const sGroup = document.getElementById('ownerRatingsSortGroup');
+    if (sGroup) {
+      sGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rsort]');
+        if (!btn) return;
+        activeRatingSort = btn.dataset.rsort;
+        renderRatingsTab(latestRatingsData);
+      });
+    }
+
+    const searchInp = document.getElementById('ownerRatingsSearchInput');
+    if (searchInp) {
+      searchInp.addEventListener('input', () => {
+        ratingSearchQuery = searchInp.value || '';
+        const pos = searchInp.selectionStart || ratingSearchQuery.length;
+        renderRatingsTab(latestRatingsData);
+        const nextInp = document.getElementById('ownerRatingsSearchInput');
+        if (nextInp) {
+          nextInp.focus();
+          try { nextInp.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+
+    modalEl.panelRatings.querySelectorAll('[data-inspect-visitor]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.inspectVisitor) openVisitorDrawer(btn.dataset.inspectVisitor);
+      });
+    });
+
+    modalEl.panelRatings.querySelectorAll('[data-del-rating-id]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.delRatingId);
+        if (!id || !activeOwnerToken) return;
+        if (!window.confirm('هل أنت متأكد من حذف هذا التقييم نهائياً؟')) return;
+        btn.disabled = true;
+        try {
+          const res = await callRpc('owner_delete_rating_v1', { p_token: activeOwnerToken, p_id: id }, false);
+          if (res && res.ok) {
+            fetchOwnerRatings(false);
+          } else if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+          } else {
+            btn.disabled = false;
+          }
+        } catch (_) {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function fetchOwnerRatings(silent) {
+    if (!activeOwnerToken) return;
+    const tokenSnap = activeOwnerToken;
+    try {
+      const res = await callRpc('get_owner_ratings_v1', { p_token: tokenSnap, p_range: activeRange }, false);
+      if (activeOwnerToken !== tokenSnap) return;
+      if (!res || res.authorized === false) {
+        if (!silent) handleSessionExpired();
+        return;
+      }
+      latestRatingsData = res;
+      if (modalEl.tabRatingsPill) {
+        modalEl.tabRatingsPill.textContent = String(res.all_time_count ?? res.total_count ?? 0);
+      }
+      if (activeTab === 'ratings' || !silent) {
+        renderRatingsTab(res);
+      }
+    } catch (_) {
+      if (!silent && modalEl.panelRatings && !latestRatingsData) {
+        modalEl.panelRatings.innerHTML = '<div class="owner-section-box"><div class="owner-empty">تعذر تحميل التقييمات الآن. اضغط تحديث للمحاولة مرة أخرى.</div></div>';
+      }
+    }
+  }
+
   async function fetchAnalyticsWithToken(token, silent = false, fromAutoRefresh = false) {
     const seq = ++fetchSeq;
     try {
@@ -3394,6 +3765,7 @@
       const alertEl = document.getElementById('ownerMustChangePwAlert');
       if (alertEl) alertEl.classList.toggle('hidden', !(activeAdminProfile && activeAdminProfile.must_change_password));
       renderDashboardData(data, fromAutoRefresh);
+      fetchOwnerRatings(fromAutoRefresh);
       fetchOwnerAnnouncements();
       fetchAdminChats();
       return true;

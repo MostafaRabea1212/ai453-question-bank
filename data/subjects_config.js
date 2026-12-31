@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-27';
+  window.APP_VERSION = '20261231-28';
 
   // Global Top-Center Quran MP3 Player (trimmed accurately from 13.5s — edit/replace/null here!)
   window.SITE_QURAN_AUDIO = {

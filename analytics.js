@@ -1843,6 +1843,7 @@
 
   function triggerOwnerModal(fromHashChange) {
     if (IS_EMBEDDED_FRAME) return;
+    suspendRatingGateForOwner();
     loadOwnerDashboard()
       .then((dash) => dash.openOwnerModal(fromHashChange === true))
       .catch(() => {});
@@ -2013,7 +2014,7 @@
 
     // 2. Render ALL active modal notices together (simultaneously alongside banners!)
     if (annEl.modal && annEl.modalList) {
-      if (!modals.length || ownerOpen) {
+      if (!modals.length || ownerOpen || isRatingGateOpen()) {
         shownModalIds = [];
         annEl.modal.classList.add('hidden');
       } else {
@@ -2121,4 +2122,330 @@
       }
     }, 5000);
   }
+
+  // =========================================================================
+  // MANDATORY ONE-TIME 5-STAR PLATFORM RATING GATE (Zero-Lockout Safe!)
+  // Shows ONCE per visitor; rating (1-5) is required, comment is optional.
+  // Never blocks Owner Dashboard (#owner-stats / Desktop App) or offline users!
+  // =========================================================================
+  const PLATFORM_RATING_KEY = 'mnu_platform_rating_v1';
+  const RATING_LABELS = {
+    1: '⭐ نجمة واحدة (1 / 5) — ضعيف جداً، قولنا إيه اللي مضايقك نصلّحه',
+    2: '⭐⭐ نجمتان (2 / 5) — يحتاج تحسينات، رأيك يساعدنا نطوّره',
+    3: '⭐⭐⭐ 3 نجوم (3 / 5) — جيد، شاركنا إيه اللي ناقصه',
+    4: '⭐⭐⭐⭐ 4 نجوم (4 / 5) — ممتاز جداً! شكراً لدعمك',
+    5: '⭐⭐⭐⭐⭐ 5 نجوم (5 / 5) — رائع جداً! ربنا يوفقك في الامتحانات 🤍'
+  };
+
+  let ratingCompletedInMemory = false;
+  let ratingGateSuspendedForOwner = window.location.hash === '#owner-stats';
+  let ratingGateBound = false;
+
+  const ratingEl = {
+    backdrop: document.getElementById('platformRatingModal'),
+    form: document.getElementById('ratingGateForm'),
+    starsRow: document.getElementById('ratingStarsRow'),
+    sentiment: document.getElementById('ratingSentimentLabel'),
+    comment: document.getElementById('ratingCommentInput'),
+    charCount: document.getElementById('ratingCharCount'),
+    status: document.getElementById('ratingGateStatus'),
+    submitBtn: document.getElementById('ratingSubmitBtn')
+  };
+
+  function getAppShellEl() {
+    return document.querySelector('.app-shell');
+  }
+
+  function loadSavedPlatformRating() {
+    try {
+      const raw = localStorage.getItem(PLATFORM_RATING_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Number(parsed.rating) >= 1 && Number(parsed.rating) <= 5) {
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function savePlatformRatingLocal(record) {
+    ratingCompletedInMemory = true;
+    try {
+      localStorage.setItem(PLATFORM_RATING_KEY, JSON.stringify(record));
+    } catch (_) {}
+  }
+
+  function isRatingGateOpen() {
+    return Boolean(ratingEl.backdrop && !ratingEl.backdrop.classList.contains('hidden'));
+  }
+
+  function unlockRatingGateSafe() {
+    try {
+      if (ratingEl.backdrop) ratingEl.backdrop.classList.add('hidden');
+      document.body.classList.remove('rating-gate-locked');
+      const shell = getAppShellEl();
+      if (shell) shell.inert = false;
+    } catch (_) {}
+  }
+
+  function suspendRatingGateForOwner() {
+    ratingGateSuspendedForOwner = true;
+    unlockRatingGateSafe();
+  }
+
+  function callRpcWithTimeout(fnName, payload, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('TIMEOUT'));
+        }
+      }, timeoutMs || 6000);
+      callRpc(fnName, payload, false)
+        .then((res) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(res);
+          }
+        })
+        .catch((err) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
+          }
+        });
+    });
+  }
+
+  function buildRatingPayload(starCount, commentText) {
+    const ctx = getContext();
+    let tz = '';
+    try {
+      tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+    } catch (_) {}
+    const scrW = window.screen && window.screen.width ? window.screen.width : 0;
+    const scrH = window.screen && window.screen.height ? window.screen.height : 0;
+    const route = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
+    return {
+      p_visitor_id: visitorId,
+      p_session_id: getActiveSessionId(),
+      p_rating: starCount,
+      p_comment: String(commentText || '').trim().slice(0, 1500),
+      p_device_type: deviceType,
+      p_os_family: osFamily,
+      p_browser_family: browserFamily,
+      p_referrer_source: referrerSource,
+      p_viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
+      p_screen_res: scrW && scrH ? `${scrW}x${scrH}` : '',
+      p_timezone: String(tz).slice(0, 64),
+      p_language: String((navigator && navigator.language) || '').slice(0, 32),
+      p_theme_pref: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+      p_app_version: String(window.APP_VERSION || '').slice(0, 32),
+      p_page_route: String(route).slice(0, 160),
+      p_subject: String((ctx && ctx.subject) || 'home').slice(0, 40)
+    };
+  }
+
+  async function retryUnsyncedRatingInBackground(saved) {
+    if (!saved || saved.synced !== false || !saved.payload || !isConfigured()) return;
+    try {
+      const res = await callRpcWithTimeout('submit_platform_rating_v1', saved.payload, 6000);
+      if (res && res.ok) {
+        savePlatformRatingLocal({
+          rating: saved.rating,
+          comment: saved.comment || '',
+          submittedAt: saved.submittedAt || new Date().toISOString(),
+          synced: true
+        });
+      }
+    } catch (_) {}
+  }
+
+  function initPlatformRatingGate() {
+    try {
+      if (!ratingEl.backdrop || !ratingEl.form || !ratingEl.starsRow) return;
+      if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+      if (ratingGateSuspendedForOwner || window.location.hash === '#owner-stats' || isOwnerIgnored()) {
+        unlockRatingGateSafe();
+        return;
+      }
+      if (window.__MNU_OWNER_DASHBOARD__ && window.__MNU_OWNER_DASHBOARD__.isOpen()) {
+        unlockRatingGateSafe();
+        return;
+      }
+
+      const saved = loadSavedPlatformRating();
+      if (saved || ratingCompletedInMemory) {
+        unlockRatingGateSafe();
+        if (saved && saved.synced === false) {
+          setTimeout(() => retryUnsyncedRatingInBackground(saved), 2500);
+        }
+        return;
+      }
+
+      const starButtons = Array.from(ratingEl.starsRow.querySelectorAll('[data-star]'));
+      if (starButtons.length !== 5) return;
+
+      let selectedRating = 0;
+      let hoverRating = 0;
+      let submitting = false;
+
+      function paintStars() {
+        const visualVal = hoverRating || selectedRating;
+        starButtons.forEach((btn) => {
+          const n = Number(btn.dataset.star);
+          btn.classList.toggle('is-active', n <= selectedRating);
+          btn.classList.toggle('is-hover', hoverRating > 0 && n <= hoverRating);
+          btn.classList.toggle('is-lit', n <= visualVal);
+          btn.setAttribute('aria-checked', String(n === selectedRating));
+        });
+        if (ratingEl.sentiment) {
+          ratingEl.sentiment.textContent = visualVal > 0
+            ? (RATING_LABELS[visualVal] || `${visualVal} / 5`)
+            : 'اختر عدد النجوم أولاً للمتابعة (إجباري)';
+          ratingEl.sentiment.classList.toggle('is-chosen', selectedRating > 0);
+        }
+        if (ratingEl.submitBtn && !submitting) {
+          ratingEl.submitBtn.disabled = selectedRating < 1;
+        }
+      }
+
+      function showRatingStatus(msg, isError) {
+        if (!ratingEl.status) return;
+        if (!msg) {
+          ratingEl.status.textContent = '';
+          ratingEl.status.className = 'rating-gate-status hidden';
+          return;
+        }
+        ratingEl.status.textContent = msg;
+        ratingEl.status.className = `rating-gate-status ${isError ? 'is-error' : 'is-success'}`;
+      }
+
+      function nudgeStarsRequired() {
+        ratingEl.starsRow.classList.remove('is-shake');
+        void ratingEl.starsRow.offsetWidth;
+        ratingEl.starsRow.classList.add('is-shake');
+        showRatingStatus('اختر تقييمك بالنجوم أولاً (من 1 إلى 5) علشان تقدر تكمل.', true);
+      }
+
+      if (!ratingGateBound) {
+        ratingGateBound = true;
+
+        starButtons.forEach((btn) => {
+          const val = Number(btn.dataset.star);
+          btn.addEventListener('click', () => {
+            if (submitting) return;
+            selectedRating = val;
+            hoverRating = 0;
+            showRatingStatus('', false);
+            paintStars();
+          });
+          btn.addEventListener('mouseenter', () => {
+            if (submitting) return;
+            hoverRating = val;
+            paintStars();
+          });
+          btn.addEventListener('keydown', (e) => {
+            if (submitting) return;
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              selectedRating = Math.min(5, (selectedRating || val) + 1);
+              paintStars();
+              const target = starButtons[selectedRating - 1];
+              if (target) target.focus();
+            } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              selectedRating = Math.max(1, (selectedRating || val) - 1);
+              paintStars();
+              const target = starButtons[selectedRating - 1];
+              if (target) target.focus();
+            }
+          });
+        });
+
+        ratingEl.starsRow.addEventListener('mouseleave', () => {
+          if (hoverRating !== 0) {
+            hoverRating = 0;
+            paintStars();
+          }
+        });
+
+        if (ratingEl.comment && ratingEl.charCount) {
+          ratingEl.comment.addEventListener('input', () => {
+            ratingEl.charCount.textContent = `${ratingEl.comment.value.length} / 1500`;
+          });
+        }
+
+        // Backdrop click NEVER closes the mandatory gate — gently reminds the user to pick stars
+        ratingEl.backdrop.addEventListener('click', (e) => {
+          if (e.target === ratingEl.backdrop && !submitting) {
+            nudgeStarsRequired();
+          }
+        });
+
+        ratingEl.form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (submitting) return;
+          if (selectedRating < 1 || selectedRating > 5) {
+            nudgeStarsRequired();
+            return;
+          }
+
+          submitting = true;
+          if (ratingEl.submitBtn) {
+            ratingEl.submitBtn.disabled = true;
+            ratingEl.submitBtn.textContent = 'جاري حفظ تقييمك...';
+          }
+          showRatingStatus('', false);
+
+          const commentText = ratingEl.comment ? ratingEl.comment.value.trim().slice(0, 1500) : '';
+          const payload = buildRatingPayload(selectedRating, commentText);
+          let synced = false;
+
+          if (isConfigured()) {
+            try {
+              const res = await callRpcWithTimeout('submit_platform_rating_v1', payload, 6000);
+              if (res && res.ok) synced = true;
+            } catch (_) {
+              synced = false;
+            }
+          }
+
+          // ALWAYS persist & unlock so a network hiccup NEVER traps any student!
+          savePlatformRatingLocal({
+            rating: selectedRating,
+            comment: commentText,
+            submittedAt: new Date().toISOString(),
+            synced,
+            payload: synced ? undefined : payload
+          });
+
+          showRatingStatus('✓ شكراً لتقييمك! بالتوفيق في الامتحانات 🤍', false);
+          if (ratingEl.submitBtn) {
+            ratingEl.submitBtn.textContent = 'تم الحفظ ✓';
+          }
+
+          setTimeout(() => {
+            unlockRatingGateSafe();
+            renderAllStudentAnnouncements();
+          }, 550);
+        });
+      }
+
+      paintStars();
+      ratingEl.backdrop.classList.remove('hidden');
+      document.body.classList.add('rating-gate-locked');
+      const shell = getAppShellEl();
+      if (shell) shell.inert = true;
+    } catch (_) {
+      // Ultimate failsafe: NEVER trap the user behind an inert shell!
+      unlockRatingGateSafe();
+    }
+  }
+
+  // Launch mandatory one-time rating gate slightly after DOM settles (still skips #owner-stats / owner mode)
+  setTimeout(initPlatformRatingGate, 220);
 })();

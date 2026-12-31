@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231-27" />
+  <link rel="stylesheet" href="styles.css?v=20261231-28" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -791,6 +791,58 @@
     </div>
   </div>
 
+  <!-- Mandatory One-Time Platform Rating Gate (5-star required + optional comment; shows once per visitor) -->
+  <div id="platformRatingModal" class="rating-gate-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ratingGateTitle">
+    <div class="rating-gate-card">
+      <div class="rating-gate-head">
+        <span class="rating-gate-badge">⭐ تقييم المنصة · يظهر مرة واحدة فقط</span>
+        <h3 id="ratingGateTitle">قيّم المنصة من 5 نجوم</h3>
+        <p class="rating-gate-sub">قبل ما تكمل مذاكرة، شاركنا تقييمك للمنصة وقولنا لو فيه أي حاجة محتاجة تتحسن (التقييم بالنجوم إجباري والتعليق اختياري).</p>
+      </div>
+
+      <form id="ratingGateForm" class="rating-gate-form" novalidate>
+        <div class="rating-stars-section">
+          <div id="ratingStarsRow" class="rating-stars-row" role="radiogroup" aria-label="تقييم المنصة من 1 إلى 5 نجوم">
+            <button class="rating-star-btn" type="button" data-star="1" role="radio" aria-checked="false" aria-label="نجمة واحدة من 5" title="1 / 5">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button class="rating-star-btn" type="button" data-star="2" role="radio" aria-checked="false" aria-label="نجمتان من 5" title="2 / 5">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button class="rating-star-btn" type="button" data-star="3" role="radio" aria-checked="false" aria-label="3 نجوم من 5" title="3 / 5">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button class="rating-star-btn" type="button" data-star="4" role="radio" aria-checked="false" aria-label="4 نجوم من 5" title="4 / 5">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button class="rating-star-btn" type="button" data-star="5" role="radio" aria-checked="false" aria-label="5 نجوم من 5" title="5 / 5">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+          </div>
+          <div id="ratingSentimentLabel" class="rating-sentiment-label">اختر عدد النجوم أولاً للمتابعة (إجباري)</div>
+        </div>
+
+        <div class="rating-comment-wrap">
+          <label class="rating-comment-label" for="ratingCommentInput">
+            <span>إيه اللي محتاج يتحسن في المنصة؟</span>
+            <span class="rating-optional-pill">اختياري</span>
+          </label>
+          <textarea id="ratingCommentInput" class="rating-comment-input" rows="3" maxlength="1500" placeholder="اكتب أي ملاحظة أو اقتراح تطوير أو مشكلة واجهتك... (اختياري)"></textarea>
+          <div class="rating-comment-foot">
+            <span>تقدر تبعت التقييم بنجوم فقط أو مع تعليق.</span>
+            <span id="ratingCharCount" dir="ltr">0 / 1500</span>
+          </div>
+        </div>
+
+        <div id="ratingGateStatus" class="rating-gate-status hidden" role="status" aria-live="polite"></div>
+
+        <button id="ratingSubmitBtn" class="btn-primary btn-full rating-submit-btn" type="submit" disabled>
+          إرسال التقييم والمتابعة ←
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Protected Admin Modal (One-Shot Lockout Auth; dashboard UI mounts strictly after server verification) -->
   <div id="ownerStatsModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
     <div id="ownerModalCard" class="owner-modal-card">
@@ -872,12 +924,12 @@
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20261231-27"></script>
-  <script defer src="data/exam_schedule.js?v=20261231-27"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261231-27"></script>
-  <script defer src="data/lecture_recordings.js?v=20261231-27"></script>
-  <script defer src="app.js?v=20261231-27"></script>
-  <script defer src="chat_crypto.js?v=20261231-27"></script>
-  <script defer src="analytics.js?v=20261231-27"></script>
+  <script defer src="data/subjects_config.js?v=20261231-28"></script>
+  <script defer src="data/exam_schedule.js?v=20261231-28"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261231-28"></script>
+  <script defer src="data/lecture_recordings.js?v=20261231-28"></script>
+  <script defer src="app.js?v=20261231-28"></script>
+  <script defer src="chat_crypto.js?v=20261231-28"></script>
+  <script defer src="analytics.js?v=20261231-28"></script>
 </body>
 </html>
