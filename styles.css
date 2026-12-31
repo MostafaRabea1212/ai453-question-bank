@@ -14330,9 +14330,786 @@ body.tab-hidden .owner-pulse-dot {
   }
 
   .home-feedback-strip {
-    padding: 10px;
-    margin-top: 12px;
+    padding: 9px 10px;
+    margin-top: 10px;
     gap: 6px;
     border-radius: 10px;
+  }
+
+  .home-feedback-text strong {
+    font-size: 0.8rem;
+  }
+
+  .home-feedback-text span {
+    font-size: 0.7rem;
+  }
+
+  .home-feedback-btn {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+
+  /* ==========================================================================
+     UNIFIED COMPACT SCALE FOR EVERY BLOCK ACROSS ALL SUBJECTS ON MOBILE (v23)
+     Matches the exact sleek scale of the outer mobile subject tiles!
+     ========================================================================== */
+
+  /* Topbar, Prayer Strip & Continue-Studying Banner */
+  .topbar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .brand-badge {
+    font-size: 0.7rem;
+    padding: 3px 7px;
+  }
+
+  .brand-text h1 {
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  .brand-text p {
+    font-size: 0.65rem;
+    line-height: 1.25;
+  }
+
+  .topbar-left {
+    gap: 4px;
+  }
+
+  .topbar-left .btn-sm,
+  .feedback-trigger-btn {
+    padding: 4px 7px;
+    font-size: 0.68rem;
+    border-radius: 7px;
+  }
+
+  .global-prayer-strip {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .salawat-margin-note,
+  .minya-prayer-pill {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+
+  .continue-study-inner {
+    gap: 6px;
+  }
+
+  .continue-study-kicker,
+  .continue-study-time {
+    font-size: 0.66rem;
+  }
+
+  .continue-study-subj {
+    font-size: 0.78rem;
+  }
+
+  .continue-study-crumbs {
+    font-size: 0.68rem;
+  }
+
+  .continue-resume-btn {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+  }
+
+  /* PDFs & Recordings Screen — Compact 2-Column Tiles Matching Subject Cards! */
+  .pdfs-screen,
+  .sheet-screen {
+    padding: 8px 8px 34px;
+    gap: 10px;
+  }
+
+  .pdfs-hero,
+  .sheet-hero,
+  .lecture-hero,
+  .formulas-intro-banner,
+  .problems-intro,
+  .dlb-controls-card,
+  .dlb-progress-strip,
+  .quiz-toolbar,
+  .summary-toolbar {
+    padding: 10px 10px;
+    border-radius: 11px;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .pdfs-hero-hint {
+    font-size: 0.71rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .pdfs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pdfs-grid > .pdf-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .pdf-card {
+    padding: 9px 9px 8px;
+    gap: 5px;
+    border-radius: 11px;
+    min-width: 0;
+  }
+
+  .pdf-card-top {
+    gap: 3px;
+    padding-bottom: 4px;
+  }
+
+  .pdf-card-badges {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+
+  .pdf-card-meta-pill,
+  .pdf-active-tag {
+    font-size: 0.58rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .pdf-card-label-ar {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .pdf-card-title-en {
+    font-size: 0.76rem;
+    line-height: 1.25;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .pdf-card-title-ar {
+    display: none;
+  }
+
+  .pdf-card-actions {
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 3px;
+  }
+
+  .pdf-card-actions .pdf-open-btn {
+    width: 100%;
+    padding: 5px 6px;
+    font-size: 0.68rem;
+    border-radius: 7px;
+    line-height: 1.25;
+  }
+
+  .pdf-card-actions .btn-sm {
+    flex: 1 1 auto;
+    padding: 3px 5px;
+    font-size: 0.62rem;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .pdf-card-rec-strip {
+    margin-top: 3px;
+    padding-top: 4px;
+    gap: 4px;
+  }
+
+  .pdf-card-rec-row {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .pdf-card-rec-row .btn-sm {
+    font-size: 0.62rem;
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+
+  /* Shared Hero, Section Headers, Tabs, Chips & Action Buttons */
+  .main-content {
+    padding: 8px 8px 30px;
+  }
+
+  .lecture-kicker {
+    font-size: 0.66rem;
+    padding: 3px 8px;
+    margin-bottom: 4px;
+  }
+
+  .lecture-title-en {
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+
+  .lecture-title-ar {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+
+  .lecture-score-box {
+    padding: 6px 9px;
+    border-radius: 9px;
+  }
+
+  .score-ring-label,
+  .lecture-answered-sub {
+    font-size: 0.68rem;
+  }
+
+  .score-big {
+    font-size: 1.05rem;
+  }
+
+  .sheet-hero-top {
+    gap: 8px;
+  }
+
+  .sheet-hero-actions {
+    gap: 5px;
+    width: 100%;
+  }
+
+  .sheet-hero-actions > button {
+    padding: 5px 8px;
+    font-size: 0.71rem;
+    border-radius: 7px;
+  }
+
+  .mode-tabs {
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .tab-btn {
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    border-radius: 8px;
+  }
+
+  .sheet-parts-filter,
+  .sheet-quick-nav,
+  .filter-group {
+    gap: 5px;
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+
+  .chip-btn {
+    padding: 4px 8px;
+    font-size: 0.68rem;
+    border-radius: 7px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    border-radius: 8px;
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.68rem;
+    border-radius: 7px;
+  }
+
+  /* Sidebar Lecture Items */
+  .sidebar-header {
+    padding: 10px 11px;
+  }
+
+  .lecture-nav {
+    padding: 6px;
+    gap: 5px;
+  }
+
+  .lec-item {
+    padding: 7px 9px;
+    gap: 3px;
+    border-radius: 9px;
+  }
+
+  .lec-num-badge,
+  .lec-mini-progress {
+    font-size: 0.64rem;
+  }
+
+  .lec-item-title-ar {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .lec-item-title-en {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  /* Question Map Dots */
+  .question-map {
+    gap: 4px;
+    padding: 6px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+  }
+
+  .q-dot {
+    width: 26px;
+    height: 26px;
+    font-size: 0.68rem;
+    border-radius: 6px;
+  }
+
+  /* MCQ & True/False Cards (ALL Subjects + Midterm + DL Practice/Mock) */
+  .mcq-container {
+    gap: 9px;
+  }
+
+  .mcq-card {
+    padding: 10px 10px 9px;
+    border-radius: 11px;
+    gap: 6px;
+  }
+
+  .mcq-card-header,
+  .mcq-card-head {
+    padding-bottom: 5px;
+    gap: 5px;
+  }
+
+  .q-badge,
+  .q-type-tag,
+  .q-status-tag,
+  .copy-card-btn,
+  .dlb-week-pill {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .q-text-en,
+  .mcq-question {
+    font-size: 0.83rem;
+    line-height: 1.42;
+    margin: 2px 0;
+  }
+
+  .hint-btn {
+    padding: 5px 9px;
+    font-size: 0.71rem;
+    border-radius: 7px;
+  }
+
+  .hint-panel {
+    padding: 8px 9px;
+    border-radius: 9px;
+    gap: 5px;
+  }
+
+  .hint-panel-head,
+  .hint-sub-title {
+    font-size: 0.72rem;
+  }
+
+  .hint-panel-text {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .options-list {
+    gap: 5px;
+  }
+
+  .option-btn {
+    padding: 7px 9px;
+    gap: 7px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.38;
+  }
+
+  .opt-letter {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    font-size: 0.7rem;
+  }
+
+  .opt-mark {
+    font-size: 0.65rem;
+  }
+
+  .explanation-box {
+    border-radius: 9px;
+  }
+
+  .verdict-bar {
+    padding: 7px 9px;
+    font-size: 0.74rem;
+    gap: 6px;
+  }
+
+  .explain-toggle-btn {
+    padding: 4px 8px;
+    font-size: 0.69rem;
+    border-radius: 7px;
+  }
+
+  .explain-body {
+    padding: 8px 9px;
+    gap: 7px;
+  }
+
+  .explain-q-card,
+  .explain-ans-card,
+  .explain-others {
+    padding: 7px 9px;
+    border-radius: 8px;
+  }
+
+  .explain-step-head {
+    font-size: 0.73rem;
+  }
+
+  .explain-q-text,
+  .explain-summary,
+  .explain-points li,
+  .explain-others-list li,
+  .explain-others-text {
+    font-size: 0.75rem;
+    line-height: 1.52;
+  }
+
+  .why-en-ref {
+    font-size: 0.69rem;
+    padding: 6px 8px;
+  }
+
+  .single-nav-bar {
+    padding: 6px 0;
+    gap: 6px;
+  }
+
+  .single-counter {
+    font-size: 0.8rem;
+  }
+
+  /* Midterm Screen Header & Section Blocks */
+  .midterm-body {
+    gap: 14px;
+  }
+
+  .midterm-section {
+    gap: 9px;
+  }
+
+  .midterm-section-head {
+    padding: 9px 10px;
+    border-radius: 10px;
+  }
+
+  .midterm-section-title-en {
+    font-size: 0.84rem;
+  }
+
+  .midterm-section-title-ar {
+    font-size: 0.73rem;
+  }
+
+  .midterm-meta-strip {
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .midterm-meta-pill,
+  .midterm-score-chip {
+    font-size: 0.66rem;
+    padding: 3px 7px;
+  }
+
+  .midterm-toolbar-row {
+    gap: 7px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  /* Summary Cards, AI Lab Sheet 1, & Pattern Review Sheet */
+  .summary-container {
+    gap: 9px;
+  }
+
+  .sum-card,
+  .pr-sheet-card {
+    border-radius: 11px;
+  }
+
+  .sum-card-head,
+  .pr-q-zone {
+    padding: 9px 10px;
+    gap: 5px;
+  }
+
+  .sum-head-en,
+  .pr-q-en {
+    font-size: 0.83rem;
+    line-height: 1.38;
+  }
+
+  .sheet-q-ar,
+  .pr-q-ar {
+    font-size: 0.73rem;
+    line-height: 1.35;
+  }
+
+  .pr-q-num-pill {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+  }
+
+  .pr-q-part-badge,
+  .sum-badge-orig,
+  .sum-badge-supp,
+  .sum-badge-sheet,
+  .sum-slide-ref {
+    font-size: 0.63rem;
+    padding: 2px 6px;
+  }
+
+  .pr-ans-divider {
+    padding: 5px 10px;
+  }
+
+  .pr-ans-divider-ar {
+    font-size: 0.75rem;
+  }
+
+  .pr-ans-divider-en {
+    font-size: 0.66rem;
+  }
+
+  .sum-card-body,
+  .pr-ans-zone {
+    padding: 9px 10px 10px;
+    gap: 8px;
+  }
+
+  .sum-def-block,
+  .sum-formula-box,
+  .sum-callout,
+  .sum-example-box,
+  .pr-compact-formula-box,
+  .pr-compact-step,
+  .pr-compact-final {
+    padding: 7px 9px;
+    border-radius: 8px;
+    gap: 4px;
+  }
+
+  .sum-def-title,
+  .sum-list-title,
+  .sum-formula-title,
+  .pr-compact-step-title {
+    font-size: 0.78rem;
+  }
+
+  .sum-en-text,
+  .sum-list-en,
+  .pr-compact-step-text {
+    font-size: 0.77rem;
+    line-height: 1.45;
+  }
+
+  .sum-ar-note {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .topic-explain-btn,
+  .nb-explain-toggle-btn {
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    border-radius: 8px;
+  }
+
+  .topic-explain-panel,
+  .nb-explain-sheet {
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 0.75rem;
+    line-height: 1.52;
+  }
+
+  /* Problems & Handwritten Notebook Sheets (CP, Embedded, Pattern) */
+  .problems-container {
+    gap: 10px;
+  }
+
+  .problem-card,
+  .nb-sheet {
+    border-radius: 11px;
+  }
+
+  .nb-sheet {
+    padding: 10px 10px 10px 10px;
+  }
+
+  .nb-sheet-margin {
+    display: none;
+  }
+
+  .nb-sheet-content {
+    gap: 8px;
+  }
+
+  .nb-sheet-header,
+  .problem-header {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+
+  .nb-page-tag,
+  .nb-slide-ref,
+  .problem-id-pill {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+  }
+
+  .nb-title-en,
+  .problem-title-en {
+    font-size: 0.83rem;
+    line-height: 1.35;
+  }
+
+  .nb-title-ar,
+  .problem-title-ar {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .problem-body {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .nb-section,
+  .problem-statement,
+  .direct-solution-box,
+  .ar-explain-problem-box,
+  .nb-final-answer {
+    padding: 8px 9px;
+    border-radius: 9px;
+    gap: 5px;
+  }
+
+  .nb-sec-badge,
+  .nb-final-tag,
+  .block-tag-ar {
+    font-size: 0.69rem;
+    padding: 2px 7px;
+  }
+
+  .nb-given-en,
+  .nb-required-line,
+  .nb-step-text,
+  .direct-sol-item,
+  .ar-part-text,
+  .nb-final-ar {
+    font-size: 0.76rem;
+    line-height: 1.48;
+  }
+
+  .nb-explain-overview,
+  .nb-explain-list li,
+  .nb-exam-tip {
+    font-size: 0.75rem;
+    line-height: 1.52;
+  }
+
+  /* Formulas Cheat Sheet */
+  .formulas-cheat-list {
+    gap: 7px;
+  }
+
+  .formula-cheat-item {
+    padding: 8px 9px;
+    gap: 4px;
+    border-radius: 9px;
+  }
+
+  .formula-cheat-label {
+    font-size: 0.77rem;
+  }
+
+  .formula-cheat-note {
+    font-size: 0.73rem;
+  }
+
+  /* DL Practice & Mock Studio (by Dr Belal) */
+  .dlb-type-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .dlb-type-tab {
+    padding: 6px 7px;
+    font-size: 0.72rem;
+    border-radius: 8px;
+  }
+
+  .dlb-type-count {
+    font-size: 0.64rem;
+  }
+
+  .dlb-notebook-answer,
+  .dlb-feedback-strip {
+    padding: 8px 9px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  /* Tables, Code Blocks & KaTeX Math inside ALL Mobile Blocks */
+  .data-table {
+    font-size: 0.7rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 4px 6px;
+  }
+
+  .data-code-block {
+    font-size: 0.7rem;
+    padding: 8px 9px;
+    line-height: 1.45;
+  }
+
+  .katex-notebook-math .katex {
+    font-size: 0.84em;
+  }
+
+  /* Modals & Exam Schedule Rows */
+  .owner-modal-card {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .exam-row-card {
+    padding: 8px 9px;
+    border-radius: 9px;
+    gap: 5px;
   }
 }
