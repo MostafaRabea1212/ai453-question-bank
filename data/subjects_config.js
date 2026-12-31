@@ -445,8 +445,8 @@
       ],
       pdfsHeader: {
         kickerAr: 'Pattern Recognition · المحاضرات الأصلية PDF',
-        titleEn: 'Pattern Recognition — Lecture Slides (7 PDFs)',
-        titleAr: 'المحاضرات من 1 إلى 9 والريكوردات الصوتية',
+        titleEn: 'Pattern Recognition — Lecture Slides & Labs (10 PDFs)',
+        titleAr: 'المحاضرات من 1 إلى 9 + ملفات العملي وشرح الكود والريكوردات الصوتية',
         backHubBtnAr: '⇄ شاشة اختيار التعرف على الأنماط',
         goCurriculumBtnAr: '📝 بنك الأسئلة والمسائل ←'
       },
@@ -475,13 +475,13 @@
             cardClass: 'subject-card-pdf',
             codeClass: 'subject-code-pdf',
             btnClass: 'btn-pdf',
-            codeEn: 'PDF & Audio · 7 Files',
-            pillText: 'Lec 1 – 9',
+            codeEn: 'PDF & Audio · 10 Files',
+            pillText: 'Lec 1 – 9 + Labs',
             pillClass: 'pdf-pill',
-            titleEn: 'Lectures PDF & Recordings',
-            titleAr: 'ملفات المحاضرات والريكوردات',
-            descAr: 'ملفات المحاضرات الأصلية والريكوردات مباشرة بالمتصفح.',
-            metaTags: ['7 ملفات PDF', '🎧 8 ريكوردات'],
+            titleEn: 'Lectures PDF, Labs & Recordings',
+            titleAr: 'ملفات المحاضرات والعملي والريكوردات',
+            descAr: 'المحاضرات الأصلية وملفات العملي وشرح الكود والريكوردات مباشرة بالمتصفح.',
+            metaTags: ['10 ملفات PDF', '🎧 8 ريكوردات'],
             btnAr: 'ادخل المحاضرات والريكوردات ←'
           }
         ]

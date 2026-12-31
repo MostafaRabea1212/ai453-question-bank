@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231-1" />
+  <link rel="stylesheet" href="styles.css?v=20261231-2" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -562,30 +562,30 @@
     </div>
   </div>
 
-  <!-- Student Feedback & Bug Report Modal (Visible to all students via subtle topbar icon) -->
+  <!-- Student E2EE Two-Way Chat Modal (Text + Encrypted Images, Zero Plaintext on Server) -->
   <div id="studentFeedbackModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
-    <div class="owner-modal-card feedback-modal-card">
+    <div class="owner-modal-card feedback-modal-card e2ee-chat-modal-card">
       <div class="owner-modal-head">
         <div>
-          <span class="owner-secret-badge">تواصل مباشر مع صاحب المنصة</span>
-          <h3 id="fbModalTitle">أرسل ملاحظة أو بلاغ خطأ</h3>
+          <span class="owner-secret-badge e2ee-badge">🔒 محادثة مشفّرة بالكامل · E2EE</span>
+          <h3 id="fbModalTitle">شات مباشر مع إدارة المنصة</h3>
         </div>
         <button id="fbCloseBtn" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
       </div>
 
-      <div class="fb-modal-tabs" role="tablist" aria-label="أقسام التواصل">
+      <div class="fb-modal-tabs" role="tablist" aria-label="أقسام الشات">
         <button id="fbTabComposeBtn" class="fb-tab-btn active" type="button" role="tab" aria-selected="true" data-fb-modal-tab="compose">
-          ✉️ إرسال بلاغ / طلب
+          ✉️ محادثة جديدة
         </button>
         <button id="fbTabRepliesBtn" class="fb-tab-btn" type="button" role="tab" aria-selected="false" data-fb-modal-tab="replies">
-          <span>💬 رسائلك والردود</span>
+          <span>💬 محادثاتك والردود</span>
           <span id="fbTabRepliesBadge" class="fb-tab-badge hidden">0</span>
         </button>
       </div>
 
       <div id="fbComposePanel">
         <div id="fbContextChip" class="fb-context-chip">الموقع الحالي: الشاشة الرئيسية</div>
-        <p class="fb-privacy-note">يُرفق تلقائياً مع الرسالة: مكانك الحالي، نوع الجهاز والمتصفح، مقاس الشاشة، وإصدار المنصة لمساعدتنا في حل المشكلة بسرعة.</p>
+        <p class="fb-privacy-note">🔒 رسائلك وصورك والاسم تُشفّر داخل جهازك قبل الإرسال ولا تُخزّن كنص واضح أبداً. تقدر ترد وتستقبل صور في نفس المحادثة.</p>
 
         <form id="fbForm" class="fb-form">
           <div class="fb-field">
@@ -594,39 +594,97 @@
               <button class="chip-btn active" type="button" data-fb-cat="bug">بلاغ خطأ في سؤال / مسألة</button>
               <button class="chip-btn" type="button" data-fb-cat="request">طلب إضافة محاضرة / ملف</button>
               <button class="chip-btn" type="button" data-fb-cat="suggestion">اقتراح تحسين</button>
-              <button class="chip-btn" type="button" data-fb-cat="general">ملاحظة عامة</button>
+              <button class="chip-btn" type="button" data-fb-cat="general">ملاحظة / شات عام</button>
             </div>
           </div>
 
           <div class="fb-field">
-            <label class="fb-label" for="fbSenderName">اسمك (اختياري)</label>
+            <label class="fb-label" for="fbSenderName">اسمك (اختياري ومشفّر)</label>
             <input id="fbSenderName" type="text" maxlength="80" placeholder="سيبه فاضي لو عايز تبعته كمجهول..." />
           </div>
 
           <div class="fb-field">
             <label class="fb-label" for="fbMessage">رسالتك أو تفاصيل الخطأ</label>
-            <textarea id="fbMessage" rows="4" maxlength="1500" required placeholder="اكتب رقم السؤال أو الخطأ أو المحاضرة اللي محتاجها..."></textarea>
+            <textarea id="fbMessage" rows="3" maxlength="1500" placeholder="اكتب رسالتك أو رقم السؤال... تقدر كمان تبعت صورة!"></textarea>
+          </div>
+
+          <div class="fb-field">
+            <div class="chat-attach-row">
+              <label class="btn-sm btn-outline chat-attach-label" for="fbImageInput">
+                📎 إرفاق صورة (مشفّرة)
+              </label>
+              <input id="fbImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp" class="hidden" />
+              <span class="chat-attach-hint">يتم مسح بيانات الصورة تلقائياً وضغطها وتشفيرها</span>
+            </div>
+            <div id="fbImagePreviewWrap" class="chat-img-preview hidden">
+              <img id="fbImagePreviewImg" alt="معاينة الصورة المرفقة" />
+              <button id="fbImageClearBtn" class="btn-sm btn-outline" type="button">✕ إزالة الصورة</button>
+            </div>
           </div>
 
           <div id="fbStatus" class="hidden"></div>
 
           <div class="fb-actions">
-            <button id="fbSubmitBtn" class="btn-primary btn-full" type="submit">إرسال الملاحظة ←</button>
+            <button id="fbSubmitBtn" class="btn-primary btn-full" type="submit">🔒 إرسال رسالة مشفّرة ←</button>
           </div>
         </form>
       </div>
 
       <div id="fbRepliesPanel" class="fb-replies-panel hidden">
         <div class="fb-replies-head">
-          <span class="fb-replies-note">أي رسالة تبعتها من جهازك ده هيظهرلك رد صاحب المنصة عليها هنا مباشرة.</span>
-          <button id="fbRefreshRepliesBtn" class="btn-sm btn-outline" type="button">↻ تحديث</button>
+          <span class="fb-replies-note">اضغط على أي محادثة لفتح الشات وإرسال واستقبال الرسائل والصور.</span>
+          <div class="chat-head-btns">
+            <button id="fbRefreshRepliesBtn" class="btn-sm btn-outline" type="button">↻ تحديث</button>
+            <button id="fbBackupKeyBtn" class="btn-sm btn-outline" type="button" title="نسخ مفتاح استعادة محادثاتك">💾 نسخة احتياطية</button>
+            <button id="fbRestoreKeyBtn" class="btn-sm btn-outline" type="button" title="استعادة محادثاتك من نسخة احتياطية">📥 استعادة</button>
+          </div>
         </div>
+        <div id="fbKeyBackupStatus" class="hidden"></div>
         <div id="fbMyRepliesList" class="student-fb-thread-list"></div>
+
+        <!-- Active Two-Way Encrypted Conversation View -->
+        <div id="fbActiveThreadView" class="chat-thread-view hidden">
+          <div class="chat-thread-bar">
+            <button id="fbBackThreadsBtn" class="btn-sm btn-outline" type="button">→ كل المحادثات</button>
+            <span id="fbActiveThreadTitle" class="chat-thread-title">محادثة مشفّرة</span>
+            <button id="fbThreadRefreshBtn" class="btn-sm btn-outline" type="button">↻</button>
+          </div>
+          <div id="fbThreadMessages" class="chat-messages-stream"></div>
+          <form id="fbThreadReplyForm" class="chat-reply-composer">
+            <div id="fbReplyImagePreviewWrap" class="chat-img-preview hidden">
+              <img id="fbReplyImagePreviewImg" alt="معاينة الصورة" />
+              <button id="fbReplyImageClearBtn" class="btn-sm btn-outline" type="button">✕ إزالة</button>
+            </div>
+            <div class="chat-composer-row">
+              <label class="icon-btn chat-img-icon-btn" for="fbReplyImageInput" title="إرسال صورة مشفّرة" aria-label="إرسال صورة مشفّرة">📎</label>
+              <input id="fbReplyImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp" class="hidden" />
+              <textarea id="fbReplyTextInput" rows="2" maxlength="1500" placeholder="اكتب ردك المشفّر هنا..."></textarea>
+              <button id="fbReplySendBtn" class="btn-sm btn-primary" type="submit">إرسال ←</button>
+            </div>
+            <div id="fbReplyStatus" class="hidden"></div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Protected Admin Modal (Lock-only shell; dashboard UI mounts strictly after server token auth) -->
+  <!-- Fullscreen Lightbox for Decrypted Encrypted Chat Images -->
+  <div id="chatImageLightbox" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="عرض الصورة المشفّرة">
+    <div class="exam-image-modal-card">
+      <div class="exam-image-modal-bar">
+        <strong>🔒 صورة مشفّرة (فُكّ تشفيرها محلياً داخل جهازك)</strong>
+        <div class="exam-image-modal-actions">
+          <a id="chatLightboxDownload" class="btn-sm btn-outline" href="#" download="chat-image.jpg">⬇ تحميل</a>
+          <button id="chatLightboxClose" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
+        </div>
+      </div>
+      <div class="exam-image-stage">
+        <img id="chatLightboxImg" alt="صورة من المحادثة المشفّرة" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Protected Admin Modal (One-Shot Lockout Auth; dashboard UI mounts strictly after server verification) -->
   <div id="ownerStatsModal" class="owner-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
     <div id="ownerModalCard" class="owner-modal-card">
       <div class="owner-modal-head">
@@ -646,9 +704,11 @@
       </div>
 
       <div id="ownerLockView" class="owner-lock-view">
-        <p class="owner-lock-desc">أدخل الرقم السري الخاص بالإدارة للمتابعة. يتم قفل الجلسة ومسح البيانات تلقائياً فور الإغلاق.</p>
+        <p class="owner-lock-desc">أدخل اسم المستخدم وكلمة السر الخاصة بالإدارة. يتم قفل الجلسة ومسح المفاتيح من الذاكرة فوراً عند الإغلاق.</p>
+        <div class="owner-oneshot-warning">⚠️ تنبيه أمني صارم: محاولة دخول خاطئة واحدة فقط تؤدي إلى قفل هذا الجهاز والشبكة فوراً من الخادم.</div>
         <form id="ownerPinForm" class="owner-pin-form" autocomplete="off">
-          <input id="ownerPinInput" type="password" autocomplete="off" maxlength="64" placeholder="أدخل الرقم السري..." dir="ltr" />
+          <input id="ownerUserInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="اسم المستخدم (مثال: owner)" dir="ltr" />
+          <input id="ownerPinInput" type="password" autocomplete="off" maxlength="128" placeholder="كلمة السر..." dir="ltr" />
           <div id="ownerPinError" class="owner-pin-error hidden"></div>
           <button id="ownerPinSubmitBtn" class="btn-primary btn-full" type="submit">دخول آمن 🔓</button>
         </form>
@@ -715,17 +775,18 @@
         </div>
       </div>
       <div class="exam-image-stage">
-        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261231-1" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
+        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261231-2" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
       </div>
     </div>
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20261231-1"></script>
-  <script defer src="data/exam_schedule.js?v=20261231-1"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261231-1"></script>
-  <script defer src="data/lecture_recordings.js?v=20261231-1"></script>
-  <script defer src="app.js?v=20261231-1"></script>
-  <script defer src="analytics.js?v=20261231-1"></script>
+  <script defer src="data/subjects_config.js?v=20261231-2"></script>
+  <script defer src="data/exam_schedule.js?v=20261231-2"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261231-2"></script>
+  <script defer src="data/lecture_recordings.js?v=20261231-2"></script>
+  <script defer src="app.js?v=20261231-2"></script>
+  <script defer src="chat_crypto.js?v=20261231-2"></script>
+  <script defer src="analytics.js?v=20261231-2"></script>
 </body>
 </html>

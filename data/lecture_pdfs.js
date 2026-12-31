@@ -415,6 +415,42 @@ window.LECTURE_PDFS = {
       sizeMb: '2.21 MB',
       file: 'pdfs/pattern/pattern_lec8_9.pdf',
       downloadName: 'PR_Lec_08_09_Face_Recognition_Project.pdf'
+    },
+    {
+      id: 'pattern-lab-8-9',
+      lectureNum: null,
+      badgeEn: 'Lab 08 – 09',
+      labelAr: 'العملي: مشروع التعرف على الوجوه',
+      titleEn: 'Practical Tutorial: Student Face Recognition (ORL Dataset)',
+      titleAr: 'الدليل العملي الكامل لتطبيق نظام الحضور بالتعرف على الوجوه بلغة بايثون',
+      pages: 17,
+      sizeMb: '0.20 MB',
+      file: 'pdfs/pattern/pattern_lab8_9.pdf',
+      downloadName: 'PR_Lab_08_09_Face_Recognition_Tutorial.pdf'
+    },
+    {
+      id: 'pattern-lab-9-summary',
+      lectureNum: null,
+      badgeEn: 'Lab 09 Summary',
+      labelAr: 'ملخص الكود العملي',
+      titleEn: 'Face Recognition Using Classical ML — Clean Code Summary',
+      titleAr: 'ملخص كود مشروع التعرف على الوجوه جاهز للتنفيذ خطوة بخطوة (PCA, KNN, NB, SVM, K-Means)',
+      pages: 8,
+      sizeMb: '0.08 MB',
+      file: 'pdfs/pattern/pattern_lab9_summary.pdf',
+      downloadName: 'PR_Lab_09_Code_Summary.pdf'
+    },
+    {
+      id: 'pattern-orl-explain',
+      lectureNum: null,
+      badgeEn: 'ORL Code Guide',
+      labelAr: 'شرح كود الوجوه بالعربي',
+      titleEn: 'Arabic Line-by-Line Explanation — ORL Face Recognition Code',
+      titleAr: 'شرح مبسط بالعربي لكل سطر وأمر في كود التعرف على الوجوه باستخدام تعلم الآلة التقليدي',
+      pages: 9,
+      sizeMb: '0.34 MB',
+      file: 'pdfs/pattern/pattern_orl_code_explain.pdf',
+      downloadName: 'PR_ORL_Code_Explanation_Arabic.pdf'
     }
   ]
 };

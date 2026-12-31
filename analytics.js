@@ -444,7 +444,7 @@
   }
 
   // =========================================================================
-  // STUDENT FEEDBACK MODAL (GROUP 6)
+  // STUDENT E2EE TWO-WAY CHAT MODAL (ECDH P-256 + AES-256-GCM + Encrypted Images)
   // =========================================================================
   const fbEl = {
     openBtn: document.getElementById('feedbackOpenBtn'),
@@ -457,29 +457,147 @@
     composePanel: document.getElementById('fbComposePanel'),
     repliesPanel: document.getElementById('fbRepliesPanel'),
     refreshRepliesBtn: document.getElementById('fbRefreshRepliesBtn'),
+    backupKeyBtn: document.getElementById('fbBackupKeyBtn'),
+    restoreKeyBtn: document.getElementById('fbRestoreKeyBtn'),
+    keyBackupStatus: document.getElementById('fbKeyBackupStatus'),
     myRepliesList: document.getElementById('fbMyRepliesList'),
+    activeThreadView: document.getElementById('fbActiveThreadView'),
+    backThreadsBtn: document.getElementById('fbBackThreadsBtn'),
+    activeThreadTitle: document.getElementById('fbActiveThreadTitle'),
+    threadRefreshBtn: document.getElementById('fbThreadRefreshBtn'),
+    threadMessages: document.getElementById('fbThreadMessages'),
+    threadReplyForm: document.getElementById('fbThreadReplyForm'),
+    replyImageInput: document.getElementById('fbReplyImageInput'),
+    replyImagePreviewWrap: document.getElementById('fbReplyImagePreviewWrap'),
+    replyImagePreviewImg: document.getElementById('fbReplyImagePreviewImg'),
+    replyImageClearBtn: document.getElementById('fbReplyImageClearBtn'),
+    replyTextInput: document.getElementById('fbReplyTextInput'),
+    replySendBtn: document.getElementById('fbReplySendBtn'),
+    replyStatus: document.getElementById('fbReplyStatus'),
     contextChip: document.getElementById('fbContextChip'),
     catGroup: document.getElementById('fbCategoryGroup'),
     senderName: document.getElementById('fbSenderName'),
     message: document.getElementById('fbMessage'),
+    imageInput: document.getElementById('fbImageInput'),
+    imagePreviewWrap: document.getElementById('fbImagePreviewWrap'),
+    imagePreviewImg: document.getElementById('fbImagePreviewImg'),
+    imageClearBtn: document.getElementById('fbImageClearBtn'),
     status: document.getElementById('fbStatus'),
     submitBtn: document.getElementById('fbSubmitBtn'),
     form: document.getElementById('fbForm')
   };
 
+  const lightboxEl = {
+    backdrop: document.getElementById('chatImageLightbox'),
+    img: document.getElementById('chatLightboxImg'),
+    download: document.getElementById('chatLightboxDownload'),
+    close: document.getElementById('chatLightboxClose')
+  };
+
+  const CHAT_ID_KEY = 'mnu_chat_identity_v1';
+  const CHAT_THREADS_KEY = 'mnu_chat_threads_v1';
+
   let fbCategory = 'bug';
   let activeFbModalTab = 'compose';
-  let myFeedbackItems = [];
+  let myChatThreads = [];
   let myUnreadReplyCount = 0;
   let lastReplyCheckAt = 0;
   let shownReplyToastKey = '';
-  const HAS_SENT_FB_KEY = 'mnu_has_sent_fb_v1';
+  let activeStudentThreadId = null;
+  let studentPollTimer = null;
+  let pendingComposeImage = null;
+  let pendingReplyImage = null;
+  const studentImageUrlCache = new Map(); // msgId -> blobUrl
+  let currentLightboxUrl = null;
+
+  function cryptoApi() {
+    return window.MNU_CHAT_CRYPTO || null;
+  }
+
+  function openChatLightbox(blobUrl, mime) {
+    if (!lightboxEl.backdrop || !lightboxEl.img || !blobUrl) return;
+    currentLightboxUrl = blobUrl;
+    lightboxEl.img.src = blobUrl;
+    if (lightboxEl.download) {
+      lightboxEl.download.href = blobUrl;
+      const ext = mime === 'image/webp' ? 'webp' : mime === 'image/png' ? 'png' : 'jpg';
+      lightboxEl.download.download = `mnu-encrypted-chat.${ext}`;
+    }
+    lightboxEl.backdrop.classList.remove('hidden');
+  }
+
+  function closeChatLightbox() {
+    if (lightboxEl.backdrop) lightboxEl.backdrop.classList.add('hidden');
+    if (lightboxEl.img) lightboxEl.img.removeAttribute('src');
+    currentLightboxUrl = null;
+  }
+
+  if (lightboxEl.close) lightboxEl.close.addEventListener('click', closeChatLightbox);
+  if (lightboxEl.backdrop) {
+    lightboxEl.backdrop.addEventListener('click', (e) => {
+      if (e.target === lightboxEl.backdrop) closeChatLightbox();
+    });
+  }
+
+  function revokeStudentImageUrls() {
+    studentImageUrlCache.forEach((url) => {
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    });
+    studentImageUrlCache.clear();
+  }
+
+  function loadStudentCreds() {
+    try {
+      const raw = localStorage.getItem(CHAT_THREADS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter((x) => x && x.thread_id && x.token) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveStudentCreds(list) {
+    try {
+      localStorage.setItem(CHAT_THREADS_KEY, JSON.stringify((list || []).slice(0, 25)));
+    } catch (_) {}
+  }
+
+  function findThreadToken(threadId) {
+    const entry = loadStudentCreds().find((x) => x.thread_id === threadId);
+    return entry ? entry.token : '';
+  }
 
   function hasSentFeedbackBefore() {
+    return loadStudentCreds().length > 0;
+  }
+
+  async function getOrCreateStudentIdentity() {
+    const C = cryptoApi();
+    if (!C) throw new Error('CRYPTO_MISSING');
     try {
-      return localStorage.getItem(HAS_SENT_FB_KEY) === '1';
+      const raw = localStorage.getItem(CHAT_ID_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.publicKeyJwk && parsed.privateKeyJwk && parsed.privateKeyJwk.d) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    const kp = await C.generateIdentityKeyPair();
+    try {
+      localStorage.setItem(CHAT_ID_KEY, JSON.stringify(kp));
+    } catch (_) {}
+    return kp;
+  }
+
+  function loadStoredStudentIdentityOnly() {
+    try {
+      const raw = localStorage.getItem(CHAT_ID_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.publicKeyJwk && parsed.privateKeyJwk ? parsed : null;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
@@ -497,7 +615,8 @@
 
   function showReplyNotificationToast(cnt) {
     if (cnt <= 0) return;
-    const latestKey = (myFeedbackItems.find((x) => x.owner_reply && !x.reply_seen_at) || {}).replied_at || String(cnt);
+    const unreadThread = myChatThreads.find((t) => Number(t.unread_for_student || 0) > 0);
+    const latestKey = unreadThread ? `${unreadThread.id}:${unreadThread.last_message_at}` : String(cnt);
     if (shownReplyToastKey === latestKey) return;
     shownReplyToastKey = latestKey;
     const existing = document.getElementById('fbReplyToast');
@@ -508,8 +627,8 @@
     toast.className = 'update-toast fb-reply-toast';
     toast.setAttribute('role', 'status');
     toast.textContent = cnt === 1
-      ? '💬 وصلك رد جديد من صاحب المنصة على بلاغك — اضغط هنا لقراءته'
-      : `💬 وصلك ${cnt} ردود جديدة من صاحب المنصة — اضغط هنا لقراءتها`;
+      ? '🔒 وصلك رد جديد مشفّر في الشات — اضغط هنا للرد أو عرض الرسالة'
+      : `🔒 وصلك ${cnt} رسائل جديدة مشفّرة — اضغط هنا لفتح الشات`;
     toast.addEventListener('click', () => {
       toast.remove();
       openFeedbackModal('replies');
@@ -521,86 +640,238 @@
     }, 6500);
   }
 
-  function renderMyFeedbackReplies() {
-    if (!fbEl.myRepliesList) return;
-    if (!myFeedbackItems.length) {
-      fbEl.myRepliesList.innerHTML =
-        '<div class="owner-empty">لم ترسل أي بلاغ أو طلب من هذا الجهاز بعد. أرسل رسالتك من تبويب «إرسال بلاغ / طلب» وسوف يظهر لك رد صاحب المنصة هنا مباشرة.</div>';
-      return;
+  async function decryptThreadMessagesForStudent(thread) {
+    const C = cryptoApi();
+    const id = loadStoredStudentIdentityOnly();
+    if (!C || !id) return { title: 'محادثة مشفّرة', messages: [] };
+    const msgs = Array.isArray(thread.messages) ? thread.messages : [];
+    const decrypted = [];
+    for (const m of msgs) {
+      try {
+        const res = await C.decryptMessageForRecipient(m, 'student', id.privateKeyJwk);
+        decrypted.push({ ...m, text: res.ok ? res.text : 'تعذر فك التشفير', cekBytes: res.cekBytes || null, decryptOk: res.ok });
+      } catch (_) {
+        decrypted.push({ ...m, text: 'تعذر فك التشفير (مفتاح غير مطابق)', cekBytes: null, decryptOk: false });
+      }
     }
-    fbEl.myRepliesList.innerHTML = myFeedbackItems
-      .map((item) => {
-        const cat = CATEGORY_LABELS[item.category] || item.category;
-        const st = STATUS_LABELS[item.status] || item.status;
-        const subj = SUBJECT_SHORT[item.subject] || item.subject || '';
-        const ctxStr = [subj, item.lecture_label].filter(Boolean).join(' · ');
-        const hasReply = Boolean(item.owner_reply && String(item.owner_reply).trim());
-        const isUnreadReply = hasReply && !item.reply_seen_at;
-        return `
-          <article class="student-fb-item ${isUnreadReply ? 'is-unread-reply' : ''}">
-            <div class="student-fb-item-top">
-              <div class="owner-fb-meta-left">
-                <span class="owner-fb-cat cat-${escapeHtml(item.category)}">${escapeHtml(cat)}</span>
-                <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.created_at))}</span>
-              </div>
-              <span class="owner-live-chip ${hasReply ? 'is-live' : ''}">${escapeHtml(hasReply ? 'تم الرد' : st)}</span>
-            </div>
-            <p class="student-fb-msg">${escapeHtml(item.message)}</p>
-            ${ctxStr ? `<div class="owner-row-meta">المكان: ${escapeHtml(ctxStr)}</div>` : ''}
-            ${
-              hasReply
-                ? `
-                  <div class="student-fb-owner-reply">
-                    <div class="student-fb-reply-head">
-                      <strong>↩ رد صاحب المنصة</strong>
-                      <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.replied_at))}</span>
-                    </div>
-                    <p class="student-fb-reply-text">${escapeHtml(item.owner_reply)}</p>
-                  </div>
-                `
-                : '<div class="student-fb-pending">⏳ في انتظار رد صاحب المنصة...</div>'
-            }
-          </article>
-        `;
-      })
-      .join('');
+    return decrypted;
   }
 
-  async function markMyRepliesSeenNow() {
-    if (!myUnreadReplyCount) return;
-    try {
-      const res = await callRpc('mark_my_feedback_replies_seen', { p_visitor_id: visitorId }, false);
-      if (res && res.ok) {
-        const nowIso = new Date().toISOString();
-        myFeedbackItems = myFeedbackItems.map((x) => (x.owner_reply && !x.reply_seen_at ? { ...x, reply_seen_at: nowIso } : x));
-        myUnreadReplyCount = 0;
-        updateReplyBadgesUI();
+  function formatStatusBadge(st) {
+    if (st === 'resolved') return 'تم الحل';
+    if (st === 'closed') return 'مغلقة';
+    return 'نشطة';
+  }
+
+  async function renderMyFeedbackReplies() {
+    if (!fbEl.myRepliesList) return;
+    if (activeStudentThreadId) {
+      const target = myChatThreads.find((t) => t.id === activeStudentThreadId);
+      if (target) {
+        fbEl.myRepliesList.classList.add('hidden');
+        if (fbEl.activeThreadView) fbEl.activeThreadView.classList.remove('hidden');
+        await renderActiveStudentThread(target);
+        return;
       }
-    } catch (_) {}
+      activeStudentThreadId = null;
+    }
+
+    if (fbEl.activeThreadView) fbEl.activeThreadView.classList.add('hidden');
+    fbEl.myRepliesList.classList.remove('hidden');
+
+    if (!myChatThreads.length) {
+      fbEl.myRepliesList.innerHTML =
+        '<div class="owner-empty">لا توجد محادثات مشفّرة محفوظة على هذا الجهاز بعد. ابدأ محادثة جديدة من التبويب الأول، أو استخدم زر «استعادة» إذا كنت تملك نسخة احتياطية لمفتاحك.</div>';
+      return;
+    }
+
+    const cards = [];
+    for (const t of myChatThreads) {
+      const cat = CATEGORY_LABELS[t.category] || t.category;
+      const subj = SUBJECT_SHORT[t.subject] || t.subject || '';
+      const ctxStr = [subj, t.lecture_label].filter(Boolean).join(' · ');
+      const msgs = await decryptThreadMessagesForStudent(t);
+      const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+      const preview = lastMsg
+        ? (lastMsg.text || (lastMsg.has_image ? '📷 صورة مشفّرة' : ''))
+        : 'محادثة مشفّرة';
+      const unread = Number(t.unread_for_student || 0);
+      cards.push(`
+        <button type="button" class="student-fb-item chat-thread-card ${unread > 0 ? 'is-unread-reply' : ''}" data-open-thread-id="${escapeHtml(t.id)}">
+          <div class="student-fb-item-top">
+            <div class="owner-fb-meta-left">
+              <span class="owner-fb-cat cat-${escapeHtml(t.category)}">${escapeHtml(cat)}</span>
+              <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(t.last_message_at || t.created_at))}</span>
+            </div>
+            <span class="owner-live-chip ${unread > 0 ? 'is-live' : ''}">${unread > 0 ? `🔔 ${unread} جديد` : escapeHtml(formatStatusBadge(t.status))}</span>
+          </div>
+          <p class="student-fb-msg chat-thread-preview">${escapeHtml(preview.slice(0, 120))}${preview.length > 120 ? '...' : ''}</p>
+          <div class="chat-thread-card-foot">
+            <span class="owner-row-meta">${escapeHtml(ctxStr || 'الرئيسية')} · ${msgs.length} رسالة</span>
+            <span class="chat-open-cta">افتح الشات ←</span>
+          </div>
+        </button>
+      `);
+    }
+    fbEl.myRepliesList.innerHTML = cards.join('');
+  }
+
+  async function hydrateStudentImage(imgWrap, thread, msg) {
+    const C = cryptoApi();
+    const token = findThreadToken(thread.id);
+    if (!C || !token || !msg.cekBytes || !msg.image_ready || !msg.image_iv_b64) return;
+    const cached = studentImageUrlCache.get(msg.id);
+    if (cached) {
+      const img = document.createElement('img');
+      img.src = cached;
+      img.alt = 'صورة مشفّرة';
+      img.className = 'chat-bubble-img';
+      img.addEventListener('click', () => openChatLightbox(cached, 'image/jpeg'));
+      imgWrap.innerHTML = '';
+      imgWrap.appendChild(img);
+      return;
+    }
+    try {
+      const cipherBytes = await C.downloadEncryptedImage({
+        supabaseUrl: baseUrl(),
+        apiKey: apiKey(),
+        threadId: thread.id,
+        messageId: msg.id,
+        threadToken: token
+      });
+      const plainBytes = await C.decryptImageBytes(cipherBytes, msg.cekBytes, msg.image_iv_b64);
+      const mime = C.detectImageMime(plainBytes);
+      const blobUrl = URL.createObjectURL(new Blob([plainBytes], { type: mime }));
+      studentImageUrlCache.set(msg.id, blobUrl);
+      const img = document.createElement('img');
+      img.src = blobUrl;
+      img.alt = 'صورة مشفّرة';
+      img.className = 'chat-bubble-img';
+      img.addEventListener('click', () => openChatLightbox(blobUrl, mime));
+      imgWrap.innerHTML = '';
+      imgWrap.appendChild(img);
+    } catch (_) {
+      imgWrap.innerHTML = '<span class="owner-row-meta">تعذر تحميل الصورة المشفّرة</span>';
+    }
+  }
+
+  async function renderActiveStudentThread(thread) {
+    if (!fbEl.threadMessages) return;
+    if (fbEl.activeThreadTitle) {
+      const cat = CATEGORY_LABELS[thread.category] || 'محادثة';
+      fbEl.activeThreadTitle.textContent = `🔒 ${cat} · ${formatStatusBadge(thread.status)}`;
+    }
+    const msgs = await decryptThreadMessagesForStudent(thread);
+    const shouldStickBottom = fbEl.threadMessages.scrollHeight - fbEl.threadMessages.scrollTop - fbEl.threadMessages.clientHeight < 120;
+    fbEl.threadMessages.innerHTML = '';
+    for (const m of msgs) {
+      const isMe = m.sender_role === 'student';
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${isMe ? 'is-me' : 'is-other'}`;
+      const head = document.createElement('div');
+      head.className = 'chat-bubble-head';
+      head.textContent = isMe ? 'أنت' : (m.sender_role === 'owner' ? 'صاحب المنصة' : 'مشرف المنصة');
+      bubble.appendChild(head);
+
+      if (m.has_image) {
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'chat-bubble-img-wrap';
+        imgWrap.innerHTML = m.image_ready
+          ? '<span class="owner-row-meta">جاري فك تشفير الصورة...</span>'
+          : '<span class="owner-row-meta">جاري رفع الصورة...</span>';
+        bubble.appendChild(imgWrap);
+        if (m.image_ready && m.decryptOk) {
+          hydrateStudentImage(imgWrap, thread, m);
+        }
+      }
+      if (m.text) {
+        const p = document.createElement('p');
+        p.className = 'chat-bubble-text';
+        p.textContent = m.text;
+        bubble.appendChild(p);
+      }
+      const foot = document.createElement('div');
+      foot.className = 'chat-bubble-foot';
+      foot.textContent = `${formatDateTimeAr(m.created_at)}${isMe && m.seen_at ? ' · ✓✓ شوهدت' : ''}`;
+      bubble.appendChild(foot);
+      fbEl.threadMessages.appendChild(bubble);
+    }
+    if (shouldStickBottom || fbEl.threadMessages.dataset.lastTid !== thread.id) {
+      fbEl.threadMessages.dataset.lastTid = thread.id;
+      fbEl.threadMessages.scrollTop = fbEl.threadMessages.scrollHeight;
+    }
+
+    if (Number(thread.unread_for_student || 0) > 0) {
+      const token = findThreadToken(thread.id);
+      if (token) {
+        callRpc('chat_mark_student_seen_v1', { p_thread_id: thread.id, p_thread_token: token }, false)
+          .then(() => {
+            thread.unread_for_student = 0;
+            myUnreadReplyCount = myChatThreads.reduce((a, t) => a + Number(t.unread_for_student || 0), 0);
+            updateReplyBadgesUI();
+          })
+          .catch(() => {});
+      }
+    }
   }
 
   async function loadMyFeedbackReplies(showToastIfUnread, forceNow) {
     if (!isConfigured()) return;
+    const creds = loadStudentCreds();
+    if (!creds.length) {
+      myChatThreads = [];
+      myUnreadReplyCount = 0;
+      updateReplyBadgesUI();
+      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) renderMyFeedbackReplies();
+      return;
+    }
     const now = Date.now();
-    if (!forceNow && now - lastReplyCheckAt < 45000) return;
+    if (!forceNow && now - lastReplyCheckAt < 10000) return;
     lastReplyCheckAt = now;
     try {
-      const res = await callRpc('get_my_feedback_messages', { p_visitor_id: visitorId }, false);
+      const res = await callRpc(
+        'chat_get_student_threads_v1',
+        { p_credentials: creds.map((c) => ({ thread_id: c.thread_id, token: c.token })) },
+        false
+      );
       if (!res || !res.ok) return;
-      myFeedbackItems = Array.isArray(res.items) ? res.items : [];
-      myUnreadReplyCount = Number(res.unread_reply_count || 0);
-      if (myFeedbackItems.length) {
-        try { localStorage.setItem(HAS_SENT_FB_KEY, '1'); } catch (_) {}
-      }
+      myChatThreads = Array.isArray(res.threads) ? res.threads : [];
+      myUnreadReplyCount = Number(res.unread_count || 0);
       updateReplyBadgesUI();
-      renderMyFeedbackReplies();
       const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
-      if (modalOpen && activeFbModalTab === 'replies' && myUnreadReplyCount > 0) {
-        markMyRepliesSeenNow();
+      if (modalOpen && activeFbModalTab === 'replies') {
+        await renderMyFeedbackReplies();
       } else if (showToastIfUnread && myUnreadReplyCount > 0) {
         showReplyNotificationToast(myUnreadReplyCount);
       }
     } catch (_) {}
+  }
+
+  function startStudentChatPoll() {
+    stopStudentChatPoll();
+    studentPollTimer = setInterval(() => {
+      if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden') && activeFbModalTab === 'replies') {
+        loadMyFeedbackReplies(false, true);
+      }
+    }, 12000);
+  }
+
+  function stopStudentChatPoll() {
+    if (studentPollTimer) {
+      clearInterval(studentPollTimer);
+      studentPollTimer = null;
+    }
+  }
+
+  function setStatus(elNode, msg, isOk) {
+    if (!elNode) return;
+    if (!msg) {
+      elNode.textContent = '';
+      elNode.className = 'hidden';
+      return;
+    }
+    elNode.textContent = msg;
+    elNode.className = isOk ? 'owner-pin-success' : 'owner-pin-error';
   }
 
   function switchFbModalTab(tab) {
@@ -619,13 +890,12 @@
 
     if (isReplies) {
       renderMyFeedbackReplies();
-      loadMyFeedbackReplies(false, true).then(() => {
-        if (activeFbModalTab === 'replies' && myUnreadReplyCount > 0) {
-          markMyRepliesSeenNow();
-        }
-      });
-    } else if (fbEl.message) {
-      setTimeout(() => fbEl.message.focus(), 50);
+      loadMyFeedbackReplies(false, true);
+      startStudentChatPoll();
+    } else {
+      stopStudentChatPoll();
+      activeStudentThreadId = null;
+      if (fbEl.message) setTimeout(() => fbEl.message.focus(), 50);
     }
   }
 
@@ -643,9 +913,67 @@
     return { mnuAppNav: true, subjectId: null, mode: null, lectureIndex: 0, activeTab: 'mcq', pdfIndex: null };
   }
 
+  function clearPendingImage(kind) {
+    if (kind === 'compose') {
+      pendingComposeImage = null;
+      if (fbEl.imageInput) fbEl.imageInput.value = '';
+      if (fbEl.imagePreviewWrap) fbEl.imagePreviewWrap.classList.add('hidden');
+      if (fbEl.imagePreviewImg && fbEl.imagePreviewImg.dataset.objUrl) {
+        try { URL.revokeObjectURL(fbEl.imagePreviewImg.dataset.objUrl); } catch (_) {}
+        delete fbEl.imagePreviewImg.dataset.objUrl;
+        fbEl.imagePreviewImg.removeAttribute('src');
+      }
+    } else {
+      pendingReplyImage = null;
+      if (fbEl.replyImageInput) fbEl.replyImageInput.value = '';
+      if (fbEl.replyImagePreviewWrap) fbEl.replyImagePreviewWrap.classList.add('hidden');
+      if (fbEl.replyImagePreviewImg && fbEl.replyImagePreviewImg.dataset.objUrl) {
+        try { URL.revokeObjectURL(fbEl.replyImagePreviewImg.dataset.objUrl); } catch (_) {}
+        delete fbEl.replyImagePreviewImg.dataset.objUrl;
+        fbEl.replyImagePreviewImg.removeAttribute('src');
+      }
+    }
+  }
+
+  async function handlePickStudentImage(file, kind) {
+    const C = cryptoApi();
+    if (!C || !file) return;
+    const statusTarget = kind === 'compose' ? fbEl.status : fbEl.replyStatus;
+    try {
+      setStatus(statusTarget, 'جاري ضغط الصورة ومسح بياناتها...', true);
+      const clean = await C.prepareSanitizedImage(file);
+      clearPendingImage(kind);
+      const objUrl = URL.createObjectURL(new Blob([clean.bytes], { type: clean.mime }));
+      if (kind === 'compose') {
+        pendingComposeImage = clean;
+        if (fbEl.imagePreviewImg) {
+          fbEl.imagePreviewImg.src = objUrl;
+          fbEl.imagePreviewImg.dataset.objUrl = objUrl;
+        }
+        if (fbEl.imagePreviewWrap) fbEl.imagePreviewWrap.classList.remove('hidden');
+      } else {
+        pendingReplyImage = clean;
+        if (fbEl.replyImagePreviewImg) {
+          fbEl.replyImagePreviewImg.src = objUrl;
+          fbEl.replyImagePreviewImg.dataset.objUrl = objUrl;
+        }
+        if (fbEl.replyImagePreviewWrap) fbEl.replyImagePreviewWrap.classList.remove('hidden');
+      }
+      setStatus(statusTarget, `✓ تم تجهيز الصورة للتشفير (${Math.round(clean.sizeBytes / 1024)} KB).`, true);
+    } catch (err) {
+      const m = String(err && err.message ? err.message : '');
+      if (m === 'UNSUPPORTED_IMAGE_TYPE') setStatus(statusTarget, 'اختر صورة صالحة (JPG / PNG / WebP).', false);
+      else if (m === 'SOURCE_IMAGE_TOO_LARGE' || m === 'IMAGE_TOO_LARGE') setStatus(statusTarget, 'الصورة كبيرة جداً. جرّب صورة أصغر.', false);
+      else setStatus(statusTarget, 'تعذر قراءة الصورة المختارة.', false);
+    }
+  }
+
   function closeFeedbackModal(fromPopState) {
     const wasOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
+    stopStudentChatPoll();
+    closeChatLightbox();
     if (fbEl.backdrop) fbEl.backdrop.classList.add('hidden');
+    revokeStudentImageUrls();
     if (wasOpen && fromPopState !== true && window.history.state && window.history.state.mnuOverlay === 'feedback') {
       try { window.history.back(); } catch (_) {}
     }
@@ -662,30 +990,22 @@
     if (ctx.lectureLabel && ctx.lectureLabel !== subjName) pieces.push(ctx.lectureLabel);
     if (secName && ctx.section !== 'home' && ctx.section !== 'hub') pieces.push(secName);
     if (ctx.item) pieces.push(ctx.item);
-    if (fbEl.contextChip) {
-      fbEl.contextChip.textContent = `مكانك الحالي: ${pieces.join(' · ')}`;
-    }
-    if (fbEl.status) {
-      fbEl.status.className = 'hidden';
-      fbEl.status.textContent = '';
-    }
+    if (fbEl.contextChip) fbEl.contextChip.textContent = `مكانك الحالي: ${pieces.join(' · ')}`;
+    setStatus(fbEl.status, '', true);
+    setStatus(fbEl.replyStatus, '', true);
+    setStatus(fbEl.keyBackupStatus, '', true);
     fbEl.backdrop.classList.remove('hidden');
     const startTab = preferredTab === 'replies' || (!preferredTab && myUnreadReplyCount > 0) ? 'replies' : 'compose';
     switchFbModalTab(startTab);
-    if (startTab === 'compose') {
-      loadMyFeedbackReplies(false, true);
-    }
+    if (startTab === 'compose') loadMyFeedbackReplies(false, true);
     if (!wasOpen) {
       try {
         const keepHash = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
         const cleanUrl = window.location.pathname + window.location.search + keepHash;
         const currOverlay = window.history.state && window.history.state.mnuOverlay;
         const overlayState = { ...getBaseHistorySnapshot(), mnuOverlay: 'feedback' };
-        if (currOverlay === 'sidebar') {
-          window.history.replaceState(overlayState, '', cleanUrl);
-        } else if (currOverlay !== 'feedback') {
-          window.history.pushState(overlayState, '', cleanUrl);
-        }
+        if (currOverlay === 'sidebar') window.history.replaceState(overlayState, '', cleanUrl);
+        else if (currOverlay !== 'feedback') window.history.pushState(overlayState, '', cleanUrl);
       } catch (_) {}
     }
   }
@@ -697,12 +1017,69 @@
   if (fbEl.tabComposeBtn) fbEl.tabComposeBtn.addEventListener('click', () => switchFbModalTab('compose'));
   if (fbEl.tabRepliesBtn) fbEl.tabRepliesBtn.addEventListener('click', () => switchFbModalTab('replies'));
   if (fbEl.refreshRepliesBtn) fbEl.refreshRepliesBtn.addEventListener('click', () => loadMyFeedbackReplies(false, true));
+  if (fbEl.threadRefreshBtn) fbEl.threadRefreshBtn.addEventListener('click', () => loadMyFeedbackReplies(false, true));
+  if (fbEl.backThreadsBtn) {
+    fbEl.backThreadsBtn.addEventListener('click', () => {
+      activeStudentThreadId = null;
+      clearPendingImage('reply');
+      renderMyFeedbackReplies();
+    });
+  }
+  if (fbEl.myRepliesList) {
+    fbEl.myRepliesList.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-open-thread-id]');
+      if (!card) return;
+      activeStudentThreadId = card.dataset.openThreadId;
+      renderMyFeedbackReplies();
+    });
+  }
+  if (fbEl.backupKeyBtn) {
+    fbEl.backupKeyBtn.addEventListener('click', async () => {
+      const id = loadStoredStudentIdentityOnly();
+      const threads = loadStudentCreds();
+      if (!id && !threads.length) {
+        setStatus(fbEl.keyBackupStatus, 'لا توجد محادثات بعد لعمل نسخة احتياطية منها.', false);
+        return;
+      }
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, identity: id, threads }))));
+      try {
+        await navigator.clipboard.writeText(payload);
+        setStatus(fbEl.keyBackupStatus, '✓ تم نسخ كود استعادة الشات المشفّر. احتفظ به في مكان آمن خاص بك فقط.', true);
+      } catch (_) {
+        window.prompt('انسخ كود الاستعادة واحفظه في مكان آمن خاص بك:', payload);
+      }
+    });
+  }
+  if (fbEl.restoreKeyBtn) {
+    fbEl.restoreKeyBtn.addEventListener('click', () => {
+      const raw = window.prompt('الصق كود الاستعادة المحفوظ مسبقاً:');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw.trim()))));
+        if (parsed && parsed.v === 1 && parsed.identity && parsed.identity.privateKeyJwk && Array.isArray(parsed.threads)) {
+          localStorage.setItem(CHAT_ID_KEY, JSON.stringify(parsed.identity));
+          saveStudentCreds(parsed.threads);
+          setStatus(fbEl.keyBackupStatus, '✓ تم استعادة مفتاحك ومحادثاتك بنجاح!', true);
+          loadMyFeedbackReplies(false, true);
+        } else {
+          setStatus(fbEl.keyBackupStatus, 'كود الاستعادة غير صالح.', false);
+        }
+      } catch (_) {
+        setStatus(fbEl.keyBackupStatus, 'تعذر قراءة كود الاستعادة.', false);
+      }
+    });
+  }
   if (fbEl.closeBtn) fbEl.closeBtn.addEventListener('click', () => closeFeedbackModal(false));
   if (fbEl.backdrop) {
     fbEl.backdrop.addEventListener('click', (e) => {
       if (e.target === fbEl.backdrop) closeFeedbackModal(false);
     });
   }
+  if (fbEl.imageInput) fbEl.imageInput.addEventListener('change', () => handlePickStudentImage(fbEl.imageInput.files && fbEl.imageInput.files[0], 'compose'));
+  if (fbEl.imageClearBtn) fbEl.imageClearBtn.addEventListener('click', () => clearPendingImage('compose'));
+  if (fbEl.replyImageInput) fbEl.replyImageInput.addEventListener('change', () => handlePickStudentImage(fbEl.replyImageInput.files && fbEl.replyImageInput.files[0], 'reply'));
+  if (fbEl.replyImageClearBtn) fbEl.replyImageClearBtn.addEventListener('click', () => clearPendingImage('reply'));
+
   if (fbEl.catGroup) {
     fbEl.catGroup.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-fb-cat]');
@@ -713,67 +1090,169 @@
       });
     });
   }
+
+  async function buildRecipientsForStudent(studentIdentity) {
+    const keysRes = await callRpc('chat_get_active_admin_keys', {}, false);
+    const admins = keysRes && Array.isArray(keysRes.admins) ? keysRes.admins : [];
+    if (!admins.length) throw new Error('E2EE_NOT_READY');
+    return [
+      { keyId: 'student', publicKeyJwk: studentIdentity.publicKeyJwk },
+      ...admins.map((a) => ({ keyId: a.id, publicKeyJwk: a.public_key_jwk }))
+    ];
+  }
+
   if (fbEl.form) {
     fbEl.form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const C = cryptoApi();
       const msg = (fbEl.message ? fbEl.message.value : '').trim();
-      if (msg.length < 3) {
-        fbEl.status.textContent = 'من فضلك اكتب 3 حروف على الأقل.';
-        fbEl.status.className = 'owner-pin-error';
+      if (msg.length < 1 && !pendingComposeImage) {
+        setStatus(fbEl.status, 'اكتب رسالة أو أرفق صورة على الأقل.', false);
+        return;
+      }
+      if (!C) {
+        setStatus(fbEl.status, 'متصفحك لا يدعم التشفير الحديث.', false);
         return;
       }
       const ctx = getContext();
       if (fbEl.submitBtn) {
         fbEl.submitBtn.disabled = true;
-        fbEl.submitBtn.textContent = 'جاري الإرسال...';
+        fbEl.submitBtn.textContent = '🔒 جاري التشفير والإرسال...';
       }
       try {
+        const studentId = await getOrCreateStudentIdentity();
+        const recipients = await buildRecipientsForStudent(studentId);
+        const threadSecret = C.generateThreadSecret();
+        const tokenHash = await C.sha256Hex(threadSecret);
+        const nameVal = fbEl.senderName ? fbEl.senderName.value.trim() : '';
+        const nameEnc = nameVal ? await C.encryptFieldForRecipients(nameVal, recipients) : null;
+        const enc = await C.encryptMessageForRecipients(msg, recipients, pendingComposeImage ? pendingComposeImage.bytes : null);
+
         const viewportStr = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
         const pageRouteStr = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
-        const res = await callRpc(
-          'submit_student_feedback_v2',
-          {
-            p_visitor_id: visitorId,
-            p_session_id: sessionId,
-            p_category: fbCategory,
-            p_sender_name: fbEl.senderName ? fbEl.senderName.value.trim() : '',
-            p_message: msg,
-            p_subject: ctx.subject || 'home',
-            p_lecture_label: [ctx.lectureLabel, ctx.item].filter(Boolean).join(' · '),
-            p_section: ctx.section || 'home',
-            p_device_type: deviceType,
-            p_os_family: osFamily,
-            p_browser_family: browserFamily,
-            p_viewport: viewportStr,
-            p_app_version: String(window.APP_VERSION || ''),
-            p_theme_pref: ctx.theme || 'light',
-            p_page_route: pageRouteStr
-          },
-          false
-        );
-        if (res && res.ok) {
+        const res = await callRpc('chat_start_thread_v1', {
+          p_visitor_id: visitorId,
+          p_thread_token_hash: tokenHash,
+          p_student_pub_key_jwk: studentId.publicKeyJwk,
+          p_category: fbCategory,
+          p_sender_name_enc: nameEnc,
+          p_subject: ctx.subject || 'home',
+          p_lecture_label: [ctx.lectureLabel, ctx.item].filter(Boolean).join(' · '),
+          p_section: ctx.section || 'home',
+          p_device_type: deviceType,
+          p_os_family: osFamily,
+          p_browser_family: browserFamily,
+          p_viewport: viewportStr,
+          p_app_version: String(window.APP_VERSION || ''),
+          p_theme_pref: ctx.theme || 'light',
+          p_page_route: pageRouteStr,
+          p_ciphertext_b64: enc.ciphertext_b64,
+          p_iv_b64: enc.iv_b64,
+          p_wrapped_keys: enc.wrapped_keys,
+          p_has_image: enc.has_image,
+          p_image_iv_b64: enc.image_iv_b64,
+          p_image_size_bytes: enc.image_size_bytes
+        }, false);
+
+        if (res && res.ok && res.thread_id && res.message_id) {
+          if (enc.has_image && enc.imageCipherBytes) {
+            await C.uploadEncryptedImage({
+              supabaseUrl: baseUrl(),
+              apiKey: apiKey(),
+              threadId: res.thread_id,
+              messageId: res.message_id,
+              threadToken: threadSecret,
+              cipherBytes: enc.imageCipherBytes
+            });
+          }
+          const creds = loadStudentCreds();
+          creds.unshift({ thread_id: res.thread_id, token: threadSecret, created_at: new Date().toISOString() });
+          saveStudentCreds(creds);
           if (fbEl.message) fbEl.message.value = '';
-          try { localStorage.setItem(HAS_SENT_FB_KEY, '1'); } catch (_) {}
-          fbEl.status.textContent = '✓ وصلت رسالتك بنجاح! تقدر تتابع رد صاحب المنصة من تبويب «رسائلك والردود».';
-          fbEl.status.className = 'owner-pin-success';
-          loadMyFeedbackReplies(false, true);
+          clearPendingImage('compose');
+          activeStudentThreadId = res.thread_id;
+          setStatus(fbEl.status, '✓ تم تشفير رسالتك وإرسالها بنجاح!', true);
+          switchFbModalTab('replies');
         } else if (res && res.error === 'BLOCKED') {
-          fbEl.status.textContent = 'عذراً، تم إيقاف إرسال البلاغات من هذا الجهاز من قِبل إدارة المنصة.';
-          fbEl.status.className = 'owner-pin-error';
+          setStatus(fbEl.status, 'عذراً، تم إيقاف المراسلة من هذا الجهاز.', false);
         } else if (res && res.error === 'TOO_FAST') {
-          fbEl.status.textContent = 'انتظر 25 ثانية قبل إرسال ملاحظة جديدة.';
-          fbEl.status.className = 'owner-pin-error';
+          setStatus(fbEl.status, 'انتظر 15 ثانية قبل فتح محادثة جديدة.', false);
+        } else if (res && res.error === 'E2EE_NOT_READY') {
+          setStatus(fbEl.status, 'الإدارة لم تفعّل مفاتيح التشفير بعد. حاول لاحقاً.', false);
         } else {
-          fbEl.status.textContent = 'تعذر إرسال الملاحظة، تأكد من طول النص وحاول مرة أخرى.';
-          fbEl.status.className = 'owner-pin-error';
+          setStatus(fbEl.status, 'تعذر إرسال الرسالة المشفّرة. حاول مرة أخرى.', false);
         }
-      } catch (_) {
-        fbEl.status.textContent = 'تعذر الاتصال بالخادم الآن. تأكد من الإنترنت وحاول مرة أخرى.';
-        fbEl.status.className = 'owner-pin-error';
+      } catch (err) {
+        const m = String(err && err.message ? err.message : '');
+        if (m === 'E2EE_NOT_READY') setStatus(fbEl.status, 'الإدارة لم تفعّل مفاتيح التشفير بعد. تواصل مع صاحب المنصة لتفعيل خزنة التشفير أولاً.', false);
+        else setStatus(fbEl.status, 'تعذر التشفير أو الاتصال بالخادم الآن.', false);
       } finally {
         if (fbEl.submitBtn) {
           fbEl.submitBtn.disabled = false;
-          fbEl.submitBtn.textContent = 'إرسال الملاحظة ←';
+          fbEl.submitBtn.textContent = '🔒 إرسال رسالة مشفّرة ←';
+        }
+      }
+    });
+  }
+
+  if (fbEl.threadReplyForm) {
+    fbEl.threadReplyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const C = cryptoApi();
+      const tid = activeStudentThreadId;
+      const token = tid ? findThreadToken(tid) : '';
+      const msg = (fbEl.replyTextInput ? fbEl.replyTextInput.value : '').trim();
+      if (!C || !tid || !token) return;
+      if (msg.length < 1 && !pendingReplyImage) {
+        setStatus(fbEl.replyStatus, 'اكتب رسالة أو أرفق صورة.', false);
+        return;
+      }
+      if (fbEl.replySendBtn) {
+        fbEl.replySendBtn.disabled = true;
+        fbEl.replySendBtn.textContent = 'جاري الإرسال...';
+      }
+      try {
+        const studentId = await getOrCreateStudentIdentity();
+        const recipients = await buildRecipientsForStudent(studentId);
+        const enc = await C.encryptMessageForRecipients(msg, recipients, pendingReplyImage ? pendingReplyImage.bytes : null);
+        const res = await callRpc('chat_send_student_message_v1', {
+          p_thread_id: tid,
+          p_thread_token: token,
+          p_ciphertext_b64: enc.ciphertext_b64,
+          p_iv_b64: enc.iv_b64,
+          p_wrapped_keys: enc.wrapped_keys,
+          p_has_image: enc.has_image,
+          p_image_iv_b64: enc.image_iv_b64,
+          p_image_size_bytes: enc.image_size_bytes
+        }, false);
+        if (res && res.ok && res.message_id) {
+          if (enc.has_image && enc.imageCipherBytes) {
+            await C.uploadEncryptedImage({
+              supabaseUrl: baseUrl(),
+              apiKey: apiKey(),
+              threadId: tid,
+              messageId: res.message_id,
+              threadToken: token,
+              cipherBytes: enc.imageCipherBytes
+            });
+          }
+          if (fbEl.replyTextInput) fbEl.replyTextInput.value = '';
+          clearPendingImage('reply');
+          setStatus(fbEl.replyStatus, '', true);
+          await loadMyFeedbackReplies(false, true);
+        } else if (res && res.error === 'TOO_FAST') {
+          setStatus(fbEl.replyStatus, 'أرسلت رسائل كثيرة بسرعة، انتظر قليلاً.', false);
+        } else if (res && res.error === 'BLOCKED') {
+          setStatus(fbEl.replyStatus, 'تم إيقاف المراسلة من هذا الجهاز.', false);
+        } else {
+          setStatus(fbEl.replyStatus, 'تعذر إرسال الرد.', false);
+        }
+      } catch (_) {
+        setStatus(fbEl.replyStatus, 'حدث خطأ أثناء تشفير أو إرسال الرد.', false);
+      } finally {
+        if (fbEl.replySendBtn) {
+          fbEl.replySendBtn.disabled = false;
+          fbEl.replySendBtn.textContent = 'إرسال ←';
         }
       }
     });
@@ -787,6 +1266,10 @@
     DASHBOARD_REFRESH_MS,
     isConfigured,
     callRpc,
+    baseUrl,
+    apiKey,
+    visitorId,
+    openChatLightbox,
     isOwnerIgnored,
     setOwnerIgnored,
     getBaseHistorySnapshot,
@@ -888,6 +1371,10 @@
       return;
     }
     if (e.key === 'Escape') {
+      if (lightboxEl.backdrop && !lightboxEl.backdrop.classList.contains('hidden')) {
+        closeChatLightbox();
+        return;
+      }
       if (annEl.modal && !annEl.modal.classList.contains('hidden')) dismissActiveModalAnnouncements();
       else if (window.__MNU_OWNER_DASHBOARD__ && window.__MNU_OWNER_DASHBOARD__.handleEscape()) return;
       else if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) closeFeedbackModal(false);

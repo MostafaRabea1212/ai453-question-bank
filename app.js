@@ -2159,8 +2159,15 @@
 
       const metaTags = [];
       const lecCount = s.lectures.length || (s.stats && s.stats.lectureCount) || 0;
+      const pdfCount = getSubjectPdfs(s.id).length;
       if (lecCount > 0) {
-        metaTags.push(s.id === 'dl' ? '6 محاضرات PDF' : `${lecCount} محاضرات PDF`);
+        if (s.id === 'dl') {
+          metaTags.push('6 محاضرات PDF');
+        } else if (pdfCount > lecCount) {
+          metaTags.push(`${lecCount} محاضرات · ${pdfCount} PDF`);
+        } else {
+          metaTags.push(`${lecCount} محاضرات PDF`);
+        }
       }
       if (st.total > 0) {
         metaTags.push(`${st.total} سؤال`);

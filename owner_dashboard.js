@@ -8,6 +8,10 @@
     DASHBOARD_REFRESH_MS,
     isConfigured,
     callRpc,
+    baseUrl,
+    apiKey,
+    visitorId,
+    openChatLightbox,
     isOwnerIgnored,
     setOwnerIgnored,
     getBaseHistorySnapshot,
@@ -29,7 +33,7 @@
   } = B;
 
   // =========================================================================
-  // PROTECTED OWNER ANALYTICS COMMAND CENTER (SERVER-TOKEN AUTH, ZERO PRE-AUTH DOM)
+  // PROTECTED MULTI-ADMIN & E2EE COMMAND CENTER (1-SHOT LOCKOUT, RAM-ONLY KEYS)
   // =========================================================================
   const modalEl = {
     backdrop: document.getElementById('ownerStatsModal'),
@@ -41,6 +45,7 @@
     setupNotice: document.getElementById('ownerSetupNotice'),
     lockView: document.getElementById('ownerLockView'),
     pinForm: document.getElementById('ownerPinForm'),
+    userInput: document.getElementById('ownerUserInput'),
     pinInput: document.getElementById('ownerPinInput'),
     pinSubmitBtn: document.getElementById('ownerPinSubmitBtn'),
     pinError: document.getElementById('ownerPinError'),
@@ -56,6 +61,7 @@
     tabLivePill: null,
     tabVisitorsPill: null,
     tabUnreadPill: null,
+    tabSecurityBtn: null,
     panelOverview: null,
     panelLive: null,
     panelVisitors: null,
@@ -72,6 +78,24 @@
     panelQuiz: null,
     panelDevices: null,
     panelInbox: null,
+    panelSecurity: null,
+    chatVaultBox: null,
+    chatWorkspace: null,
+    chatThreadsList: null,
+    chatActiveBox: null,
+    chatActiveHead: null,
+    chatActiveStream: null,
+    chatReplyForm: null,
+    chatReplyInput: null,
+    chatReplyImgInput: null,
+    chatReplyImgWrap: null,
+    chatReplyImgPreview: null,
+    chatReplyImgClear: null,
+    chatReplyResolveChk: null,
+    chatReplySendBtn: null,
+    chatReplyStatus: null,
+    chatFilterGroup: null,
+    chatRefreshBtn: null,
     annForm: null,
     annTitleInput: null,
     annMsgInput: null,
@@ -93,17 +117,45 @@
   };
 
   let activeOwnerToken = null;
+  let activeAdminProfile = null; // { id, username, display_name, role, has_e2ee_key, public_key_jwk, enc_private_key, key_kdf_salt, key_kdf_iters, must_change_password }
+  let unlockedPrivateKeyJwk = null; // Strictly RAM-only! Wiped on close/lock/logout!
+  let activeChatThreads = [];
+  let activeChatAdmins = [];
+  let activeAdminThreadId = null;
+  let lastRenderedAdminChatSig = '';
+  let activeChatFilter = 'all';
+  let pendingAdminReplyImage = null;
+  const adminImageUrlCache = new Map();
   let activeRange = 'all';
   let activeTab = 'overview';
-  let activeDailyMetric = 'visits'; // 'visits' | 'minutes' | 'unique_visitors'
+  let activeDailyMetric = 'visits';
   let activeFbFilter = 'all';
   let activeVisitorFilter = 'all';
   let activeVisitorSort = 'last_seen';
   let visitorSearchQuery = '';
   let activeInspectVisitorId = null;
   let latestData = null;
+  let latestSecurityData = null;
   let refreshTimer = null;
   let fetchSeq = 0;
+
+  function revokeAdminImageUrls() {
+    adminImageUrlCache.forEach((url) => {
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    });
+    adminImageUrlCache.clear();
+  }
+
+  function clearPendingAdminImage() {
+    pendingAdminReplyImage = null;
+    if (modalEl.chatReplyImgInput) modalEl.chatReplyImgInput.value = '';
+    if (modalEl.chatReplyImgWrap) modalEl.chatReplyImgWrap.classList.add('hidden');
+    if (modalEl.chatReplyImgPreview && modalEl.chatReplyImgPreview.dataset.objUrl) {
+      try { URL.revokeObjectURL(modalEl.chatReplyImgPreview.dataset.objUrl); } catch (_) {}
+      delete modalEl.chatReplyImgPreview.dataset.objUrl;
+      modalEl.chatReplyImgPreview.removeAttribute('src');
+    }
+  }
 
   function stopAutoRefresh() {
     if (refreshTimer) {
@@ -123,6 +175,7 @@
     modalEl.tabLivePill = null;
     modalEl.tabVisitorsPill = null;
     modalEl.tabUnreadPill = null;
+    modalEl.tabSecurityBtn = null;
     modalEl.panelOverview = null;
     modalEl.panelLive = null;
     modalEl.panelVisitors = null;
@@ -139,6 +192,24 @@
     modalEl.panelQuiz = null;
     modalEl.panelDevices = null;
     modalEl.panelInbox = null;
+    modalEl.panelSecurity = null;
+    modalEl.chatVaultBox = null;
+    modalEl.chatWorkspace = null;
+    modalEl.chatThreadsList = null;
+    modalEl.chatActiveBox = null;
+    modalEl.chatActiveHead = null;
+    modalEl.chatActiveStream = null;
+    modalEl.chatReplyForm = null;
+    modalEl.chatReplyInput = null;
+    modalEl.chatReplyImgInput = null;
+    modalEl.chatReplyImgWrap = null;
+    modalEl.chatReplyImgPreview = null;
+    modalEl.chatReplyImgClear = null;
+    modalEl.chatReplyResolveChk = null;
+    modalEl.chatReplySendBtn = null;
+    modalEl.chatReplyStatus = null;
+    modalEl.chatFilterGroup = null;
+    modalEl.chatRefreshBtn = null;
     modalEl.annForm = null;
     modalEl.annTitleInput = null;
     modalEl.annMsgInput = null;
@@ -163,7 +234,16 @@
   function destroyDashboardSession(revokeOnServer = true, keepalive = false) {
     const tokenToRevoke = activeOwnerToken;
     activeOwnerToken = null;
+    activeAdminProfile = null;
+    unlockedPrivateKeyJwk = null;
+    activeChatThreads = [];
+    activeChatAdmins = [];
+    activeAdminThreadId = null;
+    lastRenderedAdminChatSig = '';
     latestData = null;
+    latestSecurityData = null;
+    clearPendingAdminImage();
+    revokeAdminImageUrls();
     fetchSeq++;
     stopAutoRefresh();
 
@@ -219,11 +299,19 @@
       content: modalEl.panelContent,
       quiz: modalEl.panelQuiz,
       devices: modalEl.panelDevices,
-      inbox: modalEl.panelInbox
+      inbox: modalEl.panelInbox,
+      security: modalEl.panelSecurity
     };
     Object.keys(map).forEach((k) => {
       if (map[k]) map[k].classList.toggle('hidden', k !== tab);
     });
+    if (tab === 'inbox' && activeOwnerToken) {
+      renderChatVaultSection();
+      fetchAdminChats();
+    }
+    if (tab === 'security' && activeOwnerToken && activeAdminProfile && activeAdminProfile.role === 'owner') {
+      fetchOwnerSecurityPanel();
+    }
   }
 
   // Reusable Horizontal Distribution Bar List (supports fixed maxOverride e.g. 100 for percentages)
@@ -1372,7 +1460,9 @@
   function renderDashboardData(data, fromAutoRefresh = false) {
     latestData = data;
     const liveNum = data.live_online_now ?? 0;
-    const unreadNum = (data.feedback && data.feedback.unread_count) || 0;
+    const legacyUnread = (data.feedback && data.feedback.unread_count) || 0;
+    const chatUnread = activeChatThreads.reduce((a, t) => a + Number(t.unread_for_admin || 0), 0);
+    const unreadNum = chatUnread + legacyUnread;
     const visitorsNum = Array.isArray(data.visitors_profiles) ? data.visitors_profiles.length : 0;
 
     if (modalEl.headLiveNum) modalEl.headLiveNum.textContent = String(liveNum);
@@ -1582,8 +1672,11 @@
           <span>الأجهزة والتفضيلات</span>
         </button>
         <button class="owner-tab-btn" data-owner-tab="inbox" role="tab" aria-selected="false" type="button">
-          <span>الإشعارات والملاحظات</span>
+          <span>الشات المشفّر والإشعارات</span>
           <span id="ownerTabUnreadPill" class="owner-tab-pill">0</span>
+        </button>
+        <button id="ownerTabSecurityBtn" class="owner-tab-btn ${activeAdminProfile && activeAdminProfile.role === 'owner' ? '' : 'hidden'}" data-owner-tab="security" role="tab" aria-selected="false" type="button">
+          <span>المشرفون والأمان</span>
         </button>
       </nav>
 
@@ -1619,6 +1712,53 @@
         <div id="ownerPanelQuiz" class="owner-tab-panel hidden" data-panel="quiz"></div>
         <div id="ownerPanelDevices" class="owner-tab-panel hidden" data-panel="devices"></div>
         <div id="ownerPanelInbox" class="owner-tab-panel hidden" data-panel="inbox">
+          <!-- End-to-End Encrypted Two-Way Chat Workspace -->
+          <div class="owner-section-box e2ee-admin-chat-section">
+            <div class="owner-sec-head-row">
+              <h4>🔒 الشات المشفّر ثنائي الاتجاه (نص + صور · E2EE)</h4>
+              <div class="owner-mini-pills">
+                <div id="adminChatFilterGroup" class="owner-mini-pills">
+                  <button class="chip-btn active" data-cfilter="all" type="button">الكل</button>
+                  <button class="chip-btn" data-cfilter="open" type="button">نشطة</button>
+                  <button class="chip-btn" data-cfilter="unread" type="button">غير مقروءة</button>
+                  <button class="chip-btn" data-cfilter="resolved" type="button">تم الحل</button>
+                </div>
+                <button id="adminChatRefreshBtn" class="btn-sm btn-outline" type="button">↻ تحديث</button>
+              </div>
+            </div>
+
+            <div id="adminChatVaultBox" class="e2ee-vault-box hidden"></div>
+
+            <div id="adminChatWorkspace" class="admin-chat-workspace hidden">
+              <div id="adminChatThreadsList" class="admin-chat-threads"></div>
+              <div id="adminChatActiveBox" class="admin-chat-active">
+                <div id="adminChatActiveHead" class="admin-chat-active-head">
+                  <span class="owner-row-meta">اختر محادثة من القائمة لفتح الشات وفك تشفير الرسائل والصور</span>
+                </div>
+                <div id="adminChatActiveStream" class="chat-messages-stream admin-chat-stream"></div>
+                <form id="adminChatReplyForm" class="chat-reply-composer hidden">
+                  <div id="adminChatReplyImgWrap" class="chat-img-preview hidden">
+                    <img id="adminChatReplyImgPreview" alt="معاينة الصورة" />
+                    <button id="adminChatReplyImgClear" class="btn-sm btn-outline" type="button">✕ إزالة</button>
+                  </div>
+                  <div class="chat-composer-row">
+                    <label class="icon-btn chat-img-icon-btn" for="adminChatReplyImgInput" title="إرفاق صورة مشفّرة" aria-label="إرفاق صورة مشفّرة">📎</label>
+                    <input id="adminChatReplyImgInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp" class="hidden" />
+                    <textarea id="adminChatReplyInput" rows="2" maxlength="1500" placeholder="اكتب ردك المشفّر للطالب هنا..."></textarea>
+                    <button id="adminChatReplySendBtn" class="btn-sm btn-primary" type="submit">إرسال ←</button>
+                  </div>
+                  <div class="owner-fb-reply-form-foot">
+                    <label class="owner-check-row">
+                      <input id="adminChatReplyResolveChk" type="checkbox" />
+                      <span>تحديد المحادثة كـ «تم الحل» بعد الرد</span>
+                    </label>
+                    <div id="adminChatReplyStatus" class="hidden"></div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
           <div class="owner-section-box owner-ann-section">
             <div class="owner-sec-head-row">
               <h4>📢 إرسال إشعار فوري للدفعة كلها (يظهر أول ما يفتحوا الموقع)</h4>
@@ -1652,7 +1792,7 @@
 
           <div class="owner-section-box">
             <div class="owner-sec-head-row">
-              <h4>صندوق ملاحظات وبلاغات الدفعة السري</h4>
+              <h4>أرشيف البلاغات القديمة (قبل التشفير — للقراءة والإدارة)</h4>
               <div id="ownerFbFilterGroup" class="owner-mini-pills">
                 <button class="chip-btn active" data-fb-filter="all" type="button">الكل</button>
                 <button class="chip-btn" data-fb-filter="new" type="button">جديد</button>
@@ -1667,23 +1807,27 @@
 
           <div class="owner-section-box">
             <h4>إعدادات الأمان والخصوصية</h4>
+            <div id="ownerMustChangePwAlert" class="owner-oneshot-warning hidden">⚠️ حسابك يستخدم كلمة سر مؤقتة. يُنصح بتغييرها فوراً لكلمة سر قوية (10 حروف على الأقل).</div>
             <div class="owner-settings-row">
               <label class="owner-check-row owner-ignore-row">
                 <input id="ownerIgnoreSelfChk" type="checkbox" />
                 <span>استثناء جهازي أنا من حساب الزيارات والدقائق والأحداث (موصى به)</span>
               </label>
-              <button id="ownerToggleChangePinBtn" class="btn-sm btn-outline" type="button">🔑 تغيير الرقم السري</button>
+              <button id="ownerToggleChangePinBtn" class="btn-sm btn-outline" type="button">🔑 تغيير كلمة السر</button>
             </div>
             <div id="ownerChangePinBox" class="owner-change-pin-box hidden">
               <form id="ownerChangePinForm" class="owner-change-pin-form" autocomplete="off">
-                <input id="ownerCurrentPinInput" type="password" autocomplete="off" maxlength="64" placeholder="الرقم السري الحالي للتأكيد..." dir="ltr" />
-                <input id="ownerNewPinInput" type="password" autocomplete="off" minlength="8" maxlength="64" placeholder="الرقم السري الجديد (8 حروف أو أرقام على الأقل)..." dir="ltr" />
-                <button class="btn-sm btn-primary" type="submit">حفظ الرقم الجديد</button>
+                <input id="ownerCurrentPinInput" type="password" autocomplete="off" maxlength="128" placeholder="كلمة السر الحالية للتأكيد..." dir="ltr" />
+                <input id="ownerNewPinInput" type="password" autocomplete="off" minlength="10" maxlength="128" placeholder="كلمة السر الجديدة (10 حروف أو أرقام على الأقل)..." dir="ltr" />
+                <button class="btn-sm btn-primary" type="submit">حفظ كلمة السر الجديدة</button>
               </form>
               <div id="ownerChangePinStatus" class="hidden"></div>
             </div>
           </div>
         </div>
+
+        <!-- Owner-Only Multi-Admin, 1-Shot Lockout & Audit Log Panel -->
+        <div id="ownerPanelSecurity" class="owner-tab-panel hidden" data-panel="security"></div>
       </div>
 
       <!-- Per-User Full Study Profile & Timeline Drawer -->
@@ -1711,6 +1855,7 @@
     modalEl.tabLivePill = document.getElementById('ownerTabLivePill');
     modalEl.tabVisitorsPill = document.getElementById('ownerTabVisitorsPill');
     modalEl.tabUnreadPill = document.getElementById('ownerTabUnreadPill');
+    modalEl.tabSecurityBtn = document.getElementById('ownerTabSecurityBtn');
     modalEl.panelOverview = document.getElementById('ownerPanelOverview');
     modalEl.panelLive = document.getElementById('ownerPanelLive');
     modalEl.panelVisitors = document.getElementById('ownerPanelVisitors');
@@ -1727,6 +1872,24 @@
     modalEl.panelQuiz = document.getElementById('ownerPanelQuiz');
     modalEl.panelDevices = document.getElementById('ownerPanelDevices');
     modalEl.panelInbox = document.getElementById('ownerPanelInbox');
+    modalEl.panelSecurity = document.getElementById('ownerPanelSecurity');
+    modalEl.chatVaultBox = document.getElementById('adminChatVaultBox');
+    modalEl.chatWorkspace = document.getElementById('adminChatWorkspace');
+    modalEl.chatThreadsList = document.getElementById('adminChatThreadsList');
+    modalEl.chatActiveBox = document.getElementById('adminChatActiveBox');
+    modalEl.chatActiveHead = document.getElementById('adminChatActiveHead');
+    modalEl.chatActiveStream = document.getElementById('adminChatActiveStream');
+    modalEl.chatReplyForm = document.getElementById('adminChatReplyForm');
+    modalEl.chatReplyInput = document.getElementById('adminChatReplyInput');
+    modalEl.chatReplyImgInput = document.getElementById('adminChatReplyImgInput');
+    modalEl.chatReplyImgWrap = document.getElementById('adminChatReplyImgWrap');
+    modalEl.chatReplyImgPreview = document.getElementById('adminChatReplyImgPreview');
+    modalEl.chatReplyImgClear = document.getElementById('adminChatReplyImgClear');
+    modalEl.chatReplyResolveChk = document.getElementById('adminChatReplyResolveChk');
+    modalEl.chatReplySendBtn = document.getElementById('adminChatReplySendBtn');
+    modalEl.chatReplyStatus = document.getElementById('adminChatReplyStatus');
+    modalEl.chatFilterGroup = document.getElementById('adminChatFilterGroup');
+    modalEl.chatRefreshBtn = document.getElementById('adminChatRefreshBtn');
     modalEl.annForm = document.getElementById('ownerAnnForm');
     modalEl.annTitleInput = document.getElementById('ownerAnnTitle');
     modalEl.annMsgInput = document.getElementById('ownerAnnMessage');
@@ -2067,33 +2230,36 @@
         const curPin = (modalEl.currentPinInput ? modalEl.currentPinInput.value : '').trim();
         const newPin = (modalEl.newPinInput ? modalEl.newPinInput.value : '').trim();
         if (!curPin) {
-          modalEl.changePinStatus.textContent = 'أدخل الرقم السري الحالي أولاً للتأكيد.';
+          modalEl.changePinStatus.textContent = 'أدخل كلمة السر الحالية أولاً للتأكيد.';
           modalEl.changePinStatus.className = 'owner-pin-error';
           return;
         }
-        if (newPin.length < 8) {
-          modalEl.changePinStatus.textContent = 'الرقم السري الجديد يجب أن يكون 8 حروف أو أرقام على الأقل.';
+        if (newPin.length < 10) {
+          modalEl.changePinStatus.textContent = 'كلمة السر الجديدة يجب أن تكون 10 حروف أو أرقام على الأقل.';
           modalEl.changePinStatus.className = 'owner-pin-error';
           return;
         }
         try {
-          const res = await callRpc('change_owner_pin_v2', {
+          const res = await callRpc('admin_change_password_v1', {
             p_token: activeOwnerToken,
-            p_current_pin: curPin,
-            p_new_pin: newPin
+            p_current_password: curPin,
+            p_new_password: newPin
           }, false);
           if (res && res.ok) {
+            if (activeAdminProfile) activeAdminProfile.must_change_password = false;
+            const alertEl = document.getElementById('ownerMustChangePwAlert');
+            if (alertEl) alertEl.classList.add('hidden');
             if (modalEl.currentPinInput) modalEl.currentPinInput.value = '';
             if (modalEl.newPinInput) modalEl.newPinInput.value = '';
-            modalEl.changePinStatus.textContent = '✓ تم تغيير الرقم السري وحفظه مشفّراً وإغلاق أي جلسات أخرى بنجاح!';
+            modalEl.changePinStatus.textContent = '✓ تم تغيير كلمة السر وحفظها مشفّراً وإغلاق أي جلسات أخرى بنجاح!';
             modalEl.changePinStatus.className = 'owner-pin-success';
           } else if (res && res.error === 'SESSION_EXPIRED') {
             handleSessionExpired();
-          } else if (res && res.error === 'INVALID_CURRENT_PIN') {
-            modalEl.changePinStatus.textContent = 'الرقم السري الحالي غير صحيح.';
+          } else if (res && res.error === 'INVALID_CURRENT_PASSWORD') {
+            modalEl.changePinStatus.textContent = 'كلمة السر الحالية غير صحيحة.';
             modalEl.changePinStatus.className = 'owner-pin-error';
           } else {
-            modalEl.changePinStatus.textContent = 'تعذر تغيير الرقم السري. يجب أن يكون بين 8 و 64 حرفاً.';
+            modalEl.changePinStatus.textContent = 'تعذر تغيير كلمة السر. يجب أن تكون بين 10 و 128 حرفاً.';
             modalEl.changePinStatus.className = 'owner-pin-error';
           }
         } catch (_) {
@@ -2102,6 +2268,701 @@
         }
       });
     }
+
+    // Bind E2EE Admin Chat & Filter Events
+    bindAdminChatEvents();
+  }
+
+  // =========================================================================
+  // E2EE ADMIN VAULT & TWO-WAY ENCRYPTED CHAT ENGINE
+  // =========================================================================
+  function adminCrypto() {
+    return window.MNU_CHAT_CRYPTO || null;
+  }
+
+  function renderChatVaultSection() {
+    if (!modalEl.chatVaultBox || !modalEl.chatWorkspace || !activeAdminProfile) return;
+    if (unlockedPrivateKeyJwk) {
+      modalEl.chatVaultBox.classList.add('hidden');
+      modalEl.chatVaultBox.innerHTML = '';
+      modalEl.chatWorkspace.classList.remove('hidden');
+      return;
+    }
+
+    modalEl.chatWorkspace.classList.add('hidden');
+    modalEl.chatVaultBox.classList.remove('hidden');
+
+    if (!activeAdminProfile.has_e2ee_key) {
+      modalEl.chatVaultBox.innerHTML = `
+        <h5>🔐 إعداد خزنة التشفير الخاصة بك (مرة واحدة فقط)</h5>
+        <p class="owner-row-meta">أنشئ <strong>كلمة سر خزنة التشفير</strong> (10 حروف على الأقل — منفصلة عن كلمة سر الدخول ومستحيل وصولها للخادم). مفتاحك الخاص يُشفّر بها داخل المتصفح فقط.</p>
+        <form id="adminVaultSetupForm" class="e2ee-vault-form" autocomplete="off">
+          <input id="adminVaultPass1" type="password" minlength="10" maxlength="128" placeholder="كلمة سر خزنة التشفير (10 حروف على الأقل)..." dir="ltr" required />
+          <input id="adminVaultPass2" type="password" minlength="10" maxlength="128" placeholder="تأكيد كلمة سر خزنة التشفير..." dir="ltr" required />
+          <button class="btn-sm btn-primary" type="submit">إنشاء وتفعيل مفتاح التشفير ←</button>
+        </form>
+        <div id="adminVaultStatus" class="hidden"></div>
+      `;
+      const f = document.getElementById('adminVaultSetupForm');
+      if (f) {
+        f.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const C = adminCrypto();
+          const p1 = (document.getElementById('adminVaultPass1') || {}).value || '';
+          const p2 = (document.getElementById('adminVaultPass2') || {}).value || '';
+          const st = document.getElementById('adminVaultStatus');
+          if (!C) return;
+          if (p1.length < 10) {
+            if (st) { st.textContent = 'استخدم 10 حروف أو أرقام على الأقل.'; st.className = 'owner-pin-error'; }
+            return;
+          }
+          if (p1 !== p2) {
+            if (st) { st.textContent = 'كلمتا السر غير متطابقتين.'; st.className = 'owner-pin-error'; }
+            return;
+          }
+          const btn = f.querySelector('button[type="submit"]');
+          if (btn) { btn.disabled = true; btn.textContent = 'جاري توليد المفاتيح...'; }
+          try {
+            const kp = await C.generateIdentityKeyPair();
+            const backup = await C.wrapPrivateKeyForBackup(kp.privateKeyJwk, p1, C.DEFAULT_KDF_ITERS);
+            const res = await callRpc('admin_set_e2ee_keys_v1', {
+              p_token: activeOwnerToken,
+              p_public_key_jwk: kp.publicKeyJwk,
+              p_enc_private_key: backup.enc_private_key,
+              p_key_kdf_salt: backup.key_kdf_salt,
+              p_key_kdf_iters: backup.key_kdf_iters
+            }, false);
+            if (res && res.ok) {
+              activeAdminProfile.has_e2ee_key = true;
+              activeAdminProfile.public_key_jwk = kp.publicKeyJwk;
+              activeAdminProfile.enc_private_key = backup.enc_private_key;
+              activeAdminProfile.key_kdf_salt = backup.key_kdf_salt;
+              activeAdminProfile.key_kdf_iters = backup.key_kdf_iters;
+              unlockedPrivateKeyJwk = kp.privateKeyJwk;
+              renderChatVaultSection();
+              await fetchAdminChats();
+            } else if (st) {
+              st.textContent = 'تعذر حفظ مفاتيح التشفير.';
+              st.className = 'owner-pin-error';
+            }
+          } catch (_) {
+            if (st) { st.textContent = 'حدث خطأ أثناء توليد مفاتيح التشفير.'; st.className = 'owner-pin-error'; }
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = 'إنشاء وتفعيل مفتاح التشفير ←'; }
+          }
+        });
+      }
+      return;
+    }
+
+    modalEl.chatVaultBox.innerHTML = `
+      <h5>🔓 افتح خزنة التشفير لقراءة والرد على المحادثات</h5>
+      <p class="owner-row-meta">أدخل <strong>كلمة سر خزنة التشفير</strong> لفك تشفير مفتاحك الخاص داخل الذاكرة مؤقتاً (يُمسح تلقائياً بمجرد إغلاق اللوحة).</p>
+      <form id="adminVaultUnlockForm" class="e2ee-vault-form" autocomplete="off">
+        <input id="adminVaultUnlockPass" type="password" maxlength="128" placeholder="كلمة سر خزنة التشفير..." dir="ltr" required />
+        <button class="btn-sm btn-primary" type="submit">فتح الخزنة 🔓</button>
+      </form>
+      <div id="adminVaultStatus" class="hidden"></div>
+    `;
+    const uf = document.getElementById('adminVaultUnlockForm');
+    if (uf) {
+      uf.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const C = adminCrypto();
+        const pass = (document.getElementById('adminVaultUnlockPass') || {}).value || '';
+        const st = document.getElementById('adminVaultStatus');
+        if (!C || !pass) return;
+        const btn = uf.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = 'جاري فك التشفير...'; }
+        try {
+          const priv = await C.unwrapPrivateKeyFromBackup(
+            activeAdminProfile.enc_private_key,
+            pass,
+            activeAdminProfile.key_kdf_salt,
+            activeAdminProfile.key_kdf_iters
+          );
+          unlockedPrivateKeyJwk = priv;
+          renderChatVaultSection();
+          await fetchAdminChats();
+        } catch (_) {
+          if (st) { st.textContent = 'كلمة سر خزنة التشفير غير صحيحة.'; st.className = 'owner-pin-error'; }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'فتح الخزنة 🔓'; }
+        }
+      });
+    }
+  }
+
+  function bindAdminChatEvents() {
+    if (modalEl.chatRefreshBtn) modalEl.chatRefreshBtn.addEventListener('click', fetchAdminChats);
+    if (modalEl.chatFilterGroup) {
+      modalEl.chatFilterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cfilter]');
+        if (!btn) return;
+        activeChatFilter = btn.dataset.cfilter;
+        modalEl.chatFilterGroup.querySelectorAll('[data-cfilter]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cfilter === activeChatFilter);
+        });
+        renderAdminChatThreads();
+      });
+    }
+    if (modalEl.chatThreadsList) {
+      modalEl.chatThreadsList.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-admin-thread-id]');
+        if (!card) return;
+        activeAdminThreadId = card.dataset.adminThreadId;
+        clearPendingAdminImage();
+        renderAdminChatThreads();
+        renderAdminActiveThread();
+      });
+    }
+    if (modalEl.chatActiveHead) {
+      modalEl.chatActiveHead.addEventListener('click', async (e) => {
+        const actBtn = e.target.closest('[data-chat-act]');
+        if (!actBtn || !activeOwnerToken || !activeAdminThreadId) return;
+        const action = actBtn.dataset.chatAct;
+        if (action === 'delete' && !confirm('هل تريد حذف هذه المحادثة المشفّرة وصورها نهائياً؟')) return;
+        actBtn.disabled = true;
+        try {
+          const res = await callRpc('admin_manage_chat_thread_v1', {
+            p_token: activeOwnerToken,
+            p_thread_id: activeAdminThreadId,
+            p_action: action
+          }, false);
+          if (res && res.ok) {
+            if (action === 'delete') {
+              const C = adminCrypto();
+              if (C && Array.isArray(res.storage_paths_to_delete) && res.storage_paths_to_delete.length) {
+                C.deleteEncryptedImagesOwner({
+                  supabaseUrl: baseUrl(),
+                  apiKey: apiKey(),
+                  adminToken: activeOwnerToken,
+                  paths: res.storage_paths_to_delete
+                });
+              }
+              activeAdminThreadId = null;
+            }
+            await fetchAdminChats();
+          }
+        } catch (_) {
+          actBtn.disabled = false;
+        }
+      });
+    }
+    if (modalEl.chatReplyImgInput) {
+      modalEl.chatReplyImgInput.addEventListener('change', async () => {
+        const C = adminCrypto();
+        const file = modalEl.chatReplyImgInput.files && modalEl.chatReplyImgInput.files[0];
+        if (!C || !file) return;
+        try {
+          if (modalEl.chatReplyStatus) {
+            modalEl.chatReplyStatus.textContent = 'جاري ضغط الصورة وتشفيرها...';
+            modalEl.chatReplyStatus.className = 'owner-pin-success';
+          }
+          const clean = await C.prepareSanitizedImage(file);
+          clearPendingAdminImage();
+          const url = URL.createObjectURL(new Blob([clean.bytes], { type: clean.mime }));
+          pendingAdminReplyImage = clean;
+          if (modalEl.chatReplyImgPreview) {
+            modalEl.chatReplyImgPreview.src = url;
+            modalEl.chatReplyImgPreview.dataset.objUrl = url;
+          }
+          if (modalEl.chatReplyImgWrap) modalEl.chatReplyImgWrap.classList.remove('hidden');
+          if (modalEl.chatReplyStatus) {
+            modalEl.chatReplyStatus.textContent = `✓ تم تجهيز الصورة (${Math.round(clean.sizeBytes / 1024)} KB).`;
+            modalEl.chatReplyStatus.className = 'owner-pin-success';
+          }
+        } catch (_) {
+          if (modalEl.chatReplyStatus) {
+            modalEl.chatReplyStatus.textContent = 'تعذر قراءة الصورة أو حجمها كبير جداً.';
+            modalEl.chatReplyStatus.className = 'owner-pin-error';
+          }
+        }
+      });
+    }
+    if (modalEl.chatReplyImgClear) modalEl.chatReplyImgClear.addEventListener('click', clearPendingAdminImage);
+    if (modalEl.chatReplyForm) {
+      modalEl.chatReplyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const C = adminCrypto();
+        const t = activeChatThreads.find((x) => x.id === activeAdminThreadId);
+        const msg = (modalEl.chatReplyInput ? modalEl.chatReplyInput.value : '').trim();
+        if (!C || !t || !activeOwnerToken || !unlockedPrivateKeyJwk) return;
+        if (!msg && !pendingAdminReplyImage) {
+          if (modalEl.chatReplyStatus) {
+            modalEl.chatReplyStatus.textContent = 'اكتب رداً أو أرفق صورة.';
+            modalEl.chatReplyStatus.className = 'owner-pin-error';
+          }
+          return;
+        }
+        if (modalEl.chatReplySendBtn) {
+          modalEl.chatReplySendBtn.disabled = true;
+          modalEl.chatReplySendBtn.textContent = '🔒 جاري الإرسال...';
+        }
+        try {
+          const recipients = [
+            { keyId: 'student', publicKeyJwk: t.student_pub_key_jwk },
+            ...activeChatAdmins.map((a) => ({ keyId: a.id, publicKeyJwk: a.public_key_jwk }))
+          ];
+          const enc = await C.encryptMessageForRecipients(msg, recipients, pendingAdminReplyImage ? pendingAdminReplyImage.bytes : null);
+          const res = await callRpc('admin_send_chat_message_v1', {
+            p_token: activeOwnerToken,
+            p_thread_id: t.id,
+            p_ciphertext_b64: enc.ciphertext_b64,
+            p_iv_b64: enc.iv_b64,
+            p_wrapped_keys: enc.wrapped_keys,
+            p_has_image: enc.has_image,
+            p_image_iv_b64: enc.image_iv_b64,
+            p_image_size_bytes: enc.image_size_bytes,
+            p_mark_resolved: Boolean(modalEl.chatReplyResolveChk && modalEl.chatReplyResolveChk.checked)
+          }, false);
+          if (res && res.ok && res.message_id) {
+            if (enc.has_image && enc.imageCipherBytes) {
+              await C.uploadEncryptedImage({
+                supabaseUrl: baseUrl(),
+                apiKey: apiKey(),
+                threadId: t.id,
+                messageId: res.message_id,
+                adminToken: activeOwnerToken,
+                cipherBytes: enc.imageCipherBytes
+              });
+            }
+            if (modalEl.chatReplyInput) modalEl.chatReplyInput.value = '';
+            clearPendingAdminImage();
+            if (modalEl.chatReplyStatus) modalEl.chatReplyStatus.className = 'hidden';
+            await fetchAdminChats();
+          } else if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+          } else if (modalEl.chatReplyStatus) {
+            modalEl.chatReplyStatus.textContent = 'تعذر إرسال الرد المشفّر.';
+            modalEl.chatReplyStatus.className = 'owner-pin-error';
+          }
+        } catch (_) {
+          if (modalEl.chatReplyStatus) {
+            modalEl.chatReplyStatus.textContent = 'حدث خطأ أثناء تشفير أو رفع الرد.';
+            modalEl.chatReplyStatus.className = 'owner-pin-error';
+          }
+        } finally {
+          if (modalEl.chatReplySendBtn) {
+            modalEl.chatReplySendBtn.disabled = false;
+            modalEl.chatReplySendBtn.textContent = 'إرسال ←';
+          }
+        }
+      });
+    }
+  }
+
+  async function fetchAdminChats() {
+    if (!activeOwnerToken) return;
+    try {
+      const res = await callRpc('admin_list_chat_threads_v1', { p_token: activeOwnerToken }, false);
+      if (!res || res.authorized === false) return;
+      activeChatThreads = Array.isArray(res.threads) ? res.threads : [];
+      activeChatAdmins = Array.isArray(res.active_admins) ? res.active_admins : [];
+      const legacyUnread = (latestData && latestData.feedback && latestData.feedback.unread_count) || 0;
+      const chatUnread = Number(res.unread_count || 0);
+      if (modalEl.tabUnreadPill) {
+        modalEl.tabUnreadPill.textContent = String(chatUnread + legacyUnread);
+        modalEl.tabUnreadPill.classList.toggle('is-danger', (chatUnread + legacyUnread) > 0);
+      }
+      if (unlockedPrivateKeyJwk && modalEl.panelInbox && !modalEl.panelInbox.classList.contains('hidden')) {
+        const sig = `${activeAdminThreadId || ''}|${activeChatFilter}|` + activeChatThreads
+          .map((t) => `${t.id}:${t.status}:${t.unread_for_admin}:${(t.messages || []).length}:${t.last_message_at}:${(t.messages || []).map((m) => `${m.id}:${m.image_ready ? 1 : 0}:${m.seen_at ? 1 : 0}`).join(',')}`)
+          .join(';');
+        if (sig !== lastRenderedAdminChatSig) {
+          lastRenderedAdminChatSig = sig;
+          await renderAdminChatThreads();
+          await renderAdminActiveThread();
+        }
+      }
+    } catch (_) {}
+  }
+
+  async function renderAdminChatThreads() {
+    if (!modalEl.chatThreadsList || !unlockedPrivateKeyJwk || !activeAdminProfile) return;
+    const C = adminCrypto();
+    const list = activeChatThreads.filter((t) => {
+      if (activeChatFilter === 'open') return t.status === 'open';
+      if (activeChatFilter === 'resolved') return t.status === 'resolved';
+      if (activeChatFilter === 'unread') return Number(t.unread_for_admin || 0) > 0;
+      return true;
+    });
+    if (!list.length) {
+      modalEl.chatThreadsList.innerHTML = '<div class="owner-empty">لا توجد محادثات مشفّرة مطابقة الآن.</div>';
+      return;
+    }
+    const items = [];
+    for (const t of list) {
+      const name = t.sender_name_enc
+        ? await C.decryptFieldForRecipient(t.sender_name_enc, activeAdminProfile.id, unlockedPrivateKeyJwk)
+        : '';
+      const msgs = Array.isArray(t.messages) ? t.messages : [];
+      const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+      let preview = '🔒 رسالة مشفّرة';
+      if (lastMsg) {
+        try {
+          const dec = await C.decryptMessageForRecipient(lastMsg, activeAdminProfile.id, unlockedPrivateKeyJwk);
+          preview = dec.ok ? (dec.text || (lastMsg.has_image ? '📷 صورة مشفّرة' : 'رسالة')) : '🔑 بانتظار مشاركة المفتاح من المالك';
+        } catch (_) {
+          preview = '🔑 بانتظار مشاركة المفتاح';
+        }
+      }
+      const unread = Number(t.unread_for_admin || 0);
+      const subj = SUBJECT_SHORT[t.subject] || t.subject || '';
+      items.push(`
+        <button type="button" class="admin-chat-thread-item ${t.id === activeAdminThreadId ? 'is-selected' : ''} ${unread > 0 ? 'has-unread' : ''}" data-admin-thread-id="${escapeHtml(t.id)}">
+          <div class="admin-chat-item-top">
+            <strong>${escapeHtml(name || `طالب #${t.visitor_tag}`)}</strong>
+            ${unread > 0 ? `<span class="owner-live-chip chip-danger">${unread}</span>` : `<span class="owner-mini-tag">${escapeHtml(t.status === 'resolved' ? 'محلول' : 'نشط')}</span>`}
+          </div>
+          <div class="admin-chat-item-prev">${escapeHtml(preview.slice(0, 80))}</div>
+          <div class="owner-row-meta">${escapeHtml(subj)} · ${escapeHtml(formatAgoAr(Math.max(0, Math.round((Date.now() - new Date(t.last_message_at).getTime()) / 1000))))}</div>
+        </button>
+      `);
+    }
+    modalEl.chatThreadsList.innerHTML = items.join('');
+  }
+
+  async function hydrateAdminImage(imgWrap, thread, msg, cekBytes) {
+    const C = adminCrypto();
+    if (!C || !activeOwnerToken || !msg.image_ready || !msg.image_iv_b64 || !cekBytes) return;
+    const cached = adminImageUrlCache.get(msg.id);
+    if (cached) {
+      const img = document.createElement('img');
+      img.src = cached;
+      img.alt = 'صورة مشفّرة';
+      img.className = 'chat-bubble-img';
+      img.addEventListener('click', () => openChatLightbox(cached, 'image/jpeg'));
+      imgWrap.innerHTML = '';
+      imgWrap.appendChild(img);
+      return;
+    }
+    try {
+      const cipherBytes = await C.downloadEncryptedImage({
+        supabaseUrl: baseUrl(),
+        apiKey: apiKey(),
+        threadId: thread.id,
+        messageId: msg.id,
+        adminToken: activeOwnerToken
+      });
+      const plainBytes = await C.decryptImageBytes(cipherBytes, cekBytes, msg.image_iv_b64);
+      const mime = C.detectImageMime(plainBytes);
+      const blobUrl = URL.createObjectURL(new Blob([plainBytes], { type: mime }));
+      adminImageUrlCache.set(msg.id, blobUrl);
+      const img = document.createElement('img');
+      img.src = blobUrl;
+      img.alt = 'صورة مشفّرة';
+      img.className = 'chat-bubble-img';
+      img.addEventListener('click', () => openChatLightbox(blobUrl, mime));
+      imgWrap.innerHTML = '';
+      imgWrap.appendChild(img);
+    } catch (_) {
+      imgWrap.innerHTML = '<span class="owner-row-meta">تعذر تحميل أو فك تشفير الصورة</span>';
+    }
+  }
+
+  async function renderAdminActiveThread() {
+    if (!modalEl.chatActiveHead || !modalEl.chatActiveStream || !modalEl.chatReplyForm) return;
+    const t = activeChatThreads.find((x) => x.id === activeAdminThreadId);
+    if (!t || !unlockedPrivateKeyJwk || !activeAdminProfile) {
+      modalEl.chatActiveHead.innerHTML = '<span class="owner-row-meta">اختر محادثة من القائمة لفتح الشات وفك تشفير الرسائل والصور</span>';
+      modalEl.chatActiveStream.innerHTML = '';
+      modalEl.chatReplyForm.classList.add('hidden');
+      return;
+    }
+
+    const C = adminCrypto();
+    const name = t.sender_name_enc
+      ? await C.decryptFieldForRecipient(t.sender_name_enc, activeAdminProfile.id, unlockedPrivateKeyJwk)
+      : '';
+    const isOwner = activeAdminProfile.role === 'owner';
+    const tech = [DEVICE_LABELS[t.device_type] || t.device_type, OS_LABELS[t.os_family] || t.os_family, BROWSER_LABELS[t.browser_family] || t.browser_family, t.viewport].filter(Boolean).join(' · ');
+    const ctx = [SUBJECT_SHORT[t.subject] || t.subject, t.lecture_label].filter(Boolean).join(' · ');
+
+    modalEl.chatActiveHead.innerHTML = `
+      <div class="admin-chat-head-info">
+        <strong>${escapeHtml(name || `طالب #${t.visitor_tag}`)}</strong>
+        <span class="owner-row-meta">${escapeHtml(ctx || 'الرئيسية')} · ${escapeHtml(tech)}</span>
+      </div>
+      <div class="owner-fb-actions">
+        <button class="btn-sm btn-outline" type="button" data-inspect-visitor="${escapeHtml(t.visitor_id)}">👤 ملفه</button>
+        <button class="btn-sm btn-outline" type="button" data-chat-act="${t.status === 'resolved' ? 'reopen' : 'resolve'}">${t.status === 'resolved' ? '↺ إعادة فتح' : '✅ تم الحل'}</button>
+        <button class="btn-sm btn-outline ${t.is_blocked ? '' : 'owner-fb-del'}" type="button" data-toggle-block-visitor="${escapeHtml(t.visitor_id)}" data-block-state="${t.is_blocked ? '0' : '1'}">${t.is_blocked ? 'فك حظر' : 'حظر'}</button>
+        ${isOwner ? '<button class="btn-sm btn-outline owner-fb-del" type="button" data-chat-act="delete">🗑</button>' : ''}
+      </div>
+    `;
+
+    modalEl.chatReplyForm.classList.remove('hidden');
+    modalEl.chatActiveStream.innerHTML = '';
+
+    const msgs = Array.isArray(t.messages) ? t.messages : [];
+    for (const m of msgs) {
+      const isStudent = m.sender_role === 'student';
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${isStudent ? 'is-other' : 'is-me'}`;
+      const head = document.createElement('div');
+      head.className = 'chat-bubble-head';
+      head.textContent = isStudent ? (name || `طالب #${t.visitor_tag}`) : (m.sender_admin_name || (m.sender_role === 'owner' ? 'صاحب المنصة' : 'مشرف'));
+      bubble.appendChild(head);
+
+      let dec = { ok: false, text: '', cekBytes: null };
+      try {
+        dec = await C.decryptMessageForRecipient(m, activeAdminProfile.id, unlockedPrivateKeyJwk);
+      } catch (_) {}
+
+      if (m.has_image) {
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'chat-bubble-img-wrap';
+        imgWrap.innerHTML = dec.ok && m.image_ready
+          ? '<span class="owner-row-meta">جاري فك تشفير الصورة...</span>'
+          : (dec.ok ? '<span class="owner-row-meta">الصورة غير مكتملة</span>' : '<span class="owner-row-meta">🔑 بانتظار مشاركة مفتاح هذه الرسالة</span>');
+        bubble.appendChild(imgWrap);
+        if (dec.ok && m.image_ready) hydrateAdminImage(imgWrap, t, m, dec.cekBytes);
+      }
+
+      if (dec.ok && dec.text) {
+        const p = document.createElement('p');
+        p.className = 'chat-bubble-text';
+        p.textContent = dec.text;
+        bubble.appendChild(p);
+      } else if (!dec.ok) {
+        const p = document.createElement('p');
+        p.className = 'chat-bubble-text';
+        p.textContent = '🔑 هذه الرسالة أُرسلت قبل إنشاء مفتاحك. اطلب من صاحب المنصة الضغط على «مشاركة المحادثات القديمة» من تبويب المشرفين والأمان.';
+        bubble.appendChild(p);
+      }
+
+      const foot = document.createElement('div');
+      foot.className = 'chat-bubble-foot';
+      foot.textContent = `${formatDateTimeAr(m.created_at)}${!isStudent && m.seen_at ? ' · ✓✓ قرأها الطالب' : ''}`;
+      bubble.appendChild(foot);
+      modalEl.chatActiveStream.appendChild(bubble);
+    }
+    modalEl.chatActiveStream.scrollTop = modalEl.chatActiveStream.scrollHeight;
+
+    if (Number(t.unread_for_admin || 0) > 0) {
+      callRpc('admin_manage_chat_thread_v1', { p_token: activeOwnerToken, p_thread_id: t.id, p_action: 'mark_read' }, false)
+        .then(() => { t.unread_for_admin = 0; })
+        .catch(() => {});
+    }
+  }
+
+  // =========================================================================
+  // OWNER-ONLY SECURITY, MULTI-ADMIN & 1-SHOT LOCKOUT PANEL
+  // =========================================================================
+  async function fetchOwnerSecurityPanel() {
+    if (!modalEl.panelSecurity || !activeOwnerToken || !activeAdminProfile || activeAdminProfile.role !== 'owner') return;
+    try {
+      const res = await callRpc('owner_list_security_v1', { p_token: activeOwnerToken }, false);
+      if (!res || res.authorized === false) { handleSessionExpired(); return; }
+      if (!res.ok) return;
+      latestSecurityData = res;
+      renderOwnerSecurityPanel(res);
+    } catch (_) {}
+  }
+
+  function renderOwnerSecurityPanel(sec) {
+    if (!modalEl.panelSecurity) return;
+    const admins = Array.isArray(sec.admins) ? sec.admins : [];
+    const locks = Array.isArray(sec.locks) ? sec.locks : [];
+    const logs = Array.isArray(sec.audit_logs) ? sec.audit_logs : [];
+
+    modalEl.panelSecurity.innerHTML = `
+      <div class="owner-section-box">
+        <div class="owner-sec-head-row">
+          <h4>👥 إدارة المشرفين (حسابات منفصلة بصلاحيات كاملة)</h4>
+          <button id="secRewrapBtn" class="btn-sm btn-outline" type="button">🔑 مشاركة المحادثات القديمة مع المشرفين الجدد</button>
+        </div>
+        <div id="secRewrapStatus" class="hidden"></div>
+        <form id="secAddAdminForm" class="sec-add-admin-form" autocomplete="off">
+          <input id="secNewUser" type="text" pattern="[a-z0-9_.-]{3,32}" placeholder="اسم مستخدم إنجليزي (مثال: ahmed)" dir="ltr" required />
+          <input id="secNewName" type="text" maxlength="60" placeholder="الاسم الظاهر (مثال: أحمد)" required />
+          <select id="secNewRole">
+            <option value="admin" selected>مشرف (كل التحليلات + الشات + الإشعارات)</option>
+            <option value="owner">مالك شريك (كامل الصلاحيات والأمان)</option>
+          </select>
+          <input id="secNewPass" type="password" minlength="10" maxlength="128" placeholder="كلمة سر مؤقتة (10+ حروف)" dir="ltr" required />
+          <button class="btn-sm btn-primary" type="submit">+ إضافة مشرف</button>
+        </form>
+        <div id="secAddAdminStatus" class="hidden"></div>
+        <div class="owner-list" style="margin-top:12px;">
+          ${admins.map((a) => `
+            <div class="owner-fb-card">
+              <div class="owner-fb-top">
+                <div class="owner-fb-meta-left">
+                  <span class="owner-live-chip ${a.role === 'owner' ? 'is-live' : ''}">${a.role === 'owner' ? '👑 مالك' : '🛡 مشرف'}</span>
+                  <strong>${escapeHtml(a.display_name || a.username)}</strong>
+                  <span class="owner-mini-tag" dir="ltr">@${escapeHtml(a.username)}</span>
+                  <span class="owner-mini-tag">${a.has_e2ee_key ? '🔒 مفتاح E2EE جاهز' : '⏳ لم يفعّل التشفير'}</span>
+                  ${a.is_active ? '' : '<span class="owner-live-chip chip-danger">موقوف</span>'}
+                </div>
+                <span class="owner-row-meta">${a.active_sessions || 0} جلسة نشطة · آخر دخول: ${a.last_login_at ? escapeHtml(formatDateTimeAr(a.last_login_at)) : 'لم يدخل بعد'}</span>
+              </div>
+              ${a.id !== sec.me_id ? `
+                <div class="owner-fb-actions">
+                  <button class="btn-sm btn-outline" type="button" data-adm-act="${a.is_active ? 'disable' : 'enable'}" data-adm-id="${a.id}">${a.is_active ? '⏸ إيقاف' : '▶ تفعيل'}</button>
+                  <button class="btn-sm btn-outline" type="button" data-adm-act="revoke_sessions" data-adm-id="${a.id}">🔌 طرد الجلسات</button>
+                  <button class="btn-sm btn-outline" type="button" data-adm-act="reset_password" data-adm-id="${a.id}">🔑 تصفير كلمة السر</button>
+                  <button class="btn-sm btn-outline owner-fb-del" type="button" data-adm-act="delete" data-adm-id="${a.id}">🗑 حذف</button>
+                </div>
+              ` : '<span class="owner-row-meta">حسابك الحالي</span>'}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="owner-section-box">
+        <h4>🚫 الأجهزة والشبكات المقفولة (قفل المحاولة الواحدة)</h4>
+        ${!locks.length ? '<div class="owner-empty">لا توجد أجهزة أو شبكات مقفولة حالياً.</div>' : `
+          <div class="owner-list">
+            ${locks.map((l) => `
+              <div class="owner-fb-card is-blocked">
+                <div class="owner-fb-top">
+                  <div class="owner-fb-meta-left">
+                    <span class="owner-live-chip chip-danger">🔒 مقفول (${escapeHtml(l.lock_kind === 'ip' ? 'IP' : 'جهاز')})</span>
+                    <strong>حاول باسم: ${escapeHtml(l.attempted_username || 'فارغ')}</strong>
+                    ${l.visitor_tag ? `<span class="owner-mini-tag">#${escapeHtml(l.visitor_tag)}</span>` : ''}
+                    <span class="owner-mini-tag" dir="ltr">ip:${escapeHtml(l.ip_hash_short)}</span>
+                  </div>
+                  <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(l.locked_at))}</span>
+                </div>
+                <div class="owner-row-meta" dir="ltr" style="word-break:break-word;">${escapeHtml(l.user_agent || '')}</div>
+                <div class="owner-fb-actions">
+                  <button class="btn-sm btn-outline" type="button" data-unlock-key="${escapeHtml(l.lock_key)}">🔓 فك القفل</button>
+                  ${l.visitor_id ? `<button class="btn-sm btn-outline owner-fb-del" type="button" data-toggle-block-visitor="${escapeHtml(l.visitor_id)}" data-block-state="1">🚫 حظر الزائر</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+
+      <div class="owner-section-box">
+        <h4>📜 سجل الأمان والمحاولات (آخر 60 حدث)</h4>
+        ${!logs.length ? '<div class="owner-empty">لا توجد أحداث أمنية مسجّلة بعد.</div>' : `
+          <div class="owner-list" style="max-height:280px;overflow-y:auto;">
+            ${logs.map((g) => `
+              <div class="owner-row-item">
+                <div>
+                  <strong>${escapeHtml(g.event_type)}</strong>
+                  <span class="owner-row-meta">${escapeHtml(g.actor_username || '—')} ${g.target_ref ? `→ ${escapeHtml(g.target_ref)}` : ''} ${g.visitor_tag ? `· #${escapeHtml(g.visitor_tag)}` : ''}</span>
+                </div>
+                <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(g.created_at))}</span>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+
+      <div class="owner-section-box">
+        <h4>💻 إزاي تدي شخص ثقة صلاحية يرفع ويعدّل كود الموقع زيك؟</h4>
+        <p class="owner-row-meta" style="line-height:1.9;">
+          1. ادخل على GitHub → افتح مستودع المشروع → Settings → Collaborators → Add people وحط حساب زميلك.<br/>
+          2. فعّل Branch Protection على فرع main علشان محدش يبوظ الموقع بالغلط بدون مراجعة.<br/>
+          3. أضفه كمان هنا كمشرف بحساب مستقل — إياك تشارك كلمة سر GitHub أو مفاتيح Supabase الخاصة بك!
+        </p>
+      </div>
+    `;
+
+    const addForm = document.getElementById('secAddAdminForm');
+    if (addForm) {
+      addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const st = document.getElementById('secAddAdminStatus');
+        const u = (document.getElementById('secNewUser') || {}).value || '';
+        const n = (document.getElementById('secNewName') || {}).value || '';
+        const r = (document.getElementById('secNewRole') || {}).value || 'admin';
+        const p = (document.getElementById('secNewPass') || {}).value || '';
+        const res = await callRpc('owner_create_admin_v1', {
+          p_token: activeOwnerToken,
+          p_username: u,
+          p_display_name: n,
+          p_role: r,
+          p_temp_password: p
+        }, false);
+        if (res && res.ok) {
+          if (st) { st.textContent = `✓ تم إنشاء حساب @${u}. عند أول دخول سيُطلب منه تغيير كلمة السر وإنشاء مفتاح التشفير الخاص به.`; st.className = 'owner-pin-success'; }
+          addForm.reset();
+          fetchOwnerSecurityPanel();
+        } else if (st) {
+          st.textContent = `تعذر الإنشاء: ${res && res.error ? res.error : 'ERROR'}`;
+          st.className = 'owner-pin-error';
+        }
+      });
+    }
+
+    const rewrapBtn = document.getElementById('secRewrapBtn');
+    if (rewrapBtn) {
+      rewrapBtn.addEventListener('click', async () => {
+        const st = document.getElementById('secRewrapStatus');
+        const C = adminCrypto();
+        if (!unlockedPrivateKeyJwk) {
+          if (st) { st.textContent = 'افتح خزنة التشفير أولاً من تبويب «الشات المشفّر» علشان نقدر نفك المفاتيح في الذاكرة ونشاركها بأمان.'; st.className = 'owner-pin-error'; }
+          return;
+        }
+        rewrapBtn.disabled = true;
+        try {
+          await fetchAdminChats();
+          const targets = activeChatAdmins
+            .filter((a) => a.id !== activeAdminProfile.id && a.public_key_jwk)
+            .map((a) => ({ keyId: a.id, publicKeyJwk: a.public_key_jwk }));
+          if (!targets.length) {
+            if (st) { st.textContent = 'لا يوجد مشرفون آخرون فعّلوا مفاتيح التشفير بعد.'; st.className = 'owner-pin-error'; }
+            return;
+          }
+          const updates = [];
+          for (const t of activeChatThreads) {
+            for (const m of (t.messages || [])) {
+              const up = await C.rewrapMessageKeys(m, activeAdminProfile.id, unlockedPrivateKeyJwk, targets);
+              if (up) updates.push(up);
+            }
+          }
+          if (!updates.length) {
+            if (st) { st.textContent = '✓ جميع الرسائل مشتركة بالفعل مع كل المشرفين الجاهزين!'; st.className = 'owner-pin-success'; }
+            return;
+          }
+          let totalUpdated = 0;
+          for (let i = 0; i < updates.length; i += 100) {
+            const chunk = updates.slice(i, i + 100);
+            const r = await callRpc('admin_rewrap_message_keys_v1', { p_token: activeOwnerToken, p_updates: chunk }, false);
+            if (r && r.ok) totalUpdated += Number(r.updated || 0);
+          }
+          if (st) { st.textContent = `✓ تمت مشاركة مفاتيح ${totalUpdated} رسالة مشفّرة مع المشرفين الجدد بأمان!`; st.className = 'owner-pin-success'; }
+        } catch (_) {
+          if (st) { st.textContent = 'حدث خطأ أثناء مشاركة المفاتيح.'; st.className = 'owner-pin-error'; }
+        } finally {
+          rewrapBtn.disabled = false;
+        }
+      });
+    }
+
+    modalEl.panelSecurity.querySelectorAll('[data-adm-act]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const act = btn.dataset.admAct;
+        const id = btn.dataset.admId;
+        let newPw = null;
+        if (act === 'delete' && !confirm('هل تريد حذف حساب المشرف نهائياً؟')) return;
+        if (act === 'reset_password') {
+          newPw = window.prompt('أدخل كلمة سر مؤقتة جديدة للمشرف (10 حروف على الأقل):');
+          if (!newPw) return;
+        }
+        const r = await callRpc('owner_manage_admin_v1', {
+          p_token: activeOwnerToken,
+          p_admin_id: id,
+          p_action: act,
+          p_new_password: newPw
+        }, false);
+        if (r && r.ok) fetchOwnerSecurityPanel();
+        else alert(`تعذر تنفيذ الإجراء: ${r && r.error ? r.error : 'ERROR'}`);
+      });
+    });
+
+    modalEl.panelSecurity.querySelectorAll('[data-unlock-key]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const r = await callRpc('owner_unlock_login_v1', { p_token: activeOwnerToken, p_lock_key: btn.dataset.unlockKey }, false);
+        if (r && r.ok) fetchOwnerSecurityPanel();
+      });
+    });
   }
 
   function handleSessionExpired() {
@@ -2130,8 +2991,11 @@
       setFullscreenMode(true);
       switchOwnerTab(activeTab);
       if (modalEl.ignoreSelfChk) modalEl.ignoreSelfChk.checked = isOwnerIgnored();
+      const alertEl = document.getElementById('ownerMustChangePwAlert');
+      if (alertEl) alertEl.classList.toggle('hidden', !(activeAdminProfile && activeAdminProfile.must_change_password));
       renderDashboardData(data, fromAutoRefresh);
       fetchOwnerAnnouncements();
+      fetchAdminChats();
       return true;
     } catch (_) {
       if (!silent && seq === fetchSeq && modalEl.pinError && !activeOwnerToken) {
@@ -2142,7 +3006,7 @@
     }
   }
 
-  async function loginAndOpenDashboard(pin) {
+  async function loginAndOpenDashboard(username, password) {
     if (modalEl.pinError) {
       modalEl.pinError.classList.add('hidden');
       modalEl.pinError.textContent = '';
@@ -2152,14 +3016,17 @@
       modalEl.pinSubmitBtn.textContent = 'جاري التحقق...';
     }
     try {
-      const loginRes = await callRpc('owner_login', { p_pin: pin }, false);
+      const loginRes = await callRpc('admin_login_v1', {
+        p_username: username,
+        p_password: password,
+        p_visitor_id: visitorId || ''
+      }, false);
       if (!loginRes || loginRes.authorized !== true || !loginRes.token) {
         if (modalEl.pinError) {
-          if (loginRes && loginRes.error === 'PIN_LOCKED') {
-            const secs = Number(loginRes.retry_after_seconds || 180);
-            modalEl.pinError.textContent = `تم قفل المحاولات مؤقتاً للحماية. حاول بعد ${secs} ثانية.`;
+          if (loginRes && loginRes.error === 'LOCKED_ONE_SHOT') {
+            modalEl.pinError.textContent = '🔒 تم قفل الدخول لهذا الجهاز والشبكة فوراً من الخادم بسبب محاولة خاطئة. راجع صاحب المنصة لفك القفل.';
           } else {
-            modalEl.pinError.textContent = 'الرقم السري غير صحيح. حاول مرة أخرى.';
+            modalEl.pinError.textContent = 'بيانات الدخول غير صحيحة.';
           }
           modalEl.pinError.classList.remove('hidden');
         }
@@ -2169,6 +3036,8 @@
 
       if (modalEl.pinInput) modalEl.pinInput.value = '';
       activeOwnerToken = loginRes.token;
+      activeAdminProfile = loginRes.admin || { id: 'owner', username, role: 'owner', has_e2ee_key: false };
+      unlockedPrivateKeyJwk = null;
       const loaded = await fetchAnalyticsWithToken(activeOwnerToken, false);
       if (loaded) {
         stopAutoRefresh();
@@ -2301,13 +3170,14 @@
   if (modalEl.pinForm) {
     modalEl.pinForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const pin = (modalEl.pinInput ? modalEl.pinInput.value : '').trim();
+      const user = (modalEl.userInput ? modalEl.userInput.value : '').trim() || 'owner';
+      const pin = (modalEl.pinInput ? modalEl.pinInput.value : '');
       if (!pin) {
-        modalEl.pinError.textContent = 'من فضلك أدخل الرقم السري أولاً.';
+        modalEl.pinError.textContent = 'من فضلك أدخل اسم المستخدم وكلمة السر أولاً.';
         modalEl.pinError.classList.remove('hidden');
         return;
       }
-      loginAndOpenDashboard(pin);
+      loginAndOpenDashboard(user, pin);
     });
   }
 
