@@ -3127,7 +3127,13 @@
                 </div>`
               : '';
             const exp = q.explanationAr || {};
-            const hasExp = Boolean(exp.overview || (Array.isArray(exp.steps) && exp.steps.length));
+            const expStepsHtml = Array.isArray(exp.steps) && exp.steps.length
+              ? `<ol class="nb-explain-list">${exp.steps.map((line) => `<li>${formatArabicText(line)}</li>`).join('')}</ol>`
+              : '';
+            const expTipHtml = exp.examTip
+              ? `<div class="nb-exam-tip"><strong>تنبيه مهم للامتحان:</strong> ${formatArabicText(exp.examTip)}</div>`
+              : '';
+            const hasExp = Boolean(exp.overview || expStepsHtml || expTipHtml);
             const probExplainKey = `${subj.id}-sheet-${q.id}`;
             const isExpOpen = Boolean(state.openProblemExplains[probExplainKey]);
             const bookSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
@@ -3135,10 +3141,15 @@
               ? `<div class="nb-explain-wrap pr-compact-explain-wrap">
                   <button class="nb-explain-toggle-btn ${isExpOpen ? 'open' : ''}" data-prob-explain-key="${escapeHtml(probExplainKey)}" data-prob-label="${escapeHtml(`${q.id} — ${q.titleAr || ''}`)}" type="button" aria-expanded="${isExpOpen}">
                     ${bookSvg}
-                    <span class="nb-explain-btn-text">${isExpOpen ? 'إخفاء التوضيح بالعربي' : 'توضيح سريع بالعربي'}</span>
+                    <span class="nb-explain-btn-text">${isExpOpen ? 'إخفاء الشرح بالتفصيل' : 'عرض الشرح بالتفصيل إزاي اتحلت'}</span>
                   </button>
                   <div class="nb-explain-sheet ${isExpOpen ? '' : 'hidden'}">
+                    <div class="nb-explain-head">
+                      <span class="nb-explain-title">شرح بالتفصيل إزاي اتحلت (خطوة بخطوة)</span>
+                    </div>
                     ${exp.overview ? `<p class="nb-explain-overview">${formatArabicText(exp.overview)}</p>` : ''}
+                    ${expStepsHtml}
+                    ${expTipHtml}
                   </div>
                 </div>`
               : '';
