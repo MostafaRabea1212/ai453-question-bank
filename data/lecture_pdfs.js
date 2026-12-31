@@ -351,9 +351,9 @@ window.LECTURE_PDFS = {
       labelAr: 'المحاضرة الثانية',
       titleEn: 'Introduction to Pattern Recognition & Project Setup (Cont.)',
       titleAr: 'استكمال المقدمة وإعداد بيئة بايثون ومشروع التعرف على الأرقام المكتوبة بخط اليد',
-      pages: 68,
-      sizeMb: '2.53 MB',
-      file: 'pdfs/pattern/pattern_lec2.pdf',
+      pages: 27,
+      sizeMb: '0.70 MB',
+      file: 'pdfs/pattern/pattern_lec2.pdf?v=20261231-10',
       downloadName: 'PR_Lec_02_Introduction_Cont.pdf'
     },
     {
