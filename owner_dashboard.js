@@ -843,7 +843,7 @@
               <div class="owner-visitor-kpi"><span>الأسئلة المحلولة</span><strong>${v.solved_questions} ${v.solved_questions > 0 ? `<small>(${Number(v.accuracy_pct || 0).toFixed(0)}%)</small>` : ''}</strong></div>
               <div class="owner-visitor-kpi"><span>ملفات PDF</span><strong>${v.pdf_views} عرض · ${v.pdf_downloads} تحميل</strong></div>
               <div class="owner-visitor-kpi"><span>تلميحات / شروحات</span><strong>${v.hints_opened} / ${v.explains_opened}</strong></div>
-              <div class="owner-visitor-kpi"><span>بلاغات مرسلة</span><strong>${v.feedback_count}</strong></div>
+              <div class="owner-visitor-kpi"><span>محادثات مشفّرة</span><strong>${v.feedback_count}</strong></div>
             </div>
 
             <div class="owner-fb-intel-grid">
@@ -2007,7 +2007,7 @@
                 <button class="chip-btn active" data-vfilter="all" type="button">الكل</button>
                 <button class="chip-btn" data-vfilter="online" type="button">متصل الآن</button>
                 <button class="chip-btn" data-vfilter="returning" type="button">عائدون</button>
-                <button class="chip-btn" data-vfilter="feedback" type="button">أرسلوا بلاغات</button>
+                <button class="chip-btn" data-vfilter="feedback" type="button">لديهم شات مشفّر</button>
                 <button class="chip-btn" data-vfilter="blocked" type="button">محظورون</button>
               </div>
             </div>
@@ -2104,19 +2104,6 @@
               <div id="ownerAnnStatus" class="hidden"></div>
             </form>
             <div id="ownerAnnList" class="owner-list" style="margin-top:12px;"></div>
-          </div>
-
-          <div class="owner-section-box">
-            <div class="owner-sec-head-row">
-              <h4>أرشيف البلاغات القديمة (قبل التشفير — للقراءة والإدارة)</h4>
-              <div id="ownerFbFilterGroup" class="owner-mini-pills">
-                <button class="chip-btn active" data-fb-filter="all" type="button">الكل</button>
-                <button class="chip-btn" data-fb-filter="new" type="button">جديد</button>
-                <button class="chip-btn" data-fb-filter="read" type="button">مقروء</button>
-                <button class="chip-btn" data-fb-filter="resolved" type="button">تم الحل</button>
-              </div>
-            </div>
-            <div id="ownerFeedbackList" class="owner-list"></div>
           </div>
 
           <div id="ownerDbUsageBox" class="owner-section-box"></div>

@@ -13681,3 +13681,32 @@ body.tab-hidden .owner-pulse-dot {
   background: rgba(127, 29, 29, 0.25);
   border-color: rgba(220, 38, 38, 0.45);
 }
+
+
+/* ============================================================================
+   Performance Containment & Reduced-Motion Polish (v20261231-15)
+   ============================================================================ */
+.subject-card,
+.owner-sess-card,
+.owner-ev-item {
+  contain: layout style;
+}
+
+.summary-topic-card,
+.exam-row-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-card.card-heat-5,
+  .subject-card.card-heat-6,
+  .exam-row-cd.heat-5,
+  .subject-exam-cd.heat-5,
+  .exam-row-cd.heat-6,
+  .subject-exam-cd.heat-6,
+  .exam-row-cd.is-live,
+  .subject-exam-cd.is-live {
+    animation: none !important;
+  }
+}

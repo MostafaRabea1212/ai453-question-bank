@@ -1763,17 +1763,21 @@
       const cd = computeExamCountdown(node.dataset.examStart, node.dataset.examEnd);
       const nextTxt = formatCountdownInlineAr(cd);
       if (node.textContent !== nextTxt) node.textContent = nextTxt;
-      applyExamHeatClasses(node, cd);
-      const strip = node.closest('.subject-exam-strip');
-      if (strip) {
-        for (let i = 0; i <= 6; i++) {
-          strip.classList.toggle(`strip-heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
+      const heatSig = `${cd.status}:${cd.heatLevel}:${cd.isUrgent ? 1 : 0}`;
+      if (node.dataset.lastHeatSig !== heatSig) {
+        node.dataset.lastHeatSig = heatSig;
+        applyExamHeatClasses(node, cd);
+        const strip = node.closest('.subject-exam-strip');
+        if (strip) {
+          for (let i = 0; i <= 6; i++) {
+            strip.classList.toggle(`strip-heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
+          }
         }
-      }
-      const card = node.closest('.subject-card');
-      if (card) {
-        for (let i = 0; i <= 6; i++) {
-          card.classList.toggle(`card-heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
+        const card = node.closest('.subject-card');
+        if (card) {
+          for (let i = 0; i <= 6; i++) {
+            card.classList.toggle(`card-heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
+          }
         }
       }
     });
