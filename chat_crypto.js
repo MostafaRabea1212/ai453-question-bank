@@ -253,8 +253,15 @@
     if (!wrappedEntry || !wrappedEntry.epk || !wrappedEntry.salt || !wrappedEntry.iv || !wrappedEntry.ct) {
       throw new Error('KEY_MISSING');
     }
+    if (wrappedEntry.epk.kty !== 'EC' || (wrappedEntry.epk.crv !== 'P-384' && wrappedEntry.epk.crv !== 'P-256')) {
+      throw new Error('INVALID_EPK');
+    }
     const myPriv = await importEcdhPrivateKey(myEncPrivOrHandle.encKey || myEncPrivOrHandle);
-    const crv = wrappedEntry.epk.crv === 'P-384' ? 'P-384' : 'P-256';
+    const expectedCrv = (myPriv && myPriv.algorithm && myPriv.algorithm.namedCurve) || wrappedEntry.epk.crv;
+    if (wrappedEntry.epk.crv !== expectedCrv) {
+      throw new Error('CURVE_MISMATCH');
+    }
+    const crv = expectedCrv;
     const ephemPub = await importEcdhPublicKey(wrappedEntry.epk);
     const shared = await subtle.deriveBits({ name: 'ECDH', public: ephemPub }, myPriv, curveBits(crv));
     const isV2 = wrappedEntry.v === 2;
@@ -265,7 +272,12 @@
       ? { name: 'AES-GCM', iv: b64ToBytes(wrappedEntry.iv), additionalData: utf8(`mnu-wrap-v2|${keyId}`) }
       : { name: 'AES-GCM', iv: b64ToBytes(wrappedEntry.iv) };
     const raw = await subtle.decrypt(decParams, wrapKey, b64ToBytes(wrappedEntry.ct));
-    return new Uint8Array(raw);
+    const out = new Uint8Array(raw);
+    if (out.byteLength !== 32) {
+      out.fill(0);
+      throw new Error('INVALID_CEK_LENGTH');
+    }
+    return out;
   }
 
   async function signTranscript(transcriptBytes, signPrivOrHandle) {
@@ -296,58 +308,62 @@
     if (!signPrivateKey) throw new Error('SIGN_KEY_REQUIRED');
 
     const cekBytes = randomBytes(32);
-    const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
+    try {
+      const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
 
-    const iv = randomBytes(12);
-    const msgAad = buildPayloadAad(threadTokenHash, senderRole, 'msg');
-    const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: msgAad }, cekKey, utf8(plaintext || ''));
+      const iv = randomBytes(12);
+      const msgAad = buildPayloadAad(threadTokenHash, senderRole, 'msg');
+      const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: msgAad }, cekKey, utf8(plaintext || ''));
 
-    let imageCipherBytes = null;
-    let imageIvB64 = null;
-    let imageSizeBytes = null;
-    let imageSha384B64 = null;
-    if (imageBytes && imageBytes.byteLength > 0) {
-      const imgIv = randomBytes(12);
-      const imgAad = buildPayloadAad(threadTokenHash, senderRole, 'img');
-      const imgCtBuf = await subtle.encrypt({ name: 'AES-GCM', iv: imgIv, additionalData: imgAad }, cekKey, imageBytes);
-      imageCipherBytes = new Uint8Array(imgCtBuf);
-      if (imageCipherBytes.byteLength > HARD_MAX_CIPHER_BYTES) throw new Error('IMAGE_TOO_LARGE');
-      imageIvB64 = bytesToB64(imgIv);
-      imageSizeBytes = imageCipherBytes.byteLength;
-      imageSha384B64 = await sha384B64(imageCipherBytes);
+      let imageCipherBytes = null;
+      let imageIvB64 = null;
+      let imageSizeBytes = null;
+      let imageSha384B64 = null;
+      if (imageBytes && imageBytes.byteLength > 0) {
+        const imgIv = randomBytes(12);
+        const imgAad = buildPayloadAad(threadTokenHash, senderRole, 'img');
+        const imgCtBuf = await subtle.encrypt({ name: 'AES-GCM', iv: imgIv, additionalData: imgAad }, cekKey, imageBytes);
+        imageCipherBytes = new Uint8Array(imgCtBuf);
+        if (imageCipherBytes.byteLength > HARD_MAX_CIPHER_BYTES) throw new Error('IMAGE_TOO_LARGE');
+        imageIvB64 = bytesToB64(imgIv);
+        imageSizeBytes = imageCipherBytes.byteLength;
+        imageSha384B64 = await sha384B64(imageCipherBytes);
+      }
+
+      const wrappedKeys = {};
+      for (const rec of recipients) {
+        if (!rec || !rec.keyId || !rec.publicKeyJwk) continue;
+        wrappedKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
+      }
+      if (!Object.keys(wrappedKeys).length) throw new Error('NO_WRAPPED_KEYS');
+
+      const ciphertext_b64 = bytesToB64(new Uint8Array(ctBuf));
+      const iv_b64 = bytesToB64(iv);
+      const transcript = buildSignatureTranscript({
+        threadTokenHash,
+        senderRole,
+        iv_b64,
+        ciphertext_b64,
+        image_iv_b64: imageIvB64,
+        image_sha384_b64: imageSha384B64
+      });
+      const signature_b64 = await signTranscript(transcript, signPrivateKey);
+
+      return {
+        crypto_version: 2,
+        ciphertext_b64,
+        iv_b64,
+        wrapped_keys: wrappedKeys,
+        signature_b64,
+        has_image: Boolean(imageCipherBytes),
+        image_iv_b64: imageIvB64,
+        image_size_bytes: imageSizeBytes,
+        image_sha384_b64: imageSha384B64,
+        imageCipherBytes
+      };
+    } finally {
+      cekBytes.fill(0);
     }
-
-    const wrappedKeys = {};
-    for (const rec of recipients) {
-      if (!rec || !rec.keyId || !rec.publicKeyJwk) continue;
-      wrappedKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
-    }
-    if (!Object.keys(wrappedKeys).length) throw new Error('NO_WRAPPED_KEYS');
-
-    const ciphertext_b64 = bytesToB64(new Uint8Array(ctBuf));
-    const iv_b64 = bytesToB64(iv);
-    const transcript = buildSignatureTranscript({
-      threadTokenHash,
-      senderRole,
-      iv_b64,
-      ciphertext_b64,
-      image_iv_b64: imageIvB64,
-      image_sha384_b64: imageSha384B64
-    });
-    const signature_b64 = await signTranscript(transcript, signPrivateKey);
-
-    return {
-      crypto_version: 2,
-      ciphertext_b64,
-      iv_b64,
-      wrapped_keys: wrappedKeys,
-      signature_b64,
-      has_image: Boolean(imageCipherBytes),
-      image_iv_b64: imageIvB64,
-      image_size_bytes: imageSizeBytes,
-      image_sha384_b64: imageSha384B64,
-      imageCipherBytes
-    };
   }
 
   async function encryptFieldForRecipients(text, recipients, threadTokenHash) {
@@ -355,16 +371,20 @@
     const clean = String(text || '').trim();
     if (!clean) return null;
     const cekBytes = randomBytes(32);
-    const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
-    const iv = randomBytes(12);
-    const aad = buildPayloadAad(threadTokenHash, 'student', 'name');
-    const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, cekKey, utf8(clean));
-    const wrappedKeys = {};
-    for (const rec of recipients) {
-      if (!rec || !rec.keyId || !rec.publicKeyJwk) continue;
-      wrappedKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
+    try {
+      const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
+      const iv = randomBytes(12);
+      const aad = buildPayloadAad(threadTokenHash, 'student', 'name');
+      const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, cekKey, utf8(clean));
+      const wrappedKeys = {};
+      for (const rec of recipients) {
+        if (!rec || !rec.keyId || !rec.publicKeyJwk) continue;
+        wrappedKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
+      }
+      return { v: 2, ct: bytesToB64(new Uint8Array(ctBuf)), iv: bytesToB64(iv), keys: wrappedKeys };
+    } finally {
+      cekBytes.fill(0);
     }
-    return { v: 2, ct: bytesToB64(new Uint8Array(ctBuf)), iv: bytesToB64(iv), keys: wrappedKeys };
   }
 
   async function decryptAndVerifyMessage(opts) {
@@ -374,7 +394,12 @@
     if (!wrapped) return { ok: false, error: 'NO_KEY_FOR_RECIPIENT', text: '', sigStatus: 'unverified' };
 
     const cekBytes = await unwrapCekForRecipient(wrapped, keyId, myPrivateHandle);
-    const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+    let cekKey = null;
+    try {
+      cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+    } finally {
+      cekBytes.fill(0);
+    }
     const isV2 = Number(msg.crypto_version || 1) >= 2;
     const decParams = isV2
       ? { name: 'AES-GCM', iv: b64ToBytes(msg.iv_b64), additionalData: buildPayloadAad(threadTokenHash, msg.sender_role, 'msg') }
@@ -397,7 +422,7 @@
     return {
       ok: true,
       text: new TextDecoder().decode(ptBuf),
-      cekBytes,
+      cekKey,
       sigStatus,
       isV2
     };
@@ -409,7 +434,12 @@
       const wrapped = fieldObj.keys[keyId];
       if (!wrapped) return '';
       const cekBytes = await unwrapCekForRecipient(wrapped, keyId, myPrivateHandle);
-      const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+      let cekKey = null;
+      try {
+        cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+      } finally {
+        cekBytes.fill(0);
+      }
       const isV2 = Number(fieldObj.v || 1) >= 2;
       const params = isV2
         ? { name: 'AES-GCM', iv: b64ToBytes(fieldObj.iv), additionalData: buildPayloadAad(threadTokenHash, 'student', 'name') }
@@ -423,39 +453,51 @@
 
   async function decryptVerifiedImageBytes(opts) {
     ensureCrypto();
-    const { cipherBytes, cekBytes, imageIvB64, threadTokenHash, senderRole, expectedSha384B64, isV2 } = opts;
+    const { cipherBytes, cekKey, cekBytes, imageIvB64, threadTokenHash, senderRole, expectedSha384B64, isV2 } = opts;
     if (isV2 && expectedSha384B64) {
       const actualHash = await sha384B64(cipherBytes);
       if (actualHash !== expectedSha384B64) throw new Error('IMAGE_HASH_MISMATCH');
     }
-    const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+    const keyHandle = cekKey instanceof CryptoKey
+      ? cekKey
+      : await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
     const params = isV2
       ? { name: 'AES-GCM', iv: b64ToBytes(imageIvB64), additionalData: buildPayloadAad(threadTokenHash, senderRole, 'img') }
       : { name: 'AES-GCM', iv: b64ToBytes(imageIvB64) };
-    const plainBuf = await subtle.decrypt(params, cekKey, cipherBytes);
+    const plainBuf = await subtle.decrypt(params, keyHandle, cipherBytes);
     return new Uint8Array(plainBuf);
   }
 
   function detectImageMime(bytes) {
-    if (!bytes || bytes.length < 12) return 'image/jpeg';
+    if (!bytes || bytes.length < 12) return null;
     if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
         bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
       return 'image/webp';
     }
-    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return 'image/png';
-    return 'image/jpeg';
+    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47 &&
+        bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A) {
+      return 'image/png';
+    }
+    if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) {
+      return 'image/jpeg';
+    }
+    return null;
   }
 
   async function rewrapWrappedKeysMap(wrappedKeys, myKeyId, myPrivateHandle, missingRecipients) {
     if (!wrappedKeys || !wrappedKeys[myKeyId]) return null;
     const cekBytes = await unwrapCekForRecipient(wrappedKeys[myKeyId], myKeyId, myPrivateHandle);
-    const addKeys = {};
-    for (const rec of missingRecipients) {
-      if (!rec || !rec.keyId || !rec.publicKeyJwk || rec.keyId === 'student') continue;
-      if (wrappedKeys[rec.keyId]) continue;
-      addKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
+    try {
+      const addKeys = {};
+      for (const rec of missingRecipients) {
+        if (!rec || !rec.keyId || !rec.publicKeyJwk || rec.keyId === 'student') continue;
+        if (wrappedKeys[rec.keyId]) continue;
+        addKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
+      }
+      return Object.keys(addKeys).length ? addKeys : null;
+    } finally {
+      cekBytes.fill(0);
     }
-    return Object.keys(addKeys).length ? addKeys : null;
   }
 
   // Admin Vault Private Key Backup (PBKDF2-SHA-512 600k + AES-256-GCM AAD, backward-compat v1)
@@ -558,6 +600,33 @@
     return key;
   }
 
+  function wipeIdentityBundleScalars(id) {
+    if (!id || typeof id !== 'object') return;
+    try { if (id.privateKeyJwk && typeof id.privateKeyJwk === 'object') id.privateKeyJwk.d = ''; } catch (_) {}
+    try { if (id.signPrivateKeyJwk && typeof id.signPrivateKeyJwk === 'object') id.signPrivateKeyJwk.d = ''; } catch (_) {}
+  }
+
+  async function buildRuntimeStudentProjection(rawState) {
+    const threads = Array.isArray(rawState && rawState.threads) ? rawState.threads.slice(0, 25) : [];
+    const pinnedAdminKeys = rawState && rawState.pinnedAdminKeys && typeof rawState.pinnedAdminKeys === 'object'
+      ? { ...rawState.pinnedAdminKeys }
+      : {};
+    const id = rawState && rawState.identity ? rawState.identity : null;
+    if (!id || !id.publicKeyJwk || !id.privateKeyJwk) {
+      return { publicIdentity: null, runtimeHandles: null, threads, pinnedAdminKeys };
+    }
+    const publicIdentity = {
+      v: id.signPublicKeyJwk ? 2 : 1,
+      publicKeyJwk: { kty: 'EC', crv: id.publicKeyJwk.crv || 'P-384', x: id.publicKeyJwk.x, y: id.publicKeyJwk.y },
+      signPublicKeyJwk: id.signPublicKeyJwk
+        ? { kty: 'EC', crv: id.signPublicKeyJwk.crv || 'P-384', x: id.signPublicKeyJwk.x, y: id.signPublicKeyJwk.y }
+        : null
+    };
+    const runtimeHandles = await importRuntimePrivateHandles(id);
+    wipeIdentityBundleScalars(id);
+    return { publicIdentity, runtimeHandles, threads, pinnedAdminKeys };
+  }
+
   async function loadStudentVaultState() {
     ensureCrypto();
     try {
@@ -572,18 +641,23 @@
         );
         const state = JSON.parse(new TextDecoder().decode(pt));
         purgeLegacyLocalStorage();
-        return state;
+        return {
+          identity: state.identity || null,
+          threads: Array.isArray(state.threads) ? state.threads.slice(0, 25) : [],
+          pinnedAdminKeys: state.pinnedAdminKeys && typeof state.pinnedAdminKeys === 'object' ? state.pinnedAdminKeys : {}
+        };
       }
       // Auto-migrate any legacy plaintext localStorage data into encrypted IndexedDB and wipe localStorage!
       const migrated = readLegacyLocalStorage();
       if (migrated.identity || migrated.threads.length) {
-        await saveStudentVaultState(migrated);
+        const wrapped = { identity: migrated.identity, threads: migrated.threads, pinnedAdminKeys: {} };
+        await saveStudentVaultState(wrapped);
         purgeLegacyLocalStorage();
-        return migrated;
+        return wrapped;
       }
-      return { identity: null, threads: [] };
+      return { identity: null, threads: [], pinnedAdminKeys: {} };
     } catch (_) {
-      return memFallbackState || { identity: null, threads: [] };
+      return memFallbackState || { identity: null, threads: [], pinnedAdminKeys: {} };
     }
   }
 
@@ -591,9 +665,11 @@
     ensureCrypto();
     const clean = {
       identity: stateObj && stateObj.identity ? stateObj.identity : null,
-      threads: Array.isArray(stateObj && stateObj.threads) ? stateObj.threads.slice(0, 25) : []
+      threads: Array.isArray(stateObj && stateObj.threads) ? stateObj.threads.slice(0, 25) : [],
+      pinnedAdminKeys: stateObj && stateObj.pinnedAdminKeys && typeof stateObj.pinnedAdminKeys === 'object'
+        ? stateObj.pinnedAdminKeys
+        : {}
     };
-    memFallbackState = clean;
     try {
       const db = await openVaultDb();
       const devKey = await getOrCreateDeviceKey(db);
@@ -604,8 +680,75 @@
         utf8(JSON.stringify(clean))
       );
       await idbPut(db, 'state_enc', { iv: Array.from(iv), ct: Array.from(new Uint8Array(ct)) });
+      memFallbackState = null; // Zero raw private keys in module RAM once persisted to IndexedDB!
       purgeLegacyLocalStorage();
-    } catch (_) {}
+    } catch (_) {
+      memFallbackState = clean;
+    }
+  }
+
+  async function loadStudentRuntimeVault() {
+    const raw = await loadStudentVaultState();
+    return buildRuntimeStudentProjection(raw);
+  }
+
+  async function ensureStudentIdentityInVault() {
+    const raw = await loadStudentVaultState();
+    const cur = raw.identity;
+    if (!cur || !cur.publicKeyJwk || !cur.privateKeyJwk || !cur.signPublicKeyJwk || !cur.signPrivateKeyJwk) {
+      const fresh = await generateIdentityBundle();
+      if (cur && cur.publicKeyJwk && cur.privateKeyJwk && Array.isArray(raw.threads) && raw.threads.length > 0) {
+        raw.identity = {
+          v: 2,
+          publicKeyJwk: cur.publicKeyJwk,
+          privateKeyJwk: cur.privateKeyJwk,
+          signPublicKeyJwk: fresh.signPublicKeyJwk,
+          signPrivateKeyJwk: fresh.signPrivateKeyJwk
+        };
+      } else {
+        raw.identity = fresh;
+      }
+      await saveStudentVaultState(raw);
+    }
+    return buildRuntimeStudentProjection(raw);
+  }
+
+  async function saveStudentVaultMetadata(patch) {
+    const raw = await loadStudentVaultState();
+    try {
+      if (patch && Array.isArray(patch.threads)) raw.threads = patch.threads.slice(0, 25);
+      if (patch && patch.pinnedAdminKeys && typeof patch.pinnedAdminKeys === 'object') {
+        raw.pinnedAdminKeys = patch.pinnedAdminKeys;
+      }
+      await saveStudentVaultState(raw);
+    } finally {
+      wipeIdentityBundleScalars(raw.identity);
+    }
+  }
+
+  async function exportStudentBackupFromIdb(passphrase) {
+    const raw = await loadStudentVaultState();
+    try {
+      if (!raw.identity && (!raw.threads || !raw.threads.length)) {
+        throw new Error('EMPTY_VAULT');
+      }
+      return await exportPassphraseBackup(raw, passphrase);
+    } finally {
+      wipeIdentityBundleScalars(raw.identity);
+    }
+  }
+
+  async function importAndPersistStudentBackup(code, passphrase) {
+    const restored = await importPassphraseBackup(code, passphrase);
+    const existing = await loadStudentVaultState();
+    const merged = {
+      identity: restored.identity,
+      threads: restored.threads,
+      pinnedAdminKeys: existing.pinnedAdminKeys || {}
+    };
+    wipeIdentityBundleScalars(existing.identity);
+    await saveStudentVaultState(merged);
+    return buildRuntimeStudentProjection(merged);
   }
 
   function readLegacyLocalStorage() {
@@ -798,6 +941,11 @@
     unwrapVaultBundle,
     loadStudentVaultState,
     saveStudentVaultState,
+    loadStudentRuntimeVault,
+    ensureStudentIdentityInVault,
+    saveStudentVaultMetadata,
+    exportStudentBackupFromIdb,
+    importAndPersistStudentBackup,
     exportPassphraseBackup,
     importPassphraseBackup,
     prepareSanitizedImage,

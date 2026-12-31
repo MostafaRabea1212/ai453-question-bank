@@ -2167,8 +2167,11 @@
           } else if (res && res.error === 'SESSION_EXPIRED') {
             handleSessionExpired();
           } else if (res && res.error === 'INVALID_CURRENT_PASSWORD') {
-            modalEl.changePinStatus.textContent = 'كلمة السر الحالية غير صحيحة.';
-            modalEl.changePinStatus.className = 'owner-pin-error';
+            destroyDashboardSession(false, false);
+            if (modalEl.pinError) {
+              modalEl.pinError.textContent = 'كلمة السر الحالية غير صحيحة — تم إنهاء الجلسة فوراً للحماية. سجّل دخولك مجدداً.';
+              modalEl.pinError.classList.remove('hidden');
+            }
           } else {
             modalEl.changePinStatus.textContent = 'تعذر تغيير كلمة السر. يجب أن تكون بين 10 و 128 حرفاً.';
             modalEl.changePinStatus.className = 'owner-pin-error';
@@ -2574,9 +2577,9 @@
     modalEl.chatThreadsList.innerHTML = items.join('');
   }
 
-  async function hydrateAdminImage(imgWrap, thread, msg, cekBytes, isV2) {
+  async function hydrateAdminImage(imgWrap, thread, msg, cekKey, isV2) {
     const C = adminCrypto();
-    if (!C || !activeOwnerToken || !msg.image_ready || !msg.image_iv_b64 || !cekBytes) return;
+    if (!C || !activeOwnerToken || !msg.image_ready || !msg.image_iv_b64 || !cekKey) return;
     const cached = adminImageUrlCache.get(msg.id);
     if (cached) {
       const img = document.createElement('img');
@@ -2598,7 +2601,7 @@
       });
       const plainBytes = await C.decryptVerifiedImageBytes({
         cipherBytes,
-        cekBytes,
+        cekKey,
         imageIvB64: msg.image_iv_b64,
         threadTokenHash: thread.thread_token_hash || '',
         senderRole: msg.sender_role,
@@ -2606,6 +2609,7 @@
         isV2
       });
       const mime = C.detectImageMime(plainBytes);
+      if (!mime) throw new Error('INVALID_IMAGE_MAGIC');
       const blobUrl = URL.createObjectURL(new Blob([plainBytes], { type: mime }));
       adminImageUrlCache.set(msg.id, blobUrl);
       const img = document.createElement('img');
@@ -2616,9 +2620,10 @@
       imgWrap.innerHTML = '';
       imgWrap.appendChild(img);
     } catch (err) {
-      const isTamper = String(err && err.message || '') === 'IMAGE_HASH_MISMATCH';
+      const code = String(err && err.message || '');
+      const isTamper = code === 'IMAGE_HASH_MISMATCH' || code === 'INVALID_IMAGE_MAGIC';
       imgWrap.innerHTML = isTamper
-        ? '<span class="chat-sig-badge is-forged">⚠️ تحذير: تم رفض الصورة لاختلاف بصمتها الرقمية!</span>'
+        ? '<span class="chat-sig-badge is-forged">⚠️ تحذير: تم رفض الصورة لاختلاف بصمتها الرقمية أو نوعها!</span>'
         : '<span class="owner-row-meta">تعذر تحميل أو فك تشفير الصورة</span>';
     }
   }
@@ -2674,7 +2679,7 @@
       head.className = 'chat-bubble-head';
       head.textContent = isStudent ? (name || `طالب #${t.visitor_tag}`) : (m.sender_admin_name || (m.sender_role === 'owner' ? 'صاحب المنصة' : 'مشرف'));
 
-      let dec = { ok: false, text: '', cekBytes: null, sigStatus: 'unverified', isV2: false };
+      let dec = { ok: false, text: '', cekKey: null, sigStatus: 'unverified', isV2: false };
       try {
         dec = await C.decryptAndVerifyMessage({
           msg: m,
@@ -2707,7 +2712,7 @@
           ? '<span class="owner-row-meta">جاري فك تشفير الصورة والتحقق من بصمتها...</span>'
           : (dec.ok ? '<span class="owner-row-meta">الصورة غير مكتملة</span>' : '<span class="owner-row-meta">🔑 بانتظار مشاركة مفتاح هذه الرسالة</span>');
         bubble.appendChild(imgWrap);
-        if (dec.ok && m.image_ready) hydrateAdminImage(imgWrap, t, m, dec.cekBytes, dec.isV2);
+        if (dec.ok && m.image_ready) hydrateAdminImage(imgWrap, t, m, dec.cekKey, dec.isV2);
       }
 
       if (dec.ok && dec.text) {
@@ -3048,7 +3053,12 @@
     }
   }
 
+  function isEmbeddedFrame() {
+    try { return window.top !== window.self; } catch (_) { return true; }
+  }
+
   async function loginAndOpenDashboard(username, password) {
+    if (isEmbeddedFrame()) return;
     if (modalEl.pinError) {
       modalEl.pinError.classList.add('hidden');
       modalEl.pinError.textContent = '';
@@ -3122,6 +3132,7 @@
   }
 
   function openOwnerModal(fromHashChange) {
+    if (isEmbeddedFrame()) return;
     if (!modalEl.backdrop) return;
     if (fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden')) {
       fbEl.backdrop.classList.add('hidden');

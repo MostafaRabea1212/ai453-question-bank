@@ -498,16 +498,15 @@
   let activeFbModalTab = 'compose';
   let myChatThreads = [];
   let myUnreadReplyCount = 0;
-  let myLegacyReplyItems = [];
-  let myLegacyUnreadCount = 0;
-  let legacyCheckedOnce = false;
-  let lastLegacyCheckAt = 0;
   let lastReplyCheckAt = 0;
   let shownReplyToastKey = '';
   let activeStudentThreadId = null;
+  const IS_EMBEDDED_FRAME = (() => {
+    try { return window.top !== window.self; } catch (_) { return true; }
+  })();
 
   function totalUnreadReplyCount() {
-    return Number(myUnreadReplyCount || 0) + Number(myLegacyUnreadCount || 0);
+    return Number(myUnreadReplyCount || 0);
   }
   let studentPinnedListView = false;
   let studentPollTimer = null;
@@ -519,7 +518,7 @@
   let pendingReplyImage = null;
   const studentImageUrlCache = new Map();
   let currentLightboxUrl = null;
-  let studentVaultState = { identity: null, threads: [] };
+  let studentVaultState = { publicIdentity: null, runtimeHandles: null, threads: [], pinnedAdminKeys: {} };
   let studentVaultLoaded = false;
   let cachedAdminKeysMeta = null;
 
@@ -654,7 +653,7 @@
     if (studentVaultLoaded) return studentVaultState;
     const C = cryptoApi();
     if (!C) return studentVaultState;
-    studentVaultState = await C.loadStudentVaultState();
+    studentVaultState = await C.loadStudentRuntimeVault();
     studentVaultLoaded = true;
     return studentVaultState;
   }
@@ -666,7 +665,7 @@
   async function saveStudentCreds(list) {
     const C = cryptoApi();
     studentVaultState.threads = (list || []).slice(0, 25);
-    if (C) await C.saveStudentVaultState(studentVaultState);
+    if (C) await C.saveStudentVaultMetadata({ threads: studentVaultState.threads });
   }
 
   function findThreadToken(threadId) {
@@ -678,25 +677,42 @@
     const C = cryptoApi();
     if (!C) throw new Error('CRYPTO_MISSING');
     await ensureStudentVaultLoaded();
-    const cur = studentVaultState.identity;
-    if (cur && cur.publicKeyJwk && cur.privateKeyJwk && cur.signPublicKeyJwk && cur.signPrivateKeyJwk) {
-      return cur;
+    if (
+      studentVaultState.publicIdentity &&
+      studentVaultState.publicIdentity.signPublicKeyJwk &&
+      studentVaultState.runtimeHandles &&
+      studentVaultState.runtimeHandles.signKey
+    ) {
+      return studentVaultState;
     }
-    const fresh = await C.generateIdentityBundle();
-    // Preserve legacy v1 encryption key only if student had old threads; attach new P-384 signing pair
-    if (cur && cur.publicKeyJwk && cur.privateKeyJwk && loadStudentCreds().length > 0) {
-      studentVaultState.identity = {
-        v: 2,
-        publicKeyJwk: cur.publicKeyJwk,
-        privateKeyJwk: cur.privateKeyJwk,
-        signPublicKeyJwk: fresh.signPublicKeyJwk,
-        signPrivateKeyJwk: fresh.signPrivateKeyJwk
-      };
-    } else {
-      studentVaultState.identity = fresh;
+    studentVaultState = await C.ensureStudentIdentityInVault();
+    studentVaultLoaded = true;
+    return studentVaultState;
+  }
+
+  async function verifyAndPinAdminKeys(admins) {
+    const C = cryptoApi();
+    if (!C || !Array.isArray(admins) || !admins.length) return { changed: false };
+    await ensureStudentVaultLoaded();
+    const pinned = { ...(studentVaultState.pinnedAdminKeys || {}) };
+    let dirty = false;
+    let changed = false;
+    for (const a of admins) {
+      if (!a || !a.id || !a.public_key_jwk) continue;
+      const fp = await C.computeSafetyFingerprint(a.public_key_jwk, a.sign_public_key_jwk);
+      if (!fp) continue;
+      if (!pinned[a.id]) {
+        pinned[a.id] = fp;
+        dirty = true;
+      } else if (pinned[a.id] !== fp) {
+        changed = true;
+      }
     }
-    await C.saveStudentVaultState(studentVaultState);
-    return studentVaultState.identity;
+    if (dirty) {
+      studentVaultState.pinnedAdminKeys = pinned;
+      await C.saveStudentVaultMetadata({ pinnedAdminKeys: pinned });
+    }
+    return { changed };
   }
 
   async function refreshOwnerSafetyFingerprint() {
@@ -706,11 +722,18 @@
       const keysRes = await callRpc('chat_get_active_admin_keys', {}, false);
       const admins = keysRes && Array.isArray(keysRes.admins) ? keysRes.admins : [];
       cachedAdminKeysMeta = admins;
-      const owner = admins.find((a) => a.role === 'owner') || admins[0];
-      if (owner && owner.public_key_jwk) {
-        const fp = await C.computeSafetyFingerprint(owner.public_key_jwk, owner.sign_public_key_jwk);
-        const grade = Number(owner.crypto_version || 1) >= 2 ? 'P-384 + ECDSA' : 'P-256';
-        fbFingerprintEl.textContent = `🔑 بصمة أمان الإدارة (${grade}): ${fp}`;
+      const primary = admins[0];
+      if (primary && primary.public_key_jwk) {
+        const pinCheck = await verifyAndPinAdminKeys(admins);
+        const fp = await C.computeSafetyFingerprint(primary.public_key_jwk, primary.sign_public_key_jwk);
+        const grade = Number(primary.crypto_version || 1) >= 2 ? 'P-384 + ECDSA' : 'P-256';
+        if (pinCheck.changed) {
+          fbFingerprintEl.textContent = `⚠️ تنبيه أمني: تغيّر مفتاح تشفير الإدارة! البصمة الجديدة (${grade}): ${fp}`;
+          fbFingerprintEl.classList.add('is-forged');
+        } else {
+          fbFingerprintEl.textContent = `🔑 بصمة أمان الإدارة الموثّقة (${grade}): ${fp}`;
+          fbFingerprintEl.classList.remove('is-forged');
+        }
         fbFingerprintEl.classList.remove('hidden');
       } else {
         fbFingerprintEl.classList.add('hidden');
@@ -733,60 +756,6 @@
     }
     try {
       document.title = cnt > 0 ? `(${cnt}) ${baseDocumentTitle}` : baseDocumentTitle;
-    } catch (_) {}
-  }
-
-  async function markLegacyRepliesSeenNow() {
-    if (myLegacyUnreadCount <= 0 || !isConfigured()) return;
-    try {
-      const res = await callRpc('mark_legacy_feedback_seen_v1', { p_visitor_id: visitorId }, false);
-      if (res && res.ok) {
-        const nowIso = new Date().toISOString();
-        myLegacyReplyItems = myLegacyReplyItems.map((x) => (!x.reply_seen_at ? { ...x, reply_seen_at: nowIso } : x));
-        myLegacyUnreadCount = 0;
-        updateReplyBadgesUI();
-        if (totalUnreadReplyCount() === 0) dismissLiveReplyCard();
-      }
-    } catch (_) {}
-  }
-
-  async function loadLegacyFeedbackReplies(showToastIfUnread, forceNow) {
-    if (!isConfigured()) return;
-    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-    let hasLegacyHint = false;
-    try { hasLegacyHint = localStorage.getItem('mnu_has_sent_fb_v1') === '1'; } catch (_) {}
-    if (legacyCheckedOnce && !hasLegacyHint && !myLegacyReplyItems.length && !forceNow) return;
-    const now = Date.now();
-    if (!forceNow && now - lastLegacyCheckAt < 25000) return;
-    lastLegacyCheckAt = now;
-    try {
-      const res = await callRpc('get_legacy_feedback_replies_v1', { p_visitor_id: visitorId }, false);
-      legacyCheckedOnce = true;
-      if (!res || !res.ok) return;
-      myLegacyReplyItems = Array.isArray(res.items) ? res.items : [];
-      myLegacyUnreadCount = Number(res.unread_count || 0);
-      if (myLegacyReplyItems.length) {
-        try { localStorage.setItem('mnu_has_sent_fb_v1', '1'); } catch (_) {}
-      }
-      updateReplyBadgesUI();
-      const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
-      if (modalOpen && activeFbModalTab === 'replies') {
-        await renderMyFeedbackReplies();
-      } else if (showToastIfUnread && myLegacyUnreadCount > 0) {
-        const latest = myLegacyReplyItems.find((x) => x.owner_reply && !x.reply_seen_at) || myLegacyReplyItems[0];
-        if (latest) {
-          const legacyMsgKey = `legacy:${latest.id}:${latest.replied_at || ''}`;
-          if (lastNotifiedMsgId !== legacyMsgKey) {
-            lastNotifiedMsgId = legacyMsgKey;
-            showReplyNotificationToast(totalUnreadReplyCount(), {
-              threadId: null,
-              msgId: legacyMsgKey,
-              senderLabel: 'صاحب المنصة',
-              preview: latest.owner_reply
-            });
-          }
-        }
-      }
     } catch (_) {}
   }
 
@@ -814,13 +783,13 @@
     let preview = '';
     const C = cryptoApi();
     await ensureStudentVaultLoaded();
-    const id = studentVaultState.identity;
-    if (C && id && id.privateKeyJwk) {
+    const handles = studentVaultState.runtimeHandles;
+    if (C && handles && handles.encKey) {
       try {
         const dec = await C.decryptAndVerifyMessage({
           msg: best.msg,
           keyId: 'student',
-          myPrivateHandle: id.privateKeyJwk,
+          myPrivateHandle: handles,
           threadTokenHash: best.thread.thread_token_hash || '',
           senderSignPubJwk: best.msg.sender_sign_pub_key_jwk || null
         });
@@ -926,8 +895,8 @@
   async function decryptThreadMessagesForStudent(thread) {
     const C = cryptoApi();
     await ensureStudentVaultLoaded();
-    const id = studentVaultState.identity;
-    if (!C || !id || !id.privateKeyJwk) return [];
+    const handles = studentVaultState.runtimeHandles;
+    if (!C || !handles || !handles.encKey) return [];
     const msgs = Array.isArray(thread.messages) ? thread.messages : [];
     const decrypted = [];
     for (const m of msgs) {
@@ -935,14 +904,14 @@
         const res = await C.decryptAndVerifyMessage({
           msg: m,
           keyId: 'student',
-          myPrivateHandle: id.privateKeyJwk,
+          myPrivateHandle: handles,
           threadTokenHash: thread.thread_token_hash || '',
           senderSignPubJwk: m.sender_sign_pub_key_jwk || null
         });
         decrypted.push({
           ...m,
           text: res.ok ? res.text : 'تعذر فك التشفير',
-          cekBytes: res.cekBytes || null,
+          cekKey: res.cekKey || null,
           decryptOk: res.ok,
           sigStatus: res.sigStatus || 'unverified',
           isV2: Boolean(res.isV2)
@@ -951,7 +920,7 @@
         decrypted.push({
           ...m,
           text: 'تعذر فك التشفير (مفتاح غير مطابق أو بيانات تالفة)',
-          cekBytes: null,
+          cekKey: null,
           decryptOk: false,
           sigStatus: 'forged',
           isV2: false
@@ -970,7 +939,7 @@
   async function renderMyFeedbackReplies() {
     if (!fbEl.myRepliesList) return;
     updateSameChatHintUI();
-    if (!activeStudentThreadId && !studentPinnedListView && myChatThreads.length === 1 && !myLegacyReplyItems.length) {
+    if (!activeStudentThreadId && !studentPinnedListView && myChatThreads.length === 1) {
       activeStudentThreadId = myChatThreads[0].id;
     }
     if (activeStudentThreadId) {
@@ -987,7 +956,7 @@
     if (fbEl.activeThreadView) fbEl.activeThreadView.classList.add('hidden');
     fbEl.myRepliesList.classList.remove('hidden');
 
-    if (!myChatThreads.length && !myLegacyReplyItems.length) {
+    if (!myChatThreads.length) {
       fbEl.myRepliesList.innerHTML =
         '<div class="owner-empty">لا توجد محادثات مشفّرة محفوظة على هذا الجهاز بعد. ابدأ محادثة جديدة من التبويب الأول، أو استخدم زر «استعادة» إذا كنت تملك نسخة احتياطية مشفّرة لمفتاحك.</div>';
       return;
@@ -1022,47 +991,13 @@
       `);
     }
 
-    for (const item of myLegacyReplyItems) {
-      const cat = CATEGORY_LABELS[item.category] || item.category;
-      const subj = SUBJECT_SHORT[item.subject] || item.subject || '';
-      const ctxStr = [subj, item.lecture_label].filter(Boolean).join(' · ');
-      const isUnread = !item.reply_seen_at;
-      cards.push(`
-        <article class="student-fb-item ${isUnread ? 'is-unread-reply' : ''}">
-          <div class="student-fb-item-top">
-            <div class="owner-fb-meta-left">
-              <span class="owner-fb-cat cat-${escapeHtml(item.category)}">${escapeHtml(cat)}</span>
-              <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.created_at))}</span>
-            </div>
-            <span class="owner-live-chip is-live">${isUnread ? '🔔 رد جديد' : 'تم الرد'}</span>
-          </div>
-          <p class="student-fb-msg">${escapeHtml(item.message)}</p>
-          ${ctxStr ? `<div class="owner-row-meta">المكان: ${escapeHtml(ctxStr)}</div>` : ''}
-          <div class="student-fb-owner-reply">
-            <div class="student-fb-reply-head">
-              <strong>↩ رد صاحب المنصة</strong>
-              <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.replied_at))}</span>
-            </div>
-            <p class="student-fb-reply-text">${escapeHtml(item.owner_reply)}</p>
-          </div>
-          <div class="chat-thread-card-foot">
-            <span class="owner-row-meta">بلاغ سابق قبل تحديث الشات المشفّر</span>
-            <button type="button" class="btn-sm btn-primary" data-continue-in-e2ee="1">💬 كمّل الكلام في الشات المشفّر ←</button>
-          </div>
-        </article>
-      `);
-    }
-
     fbEl.myRepliesList.innerHTML = cards.join('');
-    if (myLegacyUnreadCount > 0 && fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden') && activeFbModalTab === 'replies') {
-      markLegacyRepliesSeenNow();
-    }
   }
 
   async function hydrateStudentImage(imgWrap, thread, msg) {
     const C = cryptoApi();
     const token = findThreadToken(thread.id);
-    if (!C || !token || !msg.cekBytes || !msg.image_ready || !msg.image_iv_b64) return;
+    if (!C || !token || !msg.cekKey || !msg.image_ready || !msg.image_iv_b64) return;
     const cached = studentImageUrlCache.get(msg.id);
     if (cached) {
       const img = document.createElement('img');
@@ -1084,7 +1019,7 @@
       });
       const plainBytes = await C.decryptVerifiedImageBytes({
         cipherBytes,
-        cekBytes: msg.cekBytes,
+        cekKey: msg.cekKey,
         imageIvB64: msg.image_iv_b64,
         threadTokenHash: thread.thread_token_hash || '',
         senderRole: msg.sender_role,
@@ -1092,6 +1027,7 @@
         isV2: msg.isV2
       });
       const mime = C.detectImageMime(plainBytes);
+      if (!mime) throw new Error('INVALID_IMAGE_MAGIC');
       const blobUrl = URL.createObjectURL(new Blob([plainBytes], { type: mime }));
       studentImageUrlCache.set(msg.id, blobUrl);
       const img = document.createElement('img');
@@ -1102,9 +1038,10 @@
       imgWrap.innerHTML = '';
       imgWrap.appendChild(img);
     } catch (err) {
-      const isTamper = String(err && err.message || '') === 'IMAGE_HASH_MISMATCH';
+      const code = String(err && err.message || '');
+      const isTamper = code === 'IMAGE_HASH_MISMATCH' || code === 'INVALID_IMAGE_MAGIC';
       imgWrap.innerHTML = isTamper
-        ? '<span class="chat-sig-badge is-forged">⚠️ تحذير: تم رفض الصورة لاختلاف بصمتها الرقمية!</span>'
+        ? '<span class="chat-sig-badge is-forged">⚠️ تحذير: تم رفض الصورة لاختلاف بصمتها الرقمية أو نوعها!</span>'
         : '<span class="owner-row-meta">تعذر تحميل الصورة المشفّرة</span>';
     }
   }
@@ -1314,7 +1251,6 @@
       syncNotifyBtnUI();
       renderMyFeedbackReplies();
       loadMyFeedbackReplies(false, true);
-      loadLegacyFeedbackReplies(false, true);
     } else {
       activeStudentThreadId = null;
       ensureStudentVaultLoaded().then(updateSameChatHintUI).catch(() => {});
@@ -1406,6 +1342,10 @@
   }
 
   function openFeedbackModal(preferredTab) {
+    if (IS_EMBEDDED_FRAME) {
+      alert('لأمان تشفيرك، لا يمكن فتح الشات من داخل إطار خارجي. افتح رابط المنصة مباشرة.');
+      return;
+    }
     if (!fbEl.backdrop) return;
     if (window.__MNU_OWNER_DASHBOARD__ && window.__MNU_OWNER_DASHBOARD__.isOpen()) return;
     const wasOpen = !fbEl.backdrop.classList.contains('hidden');
@@ -1470,7 +1410,7 @@
     fbEl.backupKeyBtn.addEventListener('click', async () => {
       const C = cryptoApi();
       await ensureStudentVaultLoaded();
-      if (!C || (!studentVaultState.identity && !studentVaultState.threads.length)) {
+      if (!C || (!studentVaultState.publicIdentity && !studentVaultState.threads.length)) {
         setStatus(fbEl.keyBackupStatus, 'لا توجد محادثات بعد لعمل نسخة احتياطية منها.', false);
         return;
       }
@@ -1482,7 +1422,7 @@
       }
       setStatus(fbEl.keyBackupStatus, 'جاري تشفير النسخة الاحتياطية...', true);
       try {
-        const code = await C.exportPassphraseBackup(studentVaultState, pass);
+        const code = await C.exportStudentBackupFromIdb(pass);
         try {
           await navigator.clipboard.writeText(code);
           setStatus(fbEl.keyBackupStatus, '✓ تم نسخ كود الاستعادة المشفّر بنجاح. لن يعمل بدون كلمة السر التي اخترتها.', true);
@@ -1504,10 +1444,8 @@
       if (!pass) return;
       setStatus(fbEl.keyBackupStatus, 'جاري فك تشفير النسخة الاحتياطية...', true);
       try {
-        const restored = await C.importPassphraseBackup(raw, pass);
-        studentVaultState = restored;
+        studentVaultState = await C.importAndPersistStudentBackup(raw, pass);
         studentVaultLoaded = true;
-        await C.saveStudentVaultState(studentVaultState);
         setStatus(fbEl.keyBackupStatus, '✓ تم فك تشفير واستعادة مفتاحك ومحادثاتك بنجاح!', true);
         loadMyFeedbackReplies(false, true);
       } catch (_) {
@@ -1537,12 +1475,15 @@
     });
   }
 
-  async function buildRecipientsForStudent(studentIdentity) {
+  async function buildRecipientsForStudent(studentVault) {
     const keysRes = await callRpc('chat_get_active_admin_keys', {}, false);
     const admins = keysRes && Array.isArray(keysRes.admins) ? keysRes.admins : [];
     if (!admins.length) throw new Error('E2EE_NOT_READY');
+    await verifyAndPinAdminKeys(admins);
+    const pub = studentVault && studentVault.publicIdentity ? studentVault.publicIdentity.publicKeyJwk : null;
+    if (!pub) throw new Error('CRYPTO_MISSING');
     return [
-      { keyId: 'student', publicKeyJwk: studentIdentity.publicKeyJwk },
+      { keyId: 'student', publicKeyJwk: pub },
       ...admins.map((a) => ({ keyId: a.id, publicKeyJwk: a.public_key_jwk }))
     ];
   }
@@ -1592,7 +1533,7 @@
             imageBytes: pendingComposeImage ? pendingComposeImage.bytes : null,
             threadTokenHash: candHash,
             senderRole: 'student',
-            signPrivateKey: studentId.signPrivateKeyJwk
+            signPrivateKey: studentId.runtimeHandles
           });
 
           const appendRes = await callRpc('chat_send_student_message_v2', {
@@ -1675,14 +1616,14 @@
           imageBytes: pendingComposeImage ? pendingComposeImage.bytes : null,
           threadTokenHash: tokenHash,
           senderRole: 'student',
-          signPrivateKey: studentId.signPrivateKeyJwk
+          signPrivateKey: studentId.runtimeHandles
         });
 
         const res = await callRpc('chat_start_thread_v2', {
           p_visitor_id: visitorId,
           p_thread_token_hash: tokenHash,
-          p_student_pub_key_jwk: studentId.publicKeyJwk,
-          p_student_sign_pub_key_jwk: studentId.signPublicKeyJwk,
+          p_student_pub_key_jwk: studentId.publicIdentity.publicKeyJwk,
+          p_student_sign_pub_key_jwk: studentId.publicIdentity.signPublicKeyJwk,
           p_category: fbCategory,
           p_sender_name_enc: nameEnc,
           p_subject: ctx.subject || 'home',
@@ -1775,7 +1716,7 @@
           imageBytes: pendingReplyImage ? pendingReplyImage.bytes : null,
           threadTokenHash: tokenHash,
           senderRole: 'student',
-          signPrivateKey: studentId.signPrivateKeyJwk
+          signPrivateKey: studentId.runtimeHandles
         });
         const res = await callRpc('chat_send_student_message_v2', {
           p_thread_id: tid,
@@ -1881,6 +1822,7 @@
   }
 
   function triggerOwnerModal(fromHashChange) {
+    if (IS_EMBEDDED_FRAME) return;
     loadOwnerDashboard()
       .then((dash) => dash.openOwnerModal(fromHashChange === true))
       .catch(() => {});
@@ -2136,24 +2078,17 @@
     });
   }
 
-  // Auto-check owner broadcasts (all visitors) & INSTANT encrypted + legacy chat reply monitor
+  // Auto-check owner broadcasts (all visitors) & INSTANT encrypted chat reply monitor
   if (isConfigured() && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
     setTimeout(() => checkSiteAnnouncement(true), 900);
-    setTimeout(() => {
-      pollStudentChatLightweight(true);
-      loadLegacyFeedbackReplies(true, true);
-    }, 600);
+    setTimeout(() => pollStudentChatLightweight(true), 600);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         checkSiteAnnouncement(false);
         pollStudentChatLightweight(true);
-        loadLegacyFeedbackReplies(true, false);
       }
     });
-    window.addEventListener('focus', () => {
-      pollStudentChatLightweight(true);
-      loadLegacyFeedbackReplies(true, false);
-    });
+    window.addEventListener('focus', () => pollStudentChatLightweight(true));
     setInterval(() => {
       if (document.visibilityState === 'visible') {
         checkSiteAnnouncement(false);
@@ -2163,7 +2098,6 @@
       const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
       if (document.visibilityState === 'visible' && !modalOpen) {
         pollStudentChatLightweight(true);
-        loadLegacyFeedbackReplies(true, false);
       }
     }, 5000);
   }
