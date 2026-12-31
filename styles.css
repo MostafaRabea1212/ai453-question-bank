@@ -14178,50 +14178,59 @@ body.tab-hidden .owner-pulse-dot {
 }
 
 /* ============================================================================
-   Compact Subject & Hub Entry Cards on Mobile Phones ONLY (v20261231-21)
+   Ultra-Compact 2-Column Subject & Hub Tiles on Mobile Phones ONLY (v20261231-22)
    Desktop & Laptop (> 640px) stay 100% unchanged!
    ============================================================================ */
 @media (max-width: 640px) {
   .home-screen {
-    padding: 10px 10px 36px;
+    padding: 8px 8px 28px;
   }
 
   .home-hero {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .home-hero .home-kicker {
-    font-size: 0.72rem;
-    padding: 3px 10px;
-    margin-bottom: 6px;
-  }
-
-  .home-hero h2 {
-    font-size: 1.06rem;
-    line-height: 1.35;
+    font-size: 0.68rem;
+    padding: 2px 9px;
     margin-bottom: 4px;
   }
 
+  .home-hero h2 {
+    font-size: 0.98rem;
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+
   .home-hero p {
-    font-size: 0.78rem;
-    line-height: 1.45;
+    display: none;
   }
 
   .subject-grid,
   .ailab-hub-grid,
   .hub-grid-3 {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .subject-grid > .subject-card:last-child:nth-child(odd),
+  .ailab-hub-grid > .subject-card:last-child:nth-child(odd),
+  .hub-grid-3 > .subject-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .subject-card {
-    padding: 11px 12px 10px;
-    gap: 5px;
-    border-radius: 12px;
+    padding: 9px 9px 8px;
+    gap: 4px;
+    border-radius: 11px;
+    min-width: 0;
   }
 
   .subject-card-top {
-    padding-bottom: 6px;
-    gap: 6px;
+    padding-bottom: 4px;
+    gap: 4px;
+    flex-wrap: wrap;
   }
 
   .subject-code,
@@ -14232,65 +14241,62 @@ body.tab-hidden .owner-pulse-dot {
   .subject-code-midterm,
   .subject-code-drbelal-practice,
   .subject-code-drbelal-mock {
-    font-size: 0.68rem;
-    padding: 2px 7px;
-    border-radius: 5px;
+    font-size: 0.6rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.3;
   }
 
   .subject-progress-pill,
   .pdf-pill {
-    font-size: 0.8rem;
+    font-size: 0.7rem;
+    line-height: 1.2;
   }
 
   .subject-title-en {
-    font-size: 0.98rem;
-    line-height: 1.25;
+    font-size: 0.8rem;
+    line-height: 1.22;
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .subject-title-ar {
-    font-size: 0.82rem;
-    line-height: 1.32;
+    font-size: 0.7rem;
+    line-height: 1.28;
     margin: 0;
   }
 
-  .subject-desc {
-    font-size: 0.75rem;
-    line-height: 1.45;
-    margin: 0;
+  .subject-desc,
+  .subject-meta-row {
+    display: none;
   }
 
   .subject-exam-strip {
-    padding: 5px 8px;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px 5px;
     margin: 2px 0;
-    gap: 4px 8px;
-    font-size: 0.71rem;
-    border-radius: 7px;
+    gap: 3px;
+    font-size: 0.62rem;
+    border-radius: 6px;
   }
 
   .subject-exam-date {
-    font-size: 0.71rem;
+    font-size: 0.61rem;
+    line-height: 1.25;
   }
 
   .subject-exam-cd {
-    font-size: 0.69rem;
-    padding: 2px 7px;
-  }
-
-  .subject-meta-row {
-    gap: 4px;
-    margin: 1px 0;
-  }
-
-  .subject-meta-row span {
-    font-size: 0.67rem;
-    padding: 2px 6px;
-    border-radius: 5px;
+    font-size: 0.6rem;
+    padding: 2px 5px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
   }
 
   .subject-bar {
-    height: 5px;
-    margin: 2px 0;
+    height: 4px;
+    margin: 1px 0 2px;
   }
 
   .subject-enter-btn,
@@ -14300,29 +14306,33 @@ body.tab-hidden .owner-pulse-dot {
   .subject-enter-btn.btn-pdf,
   .subject-enter-btn.btn-drbelal-practice,
   .subject-enter-btn.btn-drbelal-mock {
-    padding: 7px 12px;
-    font-size: 0.82rem;
-    margin-top: 2px;
-    border-radius: 8px;
+    padding: 5px 6px;
+    font-size: 0.7rem;
+    line-height: 1.25;
+    margin-top: auto;
+    border-radius: 7px;
+    white-space: normal;
+    text-align: center;
   }
 
   .subject-done-stamp {
-    font-size: 0.68rem;
-    padding: 2px 8px;
-    top: 8px;
-    left: 8px;
+    position: static;
+    align-self: flex-start;
+    font-size: 0.6rem;
+    padding: 1px 6px;
+    margin-bottom: 1px;
   }
 
   .continue-study-banner {
-    padding: 10px 12px;
-    margin-bottom: 10px;
-    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 10px;
   }
 
   .home-feedback-strip {
-    padding: 12px;
-    margin-top: 14px;
-    gap: 8px;
-    border-radius: 12px;
+    padding: 10px;
+    margin-top: 12px;
+    gap: 6px;
+    border-radius: 10px;
   }
 }
