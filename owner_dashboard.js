@@ -2094,6 +2094,7 @@
                   <option value="#s=dl&m=practice|افتح Practice · by Dr Belal ←">زر يفتح: Deep Learning · Practice (by Dr Belal)</option>
                   <option value="#s=dl&m=mock|افتح Mock exam · by Dr Belal ←">زر يفتح: Deep Learning · Mock exam (by Dr Belal)</option>
                   <option value="#s=dl&m=hub|ادخل مادة Deep Learning ←">زر يفتح: مادة Deep Learning</option>
+                  <option value="#s=pattern&m=midterm|افتح امتحان الميدتيرم (Pattern) ←">زر يفتح: Pattern Recognition · امتحان الميدتيرم</option>
                   <option value="#s=pattern&m=hub|ادخل مادة Pattern Recognition ←">زر يفتح: مادة Pattern Recognition</option>
                   <option value="#s=embedded&m=hub|ادخل مادة Embedded Systems ←">زر يفتح: مادة Embedded Systems</option>
                   <option value="#s=ailab&m=hub|ادخل مادة AI Lab ←">زر يفتح: مادة AI Lab</option>

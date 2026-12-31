@@ -13,10 +13,16 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-15';
+  window.APP_VERSION = '20261231-16';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
+  window.SUBJECT_MIDTERMS = window.SUBJECT_MIDTERMS || {};
+
+  window.registerMidterm = function (subjectId, midtermObj) {
+    if (!subjectId || !midtermObj) return;
+    window.SUBJECT_MIDTERMS[subjectId] = midtermObj;
+  };
 
   // Unified lecture store (backward-compatible with legacy subject arrays)
   window.SUBJECT_LECTURES = window.SUBJECT_LECTURES || {};
@@ -414,7 +420,7 @@
       cardSubtitleAr: 'التعرف على الأنماط · د. مينا س. يونان',
       shortLabelAr: 'التعرف على الأنماط (Pattern Recognition)',
       shortCode: 'Pattern',
-      subtitleAr: '7 محاضرات · 292 سؤال + 61 مسألة + PDF وريكوردات',
+      subtitleAr: '7 محاضرات · 292 سؤال + 61 مسألة + امتحان الميدتيرم + PDF وريكوردات',
       descAr: '',
       enterBtnAr: 'ادخل التعرف على الأنماط ←',
       sidebarTitle: 'المحاضرات (7 ملفات)',
@@ -427,11 +433,13 @@
       hasProblems: true,
       hasPdfs: true,
       hasSheet: false,
+      hasMidterm: true,
+      midtermTotalMcqs: 10,
       hasHub: true,
       defaultTab: 'mcq',
       curriculumBtnAr: '📝 الأسئلة والمسائل',
       problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
-      extraMetaTags: [],
+      extraMetaTags: ['امتحان الميدتيرم'],
       needsKatex: true,
       stats: { lectureCount: 7, mcqCount: 292, tfCount: 0, totalQuestions: 292, problemCount: 61 },
       scripts: [
@@ -443,6 +451,7 @@
         'data/pattern_lec6_7.js',
         'data/pattern_lec8_9.js'
       ],
+      midtermScripts: ['data/pattern_midterm.js'],
       pdfsHeader: {
         kickerAr: 'Pattern Recognition · المحاضرات الأصلية PDF',
         titleEn: 'Pattern Recognition — Lecture Slides & Labs (10 PDFs)',
@@ -455,6 +464,7 @@
         kickerClass: '',
         titleAr: 'اختر القسم',
         descAr: '',
+        gridClass: 'hub-grid-3',
         cards: [
           {
             mode: 'curriculum',
@@ -469,6 +479,19 @@
             metaTags: ['7 محاضرات', '292 سؤال', '61 مسألة'],
             showQuestionCountTag: false,
             btnAr: 'ادخل الأسئلة والمسائل ←'
+          },
+          {
+            mode: 'midterm',
+            cardClass: 'subject-card-midterm',
+            codeClass: 'subject-code-midterm',
+            btnClass: '',
+            codeEn: 'Midterm · BIT482',
+            showMidtermProgress: true,
+            titleEn: 'Midterm Exam (2026/2027)',
+            titleAr: 'امتحان الميدتيرم المحلول',
+            descAr: '10 أسئلة MCQ بتلميح وشرح تفصيلي بعد الحل + مسألة حجم العينة بالكشكول.',
+            metaTags: ['10 أسئلة MCQ (5 درجات)', 'مسألة بالكشكول (5 درجات)', '31/10/2026'],
+            btnAr: 'ادخل امتحان الميدتيرم ←'
           },
           {
             mode: 'pdfs',

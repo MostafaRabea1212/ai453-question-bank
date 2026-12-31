@@ -33,6 +33,7 @@
   const loadedScriptPromises = new Map();
   const subjectLoadPromises = {};
   const sheetLoadPromises = {};
+  const midtermLoadPromises = {};
   let katexLoadPromise = null;
   let navSeq = 0;
 
@@ -184,6 +185,39 @@
     return dlStudioLoadPromise;
   }
 
+  function ensureMidtermLoaded(subjectId) {
+    const subj = SUBJECTS[subjectId];
+    if (!subj || !subj.hasMidterm) return Promise.resolve(null);
+    const existing = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subjectId];
+    if (existing && (!subj.needsKatex || typeof window.katex !== 'undefined')) {
+      subj.midtermLoaded = true;
+      return Promise.resolve(existing);
+    }
+    if (midtermLoadPromises[subjectId]) return midtermLoadPromises[subjectId];
+
+    const tasks = [];
+    if (!existing && Array.isArray(subj.midtermScripts)) {
+      subj.midtermScripts.forEach((src) => tasks.push(loadScriptOnce(src)));
+    }
+    if (subj.needsKatex) {
+      tasks.push(ensureKatex());
+    }
+
+    const p = Promise.all(tasks)
+      .then(() => {
+        const data = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subjectId];
+        subj.midtermLoaded = Boolean(data);
+        return data || null;
+      })
+      .catch((err) => {
+        delete midtermLoadPromises[subjectId];
+        throw err;
+      });
+
+    midtermLoadPromises[subjectId] = p;
+    return p;
+  }
+
   function prefetchSubject(subjectId) {
     const subj = SUBJECTS[subjectId];
     if (!subj) return;
@@ -192,6 +226,9 @@
     }
     if (subj.hasSheet && !subj.sheetLoaded) {
       ensureSheetLoaded(subjectId).catch(() => {});
+    }
+    if (subj.hasMidterm && !subj.midtermLoaded) {
+      ensureMidtermLoaded(subjectId).catch(() => {});
     }
     if ((subj.hasPractice || subj.hasMock) && !subj.practiceLoaded) {
       ensureDlStudioLoaded(subjectId).catch(() => {});
@@ -231,7 +268,8 @@
     openExplanations: {}, // { "cp-1-1": true }
     openTopicExplains: {}, // { "ail1-ps": true, "sh1-q1": true }
     openProblemExplains: {}, // { "pattern-3-3.1": true }
-    answers: {} // { [subjectId]: { "1-1": "C" | "T" | "F" } }
+    answers: {}, // { [subjectId]: { "1-1": "C" | "T" | "F" } }
+    midtermAnswers: {} // { [subjectId]: { "1": "B" } } — isolated from curriculum stats
   };
 
   SUBJECT_LIST.forEach((s) => {
@@ -239,7 +277,22 @@
     state.activePdfIndex[s.id] = null;
     state.lectureIndex[s.id] = 0;
     state.answers[s.id] = {};
+    state.midtermAnswers[s.id] = {};
   });
+
+  function midtermStorageKey(subjectId) {
+    return `mnu_midterm_state_${subjectId}_v1`;
+  }
+
+  function saveMidtermState(subjectId) {
+    if (!subjectId) return;
+    try {
+      localStorage.setItem(
+        midtermStorageKey(subjectId),
+        JSON.stringify({ answers: state.midtermAnswers[subjectId] || {} })
+      );
+    } catch (_) {}
+  }
 
   function getSubjectMode(subjectId) {
     if (!subjectId || !SUBJECTS[subjectId]) return 'curriculum';
@@ -268,6 +321,17 @@
               state.viewMode = parsed.viewMode;
               viewModeLoaded = true;
             }
+          }
+        } catch (_) {}
+      });
+      SUBJECT_LIST.forEach((s) => {
+        if (!s.hasMidterm) return;
+        const rawMid = localStorage.getItem(midtermStorageKey(s.id));
+        if (!rawMid) return;
+        try {
+          const parsed = JSON.parse(rawMid);
+          if (parsed && parsed.answers && typeof parsed.answers === 'object' && !Array.isArray(parsed.answers)) {
+            state.midtermAnswers[s.id] = parsed.answers;
           }
         } catch (_) {}
       });
@@ -666,6 +730,29 @@
     dlStudioGoPdfsBtn: document.getElementById('dlStudioGoPdfsBtn'),
     dlStudioBackHubBtn: document.getElementById('dlStudioBackHubBtn'),
     dlStudioContainer: document.getElementById('dlStudioContainer'),
+
+    midtermScreen: document.getElementById('midtermScreen'),
+    midtermKicker: document.getElementById('midtermKicker'),
+    midtermTitleEn: document.getElementById('midtermTitleEn'),
+    midtermTitleAr: document.getElementById('midtermTitleAr'),
+    midtermExamMeta: document.getElementById('midtermExamMeta'),
+    midtermScoreText: document.getElementById('midtermScoreText'),
+    midtermMarksText: document.getElementById('midtermMarksText'),
+    midtermGoCurriculumBtn: document.getElementById('midtermGoCurriculumBtn'),
+    midtermGoPdfsBtn: document.getElementById('midtermGoPdfsBtn'),
+    midtermBackHubBtn: document.getElementById('midtermBackHubBtn'),
+    midtermQuickNav: document.getElementById('midtermQuickNav'),
+    midtermResetBtn: document.getElementById('midtermResetBtn'),
+    midtermLoadingBox: document.getElementById('midtermLoadingBox'),
+    midtermBody: document.getElementById('midtermBody'),
+    midtermQ1Section: document.getElementById('midtermQ1Section'),
+    midtermQ1TitleEn: document.getElementById('midtermQ1TitleEn'),
+    midtermQ1TitleAr: document.getElementById('midtermQ1TitleAr'),
+    midtermMcqContainer: document.getElementById('midtermMcqContainer'),
+    midtermQ2Section: document.getElementById('midtermQ2Section'),
+    midtermQ2TitleEn: document.getElementById('midtermQ2TitleEn'),
+    midtermQ2TitleAr: document.getElementById('midtermQ2TitleAr'),
+    midtermProblemsContainer: document.getElementById('midtermProblemsContainer'),
 
     workspaceLayout: document.getElementById('workspaceLayout'),
     sidebar: document.getElementById('sidebar'),
@@ -1222,9 +1309,11 @@
     return '';
   }
 
-  function formatMcqForCopy(subj, lec, q) {
+  function formatMcqForCopy(subj, lec, q, customOpts = null) {
     const isTf = getQuestionType(q) === 'tf';
-    const chosen = (state.answers[subj.id] || {})[qKey(lec.number, q.num)] || null;
+    const ansMap = customOpts && customOpts.answerMap ? customOpts.answerMap : (state.answers[subj.id] || {});
+    const ansKey = customOpts && customOpts.answerKey ? customOpts.answerKey : qKey(lec.number, q.num);
+    const chosen = ansMap[ansKey] || null;
     const isAnswered = Boolean(chosen);
     const subjTitle = subj.shortCode || subj.titleEn || subj.titleAr;
     const lines = [];
@@ -1247,7 +1336,7 @@
         : `${q.answer}) ${cleanPlainText(ansOpt)}`;
       lines.push('');
       lines.push(`✓ الإجابة الصحيحة: ${ansDisplay}`);
-      const hintKey = `${subj.id}-${lec.number}-${q.num}`;
+      const hintKey = customOpts && customOpts.hintKey ? customOpts.hintKey : `${subj.id}-${lec.number}-${q.num}`;
       const exp = q.explanationAr || {};
       if (state.openExplanations[hintKey] && exp.summary) {
         lines.push(`الشرح: ${cleanPlainText(exp.summary)}`);
@@ -1474,6 +1563,9 @@
     if (mode === 'sheet') {
       sectionLabel = 'الشيت الأول المحلول';
       lectureLabel = 'الشيت الأول';
+    } else if (mode === 'midterm') {
+      sectionLabel = 'امتحان الميدتيرم المحلول';
+      lectureLabel = 'Midterm Exam (10 درجات)';
     } else if (mode === 'practice') {
       sectionLabel = 'Practice · بنك التدريب';
       lectureLabel = '234 سؤال (Weeks 1–6)';
@@ -1603,6 +1695,8 @@
       }
     } else if (state.subjectMode[sid] === 'sheet') {
       ensureSheetLoaded(sid).catch(() => {});
+    } else if (state.subjectMode[sid] === 'midterm') {
+      ensureMidtermLoaded(sid).catch(() => {});
     } else if (state.subjectMode[sid] === 'practice' || state.subjectMode[sid] === 'mock') {
       ensureDlStudioLoaded(sid).catch(() => {});
     }
@@ -2256,6 +2350,7 @@
     if (el.pdfsScreen) el.pdfsScreen.classList.add('hidden');
     if (el.ailabSheetScreen) el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
@@ -2363,6 +2458,7 @@
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     el.pdfsModeToggleBtn.classList.add('hidden');
@@ -2407,11 +2503,17 @@
 
     el.subjectHubGrid.innerHTML = (hub.cards || [])
       .map((card) => {
-        const pillHtml = card.showProgress
-          ? `<span class="subject-progress-pill">${st.answered} / ${st.total}</span>`
-          : card.pillText
-            ? `<span class="subject-progress-pill ${escapeHtml(card.pillClass || '')}">${escapeHtml(card.pillText)}</span>`
-            : '';
+        let pillHtml = '';
+        if (card.showProgress) {
+          pillHtml = `<span class="subject-progress-pill">${st.answered} / ${st.total}</span>`;
+        } else if (card.showMidtermProgress) {
+          const midAnsCount = Object.keys(state.midtermAnswers[subj.id] || {}).length;
+          const midObj = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subj.id];
+          const midTotal = (midObj && Array.isArray(midObj.mcqs) ? midObj.mcqs.length : Number(subj.midtermTotalMcqs || 10));
+          pillHtml = `<span class="subject-progress-pill">${midAnsCount} / ${midTotal}</span>`;
+        } else if (card.pillText) {
+          pillHtml = `<span class="subject-progress-pill ${escapeHtml(card.pillClass || '')}">${escapeHtml(card.pillText)}</span>`;
+        }
         const tags = (card.metaTags || []).slice();
         if (card.showQuestionCountTag && st.total > 0) tags.push(qSummaryTag);
         return `
@@ -2568,6 +2670,7 @@
     el.subjectHubScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.pdfsScreen.classList.remove('hidden');
 
@@ -2773,6 +2876,7 @@
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
+    if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.dlStudioScreen.classList.remove('hidden');
     el.dlStudioScreen.classList.toggle('is-drbelal-practice', !isMock);
@@ -2855,6 +2959,7 @@
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.remove('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
@@ -3297,14 +3402,225 @@
         : 'نهاية محاضرات المادة ✓';
   }
 
+  // =========================================================================
+  // Dedicated Solved Midterm Exam Screen (reuses exact MCQ & Notebook engines)
+  // =========================================================================
+  function getMidtermPseudoLecture(midterm) {
+    return {
+      number: 'midterm',
+      badgeAr: 'امتحان الميدتيرم',
+      titleAr: midterm.titleAr || 'امتحان الميدتيرم المحلول',
+      titleEn: midterm.titleEn || 'Midterm Examination',
+      mcqs: Array.isArray(midterm.mcqs) ? midterm.mcqs : [],
+      problems: Array.isArray(midterm.problems) ? midterm.problems : []
+    };
+  }
+
+  function updateMidtermScoreUI(subjectId, midterm) {
+    if (!midterm || !Array.isArray(midterm.mcqs)) return;
+    const ansMap = state.midtermAnswers[subjectId] || {};
+    const total = midterm.mcqs.length;
+    let answered = 0;
+    let correct = 0;
+    let earnedMarks = 0;
+    midterm.mcqs.forEach((q) => {
+      const ch = ansMap[String(q.num)];
+      if (ch) {
+        answered++;
+        if (ch === q.answer) {
+          correct++;
+          earnedMarks += Number(q.marks || 0.5);
+        }
+      }
+    });
+    const maxMcqMarks = Number(midterm.mcqMarks || total * 0.5);
+    const fmtMark = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+    if (el.midtermScoreText) {
+      el.midtermScoreText.textContent = `المُجاب: ${answered} / ${total} · صحيح: ${correct}`;
+    }
+    if (el.midtermMarksText) {
+      el.midtermMarksText.textContent = `درجة السؤال الأول: ${fmtMark(earnedMarks)} / ${fmtMark(maxMcqMarks)}`;
+    }
+  }
+
+  function buildMidtermMcqCard(subjectId, midterm, q, idx) {
+    const pseudoLec = getMidtermPseudoLecture(midterm);
+    const ansMap = state.midtermAnswers[subjectId] || {};
+    return buildMcqCardHtml(subjectId, pseudoLec, q, idx, false, {
+      answerMap: ansMap,
+      answerKey: String(q.num),
+      hintKey: `${subjectId}-midterm-${q.num}`,
+      cardIdPrefix: 'midterm-mcq-card',
+      pointsBadgeAr: q.marks ? `${q.marks} درجة` : ''
+    });
+  }
+
+  function patchSingleMidtermCard(qNum) {
+    const subj = currentSubject();
+    if (!subj) return false;
+    const midterm = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subj.id];
+    if (!midterm || !Array.isArray(midterm.mcqs)) return false;
+    const cardEl = document.getElementById(`midterm-mcq-card-${qNum}`);
+    if (!cardEl) return false;
+    const origIdx = midterm.mcqs.findIndex((x) => x.num === qNum);
+    if (origIdx < 0) return false;
+    cardEl.outerHTML = buildMidtermMcqCard(subj.id, midterm, midterm.mcqs[origIdx], origIdx);
+    return true;
+  }
+
+  function handleMidtermOptionClick(qNum, optionLetter) {
+    const subj = currentSubject();
+    if (!subj) return;
+    const midterm = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subj.id];
+    if (!midterm || !Array.isArray(midterm.mcqs)) return;
+    if (!state.midtermAnswers[subj.id]) state.midtermAnswers[subj.id] = {};
+    const k = String(qNum);
+    if (state.midtermAnswers[subj.id][k]) return;
+    state.midtermAnswers[subj.id][k] = optionLetter;
+    saveMidtermState(subj.id);
+    saveLastStudy();
+
+    const qObj = midterm.mcqs.find((x) => x.num === qNum);
+    const isCorrect = qObj ? optionLetter === qObj.answer : null;
+    if (typeof window.trackAnalyticsEvent === 'function') {
+      window.trackAnalyticsEvent('mcq_answer', {
+        subject: subj.id,
+        lectureNum: 'midterm',
+        lectureLabel: midterm.titleAr || 'امتحان الميدتيرم المحلول',
+        section: 'midterm',
+        itemKey: `${subj.id}-midterm-Q${qNum}`,
+        itemLabel: qObj ? `Midterm Q${qNum}: ${(qObj.questionEn || '').slice(0, 140)}` : `Midterm Q${qNum}`,
+        isCorrect
+      });
+    }
+
+    updateMidtermScoreUI(subj.id, midterm);
+    if (!patchSingleMidtermCard(qNum)) renderMidtermScreen();
+  }
+
+  function renderMidtermScreen() {
+    unloadPdfIframe();
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    const subj = currentSubject();
+    if (!subj || !el.midtermScreen) return;
+
+    el.homeScreen.classList.add('hidden');
+    el.subjectHubScreen.classList.add('hidden');
+    el.pdfsScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
+    if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.midtermScreen.classList.remove('hidden');
+
+    el.menuToggle.classList.add('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+    if (el.pdfsModeToggleBtn) {
+      el.pdfsModeToggleBtn.classList.toggle('hidden', !subj.hasPdfs);
+      el.pdfsModeToggleBtn.textContent = '📄 المحاضرات PDF';
+    }
+    if (el.ailabModeToggleBtn) el.ailabModeToggleBtn.classList.add('hidden');
+
+    setBrandBadge(subj.badge);
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = 'امتحان الميدتيرم الرسمي محلول بالكامل من ملفات المحاضرات';
+
+    if (el.midtermGoCurriculumBtn) {
+      el.midtermGoCurriculumBtn.textContent = `${subj.curriculumBtnAr || '📝 بنك الأسئلة والمسائل'} ←`;
+    }
+    if (el.midtermGoPdfsBtn) {
+      el.midtermGoPdfsBtn.classList.toggle('hidden', !subj.hasPdfs);
+    }
+    if (el.midtermBackHubBtn) {
+      el.midtermBackHubBtn.textContent = `⇄ شاشة اختيار ${subj.shortCode || subj.titleEn}`;
+      el.midtermBackHubBtn.classList.toggle('hidden', !subj.hasHub);
+    }
+
+    const midterm = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subj.id];
+    const katexReady = !subj.needsKatex || typeof window.katex !== 'undefined';
+    if (!midterm || !katexReady) {
+      if (el.midtermBody) el.midtermBody.classList.add('hidden');
+      if (el.midtermLoadingBox) {
+        el.midtermLoadingBox.classList.remove('hidden');
+        el.midtermLoadingBox.innerHTML = `
+          <div class="subject-loading-card">
+            <div class="subject-loading-spinner" aria-hidden="true"></div>
+            <p class="subject-loading-title">جاري تجهيز امتحان الميدتيرم المحلول...</p>
+            <p class="subject-loading-sub">تحميل سريع لمرة واحدة فقط</p>
+          </div>
+        `;
+      }
+      const seq = ++navSeq;
+      ensureMidtermLoaded(subj.id)
+        .then(() => {
+          if (seq === navSeq && state.subjectId === subj.id && getSubjectMode(subj.id) === 'midterm') {
+            renderMidtermScreen();
+          }
+        })
+        .catch(() => {
+          if (seq === navSeq && el.midtermLoadingBox) {
+            el.midtermLoadingBox.innerHTML = '<div class="empty-state">تعذر تحميل بيانات امتحان الميدتيرم. تأكد من الاتصال بالإنترنت وأعد المحاولة.</div>';
+          }
+        });
+      return;
+    }
+
+    if (el.midtermLoadingBox) {
+      el.midtermLoadingBox.classList.add('hidden');
+      el.midtermLoadingBox.innerHTML = '';
+    }
+    if (el.midtermBody) el.midtermBody.classList.remove('hidden');
+
+    if (el.midtermKicker) el.midtermKicker.textContent = midterm.kickerAr || 'امتحان الميدتيرم الرسمي';
+    if (el.midtermTitleEn) el.midtermTitleEn.textContent = midterm.titleEn || 'Midterm Examination';
+    if (el.midtermTitleAr) el.midtermTitleAr.textContent = midterm.titleAr || '';
+
+    if (el.midtermExamMeta) {
+      const metaItems = [
+        midterm.courseCode ? `كود المادة: ${midterm.courseCode}` : '',
+        midterm.academicYear ? `العام الدراسي: ${midterm.academicYear}` : '',
+        midterm.examDate ? `التاريخ: ${midterm.examDate}` : '',
+        midterm.durationAr ? `الزمن: ${midterm.durationAr}` : '',
+        midterm.totalMarks ? `إجمالي الدرجات: ${midterm.totalMarks} درجات` : '',
+        midterm.noteAr || ''
+      ].filter(Boolean);
+      el.midtermExamMeta.innerHTML = metaItems.map((m) => `<span class="midterm-meta-pill">${escapeHtml(m)}</span>`).join('');
+    }
+
+    if (el.midtermQ1TitleEn) el.midtermQ1TitleEn.textContent = midterm.q1HeaderEn || 'Question (1): Choose the best answer';
+    if (el.midtermQ1TitleAr) el.midtermQ1TitleAr.textContent = midterm.q1HeaderAr || '';
+    if (el.midtermQ2TitleEn) el.midtermQ2TitleEn.textContent = midterm.q2HeaderEn || 'Question (2): Answer the following';
+    if (el.midtermQ2TitleAr) el.midtermQ2TitleAr.textContent = midterm.q2HeaderAr || '';
+
+    updateMidtermScoreUI(subj.id, midterm);
+
+    if (el.midtermMcqContainer) {
+      const mcqs = Array.isArray(midterm.mcqs) ? midterm.mcqs : [];
+      el.midtermMcqContainer.innerHTML = mcqs.map((q, idx) => buildMidtermMcqCard(subj.id, midterm, q, idx)).join('');
+    }
+
+    if (el.midtermProblemsContainer) {
+      const probs = Array.isArray(midterm.problems) ? midterm.problems : [];
+      el.midtermProblemsContainer.innerHTML = probs
+        .map((prob, idx) => buildNotebookExampleHtml(prob, idx, subj.id, 'midterm'))
+        .join('');
+    }
+  }
+
   // Render single MCQ or True/False card HTML
-  function buildMcqCardHtml(subjectId, lec, q, idx, hasMixedTypes = false) {
+  function buildMcqCardHtml(subjectId, lec, q, idx, hasMixedTypes = false, customOpts = null) {
     const qType = getQuestionType(q);
     const isTf = qType === 'tf';
-    const chosen = (state.answers[subjectId] || {})[qKey(lec.number, q.num)] || null;
+    const ansMap = customOpts && customOpts.answerMap ? customOpts.answerMap : (state.answers[subjectId] || {});
+    const ansKey = customOpts && customOpts.answerKey ? customOpts.answerKey : qKey(lec.number, q.num);
+    const chosen = ansMap[ansKey] || null;
     const isAnswered = Boolean(chosen);
     const isCorrect = chosen === q.answer;
-    const hintKey = `${subjectId}-${lec.number}-${q.num}`;
+    const hintKey = customOpts && customOpts.hintKey ? customOpts.hintKey : `${subjectId}-${lec.number}-${q.num}`;
+    const cardIdPrefix = (customOpts && customOpts.cardIdPrefix) || 'mcq-card';
+    const pointsBadgeHtml = customOpts && customOpts.pointsBadgeAr
+      ? `<span class="q-type-tag midterm-marks-badge">${escapeHtml(customOpts.pointsBadgeAr)}</span>`
+      : '';
     const isHintOpen = Boolean(state.openHints[hintKey]);
     const rawHint = q.hintAr;
 
@@ -3392,9 +3708,24 @@
             cls = 'is-dimmed';
           }
         }
-        const optTextHtml = isTf
-          ? `<span>${letter === 'T' ? 'True' : 'False'}</span><span class="tf-ar-sub" dir="rtl">${letter === 'T' ? 'صح ✓' : 'غلط ✗'}</span>`
-          : formatRichInlineMath(text);
+        const optLatex = q.optionsLatex && q.optionsLatex[letter];
+        let optTextHtml = '';
+        if (isTf) {
+          optTextHtml = `<span>${letter === 'T' ? 'True' : 'False'}</span><span class="tf-ar-sub" dir="rtl">${letter === 'T' ? 'صح ✓' : 'غلط ✗'}</span>`;
+        } else if (optLatex && typeof window.katex !== 'undefined' && typeof window.katex.renderToString === 'function') {
+          try {
+            const renderedOpt = window.katex.renderToString(String(optLatex), {
+              displayMode: false,
+              throwOnError: false,
+              strict: false
+            });
+            optTextHtml = `<span class="katex-inline-opt" dir="ltr">${renderedOpt}</span>`;
+          } catch (_) {
+            optTextHtml = formatRichInlineMath(text);
+          }
+        } else {
+          optTextHtml = formatRichInlineMath(text);
+        }
         return `
           <button
             class="option-btn ${cls}"
@@ -3500,11 +3831,12 @@
     const copyBtnLabel = isAnswered ? 'نسخ بالإجابة' : 'نسخ السؤال';
 
     return `
-      <article class="mcq-card ${isTf ? 'is-tf-card' : ''}" id="mcq-card-${q.num}" data-qidx="${idx}">
+      <article class="mcq-card ${isTf ? 'is-tf-card' : ''}" id="${escapeHtml(cardIdPrefix)}-${q.num}" data-qidx="${idx}">
         <div class="mcq-card-header">
           <div class="mcq-card-header-right">
             <span class="q-badge">سؤال ${q.num} من ${lec.mcqs.length}</span>
             ${typeTagHtml}
+            ${pointsBadgeHtml}
           </div>
           <div class="mcq-card-header-left">
             ${statusTag}
@@ -4184,6 +4516,10 @@
       renderAilabSheet();
       return;
     }
+    if (subj.hasMidterm && mode === 'midterm') {
+      renderMidtermScreen();
+      return;
+    }
     if ((subj.hasPractice && mode === 'practice') || (subj.hasMock && mode === 'mock')) {
       renderDlStudioScreen(mode);
       return;
@@ -4196,6 +4532,7 @@
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
     el.workspaceLayout.classList.remove('hidden');
     el.menuToggle.classList.remove('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
@@ -4308,7 +4645,7 @@
       });
     }
 
-    if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'pdfs', 'practice', 'mock'].includes(ctx.section)) {
+    if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'midterm', 'pdfs', 'practice', 'mock'].includes(ctx.section)) {
       const secSig = `${ctx.subject}|${ctx.section}|${ctx.lectureNum}`;
       if (secSig !== lastTrackedSectionSig) {
         lastTrackedSectionSig = secSig;
@@ -4373,7 +4710,7 @@
       if (!sid || !SUBJECTS[sid]) return null;
       const subj = SUBJECTS[sid];
       const rawMode = params.get('m') || (subj.hasHub ? 'hub' : 'curriculum');
-      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet', 'practice', 'mock'];
+      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet', 'midterm', 'practice', 'mock'];
       const mode = allowedModes.includes(rawMode) ? rawMode : (subj.hasHub ? 'hub' : 'curriculum');
       const lNum = parseInt(params.get('l') || '0', 10);
       const lectureIndex = Number.isInteger(lNum) && lNum >= 0 ? lNum : 0;
@@ -4468,7 +4805,7 @@
     const sid = snap.subjectId || '';
     if (!sid) return 'home';
     const mode = snap.mode || '';
-    if (mode === 'hub' || mode === 'sheet' || mode === 'practice' || mode === 'mock') return `${sid}|${mode}`;
+    if (mode === 'hub' || mode === 'sheet' || mode === 'midterm' || mode === 'practice' || mode === 'mock') return `${sid}|${mode}`;
     if (mode === 'pdfs') {
       return `${sid}|pdfs|${snap.pdfIndex === null || snap.pdfIndex === undefined ? 'grid' : snap.pdfIndex}`;
     }
@@ -4555,6 +4892,8 @@
           }
         } else if (mode === 'sheet') {
           ensureSheetLoaded(sid).catch(() => {});
+        } else if (mode === 'midterm') {
+          ensureMidtermLoaded(sid).catch(() => {});
         } else if (mode === 'practice' || mode === 'mock') {
           ensureDlStudioLoaded(sid).catch(() => {});
         } else if (mode === 'hub') {
@@ -4695,6 +5034,8 @@
       }
     } else if (mode === 'sheet') {
       ensureSheetLoaded(subjectId).catch(() => {});
+    } else if (mode === 'midterm') {
+      ensureMidtermLoaded(subjectId).catch(() => {});
     } else if (mode === 'practice' || mode === 'mock') {
       ensureDlStudioLoaded(subjectId).catch(() => {});
     }
@@ -4927,7 +5268,7 @@
       const target = e.target.closest('[data-enter-hub-mode]') || e.target.closest('[data-hub-mode]');
       if (!target || !state.subjectId) return;
       const mode = target.dataset.enterHubMode || target.dataset.hubMode;
-      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet' || mode === 'practice' || mode === 'mock') {
+      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet' || mode === 'midterm' || mode === 'practice' || mode === 'mock') {
         setSubjectMode(state.subjectId, mode);
       }
     });
@@ -5002,6 +5343,200 @@
   if (el.dlStudioBackHubBtn) {
     el.dlStudioBackHubBtn.addEventListener('click', () => {
       if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
+    });
+  }
+
+  if (el.midtermGoCurriculumBtn) {
+    el.midtermGoCurriculumBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'curriculum');
+    });
+  }
+
+  if (el.midtermGoPdfsBtn) {
+    el.midtermGoPdfsBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'pdfs');
+    });
+  }
+
+  if (el.midtermBackHubBtn) {
+    el.midtermBackHubBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
+    });
+  }
+
+  if (el.midtermQuickNav) {
+    el.midtermQuickNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-midterm-jump]');
+      if (!btn) return;
+      el.midtermQuickNav.querySelectorAll('[data-midterm-jump]').forEach((b) => b.classList.toggle('active', b === btn));
+      const targetEl = btn.dataset.midtermJump === 'q2' ? el.midtermQ2Section : el.midtermQ1Section;
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  if (el.midtermResetBtn) {
+    el.midtermResetBtn.addEventListener('click', () => {
+      const subj = currentSubject();
+      if (!subj) return;
+      if (!confirm('هل تريد مسح إجاباتك في امتحان الميدتيرم وإعادته من البداية؟')) return;
+      state.midtermAnswers[subj.id] = {};
+      Object.keys(state.openHints).forEach((k) => {
+        if (k.startsWith(`${subj.id}-midterm-`)) delete state.openHints[k];
+      });
+      Object.keys(state.openExplanations).forEach((k) => {
+        if (k.startsWith(`${subj.id}-midterm-`)) delete state.openExplanations[k];
+      });
+      Object.keys(state.openProblemExplains).forEach((k) => {
+        if (k.startsWith(`${subj.id}-midterm-`)) delete state.openProblemExplains[k];
+      });
+      saveMidtermState(subj.id);
+      renderMidtermScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  if (el.midtermMcqContainer) {
+    el.midtermMcqContainer.addEventListener('click', (e) => {
+      const subj = currentSubject();
+      if (!subj) return;
+      const midterm = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subj.id];
+      if (!midterm || !Array.isArray(midterm.mcqs)) return;
+
+      const copyQBtn = e.target.closest('[data-copy-qnum]');
+      if (copyQBtn) {
+        const qNum = Number(copyQBtn.dataset.copyQnum);
+        const qObj = midterm.mcqs.find((x) => x.num === qNum);
+        if (qObj) {
+          const pseudoLec = getMidtermPseudoLecture(midterm);
+          const ansMap = state.midtermAnswers[subj.id] || {};
+          const isAns = Boolean(ansMap[String(qObj.num)]);
+          copyToClipboard(
+            formatMcqForCopy(subj, pseudoLec, qObj, {
+              answerMap: ansMap,
+              answerKey: String(qObj.num),
+              hintKey: `${subj.id}-midterm-${qObj.num}`
+            }),
+            copyQBtn,
+            isAns ? '✓ تم نسخ السؤال والإجابة بشكل منظم' : '✓ تم نسخ السؤال والاختيارات بشكل منظم'
+          );
+          if (typeof window.trackAnalyticsEvent === 'function') {
+            window.trackAnalyticsEvent('question_copy', {
+              subject: subj.id,
+              lectureNum: 'midterm',
+              lectureLabel: midterm.titleAr || 'امتحان الميدتيرم المحلول',
+              section: 'midterm',
+              itemKey: `${subj.id}-midterm-Q${qNum}`,
+              itemLabel: `Midterm Q${qNum}`
+            });
+          }
+        }
+        return;
+      }
+
+      const hintBtn = e.target.closest('.hint-btn');
+      if (hintBtn) {
+        const hKey = hintBtn.dataset.hintKey;
+        const willOpen = !state.openHints[hKey];
+        state.openHints[hKey] = willOpen;
+        const qNum = Number(String(hKey).split('-').pop());
+        if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+          const qObj = midterm.mcqs.find((x) => x.num === qNum);
+          window.trackAnalyticsEvent('mcq_hint', {
+            subject: subj.id,
+            lectureNum: 'midterm',
+            lectureLabel: midterm.titleAr || 'امتحان الميدتيرم المحلول',
+            section: 'midterm',
+            itemKey: `${subj.id}-midterm-Q${qNum}`,
+            itemLabel: qObj ? `Midterm Q${qNum}: ${(qObj.questionEn || '').slice(0, 140)}` : `Midterm Q${qNum}`
+          });
+        }
+        if (!patchSingleMidtermCard(qNum)) renderMidtermScreen();
+        return;
+      }
+
+      const explainBtn = e.target.closest('.explain-toggle-btn');
+      if (explainBtn) {
+        const eKey = explainBtn.dataset.explainKey;
+        const willOpen = !state.openExplanations[eKey];
+        state.openExplanations[eKey] = willOpen;
+        const qNum = Number(String(eKey).split('-').pop());
+        if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+          const qObj = midterm.mcqs.find((x) => x.num === qNum);
+          const chosen = (state.midtermAnswers[subj.id] || {})[String(qNum)] || null;
+          const isCorrect = qObj && chosen ? chosen === qObj.answer : null;
+          window.trackAnalyticsEvent('mcq_explain', {
+            subject: subj.id,
+            lectureNum: 'midterm',
+            lectureLabel: midterm.titleAr || 'امتحان الميدتيرم المحلول',
+            section: 'midterm',
+            itemKey: `${subj.id}-midterm-Q${qNum}`,
+            itemLabel: qObj ? `Midterm Q${qNum}: ${(qObj.questionEn || '').slice(0, 140)}` : `Midterm Q${qNum}`,
+            isCorrect
+          });
+        }
+        if (!patchSingleMidtermCard(qNum)) renderMidtermScreen();
+        return;
+      }
+
+      const btn = e.target.closest('.option-btn');
+      if (!btn || btn.disabled) return;
+      handleMidtermOptionClick(Number(btn.dataset.qnum), btn.dataset.option);
+    });
+  }
+
+  if (el.midtermProblemsContainer) {
+    el.midtermProblemsContainer.addEventListener('click', (e) => {
+      const subj = currentSubject();
+      if (!subj) return;
+      const midterm = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subj.id];
+      if (!midterm || !Array.isArray(midterm.problems)) return;
+
+      const copyProbBtn = e.target.closest('[data-copy-prob-id]');
+      if (copyProbBtn) {
+        const pid = copyProbBtn.dataset.copyProbId;
+        const prob = midterm.problems.find((x) => String(x.id) === String(pid));
+        if (prob) {
+          const pseudoLec = getMidtermPseudoLecture(midterm);
+          copyToClipboard(formatProblemForCopy(subj, pseudoLec, prob), copyProbBtn, '✓ تم نسخ المسألة والحل بشكل منظم');
+          if (typeof window.trackAnalyticsEvent === 'function') {
+            window.trackAnalyticsEvent('question_copy', {
+              subject: subj.id,
+              lectureNum: 'midterm',
+              lectureLabel: midterm.titleAr || 'امتحان الميدتيرم المحلول',
+              section: 'midterm',
+              itemKey: `midterm-prob-${pid}`,
+              itemLabel: prob.titleAr || prob.titleEn || `مسألة ${pid}`
+            });
+          }
+        }
+        return;
+      }
+
+      const btn = e.target.closest('.nb-explain-toggle-btn');
+      if (!btn) return;
+      const key = btn.dataset.probExplainKey;
+      const willOpen = !state.openProblemExplains[key];
+      state.openProblemExplains[key] = willOpen;
+      btn.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+      const textSpan = btn.querySelector('.nb-explain-btn-text');
+      if (textSpan) {
+        textSpan.textContent = willOpen ? 'إخفاء الشرح بالتفصيل' : 'عرض الشرح بالتفصيل إزاي اتحلت';
+      }
+      const wrap = btn.closest('.nb-explain-wrap');
+      const panel = wrap ? wrap.querySelector('.nb-explain-sheet') : null;
+      if (panel) panel.classList.toggle('hidden', !willOpen);
+
+      if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
+        window.trackAnalyticsEvent('problem_explain', {
+          subject: subj.id,
+          lectureNum: 'midterm',
+          lectureLabel: midterm.titleAr || 'امتحان الميدتيرم المحلول',
+          section: 'midterm',
+          itemKey: key,
+          itemLabel: btn.dataset.probLabel || key
+        });
+      }
     });
   }
 
@@ -5943,6 +6478,18 @@
     }
     if (mode === 'sheet') {
       return { subject, lectureNum: 'sheet1', lectureLabel: 'الشيت الأول المحلول', section: 'sheet', item: 'Sheet 1', theme, viewMode };
+    }
+    if (mode === 'midterm') {
+      const mid = window.SUBJECT_MIDTERMS && window.SUBJECT_MIDTERMS[subject];
+      return {
+        subject,
+        lectureNum: 'midterm',
+        lectureLabel: (mid && mid.titleAr) || 'امتحان الميدتيرم المحلول',
+        section: 'midterm',
+        item: (mid && mid.badgeEn) || 'Midterm Exam',
+        theme,
+        viewMode
+      };
     }
     if (mode === 'practice') {
       return { subject, lectureNum: 'practice', lectureLabel: 'بنك التدريب Practice (234 سؤال)', section: 'practice', item: 'Practice', theme, viewMode };

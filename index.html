@@ -15,7 +15,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231-15" />
+  <link rel="stylesheet" href="styles.css?v=20261231-16" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -300,6 +300,63 @@
         </div>
       </div>
       <div id="dlStudioContainer" class="dl-studio-container"></div>
+    </section>
+
+    <!-- Dedicated Solved Midterm Exam Screen (Scalable across subjects via window.SUBJECT_MIDTERMS) -->
+    <section id="midtermScreen" class="sheet-screen hidden">
+      <div class="sheet-hero midterm-hero">
+        <div class="sheet-hero-top">
+          <div>
+            <div class="lecture-kicker" id="midtermKicker">امتحان الميدتيرم الرسمي</div>
+            <h2 class="lecture-title-en" id="midtermTitleEn" dir="ltr">Midterm Examination</h2>
+            <p class="lecture-title-ar" id="midtermTitleAr">امتحان الميدتيرم محلول بالكامل من ملفات المحاضرات</p>
+            <div id="midtermExamMeta" class="midterm-meta-strip"></div>
+          </div>
+          <div class="sheet-hero-actions">
+            <button id="midtermGoCurriculumBtn" class="btn-primary" type="button">
+              📝 بنك الأسئلة والمسائل ←
+            </button>
+            <button id="midtermGoPdfsBtn" class="btn-outline" type="button">
+              📄 المحاضرات PDF
+            </button>
+            <button id="midtermBackHubBtn" class="btn-secondary" type="button">
+              ⇄ شاشة اختيار المادة
+            </button>
+          </div>
+        </div>
+
+        <div class="midterm-toolbar-row">
+          <div id="midtermQuickNav" class="sheet-quick-nav">
+            <button class="chip-btn active" data-midterm-jump="q1" type="button">السؤال الأول: اختيار من متعدد (10 أسئلة · 5 درجات)</button>
+            <button class="chip-btn" data-midterm-jump="q2" type="button">السؤال الثاني: المسألة بالكشكول (5 درجات)</button>
+          </div>
+          <div class="midterm-score-bar">
+            <span class="midterm-score-chip" id="midtermScoreText">المُجاب: 0 / 10</span>
+            <span class="midterm-score-chip midterm-score-marks" id="midtermMarksText">درجة الاختياري: 0 / 5</span>
+            <button id="midtermResetBtn" class="btn-sm btn-outline" type="button">↻ إعادة الحل</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="midtermLoadingBox" class="hidden"></div>
+
+      <div id="midtermBody" class="midterm-body">
+        <div id="midtermQ1Section" class="midterm-section">
+          <div class="midterm-section-head">
+            <h3 id="midtermQ1TitleEn" class="midterm-section-title-en" dir="ltr">Question (1): Choose the best answer (5 Points)</h3>
+            <p id="midtermQ1TitleAr" class="midterm-section-title-ar">السؤال الأول: اختر الإجابة الصحيحة — تحت كل سؤال تلميح، وبعد اختيار الإجابة يظهر زر الشرح بالتفصيل</p>
+          </div>
+          <div id="midtermMcqContainer" class="mcq-container"></div>
+        </div>
+
+        <div id="midtermQ2Section" class="midterm-section">
+          <div class="midterm-section-head">
+            <h3 id="midtermQ2TitleEn" class="midterm-section-title-en" dir="ltr">Question (2): Answer the following (5 Points)</h3>
+            <p id="midtermQ2TitleAr" class="midterm-section-title-ar">السؤال الثاني: المسألة الحسابية بالكشكول (القانون + خطوات الحل للامتحان + زر الشرح بالتفصيل)</p>
+          </div>
+          <div id="midtermProblemsContainer" class="problems-container is-notebook-stack"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Subject Study Workspace (shared shell for CP & DL) -->
@@ -799,18 +856,18 @@
         </div>
       </div>
       <div class="exam-image-stage">
-        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261231-15" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" decoding="async" />
+        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261231-16" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" decoding="async" />
       </div>
     </div>
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20261231-15"></script>
-  <script defer src="data/exam_schedule.js?v=20261231-15"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261231-15"></script>
-  <script defer src="data/lecture_recordings.js?v=20261231-15"></script>
-  <script defer src="app.js?v=20261231-15"></script>
-  <script defer src="chat_crypto.js?v=20261231-15"></script>
-  <script defer src="analytics.js?v=20261231-15"></script>
+  <script defer src="data/subjects_config.js?v=20261231-16"></script>
+  <script defer src="data/exam_schedule.js?v=20261231-16"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261231-16"></script>
+  <script defer src="data/lecture_recordings.js?v=20261231-16"></script>
+  <script defer src="app.js?v=20261231-16"></script>
+  <script defer src="chat_crypto.js?v=20261231-16"></script>
+  <script defer src="analytics.js?v=20261231-16"></script>
 </body>
 </html>

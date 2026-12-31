@@ -13710,3 +13710,143 @@ body.tab-hidden .owner-pulse-dot {
     animation: none !important;
   }
 }
+
+/* ============================================================================
+   Solved Midterm Exam Screen — Handwritten Notebook Theme (v20261231-16)
+   ============================================================================ */
+.midterm-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.midterm-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  background: var(--surface-alt, rgba(29, 78, 216, 0.06));
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+}
+
+.midterm-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.midterm-toolbar-row .sheet-quick-nav {
+  margin-top: 0;
+}
+
+.midterm-score-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.midterm-score-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.midterm-score-marks {
+  color: var(--primary);
+  border-color: rgba(29, 78, 216, 0.35);
+}
+
+[data-theme="dark"] .midterm-score-marks {
+  color: #93c5fd;
+  border-color: rgba(147, 197, 253, 0.35);
+}
+
+.midterm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.midterm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.midterm-section-head {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--primary);
+}
+
+.midterm-section-title-en {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+  color: var(--text);
+  text-align: left;
+}
+
+.midterm-section-title-ar {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--primary);
+}
+
+[data-theme="dark"] .midterm-section-title-ar {
+  color: #93c5fd;
+}
+
+.midterm-marks-badge {
+  background: rgba(29, 78, 216, 0.08);
+  color: var(--primary);
+  border: 1px solid rgba(29, 78, 216, 0.25);
+}
+
+[data-theme="dark"] .midterm-marks-badge {
+  background: rgba(147, 197, 253, 0.12);
+  color: #93c5fd;
+  border-color: rgba(147, 197, 253, 0.3);
+}
+
+.katex-inline-opt {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.katex-inline-opt .katex {
+  font-size: 1.08em;
+}
+
+@media (max-width: 720px) {
+  .midterm-toolbar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .midterm-score-bar {
+    justify-content: space-between;
+  }
+
+  .midterm-section-head {
+    padding: 12px 14px;
+  }
+}
