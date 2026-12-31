@@ -136,6 +136,13 @@
   let activeVisitorSort = 'last_seen';
   let visitorSearchQuery = '';
   let activeInspectVisitorId = null;
+  let activeDrawerData = null;
+  let activeDrawerSessionFilter = 'all';
+  let activeDrawerEventFilter = 'all';
+  let activeDrawerSearch = '';
+  let drawerLastMaxEventId = 0;
+  let visitorDrawerPollTimer = null;
+  let visitorDrawerFetchBusy = false;
   let latestData = null;
   let latestSecurityData = null;
   let refreshTimer = null;
@@ -193,6 +200,8 @@
     modalEl.visitorsCountNote = null;
     modalEl.visitorDrawerBackdrop = null;
     modalEl.visitorDrawerTitle = null;
+    modalEl.visitorDrawerLivePill = null;
+    modalEl.visitorDrawerRefreshBtn = null;
     modalEl.visitorDrawerBody = null;
     modalEl.visitorDrawerCloseBtn = null;
     modalEl.panelContent = null;
@@ -226,6 +235,8 @@
     modalEl.annStatus = null;
     modalEl.annList = null;
     activeInspectVisitorId = null;
+    activeDrawerData = null;
+    stopVisitorDrawerPoll();
     modalEl.fbFilterGroup = null;
     modalEl.feedbackList = null;
     modalEl.dbUsageBox = null;
@@ -265,6 +276,7 @@
     clearPendingAdminImage();
     revokeAdminImageUrls();
     fetchSeq++;
+    stopVisitorDrawerPoll();
     stopAutoRefresh();
 
     if (tokenToRevoke && revokeOnServer && isConfigured()) {
@@ -583,12 +595,40 @@
           title: `حمّل ملف PDF في ${subj}`,
           detail: item || lec
         };
+      case 'audio_play':
+        return {
+          icon: '🎧',
+          tone: 'info',
+          title: `شغّل ريكورد محاضرة في ${subj}`,
+          detail: item || lec
+        };
+      case 'audio_download':
+        return {
+          icon: '📥',
+          tone: 'info',
+          title: `حمّل ريكورد محاضرة في ${subj}`,
+          detail: item || lec
+        };
+      case 'problem_explain':
+        return {
+          icon: '🧮',
+          tone: 'warn',
+          title: `فتح شرح حل مسألة في ${subj}`,
+          detail: [lec, item].filter(Boolean).join(' · ')
+        };
       case 'topic_explain':
         return {
           icon: '🔍',
           tone: 'warn',
           title: `فتح شرح توبك تفصيلي في ${subj}`,
           detail: [lec, item].filter(Boolean).join(' · ')
+        };
+      case 'subject_open':
+        return {
+          icon: '📂',
+          tone: 'neutral',
+          title: `دخل مادة ${subj || item}`,
+          detail: item && item !== subj ? item : ''
         };
       case 'lecture_view':
         return {
@@ -603,6 +643,27 @@
           tone: 'neutral',
           title: `دخل قسم ${SECTION_LABELS[ev.section] || ev.section} (${subj})`,
           detail: lec
+        };
+      case 'question_copy':
+        return {
+          icon: '📋',
+          tone: 'neutral',
+          title: `نسخ سؤال أو مسألة في ${subj}`,
+          detail: [lec, item].filter(Boolean).join(' · ')
+        };
+      case 'chat_open':
+        return {
+          icon: '💬',
+          tone: 'info',
+          title: 'فتح نافذة الشات المشفّر / البلاغات',
+          detail: subj && ev.subject !== 'home' ? `من داخل ${subj}` : ''
+        };
+      case 'schedule_view':
+        return {
+          icon: '📅',
+          tone: 'neutral',
+          title: 'فتح جدول الامتحانات النهائية',
+          detail: ''
         };
       default:
         return {
@@ -807,17 +868,190 @@
       .join('');
   }
 
+  function stopVisitorDrawerPoll() {
+    if (visitorDrawerPollTimer) {
+      clearInterval(visitorDrawerPollTimer);
+      visitorDrawerPollTimer = null;
+    }
+  }
+
+  function startVisitorDrawerPoll() {
+    stopVisitorDrawerPoll();
+    visitorDrawerPollTimer = setInterval(() => {
+      if (
+        activeInspectVisitorId &&
+        activeOwnerToken &&
+        modalEl.visitorDrawerBackdrop &&
+        !modalEl.visitorDrawerBackdrop.classList.contains('hidden')
+      ) {
+        refreshOpenVisitorProfile(true);
+      }
+    }, 5000);
+  }
+
   function closeVisitorDrawer() {
+    stopVisitorDrawerPoll();
     activeInspectVisitorId = null;
+    activeDrawerData = null;
+    activeDrawerSessionFilter = 'all';
+    activeDrawerEventFilter = 'all';
+    activeDrawerSearch = '';
+    drawerLastMaxEventId = 0;
     if (modalEl.visitorDrawerBackdrop) modalEl.visitorDrawerBackdrop.classList.add('hidden');
   }
 
-  function renderVisitorDrawer(d) {
+  function formatClockOnlyAr(iso) {
+    if (!iso) return '—';
+    try {
+      const dt = new Date(iso);
+      return dt.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function formatDayGroupAr(iso) {
+    if (!iso) return 'غير محدد';
+    try {
+      const dt = new Date(iso);
+      const now = new Date();
+      const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      if (sameDay(dt, now)) return 'اليوم';
+      const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      if (sameDay(dt, yest)) return 'أمس';
+      return dt.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function matchesDrawerEventFilter(ev, filterKey) {
+    const t = ev.event_type || '';
+    if (filterKey === 'all') return true;
+    if (filterKey === 'answers') return t === 'mcq_answer' || t === 'lecture_complete';
+    if (filterKey === 'wrong') return t === 'mcq_answer' && ev.is_correct === false;
+    if (filterKey === 'media') return t === 'pdf_view' || t === 'pdf_download' || t === 'audio_play' || t === 'audio_download';
+    if (filterKey === 'study') return t === 'mcq_hint' || t === 'mcq_explain' || t === 'topic_explain' || t === 'problem_explain' || t === 'question_copy';
+    if (filterKey === 'nav') return t === 'subject_open' || t === 'lecture_view' || t === 'section_view' || t === 'chat_open' || t === 'schedule_view';
+    return true;
+  }
+
+  function buildDrawerTimelineHtml(events, prevMaxId) {
+    const q = activeDrawerSearch.trim().toLowerCase();
+    const filtered = events.filter((ev) => {
+      if (activeDrawerSessionFilter !== 'all' && ev.session_id !== activeDrawerSessionFilter) return false;
+      if (!matchesDrawerEventFilter(ev, activeDrawerEventFilter)) return false;
+      if (!q) return true;
+      const desc = describeEventAr(ev);
+      const hay = [
+        desc.title,
+        desc.detail,
+        ev.subject,
+        SUBJECT_SHORT[ev.subject] || '',
+        SUBJECT_LABELS[ev.subject] || '',
+        ev.lecture_label || '',
+        ev.item_label || ''
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      return {
+        shownCount: 0,
+        html: '<div class="owner-empty">لا توجد حركات مطابقة لهذا الفلتر حالياً. جرّب اختيار «الكل» أو إلغاء فلتر الجلسة.</div>'
+      };
+    }
+
+    let lastDay = '';
+    const parts = [];
+    for (const ev of filtered) {
+      const dayLbl = formatDayGroupAr(ev.created_at);
+      if (dayLbl && dayLbl !== lastDay) {
+        lastDay = dayLbl;
+        parts.push(`<div class="owner-timeline-day-sep"><span>${escapeHtml(dayLbl)}</span></div>`);
+      }
+      const desc = describeEventAr(ev);
+      const isFresh = prevMaxId > 0 && Number(ev.id || 0) > prevMaxId;
+      const agoStr = ev.seconds_ago != null && ev.seconds_ago < 86400 ? formatAgoAr(ev.seconds_ago) : formatDateTimeAr(ev.created_at);
+      const clkStr = formatClockOnlyAr(ev.created_at);
+      parts.push(`
+        <div class="owner-row-item owner-ev-item ev-${desc.tone} ${isFresh ? 'is-fresh-ev' : ''}">
+          <div class="owner-row-main">
+            <strong>${desc.icon} ${escapeHtml(desc.title)}</strong>
+            ${desc.detail ? `<span class="owner-row-meta">${escapeHtml(desc.detail)}</span>` : ''}
+          </div>
+          <div class="owner-ev-time-col">
+            <span class="owner-live-chip ${ev.seconds_ago != null && ev.seconds_ago <= 90 ? 'is-live' : ''}">${escapeHtml(agoStr)}</span>
+            <span class="owner-ev-clock">${escapeHtml(clkStr)}</span>
+          </div>
+        </div>
+      `);
+    }
+    return { shownCount: filtered.length, html: parts.join('') };
+  }
+
+  function renderDrawerTimelineOnly(prevMaxId = 0) {
+    if (!activeDrawerData || !modalEl.visitorDrawerBody) return;
+    const events = Array.isArray(activeDrawerData.recent_events) ? activeDrawerData.recent_events : [];
+    const listEl = modalEl.visitorDrawerBody.querySelector('#drawerTimelineList');
+    const noteEl = modalEl.visitorDrawerBody.querySelector('#drawerTimelineCountNote');
+    const sessResetWrap = modalEl.visitorDrawerBody.querySelector('#drawerSessFilterNotice');
+    if (!listEl) return;
+
+    const prevScroll = listEl.scrollTop;
+    const res = buildDrawerTimelineHtml(events, prevMaxId);
+    listEl.innerHTML = res.html;
+    listEl.scrollTop = prevScroll;
+
+    if (noteEl) {
+      const tot = Number(activeDrawerData.total_events || events.length);
+      noteEl.textContent = `عرض ${res.shownCount} من أحدث ${events.length} حركة (الإجمالي الكلي: ${tot})`;
+    }
+    if (sessResetWrap) {
+      if (activeDrawerSessionFilter !== 'all') {
+        sessResetWrap.classList.remove('hidden');
+      } else {
+        sessResetWrap.classList.add('hidden');
+      }
+    }
+    modalEl.visitorDrawerBody.querySelectorAll('[data-drawer-ev-filter]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.drawerEvFilter === activeDrawerEventFilter);
+    });
+    modalEl.visitorDrawerBody.querySelectorAll('[data-drawer-select-session]').forEach((card) => {
+      card.classList.toggle('is-selected', card.dataset.drawerSelectSession === activeDrawerSessionFilter);
+    });
+  }
+
+  function renderVisitorDrawer(d, isLiveSilentRefresh = false) {
     if (!modalEl.visitorDrawerBody) return;
+    const prevMaxId = isLiveSilentRefresh ? drawerLastMaxEventId : 0;
+    activeDrawerData = d;
+
+    const events = Array.isArray(d.recent_events) ? d.recent_events : [];
+    const maxIdNow = events.reduce((mx, e) => Math.max(mx, Number(e.id || 0)), 0);
+    if (maxIdNow > drawerLastMaxEventId) drawerLastMaxEventId = maxIdNow;
+
     const tag = d.visitor_tag || '—';
     const titleParts = [`ملف المستخدم #${tag}`];
     if (d.known_name) titleParts.push(`· ${d.known_name}`);
     if (modalEl.visitorDrawerTitle) modalEl.visitorDrawerTitle.textContent = titleParts.join(' ');
+    if (modalEl.visitorDrawerLivePill) {
+      const clk = new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      modalEl.visitorDrawerLivePill.textContent = d.is_online_now
+        ? `● متصل الآن · آخر تحديث ${clk}`
+        : `تحديث تلقائي كل 5ث · ${clk}`;
+      modalEl.visitorDrawerLivePill.classList.toggle('is-live', Boolean(d.is_online_now));
+    }
+
+    // Preserve scroll positions and focused search input across 5-second live refreshes!
+    const prevBodyScroll = modalEl.visitorDrawerBody.scrollTop;
+    const prevSessEl = modalEl.visitorDrawerBody.querySelector('#drawerSessionsList');
+    const prevTimeEl = modalEl.visitorDrawerBody.querySelector('#drawerTimelineList');
+    const prevSessScroll = prevSessEl ? prevSessEl.scrollTop : 0;
+    const prevTimeScroll = prevTimeEl ? prevTimeEl.scrollTop : 0;
+    const searchWasFocused = document.activeElement && document.activeElement.id === 'drawerTimelineSearch';
+    const selStart = searchWasFocused ? document.activeElement.selectionStart : null;
+    const selEnd = searchWasFocused ? document.activeElement.selectionEnd : null;
 
     const os = OS_LABELS[d.os_family] || d.os_family || '—';
     const br = BROWSER_LABELS[d.browser_family] || d.browser_family || '—';
@@ -836,8 +1070,12 @@
 
     const subjs = Array.isArray(d.subjects) ? d.subjects : [];
     const sessions = Array.isArray(d.recent_sessions) ? d.recent_sessions : [];
-    const events = Array.isArray(d.recent_events) ? d.recent_events : [];
-    const fbs = Array.isArray(d.feedback_items) ? d.feedback_items : [];
+    const chats = Array.isArray(d.chat_threads) ? d.chat_threads : [];
+
+    // If active session filter is no longer present in sessions, reset cleanly
+    if (activeDrawerSessionFilter !== 'all' && !sessions.some((s) => s.session_id === activeDrawerSessionFilter)) {
+      activeDrawerSessionFilter = 'all';
+    }
 
     const subjHtml = !subjs.length
       ? '<div class="owner-empty">لم يدخل أي مادة بعد (زار الشاشة الرئيسية فقط).</div>'
@@ -847,7 +1085,7 @@
               <div class="owner-row-item">
                 <div class="owner-row-main">
                   <strong>${escapeHtml(SUBJECT_LABELS[s.subject] || s.subject)}</strong>
-                  <span class="owner-row-meta">${s.visits} زيارة · ${formatMinutesAr(s.minutes)} · حل ${s.solved} سؤال (${s.correct} صح · ${Number(s.accuracy_pct || 0).toFixed(0)}%) · PDF: ${s.pdf_views}</span>
+                  <span class="owner-row-meta">${s.visits} زيارة · ${formatMinutesAr(s.minutes)} · حل ${s.solved} سؤال (${s.correct} صح · ${Number(s.accuracy_pct || 0).toFixed(0)}%) · PDF: ${s.pdf_views}${Number(s.audio_plays || 0) > 0 ? ` · 🎧 ${s.audio_plays}` : ''}</span>
                 </div>
               </div>
             `
@@ -858,58 +1096,69 @@
       ? '<div class="owner-empty">لا توجد جلسات مسجلة.</div>'
       : sessions
           .map((s) => {
-            const loc = [SUBJECT_SHORT[s.subject] || s.subject, s.lecture, SECTION_LABELS[s.section] || ''].filter(Boolean).join(' · ');
+            const loc = [SUBJECT_SHORT[s.subject] || s.subject, s.lecture, s.section && s.section !== 'home' ? (SECTION_LABELS[s.section] || s.section) : '', s.item].filter(Boolean).join(' · ');
+            const isSel = activeDrawerSessionFilter === s.session_id;
+            const visitedSubjs = Array.isArray(s.subjects_visited) ? s.subjects_visited : [];
+            const subjPills = visitedSubjs.length
+              ? visitedSubjs.map((code) => `<span class="owner-mini-tag">${escapeHtml(SUBJECT_SHORT[code] || code)}</span>`).join('')
+              : '<span class="owner-mini-tag">الرئيسية</span>';
+
+            const statBits = [];
+            if (Number(s.solved_count || 0) > 0) {
+              statBits.push(`✅ ${s.correct_count || 0} صح · ❌ ${s.wrong_count || 0} غلط`);
+            }
+            if (Number(s.pdf_views || 0) > 0) statBits.push(`📄 ${s.pdf_views} PDF`);
+            if (Number(s.audio_plays || 0) > 0) statBits.push(`🎧 ${s.audio_plays} صوت`);
+            if (Number(s.hints_opened || 0) > 0) statBits.push(`💡 ${s.hints_opened}`);
+            if (Number(s.explains_opened || 0) > 0) statBits.push(`📖 ${s.explains_opened}`);
+            statBits.push(`${Number(s.events_count || 0)} حركة`);
+
+            const startDay = formatDayGroupAr(s.started_at);
+            const startClk = formatClockOnlyAr(s.started_at);
+            const endClk = formatClockOnlyAr(s.last_seen);
+            const endDay = formatDayGroupAr(s.last_seen);
+            const timeRange = startDay === endDay
+              ? `${startDay} · ${startClk} ← ${endClk}`
+              : `${startDay} ${startClk} ← ${endDay} ${endClk}`;
+
+            return `
+              <button type="button" class="owner-sess-card ${s.is_live ? 'is-live' : ''} ${isSel ? 'is-selected' : ''}" data-drawer-select-session="${escapeHtml(s.session_id || '')}" title="اضغط لعرض حركات هذه الجلسة فقط">
+                <div class="owner-sess-card-top">
+                  <div class="owner-sess-subjs">${subjPills}</div>
+                  <span class="owner-live-chip ${s.is_live ? 'is-live' : ''}">${s.is_live ? '● جارية الآن' : escapeHtml(formatAgoAr(s.seconds_ago))}</span>
+                </div>
+                <strong class="owner-sess-loc">${escapeHtml(loc || 'الشاشة الرئيسية')}</strong>
+                <div class="owner-sess-time-line">
+                  <span>⏱ ${formatMinutesAr(s.minutes)} نشطة</span>
+                  <span>· ${escapeHtml(timeRange)}</span>
+                </div>
+                <div class="owner-sess-stats-row">${escapeHtml(statBits.join(' · '))}</div>
+                <div class="owner-row-meta">${escapeHtml(OS_LABELS[s.os_family] || s.os_family)} · ${escapeHtml(BROWSER_LABELS[s.browser_family] || s.browser_family)} · ${escapeHtml(REFERRER_LABELS[s.referrer_source] || s.referrer_source)}</div>
+              </button>
+            `;
+          })
+          .join('');
+
+    const timelineRes = buildDrawerTimelineHtml(events, prevMaxId);
+    const totalEventsAll = Number(d.total_events || events.length);
+
+    const chatHtml = !chats.length
+      ? '<div class="owner-empty">لا توجد محادثات مشفّرة من هذا المستخدم حتى الآن.</div>'
+      : chats
+          .map((c) => {
+            const cat = CATEGORY_LABELS[c.category] || c.category;
+            const subj = SUBJECT_SHORT[c.subject] || c.subject || 'الرئيسية';
             return `
               <div class="owner-row-item">
                 <div class="owner-row-main">
-                  <strong>${escapeHtml(loc || 'الرئيسية')} · ${formatMinutesAr(s.minutes)}</strong>
-                  <span class="owner-row-meta">بدأ ${escapeHtml(formatDateTimeAr(s.started_at))} · ${escapeHtml(OS_LABELS[s.os_family] || s.os_family)} · ${escapeHtml(BROWSER_LABELS[s.browser_family] || s.browser_family)} · ${escapeHtml(REFERRER_LABELS[s.referrer_source] || s.referrer_source)}</span>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-
-    const evHtml = !events.length
-      ? '<div class="owner-empty">لا توجد أحداث مذاكرة مسجلة لهذا المستخدم بعد.</div>'
-      : events
-          .map((ev) => {
-            const desc = describeEventAr(ev);
-            return `
-              <div class="owner-row-item owner-ev-item ev-${desc.tone}">
-                <div class="owner-row-main">
-                  <strong>${desc.icon} ${escapeHtml(desc.title)}</strong>
-                  ${desc.detail ? `<span class="owner-row-meta">${escapeHtml(desc.detail)}</span>` : ''}
-                </div>
-                <span class="owner-live-chip">${escapeHtml(formatDateTimeAr(ev.created_at))}</span>
-              </div>
-            `;
-          })
-          .join('');
-
-    const fbHtml = !fbs.length
-      ? '<div class="owner-empty">لم يرسل هذا المستخدم أي بلاغات أو رسائل.</div>'
-      : fbs
-          .map((f) => {
-            const hasReply = Boolean(f.owner_reply && String(f.owner_reply).trim());
-            const diag = [f.viewport ? `شاشة ${escapeHtml(f.viewport)}` : '', f.app_version ? `v${f.app_version}` : '', f.page_route || ''].filter(Boolean).join(' · ');
-            return `
-              <div class="owner-fb-card status-${escapeHtml(f.status)}">
-                <div class="owner-fb-top">
                   <div class="owner-fb-meta-left">
-                    <span class="owner-fb-cat cat-${escapeHtml(f.category)}">${escapeHtml(CATEGORY_LABELS[f.category] || f.category)}</span>
-                    ${f.sender_name ? `<strong>${escapeHtml(f.sender_name)}</strong>` : ''}
-                    <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(f.created_at))}</span>
+                    <span class="owner-fb-cat cat-${escapeHtml(c.category)}">${escapeHtml(cat)}</span>
+                    <strong>🔒 محادثة مشفّرة (${c.message_count || 0} رسالة)</strong>
+                    ${Number(c.unread_for_admin || 0) > 0 ? `<span class="owner-live-chip chip-danger">${c.unread_for_admin} غير مقروءة</span>` : ''}
                   </div>
-                  <span class="owner-live-chip ${f.status === 'new' ? 'chip-danger' : f.status === 'resolved' ? 'is-live' : ''}">${escapeHtml(STATUS_LABELS[f.status] || f.status)}</span>
+                  <span class="owner-row-meta">${escapeHtml(subj)}${c.lecture_label ? ` · ${escapeHtml(c.lecture_label)}` : ''} · آخر رسالة ${escapeHtml(formatDateTimeAr(c.last_message_at || c.created_at))}</span>
                 </div>
-                <p class="owner-fb-msg">${escapeHtml(f.message)}</p>
-                ${diag ? `<span class="owner-row-meta" dir="ltr">${escapeHtml(diag)}</span>` : ''}
-                ${
-                  hasReply
-                    ? `<div class="owner-fb-reply-box"><div class="owner-fb-reply-head"><strong>↩ ردك</strong><span class="owner-row-meta">${escapeHtml(formatDateTimeAr(f.replied_at))} · ${f.reply_seen_at ? '✓ قرأه الطالب' : '• لم يقرأه بعد'}</span></div><p class="owner-fb-reply-text">${escapeHtml(f.owner_reply)}</p></div>`
-                    : ''
-                }
+                <button class="btn-sm btn-primary" type="button" data-drawer-jump-chat="${escapeHtml(c.id)}">💬 افتح الشات المشفّر ←</button>
               </div>
             `;
           })
@@ -926,12 +1175,12 @@
 
       <div class="owner-kpi-grid owner-kpi-grid-4">
         <div class="owner-kpi-card">
-          <span class="owner-kpi-label">إجمالي الزيارات</span>
+          <span class="owner-kpi-label">إجمالي الجلسات</span>
           <strong class="owner-kpi-val">${d.total_visits}</strong>
           <span class="owner-kpi-sub">على مدار ${d.active_days} يوم مختلف</span>
         </div>
         <div class="owner-kpi-card">
-          <span class="owner-kpi-label">وقت المذاكرة</span>
+          <span class="owner-kpi-label">وقت المذاكرة الفعلي</span>
           <strong class="owner-kpi-val">${formatMinutesAr(d.total_minutes)}</strong>
           <span class="owner-kpi-sub">متوسط ${formatMinutesAr(d.avg_minutes)} · أطول ${formatMinutesAr(d.longest_minutes)}</span>
         </div>
@@ -941,9 +1190,9 @@
           <span class="owner-kpi-sub">دقة ${Number(d.accuracy_pct || 0).toFixed(1)}% · ${d.correct_questions} صح / ${d.wrong_questions} غلط</span>
         </div>
         <div class="owner-kpi-card">
-          <span class="owner-kpi-label">الملفات والشروحات</span>
+          <span class="owner-kpi-label">الملفات والصوتيات</span>
           <strong class="owner-kpi-val">${d.pdf_views} / ${d.pdf_downloads}</strong>
-          <span class="owner-kpi-sub">عرض / تحميل PDF · ${d.hints_opened} تلميح · ${d.explains_opened} شرح</span>
+          <span class="owner-kpi-sub">PDF · 🎧 ${d.audio_plays || 0} صوت · ${d.hints_opened} تلميح · ${d.explains_opened} شرح</span>
         </div>
       </div>
 
@@ -962,35 +1211,74 @@
         <div class="owner-fb-intel-chip" style="margin-top:8px;"><span>آخر مكان وصل له:</span> <strong>${escapeHtml(lastLoc)}</strong></div>
       </div>
 
+      <div class="owner-two-col owner-drawer-split">
+        <div class="owner-section-box">
+          <div class="owner-sec-head-row">
+            <h4>آخر الجلسات (${sessions.length} من ${d.total_visits})</h4>
+            <span class="owner-row-meta">اضغط على أي جلسة لفلترة حركاتها</span>
+          </div>
+          <div id="drawerSessionsList" class="owner-list owner-drawer-scroll">${sessHtml}</div>
+        </div>
+        <div class="owner-section-box">
+          <div class="owner-sec-head-row">
+            <h4>سجل نشاطه التفصيلي</h4>
+            <span id="drawerTimelineCountNote" class="owner-row-meta">عرض ${timelineRes.shownCount} من أحدث ${events.length} حركة (الإجمالي الكلي: ${totalEventsAll})</span>
+          </div>
+          <div id="drawerSessFilterNotice" class="owner-sess-filter-bar ${activeDrawerSessionFilter === 'all' ? 'hidden' : ''}">
+            <span>📌 يتم عرض حركات الجلسة المحددة فقط</span>
+            <button type="button" class="btn-sm btn-outline" data-drawer-clear-session="1">عرض كل الجلسات ✕</button>
+          </div>
+          <div class="owner-timeline-toolbar">
+            <div class="owner-mini-pills">
+              <button type="button" class="chip-btn ${activeDrawerEventFilter === 'all' ? 'active' : ''}" data-drawer-ev-filter="all">الكل</button>
+              <button type="button" class="chip-btn ${activeDrawerEventFilter === 'answers' ? 'active' : ''}" data-drawer-ev-filter="answers">الأسئلة</button>
+              <button type="button" class="chip-btn ${activeDrawerEventFilter === 'wrong' ? 'active' : ''}" data-drawer-ev-filter="wrong">أخطاء ❌</button>
+              <button type="button" class="chip-btn ${activeDrawerEventFilter === 'media' ? 'active' : ''}" data-drawer-ev-filter="media">PDF وصوت</button>
+              <button type="button" class="chip-btn ${activeDrawerEventFilter === 'study' ? 'active' : ''}" data-drawer-ev-filter="study">شروحات</button>
+              <button type="button" class="chip-btn ${activeDrawerEventFilter === 'nav' ? 'active' : ''}" data-drawer-ev-filter="nav">تنقل</button>
+            </div>
+            <input id="drawerTimelineSearch" class="owner-timeline-search" type="search" maxlength="60" placeholder="ابحث في حركاته (مادة، محاضرة، سؤال)..." value="${escapeHtml(activeDrawerSearch)}" />
+          </div>
+          <div id="drawerTimelineList" class="owner-list owner-drawer-scroll">${timelineRes.html}</div>
+        </div>
+      </div>
+
       <div class="owner-section-box">
         <h4>توزيع مذاكرته على المواد (${subjs.length})</h4>
         <div class="owner-list">${subjHtml}</div>
       </div>
 
       <div class="owner-section-box">
-        <h4>رسائله وبلاغاته (${fbs.length})</h4>
-        <div class="owner-list">${fbHtml}</div>
-      </div>
-
-      <div class="owner-two-col">
-        <div class="owner-section-box">
-          <h4>آخر الجلسات (${sessions.length})</h4>
-          <div class="owner-list">${sessHtml}</div>
-        </div>
-        <div class="owner-section-box">
-          <h4>سجل نشاطه التفصيلي (آخر ${events.length} حركة)</h4>
-          <div class="owner-list">${evHtml}</div>
-        </div>
+        <h4>محادثاته المشفّرة (${chats.length})</h4>
+        <div class="owner-list">${chatHtml}</div>
       </div>
     `;
+
+    // Restore scroll positions & search input focus cleanly
+    modalEl.visitorDrawerBody.scrollTop = prevBodyScroll;
+    const newSessEl = modalEl.visitorDrawerBody.querySelector('#drawerSessionsList');
+    const newTimeEl = modalEl.visitorDrawerBody.querySelector('#drawerTimelineList');
+    if (newSessEl) newSessEl.scrollTop = prevSessScroll;
+    if (newTimeEl) newTimeEl.scrollTop = prevTimeScroll;
+    if (searchWasFocused) {
+      const inp = modalEl.visitorDrawerBody.querySelector('#drawerTimelineSearch');
+      if (inp) {
+        inp.focus();
+        try {
+          if (selStart != null && selEnd != null) inp.setSelectionRange(selStart, selEnd);
+        } catch (_) {}
+      }
+    }
   }
 
-  async function openVisitorProfile(vid) {
-    if (!vid || !activeOwnerToken || !modalEl.visitorDrawerBackdrop || !modalEl.visitorDrawerBody) return;
-    activeInspectVisitorId = vid;
-    modalEl.visitorDrawerBackdrop.classList.remove('hidden');
-    if (modalEl.visitorDrawerTitle) modalEl.visitorDrawerTitle.textContent = 'جاري تحميل ملف المستخدم...';
-    modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">جاري تحميل بيانات المستخدم وسجل نشاطه...</div>';
+  async function refreshOpenVisitorProfile(silent = false) {
+    const vid = activeInspectVisitorId;
+    if (!vid || !activeOwnerToken || visitorDrawerFetchBusy) return;
+    visitorDrawerFetchBusy = true;
+    if (!silent && modalEl.visitorDrawerRefreshBtn) {
+      modalEl.visitorDrawerRefreshBtn.disabled = true;
+      modalEl.visitorDrawerRefreshBtn.textContent = 'جاري التحديث...';
+    }
     try {
       const res = await callRpc('get_visitor_detail_v1', { p_token: activeOwnerToken, p_visitor_id: vid }, false);
       if (activeInspectVisitorId !== vid) return;
@@ -1000,15 +1288,39 @@
         return;
       }
       if (!res || !res.ok) {
-        modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">تعذر تحميل بيانات هذا المستخدم.</div>';
+        if (!silent && modalEl.visitorDrawerBody) {
+          modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">تعذر تحميل بيانات هذا المستخدم.</div>';
+        }
         return;
       }
-      renderVisitorDrawer(res);
+      renderVisitorDrawer(res, silent);
     } catch (_) {
-      if (activeInspectVisitorId === vid && modalEl.visitorDrawerBody) {
+      if (!silent && activeInspectVisitorId === vid && modalEl.visitorDrawerBody) {
         modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">حدث خطأ أثناء الاتصال بالخادم. حاول مرة أخرى.</div>';
       }
+    } finally {
+      visitorDrawerFetchBusy = false;
+      if (modalEl.visitorDrawerRefreshBtn) {
+        modalEl.visitorDrawerRefreshBtn.disabled = false;
+        modalEl.visitorDrawerRefreshBtn.textContent = '↻ تحديث الآن';
+      }
     }
+  }
+
+  async function openVisitorProfile(vid) {
+    if (!vid || !activeOwnerToken || !modalEl.visitorDrawerBackdrop || !modalEl.visitorDrawerBody) return;
+    activeInspectVisitorId = vid;
+    activeDrawerData = null;
+    activeDrawerSessionFilter = 'all';
+    activeDrawerEventFilter = 'all';
+    activeDrawerSearch = '';
+    drawerLastMaxEventId = 0;
+    modalEl.visitorDrawerBackdrop.classList.remove('hidden');
+    if (modalEl.visitorDrawerTitle) modalEl.visitorDrawerTitle.textContent = 'جاري تحميل ملف المستخدم...';
+    if (modalEl.visitorDrawerLivePill) modalEl.visitorDrawerLivePill.textContent = 'جاري الاتصال...';
+    modalEl.visitorDrawerBody.innerHTML = '<div class="owner-empty">جاري تحميل بيانات المستخدم وسجل نشاطه...</div>';
+    await refreshOpenVisitorProfile(false);
+    if (activeInspectVisitorId === vid) startVisitorDrawerPoll();
   }
 
   async function toggleBlockVisitor(vid, shouldBlock, triggerBtn) {
@@ -1834,15 +2146,21 @@
         <div id="ownerPanelSecurity" class="owner-tab-panel hidden" data-panel="security"></div>
       </div>
 
-      <!-- Per-User Full Study Profile & Timeline Drawer -->
+      <!-- Per-User Full Study Profile & Live Timeline Drawer -->
       <div id="ownerVisitorDrawerBackdrop" class="owner-visitor-drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerVisitorDrawerTitle">
         <div class="owner-visitor-drawer">
           <div class="owner-drawer-head">
             <div>
-              <span class="owner-secret-badge">ملف مستخدم تفصيلي</span>
+              <div class="owner-head-badges">
+                <span class="owner-secret-badge">ملف مستخدم تفصيلي</span>
+                <span id="ownerVisitorDrawerLivePill" class="owner-live-chip">تحديث تلقائي كل 5ث</span>
+              </div>
               <h4 id="ownerVisitorDrawerTitle">ملف المستخدم</h4>
             </div>
-            <button id="ownerVisitorDrawerCloseBtn" class="icon-btn" type="button" aria-label="إغلاق ملف المستخدم">✕</button>
+            <div class="owner-drawer-head-actions">
+              <button id="ownerVisitorDrawerRefreshBtn" class="btn-sm btn-outline" type="button">↻ تحديث الآن</button>
+              <button id="ownerVisitorDrawerCloseBtn" class="icon-btn" type="button" aria-label="إغلاق ملف المستخدم">✕</button>
+            </div>
           </div>
           <div id="ownerVisitorDrawerBody" class="owner-drawer-body"></div>
         </div>
@@ -1870,6 +2188,8 @@
     modalEl.visitorsCountNote = document.getElementById('ownerVisitorsCountNote');
     modalEl.visitorDrawerBackdrop = document.getElementById('ownerVisitorDrawerBackdrop');
     modalEl.visitorDrawerTitle = document.getElementById('ownerVisitorDrawerTitle');
+    modalEl.visitorDrawerLivePill = document.getElementById('ownerVisitorDrawerLivePill');
+    modalEl.visitorDrawerRefreshBtn = document.getElementById('ownerVisitorDrawerRefreshBtn');
     modalEl.visitorDrawerBody = document.getElementById('ownerVisitorDrawerBody');
     modalEl.visitorDrawerCloseBtn = document.getElementById('ownerVisitorDrawerCloseBtn');
     modalEl.panelContent = document.getElementById('ownerPanelContent');
@@ -1963,9 +2283,50 @@
     if (modalEl.visitorDrawerCloseBtn) {
       modalEl.visitorDrawerCloseBtn.addEventListener('click', closeVisitorDrawer);
     }
+    if (modalEl.visitorDrawerRefreshBtn) {
+      modalEl.visitorDrawerRefreshBtn.addEventListener('click', () => refreshOpenVisitorProfile(false));
+    }
     if (modalEl.visitorDrawerBackdrop) {
       modalEl.visitorDrawerBackdrop.addEventListener('click', (e) => {
         if (e.target === modalEl.visitorDrawerBackdrop) closeVisitorDrawer();
+      });
+    }
+    if (modalEl.visitorDrawerBody) {
+      modalEl.visitorDrawerBody.addEventListener('click', (e) => {
+        const sessCard = e.target.closest('[data-drawer-select-session]');
+        if (sessCard) {
+          const sid = sessCard.dataset.drawerSelectSession;
+          activeDrawerSessionFilter = activeDrawerSessionFilter === sid ? 'all' : sid;
+          renderDrawerTimelineOnly(0);
+          return;
+        }
+        if (e.target.closest('[data-drawer-clear-session]')) {
+          activeDrawerSessionFilter = 'all';
+          renderDrawerTimelineOnly(0);
+          return;
+        }
+        const evBtn = e.target.closest('[data-drawer-ev-filter]');
+        if (evBtn) {
+          activeDrawerEventFilter = evBtn.dataset.drawerEvFilter || 'all';
+          renderDrawerTimelineOnly(0);
+          return;
+        }
+        const jumpChatBtn = e.target.closest('[data-drawer-jump-chat]');
+        if (jumpChatBtn) {
+          const tid = jumpChatBtn.dataset.drawerJumpChat;
+          closeVisitorDrawer();
+          switchOwnerTab('inbox');
+          if (tid) {
+            activeAdminThreadId = tid;
+            fetchAdminChats();
+          }
+        }
+      });
+      modalEl.visitorDrawerBody.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'drawerTimelineSearch') {
+          activeDrawerSearch = e.target.value || '';
+          renderDrawerTimelineOnly(0);
+        }
       });
     }
     // Unified click delegation across all tabs + drawer for Inspect Profile & Block/Unblock

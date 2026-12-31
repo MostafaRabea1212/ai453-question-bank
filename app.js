@@ -1923,6 +1923,22 @@
     if (el.audioDownloadLink) {
       el.audioDownloadLink.href = rec.downloadUrl;
       el.audioDownloadLink.setAttribute('download', rec.downloadName || `${rec.id}.mp3`);
+      if (!el.audioDownloadLink.dataset.trackBound) {
+        el.audioDownloadLink.dataset.trackBound = '1';
+        el.audioDownloadLink.addEventListener('click', () => {
+          const curRec = state.activeAudioTrack;
+          if (curRec && typeof window.trackAnalyticsEvent === 'function') {
+            window.trackAnalyticsEvent('audio_download', {
+              subject: curRec.subjectId || state.subjectId || 'home',
+              lectureNum: curRec.id || '',
+              lectureLabel: curRec.labelAr || curRec.badgeEn || '',
+              section: 'pdfs',
+              itemKey: curRec.id || '',
+              itemLabel: `${curRec.labelAr || ''}${curRec.titleAr ? ` — ${curRec.titleAr}` : ''}`.trim()
+            });
+          }
+        });
+      }
     }
     if (el.audioOpenPdfBtn) {
       const pdfIdx = findPdfIndexForRecording(rec);
@@ -2071,6 +2087,20 @@
 
     updateMediaSession(rec);
     syncAudioPlayerUI();
+
+    if (typeof window.trackAnalyticsEvent === 'function') {
+      window.trackAnalyticsEvent('audio_play', {
+        subject: rec.subjectId || state.subjectId || 'home',
+        lectureNum: rec.id || '',
+        lectureLabel: rec.labelAr || rec.badgeEn || '',
+        section: 'pdfs',
+        itemKey: rec.id || '',
+        itemLabel: `${rec.labelAr || ''}${rec.titleAr ? ` — ${rec.titleAr}` : ''}`.trim()
+      });
+    }
+    if (typeof window.notifyAnalyticsSubjectChange === 'function') {
+      window.notifyAnalyticsSubjectChange();
+    }
 
     if (alsoOpenPdf) {
       const pdfIdx = findPdfIndexForRecording(rec);
@@ -4145,14 +4175,31 @@
     }
   }
 
-  // Deduplicated view tracker helper for lecture/section transitions
+  // Deduplicated view tracker helper for lecture/section/subject transitions
   let lastTrackedLectureSig = '';
   let lastTrackedSectionSig = '';
+  let lastTrackedSubjectSig = '';
 
   function emitViewTracking() {
     if (typeof window.trackAnalyticsEvent !== 'function') return;
     const ctx = getAnalyticsContextSnapshot();
-    if (!ctx.subject || ctx.subject === 'home') return;
+    if (!ctx.subject || ctx.subject === 'home') {
+      lastTrackedSubjectSig = '';
+      return;
+    }
+
+    if (ctx.subject !== lastTrackedSubjectSig) {
+      lastTrackedSubjectSig = ctx.subject;
+      const subjObj = SUBJECTS[ctx.subject];
+      window.trackAnalyticsEvent('subject_open', {
+        subject: ctx.subject,
+        lectureNum: '',
+        lectureLabel: '',
+        section: ctx.section || 'hub',
+        itemKey: `subj-${ctx.subject}`,
+        itemLabel: subjObj ? (subjObj.titleAr || subjObj.titleEn || ctx.subject) : ctx.subject
+      });
+    }
 
     if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'pdfs', 'practice', 'mock'].includes(ctx.section)) {
       const secSig = `${ctx.subject}|${ctx.section}|${ctx.lectureNum}`;
@@ -4741,6 +4788,14 @@
         return;
       }
       if (e.target.closest('[data-open-exam-img]')) {
+        if (typeof window.trackAnalyticsEvent === 'function') {
+          window.trackAnalyticsEvent('schedule_view', {
+            subject: 'home',
+            section: 'home',
+            itemKey: 'exam-schedule',
+            itemLabel: 'فتح جدول الامتحانات'
+          });
+        }
         openExamImageModal();
         return;
       }
@@ -4901,6 +4956,16 @@
         const prob = lec && Array.isArray(lec.problems) ? lec.problems.find((x) => String(x.id) === String(pid)) : null;
         if (subj && lec && prob) {
           copyToClipboard(formatProblemForCopy(subj, lec, prob), copyProbBtn, '✓ تم نسخ المسألة والحل بشكل منظم');
+          if (typeof window.trackAnalyticsEvent === 'function') {
+            window.trackAnalyticsEvent('question_copy', {
+              subject: subj.id,
+              lectureNum: String(lec.number),
+              lectureLabel: `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}`,
+              section: 'problems',
+              itemKey: `prob-${pid}`,
+              itemLabel: prob.titleAr || prob.titleEn || `مسألة ${pid}`
+            });
+          }
         }
         return;
       }
@@ -4922,7 +4987,7 @@
       if (willOpen && typeof window.trackAnalyticsEvent === 'function') {
         const subj = currentSubject();
         const lec = currentLecture();
-        window.trackAnalyticsEvent('topic_explain', {
+        window.trackAnalyticsEvent('problem_explain', {
           subject: subj ? subj.id : 'pattern',
           lectureNum: lec ? String(lec.number) : '',
           lectureLabel: lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : '',

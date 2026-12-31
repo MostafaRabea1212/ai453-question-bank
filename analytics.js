@@ -12,6 +12,8 @@
 
   const VISITOR_ID_KEY = 'mnu_vid_v1';
   const SESSION_ID_KEY = 'mnu_sid_v1';
+  const SESSION_LAST_AT_KEY = 'mnu_sid_last_at_v1';
+  const SESSION_SPLIT_GAP_MS = 20 * 60 * 1000; // Rotate into a fresh session after 20+ min away!
   const IGNORE_OWNER_KEY = 'mnu_owner_ignore_v1';
 
   // Immediately purge any legacy plaintext PIN left in sessionStorage from older versions
@@ -63,17 +65,29 @@
     }
   }
 
+  let activeSessionId = '';
+
   function getOrCreateSessionId() {
+    const now = Date.now();
     try {
       let sid = sessionStorage.getItem(SESSION_ID_KEY);
-      if (!sid || sid.length < 10) {
+      const lastAt = Number(sessionStorage.getItem(SESSION_LAST_AT_KEY) || 0);
+      const expired = lastAt > 0 && now - lastAt > SESSION_SPLIT_GAP_MS;
+      if (!sid || sid.length < 10 || expired) {
         sid = randomId('s');
         sessionStorage.setItem(SESSION_ID_KEY, sid);
       }
+      sessionStorage.setItem(SESSION_LAST_AT_KEY, String(now));
+      activeSessionId = sid;
       return sid;
     } catch (_) {
-      return randomId('s');
+      if (!activeSessionId) activeSessionId = randomId('s');
+      return activeSessionId;
     }
+  }
+
+  function getActiveSessionId() {
+    return getOrCreateSessionId();
   }
 
   function isOwnerIgnored() {
@@ -168,7 +182,7 @@
   }
 
   const visitorId = getOrCreateVisitorId();
-  const sessionId = getOrCreateSessionId();
+  getOrCreateSessionId();
   const deviceType = detectDeviceType();
   const osFamily = detectOsFamily();
   const browserFamily = detectBrowserFamily();
@@ -226,11 +240,12 @@
     hasSentInitialBeat = true;
 
     const ctx = getContext();
+    const curSid = getActiveSessionId();
     callRpc(
       'track_visit_heartbeat_v2',
       {
         p_visitor_id: visitorId,
-        p_session_id: sessionId,
+        p_session_id: curSid,
         p_subject: ctx.subject || 'home',
         p_seconds_delta: delta,
         p_device_type: deviceType,
@@ -257,11 +272,12 @@
     markInteraction();
 
     const ctx = getContext();
+    const curSid = getActiveSessionId();
     callRpc(
       'track_analytics_event',
       {
         p_visitor_id: visitorId,
-        p_session_id: sessionId,
+        p_session_id: curSid,
         p_event_type: eventType,
         p_subject: opts.subject || ctx.subject || 'home',
         p_lecture_num: opts.lectureNum != null ? String(opts.lectureNum) : (ctx.lectureNum || ''),
@@ -1361,6 +1377,15 @@
     setStatus(fbEl.replyStatus, '', true);
     setStatus(fbEl.keyBackupStatus, '', true);
     fbEl.backdrop.classList.remove('hidden');
+    if (!wasOpen && typeof window.trackAnalyticsEvent === 'function') {
+      window.trackAnalyticsEvent('chat_open', {
+        subject: ctx.subject || 'home',
+        lectureLabel: ctx.lectureLabel || '',
+        section: ctx.section || 'home',
+        itemKey: 'e2ee-chat',
+        itemLabel: 'فتح الشات المشفّر / البلاغات'
+      });
+    }
     refreshOwnerSafetyFingerprint();
     const startTab = preferredTab === 'replies' || (!preferredTab && totalUnreadReplyCount() > 0) ? 'replies' : 'compose';
     switchFbModalTab(startTab);
