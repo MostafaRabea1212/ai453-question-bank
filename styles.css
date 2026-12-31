@@ -14176,3 +14176,153 @@ body.tab-hidden .owner-pulse-dot {
     font-size: 0.95rem;
   }
 }
+
+/* ============================================================================
+   Compact Subject & Hub Entry Cards on Mobile Phones ONLY (v20261231-21)
+   Desktop & Laptop (> 640px) stay 100% unchanged!
+   ============================================================================ */
+@media (max-width: 640px) {
+  .home-screen {
+    padding: 10px 10px 36px;
+  }
+
+  .home-hero {
+    margin-bottom: 12px;
+  }
+
+  .home-hero .home-kicker {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    margin-bottom: 6px;
+  }
+
+  .home-hero h2 {
+    font-size: 1.06rem;
+    line-height: 1.35;
+    margin-bottom: 4px;
+  }
+
+  .home-hero p {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .subject-grid,
+  .ailab-hub-grid,
+  .hub-grid-3 {
+    gap: 10px;
+  }
+
+  .subject-card {
+    padding: 11px 12px 10px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+
+  .subject-card-top {
+    padding-bottom: 6px;
+    gap: 6px;
+  }
+
+  .subject-code,
+  .subject-code-dl,
+  .subject-code-ailab,
+  .subject-code-sheet,
+  .subject-code-pdf,
+  .subject-code-midterm,
+  .subject-code-drbelal-practice,
+  .subject-code-drbelal-mock {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+
+  .subject-progress-pill,
+  .pdf-pill {
+    font-size: 0.8rem;
+  }
+
+  .subject-title-en {
+    font-size: 0.98rem;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .subject-title-ar {
+    font-size: 0.82rem;
+    line-height: 1.32;
+    margin: 0;
+  }
+
+  .subject-desc {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .subject-exam-strip {
+    padding: 5px 8px;
+    margin: 2px 0;
+    gap: 4px 8px;
+    font-size: 0.71rem;
+    border-radius: 7px;
+  }
+
+  .subject-exam-date {
+    font-size: 0.71rem;
+  }
+
+  .subject-exam-cd {
+    font-size: 0.69rem;
+    padding: 2px 7px;
+  }
+
+  .subject-meta-row {
+    gap: 4px;
+    margin: 1px 0;
+  }
+
+  .subject-meta-row span {
+    font-size: 0.67rem;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .subject-bar {
+    height: 5px;
+    margin: 2px 0;
+  }
+
+  .subject-enter-btn,
+  .subject-enter-btn.btn-dl,
+  .subject-enter-btn.btn-ailab,
+  .subject-enter-btn.btn-sheet,
+  .subject-enter-btn.btn-pdf,
+  .subject-enter-btn.btn-drbelal-practice,
+  .subject-enter-btn.btn-drbelal-mock {
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    margin-top: 2px;
+    border-radius: 8px;
+  }
+
+  .subject-done-stamp {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    top: 8px;
+    left: 8px;
+  }
+
+  .continue-study-banner {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+  }
+
+  .home-feedback-strip {
+    padding: 12px;
+    margin-top: 14px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+}
