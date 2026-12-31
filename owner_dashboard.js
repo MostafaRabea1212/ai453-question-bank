@@ -2507,7 +2507,7 @@
       }
       if (unlockedKeyHandles && modalEl.panelInbox && !modalEl.panelInbox.classList.contains('hidden')) {
         const sig = `${activeAdminThreadId || ''}|${activeChatFilter}|` + activeChatThreads
-          .map((t) => `${t.id}:${t.status}:${t.unread_for_admin}:${(t.messages || []).length}:${t.last_message_at}:${(t.messages || []).map((m) => `${m.id}:${m.image_ready ? 1 : 0}:${m.seen_at ? 1 : 0}`).join(',')}`)
+          .map((t) => `${t.id}:${t.status}:${t.category || ''}:${t.subject || ''}:${t.lecture_label || ''}:${t.sender_name_enc ? 1 : 0}:${t.unread_for_admin}:${(t.messages || []).length}:${t.last_message_at}:${(t.messages || []).map((m) => `${m.id}:${m.image_ready ? 1 : 0}:${m.seen_at ? 1 : 0}`).join(',')}`)
           .join(';');
         if (sig !== lastRenderedAdminChatSig) {
           lastRenderedAdminChatSig = sig;

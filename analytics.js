@@ -501,6 +501,7 @@
   let lastReplyCheckAt = 0;
   let shownReplyToastKey = '';
   let activeStudentThreadId = null;
+  let studentPinnedListView = false;
   let studentPollTimer = null;
   let pendingComposeImage = null;
   let pendingReplyImage = null;
@@ -511,6 +512,31 @@
   let cachedAdminKeysMeta = null;
 
   const fbFingerprintEl = document.getElementById('fbSafetyFingerprint');
+  const fbSameChatHintEl = document.getElementById('fbSameChatHint');
+
+  function updateSameChatHintUI() {
+    if (!fbSameChatHintEl) return;
+    const hasExisting = loadStudentCreds().length > 0 || myChatThreads.length > 0;
+    fbSameChatHintEl.classList.toggle('hidden', !hasExisting);
+  }
+
+  function getOrderedExistingCreds() {
+    const creds = loadStudentCreds();
+    if (!creds.length) return [];
+    if (!myChatThreads.length) return creds.slice();
+    const byId = new Map(creds.map((c) => [c.thread_id, c]));
+    const ordered = [];
+    // Prefer threads confirmed alive on server, ordered by latest activity
+    myChatThreads.forEach((t) => {
+      if (byId.has(t.id)) {
+        ordered.push(byId.get(t.id));
+        byId.delete(t.id);
+      }
+    });
+    // Include any remaining local creds (e.g. before first server sync)
+    byId.forEach((c) => ordered.push(c));
+    return ordered;
+  }
 
   function cryptoApi() {
     return window.MNU_CHAT_CRYPTO || null;
@@ -701,6 +727,10 @@
 
   async function renderMyFeedbackReplies() {
     if (!fbEl.myRepliesList) return;
+    updateSameChatHintUI();
+    if (!activeStudentThreadId && !studentPinnedListView && myChatThreads.length === 1) {
+      activeStudentThreadId = myChatThreads[0].id;
+    }
     if (activeStudentThreadId) {
       const target = myChatThreads.find((t) => t.id === activeStudentThreadId);
       if (target) {
@@ -900,6 +930,7 @@
       myChatThreads = Array.isArray(res.threads) ? res.threads : [];
       myUnreadReplyCount = Number(res.unread_count || 0);
       updateReplyBadgesUI();
+      updateSameChatHintUI();
       const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
       if (modalOpen && activeFbModalTab === 'replies') {
         await renderMyFeedbackReplies();
@@ -951,12 +982,14 @@
     if (fbEl.repliesPanel) fbEl.repliesPanel.classList.toggle('hidden', !isReplies);
 
     if (isReplies) {
+      if (!activeStudentThreadId) studentPinnedListView = false;
       renderMyFeedbackReplies();
       loadMyFeedbackReplies(false, true);
       startStudentChatPoll();
     } else {
       stopStudentChatPoll();
       activeStudentThreadId = null;
+      ensureStudentVaultLoaded().then(updateSameChatHintUI).catch(() => {});
       if (fbEl.message) setTimeout(() => fbEl.message.focus(), 50);
     }
   }
@@ -1083,6 +1116,7 @@
   if (fbEl.threadRefreshBtn) fbEl.threadRefreshBtn.addEventListener('click', () => loadMyFeedbackReplies(false, true));
   if (fbEl.backThreadsBtn) {
     fbEl.backThreadsBtn.addEventListener('click', () => {
+      studentPinnedListView = true;
       activeStudentThreadId = null;
       clearPendingImage('reply');
       renderMyFeedbackReplies();
@@ -1092,6 +1126,7 @@
     fbEl.myRepliesList.addEventListener('click', (e) => {
       const card = e.target.closest('[data-open-thread-id]');
       if (!card) return;
+      studentPinnedListView = false;
       activeStudentThreadId = card.dataset.openThreadId;
       renderMyFeedbackReplies();
     });
@@ -1198,9 +1233,106 @@
       try {
         const studentId = await getOrCreateStudentIdentity();
         const recipients = await buildRecipientsForStudent(studentId);
+        const nameVal = fbEl.senderName ? fbEl.senderName.value.trim() : '';
+        const viewportStr = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
+        const pageRouteStr = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
+        const lectureLabelStr = [ctx.lectureLabel, ctx.item].filter(Boolean).join(' · ');
+
+        // UNIFIED CHAT PER STUDENT: Always append into the student's existing encrypted thread if one exists!
+        const existingCandidates = getOrderedExistingCreds();
+        const deadThreadIds = new Set();
+        let appendedThreadId = null;
+
+        for (const cand of existingCandidates) {
+          const candHash = await C.sha256Hex(cand.token);
+          const catLbl = CATEGORY_LABELS[fbCategory] || 'طلب جديد';
+          const subjLbl = SUBJECT_SHORT[ctx.subject] || SUBJECT_LABELS[ctx.subject] || '';
+          const locParts = [subjLbl, lectureLabelStr].filter(Boolean);
+          const reportTag = `📌 ${catLbl}${locParts.length ? ` · ${locParts.join(' · ')}` : ''}`;
+          const taggedText = msg ? `${reportTag}\n${msg}` : reportTag;
+          const nameEncExisting = nameVal ? await C.encryptFieldForRecipients(nameVal, recipients, candHash) : null;
+          const encExisting = await C.encryptAndSignMessage({
+            plaintext: taggedText,
+            recipients,
+            imageBytes: pendingComposeImage ? pendingComposeImage.bytes : null,
+            threadTokenHash: candHash,
+            senderRole: 'student',
+            signPrivateKey: studentId.signPrivateKeyJwk
+          });
+
+          const appendRes = await callRpc('chat_send_student_message_v2', {
+            p_thread_id: cand.thread_id,
+            p_thread_token: cand.token,
+            p_ciphertext_b64: encExisting.ciphertext_b64,
+            p_iv_b64: encExisting.iv_b64,
+            p_wrapped_keys: encExisting.wrapped_keys,
+            p_signature_b64: encExisting.signature_b64,
+            p_has_image: encExisting.has_image,
+            p_image_iv_b64: encExisting.image_iv_b64,
+            p_image_size_bytes: encExisting.image_size_bytes,
+            p_image_sha384_b64: encExisting.image_sha384_b64,
+            p_crypto_version: 2,
+            p_category: fbCategory,
+            p_sender_name_enc: nameEncExisting,
+            p_subject: ctx.subject || 'home',
+            p_lecture_label: lectureLabelStr,
+            p_section: ctx.section || 'home',
+            p_viewport: viewportStr,
+            p_app_version: String(window.APP_VERSION || ''),
+            p_theme_pref: ctx.theme || 'light',
+            p_page_route: pageRouteStr
+          }, false);
+
+          if (appendRes && appendRes.ok && appendRes.message_id) {
+            if (encExisting.has_image && encExisting.imageCipherBytes) {
+              await C.uploadEncryptedImage({
+                supabaseUrl: baseUrl(),
+                apiKey: apiKey(),
+                threadId: cand.thread_id,
+                messageId: appendRes.message_id,
+                threadToken: cand.token,
+                cipherBytes: encExisting.imageCipherBytes
+              });
+            }
+            const remaining = loadStudentCreds().filter((x) => !deadThreadIds.has(x.thread_id) && x.thread_id !== cand.thread_id);
+            remaining.unshift(cand);
+            await saveStudentCreds(remaining);
+            appendedThreadId = cand.thread_id;
+            break;
+          } else if (appendRes && (appendRes.error === 'UNAUTHORIZED' || appendRes.error === 'NOT_FOUND')) {
+            // Thread was deleted on the server -> prune stale credential and try next or create fresh
+            deadThreadIds.add(cand.thread_id);
+            continue;
+          } else if (appendRes && appendRes.error === 'BLOCKED') {
+            setStatus(fbEl.status, 'عذراً، تم إيقاف المراسلة من هذا الجهاز.', false);
+            return;
+          } else if (appendRes && appendRes.error === 'TOO_FAST') {
+            setStatus(fbEl.status, 'أرسلت رسائل كثيرة بسرعة، انتظر قليلاً ثم حاول مرة أخرى.', false);
+            return;
+          } else {
+            setStatus(fbEl.status, 'تعذر إرسال الرسالة المشفّرة. حاول مرة أخرى.', false);
+            return;
+          }
+        }
+
+        if (appendedThreadId) {
+          if (fbEl.message) fbEl.message.value = '';
+          clearPendingImage('compose');
+          studentPinnedListView = false;
+          activeStudentThreadId = appendedThreadId;
+          setStatus(fbEl.status, '✓ تم إرسال رسالتك داخل نفس المحادثة المشفّرة بنجاح!', true);
+          switchFbModalTab('replies');
+          return;
+        }
+
+        if (deadThreadIds.size > 0) {
+          const alive = loadStudentCreds().filter((x) => !deadThreadIds.has(x.thread_id));
+          await saveStudentCreds(alive);
+        }
+
+        // First-time student chat (or previous thread deleted by owner): create ONE persistent thread
         const threadSecret = C.generateThreadSecret();
         const tokenHash = await C.sha256Hex(threadSecret);
-        const nameVal = fbEl.senderName ? fbEl.senderName.value.trim() : '';
         const nameEnc = nameVal ? await C.encryptFieldForRecipients(nameVal, recipients, tokenHash) : null;
         const enc = await C.encryptAndSignMessage({
           plaintext: msg,
@@ -1211,8 +1343,6 @@
           signPrivateKey: studentId.signPrivateKeyJwk
         });
 
-        const viewportStr = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
-        const pageRouteStr = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
         const res = await callRpc('chat_start_thread_v2', {
           p_visitor_id: visitorId,
           p_thread_token_hash: tokenHash,
@@ -1221,7 +1351,7 @@
           p_category: fbCategory,
           p_sender_name_enc: nameEnc,
           p_subject: ctx.subject || 'home',
-          p_lecture_label: [ctx.lectureLabel, ctx.item].filter(Boolean).join(' · '),
+          p_lecture_label: lectureLabelStr,
           p_section: ctx.section || 'home',
           p_device_type: deviceType,
           p_os_family: osFamily,
@@ -1257,7 +1387,9 @@
           await saveStudentCreds(creds);
           if (fbEl.message) fbEl.message.value = '';
           clearPendingImage('compose');
+          studentPinnedListView = false;
           activeStudentThreadId = res.thread_id;
+          updateSameChatHintUI();
           setStatus(fbEl.status, '✓ تم تشفير رسالتك وتوقيعها رقمياً وإرسالها بنجاح!', true);
           switchFbModalTab('replies');
         } else if (res && res.error === 'BLOCKED') {
