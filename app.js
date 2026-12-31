@@ -5738,6 +5738,12 @@
   // Persistent Audio Player Controls & Events
   if (el.globalAudioEl) {
     const audio = el.globalAudioEl;
+    audio.addEventListener('play', () => {
+      const qAudio = document.getElementById('quranAudioEl');
+      if (qAudio && !qAudio.paused) {
+        try { qAudio.pause(); } catch (_) {}
+      }
+    });
     audio.addEventListener('playing', () => {
       if (el.audioStatusMsg) el.audioStatusMsg.classList.add('hidden');
       syncAudioPlayerUI();
@@ -7046,10 +7052,156 @@
     }, 380);
   }
 
+  // =========================================================================
+  // GLOBAL TOP-CENTER QURAN MP3 PLAYER (Persistent Sticky Across All Pages)
+  // Driven declaratively by window.SITE_QURAN_AUDIO in data/subjects_config.js
+  // Audio file is frame-accurately trimmed from sourceStartSec (13.5s)
+  // =========================================================================
+  function initQuranTopPlayer() {
+    const cfg = window.SITE_QURAN_AUDIO;
+    const player = document.getElementById('quranTopPlayer');
+    const audio = document.getElementById('quranAudioEl');
+    const playBtn = document.getElementById('quranPlayBtn');
+    const iconPlay = document.getElementById('quranIconPlay');
+    const iconPause = document.getElementById('quranIconPause');
+    const titleEl = document.getElementById('quranTitleAr');
+    const reciterEl = document.getElementById('quranReciterAr');
+    const timeEl = document.getElementById('quranTimeLabel');
+    const seekBar = document.getElementById('quranSeekBar');
+    const restartBtn = document.getElementById('quranRestartBtn');
+    if (!cfg || !cfg.file || !player || !audio || !playBtn) return;
+
+    const fullTitle = cfg.titleAr || 'قرآن كريم';
+    const fullReciter = cfg.reciterAr || cfg.shortReciterAr || '';
+    if (titleEl) titleEl.textContent = fullTitle;
+    if (reciterEl) reciterEl.textContent = cfg.shortReciterAr || fullReciter;
+    player.title = fullReciter ? `${fullTitle} — ${fullReciter}` : fullTitle;
+    audio.src = cfg.file;
+    player.classList.remove('hidden');
+
+    let isSeeking = false;
+
+    function syncQuranTime() {
+      const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      if (timeEl) {
+        timeEl.textContent = dur > 0
+          ? `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`
+          : formatAudioTime(cur);
+      }
+      if (seekBar && !isSeeking && dur > 0) {
+        seekBar.value = String((cur / dur) * 100);
+      }
+    }
+
+    function syncQuranUI() {
+      const playing = !audio.paused && !audio.ended;
+      player.classList.toggle('is-playing', playing);
+      playBtn.setAttribute('aria-pressed', String(playing));
+      playBtn.title = playing ? `إيقاف ${fullTitle}` : `تشغيل ${fullTitle}`;
+      if (iconPlay) iconPlay.classList.toggle('hidden', playing);
+      if (iconPause) iconPause.classList.toggle('hidden', !playing);
+    }
+
+    function updateQuranMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: fullTitle,
+          artist: fullReciter || 'تلاوة قرآنية',
+          album: 'منصة المراجعة والأسئلة · MNU AI'
+        });
+        navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
+        navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+        navigator.mediaSession.setActionHandler('seekbackward', () => {
+          audio.currentTime = Math.max(0, audio.currentTime - 15);
+        });
+        navigator.mediaSession.setActionHandler('seekforward', () => {
+          audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + 15);
+        });
+      } catch (_) {}
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused || audio.ended) {
+        if (el.globalAudioEl && !el.globalAudioEl.paused) {
+          try { el.globalAudioEl.pause(); } catch (_) {}
+        }
+        if (audio.ended) audio.currentTime = 0;
+        audio.play().catch(() => {
+          if (timeEl) timeEl.textContent = 'تعذر التشغيل';
+        });
+      } else {
+        audio.pause();
+      }
+    });
+
+    if (restartBtn) {
+      restartBtn.addEventListener('click', () => {
+        if (el.globalAudioEl && !el.globalAudioEl.paused) {
+          try { el.globalAudioEl.pause(); } catch (_) {}
+        }
+        audio.currentTime = 0;
+        if (seekBar) seekBar.value = '0';
+        syncQuranTime();
+        audio.play().catch(() => {});
+      });
+    }
+
+    if (seekBar) {
+      seekBar.addEventListener('pointerdown', () => { isSeeking = true; });
+      seekBar.addEventListener('pointerup', () => { isSeeking = false; });
+      seekBar.addEventListener('blur', () => { isSeeking = false; });
+      seekBar.addEventListener('input', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+          syncQuranTime();
+        }
+      });
+      seekBar.addEventListener('change', () => { isSeeking = false; });
+    }
+
+    audio.addEventListener('play', () => {
+      if (el.globalAudioEl && !el.globalAudioEl.paused) {
+        try { el.globalAudioEl.pause(); } catch (_) {}
+      }
+      updateQuranMediaSession();
+      syncQuranUI();
+    });
+    audio.addEventListener('playing', () => {
+      player.classList.remove('is-loading');
+      syncQuranUI();
+    });
+    audio.addEventListener('waiting', () => {
+      player.classList.add('is-loading');
+    });
+    audio.addEventListener('pause', () => {
+      player.classList.remove('is-loading');
+      syncQuranUI();
+    });
+    audio.addEventListener('ended', () => {
+      player.classList.remove('is-loading');
+      audio.currentTime = 0;
+      if (seekBar) seekBar.value = '0';
+      syncQuranTime();
+      syncQuranUI();
+    });
+    audio.addEventListener('loadedmetadata', syncQuranTime);
+    audio.addEventListener('timeupdate', syncQuranTime);
+    audio.addEventListener('error', () => {
+      player.classList.remove('is-loading', 'is-playing');
+      syncQuranUI();
+      if (timeEl) timeEl.textContent = 'خطأ تحميل';
+    });
+
+    syncQuranUI();
+  }
+
   updateMinyaPrayerUI();
   setInterval(updateMinyaPrayerUI, 1000);
   setInterval(updateLiveExamCountdowns, 1000);
   setTimeout(() => checkForUpdates(true), 600);
   setInterval(() => checkForUpdates(false), 120000);
   initSalawatTopNotice();
+  initQuranTopPlayer();
 })();

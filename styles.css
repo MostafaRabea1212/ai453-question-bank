@@ -14492,3 +14492,277 @@ body.tab-hidden .owner-pulse-dot {
     border-radius: 12px;
   }
 }
+
+/* ============================================================================
+   GLOBAL TOP-CENTER STICKY QURAN MP3 PLAYER (Desktop + Mobile, All Screens)
+   Ruled-Notebook Monochrome Ink + Cobalt Pen Harmonized
+   ============================================================================ */
+.topbar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.quran-top-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: -2px 2px 0 rgba(15, 24, 56, 0.08);
+  max-width: 100%;
+  min-width: 0;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.quran-top-player.is-playing {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: -2px 2px 0 rgba(11, 92, 230, 0.16);
+}
+
+[data-theme="dark"] .quran-top-player {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+  box-shadow: -2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .quran-top-player.is-playing {
+  border-color: var(--primary);
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.quran-play-btn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.quran-play-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(11, 92, 230, 0.16);
+}
+
+.quran-play-btn:active {
+  transform: scale(0.95);
+}
+
+.quran-top-player.is-loading .quran-play-btn {
+  opacity: 0.72;
+}
+
+.quran-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.quran-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.quran-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.quran-eq i {
+  display: block;
+  width: 2.2px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--primary);
+  opacity: 0.45;
+  transition: height 0.18s ease, opacity 0.18s ease;
+}
+
+.quran-eq i:nth-child(2) {
+  height: 8px;
+}
+
+.quran-eq i:nth-child(3) {
+  height: 5px;
+}
+
+.quran-top-player.is-playing .quran-eq i {
+  opacity: 1;
+  animation: quranEqPulse 0.9s ease-in-out infinite alternate;
+}
+
+.quran-top-player.is-playing .quran-eq i:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.quran-top-player.is-playing .quran-eq i:nth-child(3) {
+  animation-delay: 0.44s;
+}
+
+@keyframes quranEqPulse {
+  0% { height: 3px; }
+  100% { height: 11px; }
+}
+
+.quran-title-ar {
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.quran-sep {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.quran-reciter-ar {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quran-time-label {
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-inline-start: 4px;
+  flex-shrink: 0;
+}
+
+.quran-seek-bar {
+  width: 100%;
+  min-width: 132px;
+  height: 4px;
+  margin: 1px 0 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.quran-restart-btn {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.quran-restart-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+/* Medium & Mobile Screens: clean centered sticky 2nd row inside .topbar so zero crowding! */
+@media (max-width: 1240px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .topbar-right {
+    order: 1;
+  }
+
+  .topbar-left {
+    order: 2;
+  }
+
+  .topbar-center {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    padding-top: 4px;
+    border-top: 1px dashed var(--rule);
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 6px 10px 6px;
+    row-gap: 5px;
+    min-height: 0;
+  }
+
+  .topbar-center {
+    padding-top: 4px;
+  }
+
+  .quran-top-player {
+    width: min(100%, 352px);
+    padding: 4px 8px 4px 6px;
+    gap: 7px;
+  }
+
+  .quran-play-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+
+  .quran-title-ar {
+    font-size: 0.75rem;
+  }
+
+  .quran-reciter-ar {
+    font-size: 0.68rem;
+  }
+
+  .quran-time-label {
+    font-size: 0.63rem;
+  }
+
+  .quran-seek-bar {
+    min-width: 90px;
+    height: 4px;
+  }
+
+  .quran-restart-btn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quran-top-player.is-playing .quran-eq i {
+    animation: none !important;
+  }
+}

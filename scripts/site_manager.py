@@ -75,7 +75,7 @@ def cmd_check() -> int:
     recs_txt = read_text("data/lecture_recordings.js")
     ref_data = extract_quoted_paths(cfg_txt + "\n" + html_txt, r"data/")
     ref_pdfs = extract_quoted_paths(pdfs_txt, r"pdfs/")
-    ref_audio = extract_quoted_paths(recs_txt, r"audio/")
+    ref_audio = extract_quoted_paths(recs_txt + "\n" + cfg_txt, r"audio/")
     for m in re.finditer(r"localRec\([^\n]*?'([a-z0-9_]+)'\s*,\s*(?:null|'[^']*')\s*,\s*'[^']+\.mp3'", recs_txt):
         ref_audio.add(f"audio/{m.group(1)}.mp3")
 
@@ -112,7 +112,8 @@ def cmd_check() -> int:
         errors.append(f"Ghost DOM ID queried in app.js but missing in index.html: #{gid}")
 
     # 7. Check for hardcoded subject IDs in core JS files (architecture hygiene)
-    subject_ids = re.findall(r"^\s+id:\s*'([a-z0-9_-]+)'", cfg_txt, re.M)
+    reg_slice = cfg_txt.split("window.SUBJECT_REGISTRY", 1)[-1]
+    subject_ids = re.findall(r"^\s+id:\s*'([a-z0-9_-]+)'", reg_slice, re.M)
     if subject_ids:
         id_pat = "|".join(re.escape(s) for s in subject_ids)
         for core_file in ("app.js", "analytics.js", "owner_dashboard.js"):

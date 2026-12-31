@@ -13,7 +13,18 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-24';
+  window.APP_VERSION = '20261231-25';
+
+  // Global Top-Center Quran MP3 Player (trimmed accurately from 13.5s — edit/replace/null here!)
+  window.SITE_QURAN_AUDIO = {
+    id: 'quran-tawbah-said-dabbah',
+    titleAr: 'سورة التوبة',
+    reciterAr: 'القارئ سعيد الدباح الجزائري',
+    shortReciterAr: 'سعيد الدباح',
+    file: 'audio/quran_tawbah_said_dabbah.mp3',
+    sourceStartSec: 13.5
+  };
+
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
   window.SUBJECT_MIDTERMS = window.SUBJECT_MIDTERMS || {};
