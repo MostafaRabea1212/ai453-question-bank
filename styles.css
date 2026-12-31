@@ -7683,279 +7683,8 @@ body.pdf-fs-lock {
 }
 
 /* ===========================
-   EXAM SCHEDULE & LIVE COUNTDOWN TIMERS
+   PER-SUBJECT EXAM COUNTDOWN STRIP & HUB TIMER
    =========================== */
-.exam-schedule-section {
-  max-width: 1120px;
-  margin: 0 auto 24px;
-}
-
-.exam-sched-card {
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  border-top: 4px solid var(--primary);
-  border-radius: 14px;
-  padding: 16px 18px;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.exam-sched-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.exam-sched-title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  flex: 1;
-}
-
-.exam-sched-kicker {
-  font-size: 0.84rem;
-  font-weight: 800;
-  color: var(--primary);
-}
-
-.exam-next-summary {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  font-size: 0.96rem;
-  color: var(--text);
-}
-
-.exam-next-label {
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.exam-next-date {
-  font-size: 0.86rem;
-  color: var(--text-muted);
-}
-
-.exam-cd-boxes {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-shrink: 0;
-}
-
-.exam-cd-cell {
-  min-width: 54px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: var(--primary-soft);
-  border: 1.5px solid rgba(37, 99, 235, 0.28);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.15;
-}
-
-.exam-cd-cell strong {
-  font-family: var(--font-mono);
-  font-size: 1.08rem;
-  font-weight: 800;
-  color: var(--primary);
-}
-
-.exam-cd-cell span {
-  font-family: var(--font-ar);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.exam-sched-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-top: 10px;
-  border-top: 1px dashed var(--border);
-}
-
-.exam-sched-toolbar a {
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-
-.exam-rows-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.exam-row-card {
-  width: 100%;
-  text-align: right;
-  font-family: var(--font-ar);
-  background: var(--surface-alt);
-  border: 1.5px solid var(--border);
-  border-radius: 11px;
-  padding: 11px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  color: var(--text);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-button.exam-row-card {
-  cursor: pointer;
-}
-
-button.exam-row-card:hover {
-  border-color: var(--primary);
-  background: var(--surface);
-}
-
-.exam-row-card.is-next-exam {
-  border-color: var(--primary);
-  border-right: 4px solid var(--primary);
-  background: var(--surface);
-}
-
-.exam-row-card.is-project {
-  border-style: dashed;
-  border-color: #d97706;
-  background: rgba(254, 243, 199, 0.35);
-}
-
-[data-theme="dark"] .exam-row-card.is-project {
-  background: rgba(180, 83, 9, 0.16);
-}
-
-.exam-row-card.is-finished {
-  opacity: 0.65;
-}
-
-.exam-row-right {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-  flex: 1;
-}
-
-.exam-row-order {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 800;
-  flex-shrink: 0;
-  background: var(--surface);
-}
-
-.exam-row-titles {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.exam-row-title-line {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.exam-row-code {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.exam-row-en {
-  font-family: var(--font-en);
-  font-size: 0.94rem;
-  color: var(--text);
-}
-
-.exam-next-badge {
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #fff;
-}
-
-.exam-row-sub-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-.exam-gap-pill {
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--success-soft);
-  color: var(--success);
-  border: 1px dashed var(--success-border);
-}
-
-.exam-row-alert {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #b91c1c;
-}
-
-[data-theme="dark"] .exam-row-alert {
-  color: #fca5a5;
-}
-
-.exam-row-left {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  flex-shrink: 0;
-}
-
-.exam-row-date {
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: var(--primary);
-}
-
-.exam-row-time {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.exam-row-cd,
 .subject-exam-cd {
   font-size: 0.76rem;
   font-weight: 800;
@@ -7966,42 +7695,23 @@ button.exam-row-card:hover {
   white-space: nowrap;
 }
 
-.exam-row-cd.is-urgent,
 .subject-exam-cd.is-urgent {
   background: rgba(245, 158, 11, 0.16);
   color: #b45309;
 }
 
-[data-theme="dark"] .exam-row-cd.is-urgent,
 [data-theme="dark"] .subject-exam-cd.is-urgent {
   color: #fcd34d;
 }
 
-.exam-row-cd.is-live,
 .subject-exam-cd.is-live {
   background: rgba(220, 38, 38, 0.15);
   color: #b91c1c;
 }
 
-.exam-row-cd.is-done,
 .subject-exam-cd.is-done {
   background: var(--success-soft);
   color: var(--success);
-}
-
-.exam-sched-note {
-  margin-top: 12px;
-  padding: 10px 13px;
-  border-radius: 9px;
-  background: rgba(254, 243, 199, 0.4);
-  border: 1px dashed rgba(217, 119, 6, 0.45);
-  font-size: 0.85rem;
-  line-height: 1.65;
-  color: var(--text);
-}
-
-[data-theme="dark"] .exam-sched-note {
-  background: rgba(180, 83, 9, 0.14);
 }
 
 /* Per-Subject Exam Countdown Strip on Home Cards & Subject Hub */
@@ -8185,13 +7895,6 @@ button.exam-row-card:hover {
 /* ===========================
    LECTURE AUDIO RECORDINGS & PERSISTENT BACKGROUND PLAYER
    =========================== */
-.pdfs-sub-tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .btn-audio {
   background: #0f766e;
   border-color: #0f766e;
@@ -8226,115 +7929,6 @@ button.exam-row-card:hover {
   background: #0f766e;
   border-color: #0f766e;
   color: #fff;
-}
-
-.recordings-section {
-  scroll-margin-top: 84px;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-top: 4px solid #0f766e;
-  border-radius: 16px;
-  padding: 20px 22px;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.recordings-kicker {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #0f766e;
-  margin-bottom: 4px;
-}
-
-[data-theme="dark"] .recordings-kicker {
-  color: #5eead4;
-}
-
-.recordings-section-head h3 {
-  margin: 0 0 4px;
-  font-size: 1.08rem;
-  color: var(--text);
-}
-
-.recordings-section-head p {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-
-.recordings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 14px;
-}
-
-.rec-card {
-  background: var(--surface-alt);
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.rec-card.is-active {
-  border-color: #0f766e;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.rec-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.rec-badge {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 7px;
-  background: #0f766e;
-  color: #fff;
-}
-
-.rec-label-ar {
-  font-size: 0.96rem;
-  font-weight: 800;
-  color: var(--text);
-}
-
-.rec-title-ar {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  line-height: 1.55;
-  flex: 1;
-}
-
-.rec-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  padding-top: 6px;
-}
-
-.rec-card-actions a {
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-
-.rec-play-btn {
-  padding: 7px 13px;
-  font-size: 0.84rem;
 }
 
 /* Global Persistent Audio Dock */
@@ -8559,43 +8153,6 @@ body.has-audio-pill {
 }
 
 @media (max-width: 720px) {
-  .exam-sched-card {
-    padding: 13px 13px;
-  }
-
-  .exam-cd-boxes {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .exam-cd-cell {
-    flex: 1;
-    min-width: 0;
-    padding: 6px 4px;
-  }
-
-  .exam-row-card {
-    padding: 10px 11px;
-  }
-
-  .exam-row-left {
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    padding-top: 6px;
-    border-top: 1px dashed var(--border);
-  }
-
-  .recordings-section {
-    padding: 14px;
-  }
-
-  .recordings-grid {
-    grid-template-columns: 1fr;
-  }
-
   .audio-dock-inner {
     padding: 9px 10px;
   }
@@ -8709,11 +8266,7 @@ svg tspan {
 .pdf-card-title-en,
 .pdf-viewer-title-en,
 .score-big,
-.exam-cd-cell strong,
-.exam-row-en,
-.rec-label-ar,
 .formulas-intro-banner h3,
-.recordings-section-head h3,
 .problems-intro-banner h3,
 .continue-study-subj,
 .home-feedback-text strong,
@@ -8732,8 +8285,6 @@ svg tspan {
 .dl-kicker,
 .ailab-kicker,
 .lecture-kicker,
-.exam-sched-kicker,
-.recordings-kicker,
 .formulas-kicker,
 .continue-study-kicker,
 .subject-code,
@@ -8781,16 +8332,6 @@ svg tspan {
 .pdf-page-jump,
 .pdf-page-jump input,
 .pdf-zoom-label,
-.exam-next-label,
-.exam-row-order,
-.exam-row-code,
-.exam-row-date,
-.exam-row-time,
-.exam-row-cd,
-.exam-next-badge,
-.exam-gap-pill,
-.exam-row-alert,
-.rec-badge,
 .audio-track-badge,
 .audio-ctrl-btn,
 .audio-time,
@@ -8851,13 +8392,8 @@ svg tspan {
 .nb-explain-overview,
 .nb-explain-list,
 .formula-cheat-note,
-.exam-row-sub-line,
-.exam-next-date,
-.exam-sched-note,
-.rec-title-ar,
 .pdf-card-title-ar,
 .pdfs-hero-hint,
-.recordings-section-head p,
 .formulas-intro-banner p {
   font-weight: 400;
 }
@@ -8890,8 +8426,7 @@ svg tspan {
 }
 
 .continue-resume-btn,
-.home-feedback-btn,
-.exam-img-btn {
+.home-feedback-btn {
   background: var(--surface);
   border: 1.5px solid var(--primary);
   color: var(--primary);
@@ -8899,8 +8434,7 @@ svg tspan {
 }
 
 .continue-resume-btn:hover:not(:disabled),
-.home-feedback-btn:hover:not(:disabled),
-.exam-img-btn:hover:not(:disabled) {
+.home-feedback-btn:hover:not(:disabled) {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
@@ -8913,85 +8447,11 @@ svg tspan {
   box-shadow: var(--offset-shadow);
 }
 
-.exam-sched-card {
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 10px;
-  box-shadow: var(--offset-shadow);
-}
-
-.exam-sched-kicker {
-  font-size: 1rem;
-  color: var(--primary);
-  border-bottom: 1.5px solid rgba(11, 92, 230, 0.28);
-  padding-bottom: 2px;
-  width: fit-content;
-}
-
-.exam-cd-cell {
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 8px;
-  box-shadow: -2px 2px 0 rgba(15, 24, 56, 0.07);
-}
-
-.exam-row-card {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 9px;
-}
-
-button.exam-row-card:hover {
-  border-color: var(--border-strong);
-  background: var(--surface);
-  box-shadow: var(--offset-shadow);
-}
-
-.exam-row-card.is-next-exam {
-  border-color: var(--border-strong);
-  border-right: 3px solid var(--primary);
-  background: var(--surface);
-  box-shadow: var(--offset-shadow);
-}
-
-.exam-row-card.is-project {
-  border: 1.5px dashed var(--explain-border);
-  background: var(--explain-bg);
-}
-
-.exam-row-code {
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-.exam-next-badge {
-  background: var(--primary-soft);
-  color: var(--primary);
-  border: 1px solid var(--primary);
-  border-radius: 6px;
-}
-
-.exam-gap-pill {
-  background: var(--surface-alt);
-  color: var(--text-body);
-  border: 1px dashed var(--border);
-  border-radius: 6px;
-}
-
-.exam-row-cd,
 .subject-exam-cd {
   background: var(--primary-soft);
   color: var(--primary);
   border: 1px solid rgba(11, 92, 230, 0.24);
   border-radius: 6px;
-}
-
-.exam-sched-note {
-  background: var(--explain-bg);
-  border: 1.5px dashed var(--explain-border);
-  border-right: 3px solid var(--border-strong);
-  border-radius: 8px;
 }
 
 .subject-exam-strip {
@@ -9061,38 +8521,6 @@ button.exam-row-card:hover {
   color: #ffffff;
 }
 
-.recordings-section {
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 10px;
-  box-shadow: var(--offset-shadow);
-}
-
-.recordings-kicker {
-  color: var(--primary);
-  font-size: 0.96rem;
-  border-bottom: 1.5px solid rgba(11, 92, 230, 0.28);
-  padding-bottom: 2px;
-  width: fit-content;
-}
-
-[data-theme="dark"] .recordings-kicker {
-  color: var(--primary);
-}
-
-.rec-card {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-}
-
-.rec-card:hover,
-.rec-card.is-active {
-  border-color: var(--border-strong);
-  box-shadow: var(--offset-shadow);
-}
-
-.rec-badge,
 .audio-track-badge {
   background: var(--surface-alt);
   color: var(--text);
@@ -9157,7 +8585,6 @@ button.exam-row-card:hover {
   }
 
   .continue-study-banner,
-  .exam-schedule-section,
   .home-feedback-strip,
   .ailab-hub-grid,
   .hub-grid-3 {
@@ -9187,12 +8614,6 @@ button.exam-row-card:hover {
 }
 
 @media (min-width: 1080px) {
-  .exam-rows-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
-  }
-
   .subject-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
@@ -9207,11 +8628,6 @@ button.exam-row-card:hover {
   .pdfs-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
-  }
-
-  .recordings-grid {
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-    gap: 14px;
   }
 }
 
@@ -13405,42 +12821,36 @@ body.tab-hidden .owner-pulse-dot {
 }
 
 /* Harmonized Progressive Red Timer Pills (heat-0 -> heat-6) */
-.exam-row-cd.heat-0,
 .subject-exam-cd.heat-0 {
   background: var(--primary-soft);
   color: var(--primary);
   border: 1px solid rgba(11, 92, 230, 0.28);
 }
 
-.exam-row-cd.heat-1,
 .subject-exam-cd.heat-1 {
   background: rgba(220, 38, 38, 0.06);
   color: #9f1239;
   border: 1px solid rgba(220, 38, 38, 0.28);
 }
 
-.exam-row-cd.heat-2,
 .subject-exam-cd.heat-2 {
   background: rgba(220, 38, 38, 0.11);
   color: #b91c1c;
   border: 1px solid rgba(220, 38, 38, 0.4);
 }
 
-.exam-row-cd.heat-3,
 .subject-exam-cd.heat-3 {
   background: rgba(220, 38, 38, 0.16);
   color: #b91c1c;
   border: 1px solid rgba(220, 38, 38, 0.54);
 }
 
-.exam-row-cd.heat-4,
 .subject-exam-cd.heat-4 {
   background: rgba(220, 38, 38, 0.22);
   color: #991b1b;
   border: 1.5px solid rgba(220, 38, 38, 0.72);
 }
 
-.exam-row-cd.heat-5,
 .subject-exam-cd.heat-5 {
   background: rgba(220, 38, 38, 0.3);
   color: #7f1d1d;
@@ -13448,9 +12858,7 @@ body.tab-hidden .owner-pulse-dot {
   animation: examHeatPulse 2.2s ease-in-out infinite;
 }
 
-.exam-row-cd.heat-6,
 .subject-exam-cd.heat-6,
-.exam-row-cd.is-live,
 .subject-exam-cd.is-live {
   background: #dc2626;
   color: #ffffff;
@@ -13458,51 +12866,43 @@ body.tab-hidden .owner-pulse-dot {
   animation: examHeatPulse 1.5s ease-in-out infinite;
 }
 
-.exam-row-cd.is-done,
 .subject-exam-cd.is-done {
   background: #7f1d1d;
   color: #fee2e2;
   border: 1px solid #991b1b;
 }
 
-[data-theme="dark"] .exam-row-cd.heat-1,
 [data-theme="dark"] .subject-exam-cd.heat-1 {
   background: rgba(239, 68, 68, 0.12);
   color: #fecdd3;
   border-color: rgba(248, 113, 113, 0.36);
 }
 
-[data-theme="dark"] .exam-row-cd.heat-2,
 [data-theme="dark"] .subject-exam-cd.heat-2 {
   background: rgba(239, 68, 68, 0.18);
   color: #fda4af;
   border-color: rgba(248, 113, 113, 0.48);
 }
 
-[data-theme="dark"] .exam-row-cd.heat-3,
 [data-theme="dark"] .subject-exam-cd.heat-3 {
   background: rgba(220, 38, 38, 0.25);
   color: #fca5a5;
   border-color: rgba(248, 113, 113, 0.62);
 }
 
-[data-theme="dark"] .exam-row-cd.heat-4,
 [data-theme="dark"] .subject-exam-cd.heat-4 {
   background: rgba(220, 38, 38, 0.34);
   color: #fecaca;
   border-color: rgba(239, 68, 68, 0.8);
 }
 
-[data-theme="dark"] .exam-row-cd.heat-5,
 [data-theme="dark"] .subject-exam-cd.heat-5 {
   background: rgba(220, 38, 38, 0.46);
   color: #ffffff;
   border-color: #ef4444;
 }
 
-[data-theme="dark"] .exam-row-cd.heat-6,
 [data-theme="dark"] .subject-exam-cd.heat-6,
-[data-theme="dark"] .exam-row-cd.is-live,
 [data-theme="dark"] .subject-exam-cd.is-live {
   background: #dc2626;
   color: #ffffff;
@@ -13671,17 +13071,6 @@ body.tab-hidden .owner-pulse-dot {
   border-color: #dc2626;
 }
 
-.exam-row-card.is-finished {
-  background: rgba(127, 29, 29, 0.1);
-  border-color: rgba(153, 27, 27, 0.45);
-  opacity: 0.82;
-}
-
-[data-theme="dark"] .exam-row-card.is-finished {
-  background: rgba(127, 29, 29, 0.25);
-  border-color: rgba(220, 38, 38, 0.45);
-}
-
 
 /* ============================================================================
    Performance Containment & Reduced-Motion Polish (v20261231-15)
@@ -13692,8 +13081,7 @@ body.tab-hidden .owner-pulse-dot {
   contain: layout style;
 }
 
-.summary-topic-card,
-.exam-row-card {
+.summary-topic-card {
   content-visibility: auto;
   contain-intrinsic-size: auto 220px;
 }
@@ -13701,11 +13089,8 @@ body.tab-hidden .owner-pulse-dot {
 @media (prefers-reduced-motion: reduce) {
   .subject-card.card-heat-5,
   .subject-card.card-heat-6,
-  .exam-row-cd.heat-5,
   .subject-exam-cd.heat-5,
-  .exam-row-cd.heat-6,
   .subject-exam-cd.heat-6,
-  .exam-row-cd.is-live,
   .subject-exam-cd.is-live {
     animation: none !important;
   }
@@ -15101,15 +14486,9 @@ body.tab-hidden .owner-pulse-dot {
     font-size: 0.84em;
   }
 
-  /* Modals & Exam Schedule Rows */
+  /* Modals */
   .owner-modal-card {
     padding: 12px;
     border-radius: 12px;
-  }
-
-  .exam-row-card {
-    padding: 8px 9px;
-    border-radius: 9px;
-    gap: 5px;
   }
 }

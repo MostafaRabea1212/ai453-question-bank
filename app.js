@@ -2,6 +2,7 @@
   'use strict';
 
   const THEME_KEY = 'ai453_qbank_theme_v1';
+  const UI_PREFS_KEY = 'mnu_ui_prefs_v1';
   const LAST_STUDY_KEY = 'mnu_last_study_v1';
   const AUDIO_POS_KEY = 'mnu_audio_pos_v1';
 
@@ -13,7 +14,7 @@
       storageKey: cfg.storageKey || `mnu_qbank_state_${cfg.id}_v1`,
       lectures: rawLectures.slice().sort((a, b) => (a.number || 0) - (b.number || 0)),
       loaded: !hasScripts || rawLectures.length > 0,
-      sheetLoaded: !cfg.hasSheet || Boolean(window.AILAB_SHEET1)
+      sheetLoaded: !cfg.hasSheet || Boolean(window.SUBJECT_SHEETS && window.SUBJECT_SHEETS[cfg.id])
     });
   });
 
@@ -132,7 +133,6 @@
   function getSubjectSheet(subjectId) {
     if (!subjectId) return null;
     if (window.SUBJECT_SHEETS && window.SUBJECT_SHEETS[subjectId]) return window.SUBJECT_SHEETS[subjectId];
-    if (subjectId === 'ailab' && window.AILAB_SHEET1) return window.AILAB_SHEET1;
     return null;
   }
 
@@ -260,7 +260,6 @@
     pdfTotalPages: 1,
     pdfFullscreen: false,
     appFullscreen: false,
-    examScheduleExpanded: true,
     activeAudioTrack: null,
     audioCollapsed: false,
     audioSpeed: 1,
@@ -314,6 +313,16 @@
   function loadState() {
     try {
       let viewModeLoaded = false;
+      const rawPrefs = localStorage.getItem(UI_PREFS_KEY);
+      if (rawPrefs) {
+        try {
+          const prefs = JSON.parse(rawPrefs);
+          if (prefs && (prefs.viewMode === 'single' || prefs.viewMode === 'all')) {
+            state.viewMode = prefs.viewMode;
+            viewModeLoaded = true;
+          }
+        } catch (_) {}
+      }
       SUBJECT_LIST.forEach((s) => {
         const raw = localStorage.getItem(s.storageKey);
         if (!raw) return;
@@ -348,15 +357,21 @@
     } catch (_) {}
   }
 
+  function saveUiPrefs() {
+    try {
+      localStorage.setItem(UI_PREFS_KEY, JSON.stringify({ viewMode: state.viewMode }));
+    } catch (_) {}
+  }
+
   function saveState(onlySubjectId) {
     try {
+      saveUiPrefs();
       const targets = onlySubjectId && SUBJECTS[onlySubjectId] ? [SUBJECTS[onlySubjectId]] : SUBJECT_LIST;
       targets.forEach((s) => {
         const payload = {
           answers: state.answers[s.id] || {},
           lectureIndex: state.lectureIndex[s.id] || 0
         };
-        if (s.id === 'cp') payload.viewMode = state.viewMode;
         localStorage.setItem(s.storageKey, JSON.stringify(payload));
       });
     } catch (_) {}
@@ -639,7 +654,6 @@
 
     homeScreen: document.getElementById('homeScreen'),
     continueStudyBanner: document.getElementById('continueStudyBanner'),
-    examScheduleSection: document.getElementById('examScheduleSection'),
     subjectGrid: document.getElementById('subjectGrid'),
 
     subjectHubScreen: document.getElementById('subjectHubScreen'),
@@ -656,9 +670,6 @@
     pdfsGoCurriculumBtn: document.getElementById('pdfsGoCurriculumBtn'),
     pdfsGoSheetBtn: document.getElementById('pdfsGoSheetBtn'),
     pdfsBackHubBtn: document.getElementById('pdfsBackHubBtn'),
-    pdfsSubTabs: document.getElementById('pdfsSubTabs'),
-    pdfsJumpFilesBtn: document.getElementById('pdfsJumpFilesBtn'),
-    pdfsJumpRecsBtn: document.getElementById('pdfsJumpRecsBtn'),
     pdfViewerPanel: document.getElementById('pdfViewerPanel'),
     pdfViewerBadge: document.getElementById('pdfViewerBadge'),
     pdfViewerTitleEn: document.getElementById('pdfViewerTitleEn'),
@@ -688,10 +699,6 @@
     pdfCanvas: document.getElementById('pdfCanvas'),
     pdfFsScrollPages: document.getElementById('pdfFsScrollPages'),
     pdfsGrid: document.getElementById('pdfsGrid'),
-    recordingsSection: document.getElementById('recordingsSection'),
-    recordingsHeading: document.getElementById('recordingsHeading'),
-    recordingsSub: document.getElementById('recordingsSub'),
-    recordingsGrid: document.getElementById('recordingsGrid'),
 
     globalAudioPlayer: document.getElementById('globalAudioPlayer'),
     globalAudioEl: document.getElementById('globalAudioEl'),
@@ -717,9 +724,6 @@
     audioMiniTitle: document.getElementById('audioMiniTitle'),
     audioMiniTime: document.getElementById('audioMiniTime'),
     audioMiniCloseBtn: document.getElementById('audioMiniCloseBtn'),
-
-    examImageModal: document.getElementById('examImageModal'),
-    examImageCloseBtn: document.getElementById('examImageCloseBtn'),
 
     ailabSheetScreen: document.getElementById('ailabSheetScreen'),
     sheetKicker: document.getElementById('sheetKicker'),
@@ -1579,7 +1583,7 @@
     if (mode === 'sheet') {
       const sh = getSubjectSheet(sid);
       sectionLabel = (sh && sh.titleAr) || (subj.sheetBtnAr ? subj.sheetBtnAr.replace(/^📝\s*/, '') : 'الشيت المحلول');
-      lectureLabel = sid === 'pattern' ? 'شيت المراجعة (19 سؤالاً)' : 'الشيت الأول';
+      lectureLabel = subj.sheetShortLabelAr || (sh && sh.shortLabelAr) || 'الشيت المحلول';
     } else if (mode === 'midterm') {
       sectionLabel = 'امتحان الميدتيرم المحلول';
       lectureLabel = 'Midterm Exam (10 درجات)';
@@ -1845,17 +1849,6 @@
     return `باقي ${pad2(cd.hours)}س : ${pad2(cd.mins)}د : ${pad2(cd.secs)}ث`;
   }
 
-  function getNextUpcomingExam() {
-    const sched = getExamSchedule();
-    if (!sched || !Array.isArray(sched.items)) return null;
-    const now = Date.now();
-    for (const item of sched.items) {
-      const endMs = Date.parse(item.endIso || item.startIso);
-      if (!Number.isNaN(endMs) && now <= endMs) return item;
-    }
-    return sched.items[sched.items.length - 1] || null;
-  }
-
   function updateLiveExamCountdowns() {
     if (document.hidden) return;
     const homeVisible = Boolean(el.homeScreen && !el.homeScreen.classList.contains('hidden'));
@@ -1892,136 +1885,6 @@
         }
       }
     });
-    document.querySelectorAll('[data-exam-cd-box]').forEach((box) => {
-      const cd = computeExamCountdown(box.dataset.examStart, box.dataset.examEnd);
-      const dEl = box.querySelector('[data-cd-unit="d"]');
-      const hEl = box.querySelector('[data-cd-unit="h"]');
-      const mEl = box.querySelector('[data-cd-unit="m"]');
-      const sEl = box.querySelector('[data-cd-unit="s"]');
-      const dStr = String(cd.days);
-      const hStr = pad2(cd.hours);
-      const mStr = pad2(cd.mins);
-      const sStr = pad2(cd.secs);
-      if (dEl && dEl.textContent !== dStr) dEl.textContent = dStr;
-      if (hEl && hEl.textContent !== hStr) hEl.textContent = hStr;
-      if (mEl && mEl.textContent !== mStr) mEl.textContent = mStr;
-      if (sEl && sEl.textContent !== sStr) sEl.textContent = sStr;
-    });
-  }
-
-  function openExamImageModal() {
-    if (!el.examImageModal) return;
-    const wasOpen = !el.examImageModal.classList.contains('hidden');
-    el.examImageModal.classList.remove('hidden');
-    if (!wasOpen && !(window.history.state && window.history.state.mnuOverlay === 'exam-img')) {
-      try {
-        window.history.pushState({ ...buildHistorySnapshot(), mnuOverlay: 'exam-img' }, '', getNavUrl(false));
-      } catch (_) {}
-    }
-  }
-
-  function closeExamImageModal(skipHistoryPop) {
-    const wasOpen = el.examImageModal && !el.examImageModal.classList.contains('hidden');
-    if (el.examImageModal) el.examImageModal.classList.add('hidden');
-    if (wasOpen && skipHistoryPop !== true && window.history.state && window.history.state.mnuOverlay === 'exam-img') {
-      try { window.history.back(); } catch (_) {}
-    }
-  }
-
-  function renderExamScheduleSection() {
-    if (!el.examScheduleSection) return;
-    const sched = getExamSchedule();
-    if (!sched || !Array.isArray(sched.items) || !sched.items.length || isExamSeasonOver()) {
-      el.examScheduleSection.classList.add('hidden');
-      el.examScheduleSection.innerHTML = '';
-      return;
-    }
-
-    const nextItem = getNextUpcomingExam();
-    const nextCd = nextItem ? computeExamCountdown(nextItem.startIso, nextItem.endIso) : null;
-    const isExpanded = Boolean(state.examScheduleExpanded);
-
-    const rowsHtml = sched.items
-      .map((item) => {
-        const cd = computeExamCountdown(item.startIso, item.endIso);
-        const isNext = nextItem && nextItem.order === item.order && cd.status !== 'done';
-        const rowTag = item.subjectId ? 'button' : 'div';
-        const rowAttrs = item.subjectId
-          ? `type="button" data-exam-enter-subj="${escapeHtml(item.subjectId)}"`
-          : '';
-        return `
-          <${rowTag} class="exam-row-card ${item.isProject ? 'is-project' : ''} ${isNext ? 'is-next-exam' : ''} ${cd.status === 'done' ? 'is-finished' : ''}" ${rowAttrs}>
-            <div class="exam-row-right">
-              <span class="exam-row-order">${item.order}</span>
-              <div class="exam-row-titles">
-                <div class="exam-row-title-line">
-                  <span class="exam-row-code" dir="ltr">${escapeHtml(item.codeEn)}</span>
-                  <strong class="exam-row-en" dir="ltr">${escapeHtml(item.titleEn)}</strong>
-                  ${isNext ? '<span class="exam-next-badge">الامتحان القادم</span>' : ''}
-                </div>
-                <div class="exam-row-sub-line">
-                  <span>${escapeHtml(item.titleAr)}</span>
-                  ${item.gapAr ? `<span class="exam-gap-pill">${escapeHtml(item.gapAr)}</span>` : ''}
-                </div>
-                ${item.alertAr ? `<div class="exam-row-alert">${escapeHtml(item.alertAr)}</div>` : ''}
-              </div>
-            </div>
-            <div class="exam-row-left">
-              <div class="exam-row-date">${escapeHtml(item.dayDateAr)}</div>
-              <div class="exam-row-time">${escapeHtml(item.timeRangeAr)}</div>
-              <div class="exam-row-cd ${cd.status !== 'done' ? `heat-${cd.heatLevel}` : ''} ${cd.isUrgent ? 'is-urgent' : ''} ${cd.status === 'live' ? 'is-live' : ''} ${cd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(item.startIso)}" data-exam-end="${escapeHtml(item.endIso)}">${escapeHtml(formatCountdownInlineAr(cd))}</div>
-            </div>
-          </${rowTag}>
-        `;
-      })
-      .join('');
-
-    el.examScheduleSection.classList.remove('hidden');
-    el.examScheduleSection.innerHTML = `
-      <div class="exam-sched-card">
-        <div class="exam-sched-head">
-          <div class="exam-sched-title-wrap">
-            <div class="exam-sched-kicker">📅 ${escapeHtml(sched.titleAr)} · ${escapeHtml(sched.subtitleAr)}</div>
-            ${
-              nextItem && nextCd
-                ? `<div class="exam-next-summary">
-                    <span class="exam-next-label">${nextCd.status === 'live' ? '🔴 الآن:' : 'الامتحان القادم:'}</span>
-                    <strong dir="ltr">${escapeHtml(nextItem.titleEn)}</strong>
-                    <span class="exam-next-date">(${escapeHtml(nextItem.dayDateAr)} · ${escapeHtml(nextItem.timeRangeAr)})</span>
-                  </div>`
-                : ''
-            }
-          </div>
-          ${
-            nextItem && nextCd && nextCd.status === 'upcoming'
-              ? `<div class="exam-cd-boxes" data-exam-cd-box="1" data-exam-start="${escapeHtml(nextItem.startIso)}" data-exam-end="${escapeHtml(nextItem.endIso)}" dir="ltr">
-                  <div class="exam-cd-cell"><strong data-cd-unit="d">${nextCd.days}</strong><span>يوم</span></div>
-                  <div class="exam-cd-cell"><strong data-cd-unit="h">${pad2(nextCd.hours)}</strong><span>ساعة</span></div>
-                  <div class="exam-cd-cell"><strong data-cd-unit="m">${pad2(nextCd.mins)}</strong><span>دقيقة</span></div>
-                  <div class="exam-cd-cell"><strong data-cd-unit="s">${pad2(nextCd.secs)}</strong><span>ثانية</span></div>
-                </div>`
-              : ''
-          }
-        </div>
-
-        <div class="exam-sched-toolbar">
-          <button class="btn-sm btn-outline exam-toggle-btn" data-toggle-exam-sched="1" type="button" aria-expanded="${isExpanded}">
-            ${isExpanded ? '▴ إخفاء تفاصيل الجدول' : '▾ عرض جدول الامتحانات كاملاً (5 مواد + مشروع التخرج)'}
-          </button>
-          <button class="btn-sm btn-primary exam-img-btn" data-open-exam-img="1" type="button">
-            🖼️ عرض صورة الجدول المعدّلة (17 و 18 يناير)
-          </button>
-          <a class="btn-sm btn-outline" href="${escapeHtml(sched.imagePath)}" download="${escapeHtml(sched.imageDownloadName)}">
-            ⬇ تحميل صورة الجدول
-          </a>
-        </div>
-
-        <div class="exam-sched-body ${isExpanded ? '' : 'hidden'}">
-          <div class="exam-rows-list">${rowsHtml}</div>
-          ${sched.noteAr ? `<div class="exam-sched-note"><strong>ملاحظة مهمة:</strong> ${escapeHtml(sched.noteAr)}</div>` : ''}
-        </div>
-      </div>
-    `;
   }
 
   // =========================================================================
@@ -2351,12 +2214,6 @@
     el.pdfViewerAudioBtn.classList.toggle('is-playing', isThisPlaying);
   }
 
-  function renderRecordingsSection() {
-    // Recordings + Drive links live directly inside each lecture's PDF card above (no duplicate bottom list)
-    if (el.recordingsSection) el.recordingsSection.classList.add('hidden');
-    if (el.pdfsSubTabs) el.pdfsSubTabs.classList.add('hidden');
-  }
-
   // Render Home Screen dynamically from window.SUBJECT_REGISTRY
   function renderHome() {
     document.body.classList.remove('in-subject');
@@ -2380,7 +2237,6 @@
     el.brandSubtitle.textContent = 'اختر المادة للبدء · تلخيصات منظمة + ملفات المحاضرات PDF + ريكوردات صوتية + بنوك أسئلة';
 
     renderContinueStudyBanner();
-    renderExamScheduleSection();
 
     if (!el.subjectGrid) return;
     const seasonOver = isExamSeasonOver();
@@ -2399,8 +2255,8 @@
       const lecCount = s.lectures.length || (s.stats && s.stats.lectureCount) || 0;
       const pdfCount = getSubjectPdfs(s.id).length;
       if (lecCount > 0) {
-        if (s.id === 'dl') {
-          metaTags.push('6 محاضرات PDF');
+        if (s.pdfCountTagAr) {
+          metaTags.push(s.pdfCountTagAr);
         } else if (pdfCount > lecCount) {
           metaTags.push(`${lecCount} محاضرات · ${pdfCount} PDF`);
         } else {
@@ -2790,7 +2646,6 @@
       })
       .join('');
 
-    renderRecordingsSection();
     renderPdfViewer();
   }
 
@@ -2873,11 +2728,11 @@
       const isSheet = sectionName === 'sheet';
       const sh = isSheet && subj ? getSubjectSheet(subj.id) : null;
       window.trackAnalyticsEvent('topic_explain', {
-        subject: subj ? subj.id : (isSheet ? 'ailab' : 'home'),
+        subject: subj ? subj.id : (state.subjectId || 'home'),
         lectureNum: isSheet ? ((sh && sh.id) || 'sheet1') : (lec ? String(lec.number) : ''),
         lectureLabel: isSheet ? ((sh && sh.titleAr) || 'الشيت المحلول') : (lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : ''),
         section: sectionName,
-        itemKey: isSheet ? `${subj ? subj.id : 'ailab'}-sheet-${key}` : `${subj ? subj.id : 'x'}-${key}`,
+        itemKey: isSheet ? `${subj ? subj.id : (state.subjectId || 'x')}-sheet-${key}` : `${subj ? subj.id : 'x'}-${key}`,
         itemLabel: btn.dataset.topicLabel || key
       });
     }
@@ -2971,12 +2826,15 @@
     });
   }
 
-  // Render Generic Solved Sheet View (AI Lab Sheet 1, Pattern Review Sheet, & future subjects!)
-  function renderAilabSheet() {
+  // Render Generic Solved Sheet View (driven 100% by window.SUBJECT_SHEETS)
+  function renderSheetScreen() {
     unloadPdfIframe();
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
-    const subj = currentSubject() || SUBJECTS.ailab;
-    if (!subj) return;
+    const subj = currentSubject();
+    if (!subj) {
+      goHome();
+      return;
+    }
     const sheet = getSubjectSheet(subj.id);
     const katexReady = !subj.needsKatex || typeof window.katex !== 'undefined';
 
@@ -3032,7 +2890,7 @@
       ensureSheetLoaded(subj.id)
         .then(() => {
           if (seq === navSeq && state.subjectId === subj.id && getSubjectMode(subj.id) === 'sheet') {
-            renderAilabSheet();
+            renderSheetScreen();
           }
         })
         .catch(() => {
@@ -3334,8 +3192,8 @@
     }
 
     if (subj.hasSummary) {
-      if (subj.id === 'ailab') {
-        el.tabSummaryLabel.textContent = 'ملخص المحاضرة كامل';
+      if (subj.summaryTabLabelAr) {
+        el.tabSummaryLabel.textContent = subj.summaryTabLabelAr;
       } else {
         el.tabSummaryLabel.textContent = lec.number >= 5
           ? `تلخيص ${lecLabelAr(lec)} كامل`
@@ -3559,8 +3417,8 @@
 
     el.summaryContainer.innerHTML = filtered
       .map((sec) => {
-        const badgeHtml = subj.id === 'ailab'
-          ? `<span class="sum-badge-ailab">ملخص المحاضرة الرسمي</span>`
+        const badgeHtml = subj.summaryBadgeAr
+          ? `<span class="sum-badge-ailab">${escapeHtml(subj.summaryBadgeAr)}</span>`
           : sec.isSupplement
             ? `<span class="sum-badge-supp">مستكمل من السلايدز</span>`
             : lec.number >= 5
@@ -4317,7 +4175,7 @@
       ? `<div class="nb-exam-tip"><strong>تنبيه مهم للامتحان:</strong> ${formatArabicText(exp.examTip)}</div>`
       : '';
     const hasExplain = Boolean(exp.overview || expStepsHtml || expTipHtml || typeof exp === 'string');
-    const probExplainKey = `${subjectId || 'pattern'}-${lecNum || ''}-${prob.id}`;
+    const probExplainKey = `${subjectId || state.subjectId || 'subj'}-${lecNum || ''}-${prob.id}`;
     const isExplainOpen = Boolean(state.openProblemExplains[probExplainKey]);
     const bookSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
     const explainBlockHtml = hasExplain
@@ -4725,7 +4583,7 @@
       return;
     }
     if (subj.hasSheet && mode === 'sheet') {
-      renderAilabSheet();
+      renderSheetScreen();
       return;
     }
     if (subj.hasMidterm && mode === 'midterm') {
@@ -5164,9 +5022,6 @@
     if (window.location.hash === '#owner-stats') return;
     const target = e.state;
     if (target && target.mnuAppNav) {
-      if (target.mnuOverlay !== 'exam-img' && el.examImageModal && !el.examImageModal.classList.contains('hidden')) {
-        closeExamImageModal(true);
-      }
       if (target.mnuOverlay !== 'pdf-fs' && state.pdfFullscreen) {
         exitPdfFullscreen(true);
       }
@@ -5179,14 +5034,19 @@
       applyHistorySnapshot(target);
       return;
     }
-    if (el.examImageModal && !el.examImageModal.classList.contains('hidden')) {
-      closeExamImageModal(true);
-    }
     if (state.pdfFullscreen) {
       exitPdfFullscreen(true);
     }
     if (el.sidebar && el.sidebar.classList.contains('open')) {
       closeSidebar(true);
+    }
+    const fromHash = parseRouteHash(window.location.hash);
+    if (fromHash) {
+      if (historySig(fromHash) !== historySig(buildHistorySnapshot())) {
+        applyHistorySnapshot(fromHash);
+        replaceNavHistory(false);
+      }
+      return;
     }
     if (state.subjectId !== null) {
       applyHistorySnapshot({
@@ -5440,41 +5300,6 @@
     };
     el.continueStudyBanner.addEventListener('pointerover', prefetchResume, { passive: true });
     el.continueStudyBanner.addEventListener('touchstart', prefetchResume, { passive: true });
-  }
-
-  if (el.examScheduleSection) {
-    el.examScheduleSection.addEventListener('click', (e) => {
-      if (e.target.closest('[data-toggle-exam-sched]')) {
-        state.examScheduleExpanded = !state.examScheduleExpanded;
-        renderExamScheduleSection();
-        return;
-      }
-      if (e.target.closest('[data-open-exam-img]')) {
-        if (typeof window.trackAnalyticsEvent === 'function') {
-          window.trackAnalyticsEvent('schedule_view', {
-            subject: 'home',
-            section: 'home',
-            itemKey: 'exam-schedule',
-            itemLabel: 'فتح جدول الامتحانات'
-          });
-        }
-        openExamImageModal();
-        return;
-      }
-      const enterRow = e.target.closest('[data-exam-enter-subj]');
-      if (enterRow && SUBJECTS[enterRow.dataset.examEnterSubj]) {
-        enterSubject(enterRow.dataset.examEnterSubj);
-      }
-    });
-  }
-
-  if (el.examImageCloseBtn) {
-    el.examImageCloseBtn.addEventListener('click', () => closeExamImageModal(false));
-  }
-  if (el.examImageModal) {
-    el.examImageModal.addEventListener('click', (e) => {
-      if (e.target === el.examImageModal) closeExamImageModal(false);
-    });
   }
 
   if (el.subjectHubGrid) {
@@ -5844,7 +5669,7 @@
         const subj = currentSubject();
         const lec = currentLecture();
         window.trackAnalyticsEvent('problem_explain', {
-          subject: subj ? subj.id : 'pattern',
+          subject: subj ? subj.id : (state.subjectId || 'home'),
           lectureNum: lec ? String(lec.number) : '',
           lectureLabel: lec ? `${lecLabelAr(lec)} — ${lec.titleAr || lec.titleEn || ''}` : '',
           section: 'problems',
@@ -5879,7 +5704,7 @@
         if (pdf) {
           const evType = actionLink.dataset.pdfAction === 'download' ? 'pdf_download' : 'pdf_view';
           window.trackAnalyticsEvent(evType, {
-            subject: state.subjectId || 'dl',
+            subject: state.subjectId || 'home',
             lectureNum: pdf.id || String(idx + 1),
             lectureLabel: pdf.labelAr || pdf.badgeEn || '',
             section: 'pdfs',
@@ -5902,45 +5727,11 @@
     });
   }
 
-  if (el.pdfsJumpFilesBtn) {
-    el.pdfsJumpFilesBtn.addEventListener('click', () => {
-      el.pdfsJumpFilesBtn.classList.add('active');
-      if (el.pdfsJumpRecsBtn) el.pdfsJumpRecsBtn.classList.remove('active');
-      if (el.pdfsGrid) el.pdfsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
-
-  if (el.pdfsJumpRecsBtn) {
-    el.pdfsJumpRecsBtn.addEventListener('click', () => {
-      el.pdfsJumpRecsBtn.classList.add('active');
-      if (el.pdfsJumpFilesBtn) el.pdfsJumpFilesBtn.classList.remove('active');
-      if (el.recordingsSection) el.recordingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
-
   if (el.pdfViewerAudioBtn) {
     el.pdfViewerAudioBtn.addEventListener('click', () => {
       const list = getSubjectRecordings(el.pdfViewerAudioBtn.dataset.recSubj || state.subjectId);
       const rec = list.find((r) => r.id === el.pdfViewerAudioBtn.dataset.recId);
       if (rec) playRecording(rec, false);
-    });
-  }
-
-  if (el.recordingsGrid) {
-    el.recordingsGrid.addEventListener('click', (e) => {
-      const playWithPdf = e.target.closest('[data-play-with-pdf]');
-      if (playWithPdf) {
-        const list = getSubjectRecordings(playWithPdf.dataset.playRecSubj || state.subjectId);
-        const rec = list.find((r) => r.id === playWithPdf.dataset.playWithPdf);
-        if (rec) playRecording(rec, true);
-        return;
-      }
-      const playBtn = e.target.closest('[data-play-rec-id]');
-      if (playBtn) {
-        const list = getSubjectRecordings(playBtn.dataset.playRecSubj || state.subjectId);
-        const rec = list.find((r) => r.id === playBtn.dataset.playRecId);
-        if (rec) playRecording(rec, false);
-      }
     });
   }
 
@@ -6061,7 +5852,7 @@
       const pdf = typeof idx === 'number' ? list[idx] : null;
       if (pdf && typeof window.trackAnalyticsEvent === 'function') {
         window.trackAnalyticsEvent('pdf_view', {
-          subject: state.subjectId || 'dl',
+          subject: state.subjectId || 'home',
           lectureNum: pdf.id || String(idx + 1),
           lectureLabel: pdf.labelAr || pdf.badgeEn || '',
           section: 'pdfs',
@@ -6079,7 +5870,7 @@
       const pdf = typeof idx === 'number' ? list[idx] : null;
       if (pdf && typeof window.trackAnalyticsEvent === 'function') {
         window.trackAnalyticsEvent('pdf_download', {
-          subject: state.subjectId || 'dl',
+          subject: state.subjectId || 'home',
           lectureNum: pdf.id || String(idx + 1),
           lectureLabel: pdf.labelAr || pdf.badgeEn || '',
           section: 'pdfs',
@@ -6183,7 +5974,7 @@
       const btn = e.target.closest('[data-sheet-part]');
       if (!btn) return;
       state.sheetPartFilter = btn.dataset.sheetPart || 'all';
-      renderAilabSheet();
+      renderSheetScreen();
     });
   }
 
@@ -6248,7 +6039,7 @@
           const subj = currentSubject();
           const sheet = subj ? getSubjectSheet(subj.id) : null;
           window.trackAnalyticsEvent('problem_explain', {
-            subject: subj ? subj.id : 'pattern',
+            subject: subj ? subj.id : (state.subjectId || 'home'),
             lectureNum: (sheet && sheet.id) || 'sheet',
             lectureLabel: (sheet && sheet.titleAr) || 'الشيت المحلول',
             section: 'sheet',
@@ -6353,7 +6144,7 @@
 
   el.modeSingleBtn.addEventListener('click', () => {
     state.viewMode = 'single';
-    saveState('cp');
+    saveUiPrefs();
     renderMcqSection();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -6362,7 +6153,7 @@
 
   el.modeAllBtn.addEventListener('click', () => {
     state.viewMode = 'all';
-    saveState('cp');
+    saveUiPrefs();
     renderMcqSection();
     if (typeof window.notifyAnalyticsSubjectChange === 'function') {
       window.notifyAnalyticsSubjectChange();
@@ -6600,11 +6391,6 @@
     }
 
     if (e.key === 'Escape') {
-      if (el.examImageModal && !el.examImageModal.classList.contains('hidden')) {
-        e.preventDefault();
-        closeExamImageModal(false);
-        return;
-      }
       if (state.pdfFullscreen) {
         e.preventDefault();
         exitPdfFullscreen(false);
@@ -7186,7 +6972,7 @@
     const closeBtn = document.getElementById('salawatTopCloseBtn');
     const replyBtn = document.getElementById('salawatTopReplyBtn');
     const barEl = document.getElementById('salawatTopBar');
-    const DURATION_MS = 8500;
+    const DURATION_MS = 3000;
     let remainingMs = DURATION_MS;
     let startedAt = 0;
     let hideTimer = null;
@@ -7222,7 +7008,7 @@
       clearTimeout(hideTimer);
       hideTimer = null;
       const elapsed = Date.now() - startedAt;
-      remainingMs = Math.max(1200, remainingMs - elapsed);
+      remainingMs = Math.max(800, remainingMs - elapsed);
       if (barEl) {
         const frac = Math.max(0.05, Math.min(1, remainingMs / DURATION_MS));
         barEl.style.transition = 'none';

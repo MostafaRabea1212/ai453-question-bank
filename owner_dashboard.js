@@ -2091,15 +2091,18 @@
               <div class="owner-ann-foot">
                 <select id="ownerAnnTarget" aria-label="زر انتقال مباشر اختياري">
                   <option value="">بدون زر انتقال مباشر</option>
-                  <option value="#s=dl&m=practice|افتح Practice · by Dr Belal ←">زر يفتح: Deep Learning · Practice (by Dr Belal)</option>
-                  <option value="#s=dl&m=mock|افتح Mock exam · by Dr Belal ←">زر يفتح: Deep Learning · Mock exam (by Dr Belal)</option>
-                  <option value="#s=dl&m=hub|ادخل مادة Deep Learning ←">زر يفتح: مادة Deep Learning</option>
-                  <option value="#s=pattern&m=midterm|افتح امتحان الميدتيرم (Pattern) ←">زر يفتح: Pattern Recognition · امتحان الميدتيرم</option>
-                  <option value="#s=pattern&m=sheet|افتح شيت المراجعة (Pattern) ←">زر يفتح: Pattern Recognition · شيت المراجعة (19 سؤالاً)</option>
-                  <option value="#s=pattern&m=hub|ادخل مادة Pattern Recognition ←">زر يفتح: مادة Pattern Recognition</option>
-                  <option value="#s=embedded&m=hub|ادخل مادة Embedded Systems ←">زر يفتح: مادة Embedded Systems</option>
-                  <option value="#s=ailab&m=hub|ادخل مادة AI Lab ←">زر يفتح: مادة AI Lab</option>
-                  <option value="#s=cp&m=hub|ادخل مادة CP ←">زر يفتح: مادة Computational Perception (CP)</option>
+                  ${(Array.isArray(window.SUBJECT_REGISTRY) ? window.SUBJECT_REGISTRY : []).map((s) => {
+                    const name = escapeHtml(s.shortCode || s.titleEn || s.id);
+                    const full = escapeHtml(s.titleEn || s.titleAr || s.id);
+                    const sid = escapeHtml(s.id);
+                    const opts = [];
+                    if (s.hasPractice) opts.push(`<option value="#s=${sid}&m=practice|افتح Practice (${name}) ←">زر يفتح: ${full} · Practice</option>`);
+                    if (s.hasMock) opts.push(`<option value="#s=${sid}&m=mock|افتح Mock Exam (${name}) ←">زر يفتح: ${full} · Mock Exam</option>`);
+                    if (s.hasMidterm) opts.push(`<option value="#s=${sid}&m=midterm|افتح امتحان الميدتيرم (${name}) ←">زر يفتح: ${full} · امتحان الميدتيرم</option>`);
+                    if (s.hasSheet) opts.push(`<option value="#s=${sid}&m=sheet|افتح ${escapeHtml(s.sheetShortLabelAr || 'الشيت المحلول')} (${name}) ←">زر يفتح: ${full} · ${escapeHtml(s.sheetShortLabelAr || 'الشيت المحلول')}</option>`);
+                    opts.push(`<option value="#s=${sid}&m=${s.hasHub ? 'hub' : 'curriculum'}|ادخل مادة ${name} ←">زر يفتح: مادة ${full}</option>`);
+                    return opts.join('');
+                  }).join('')}
                 </select>
                 <button id="ownerAnnSubmitBtn" class="btn-sm btn-primary" type="submit">📢 نشر الإشعار للدفعة الآن ←</button>
               </div>

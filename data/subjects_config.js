@@ -13,8 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-23';
-  window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
+  window.APP_VERSION = '20261231-24';
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
   window.SUBJECT_MIDTERMS = window.SUBJECT_MIDTERMS || {};
@@ -159,6 +158,7 @@
       hasHub: true,
       defaultTab: 'summary',
       curriculumBtnAr: '📚 التلخيص والأسئلة',
+      pdfCountTagAr: '6 محاضرات PDF',
       extraMetaTags: ['Practice 234 + Mock 42'],
       needsKatex: true,
       stats: { lectureCount: 7, mcqCount: 153, tfCount: 0, totalQuestions: 153, problemCount: 0 },
@@ -265,6 +265,11 @@
       hasProblems: false,
       hasPdfs: true,
       hasSheet: true,
+      sheetBtnAr: '📝 الشيت الأول',
+      sheetSidebarBtnAr: '📝 فتح الشيت الأول المحلول',
+      sheetShortLabelAr: 'الشيت الأول',
+      summaryTabLabelAr: 'ملخص المحاضرة كامل',
+      summaryBadgeAr: 'ملخص المحاضرة الرسمي',
       hasHub: true,
       defaultTab: 'summary',
       curriculumBtnAr: '📚 التلخيص والأسئلة',
@@ -441,6 +446,7 @@
       hasSheet: true,
       sheetBtnAr: '📝 شيت المراجعة',
       sheetSidebarBtnAr: '📝 فتح شيت المراجعة المحلول',
+      sheetShortLabelAr: 'شيت المراجعة (19 سؤالاً)',
       hasMidterm: true,
       midtermTotalMcqs: 10,
       hasHub: true,

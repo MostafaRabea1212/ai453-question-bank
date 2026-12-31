@@ -1,4 +1,4 @@
-window.AILAB_SHEET1 = {
+window.registerSheet('ailab', {
   titleEn: "Sheet AI Lab — Model Answers",
   titleAr: "حل الشيت الأول بالكامل (إجابات مبسّطة ومباشرة)",
   subtitleAr: "AI Lab (Soft Computing) · Sheet 1 · إجابات سهلة ومباشرة للحفظ والمراجعة",
@@ -298,4 +298,4 @@ window.AILAB_SHEET1 = {
       }
     }
   ]
-};
+});

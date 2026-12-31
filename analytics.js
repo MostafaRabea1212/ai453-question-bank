@@ -323,17 +323,11 @@
   // LABELS & FORMATTERS (Auto-synced with window.SUBJECT_REGISTRY for scalability)
   // =========================================================================
   const SUBJECT_LABELS = {
-    home: 'الشاشة الرئيسية',
-    cp: 'الإدراك الحاسوبي (CP)',
-    dl: 'التعلم العميق (Deep Learning)',
-    ailab: 'معمل الذكاء الاصطناعي (AI Lab)'
+    home: 'الشاشة الرئيسية'
   };
 
   const SUBJECT_SHORT = {
-    home: 'الرئيسية',
-    cp: 'CP',
-    dl: 'Deep Learning',
-    ailab: 'AI Lab'
+    home: 'الرئيسية'
   };
 
   if (Array.isArray(window.SUBJECT_REGISTRY)) {
