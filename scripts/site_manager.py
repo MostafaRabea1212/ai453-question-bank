@@ -112,7 +112,7 @@ def cmd_check() -> int:
         errors.append(f"Ghost DOM ID queried in app.js but missing in index.html: #{gid}")
 
     # 7. Check for hardcoded subject IDs in core JS files (architecture hygiene)
-    reg_slice = cfg_txt.split("window.SUBJECT_REGISTRY", 1)[-1]
+    reg_slice = cfg_txt.split("window.SUBJECT_REGISTRY =", 1)[-1]
     subject_ids = re.findall(r"^\s+id:\s*'([a-z0-9_-]+)'", reg_slice, re.M)
     if subject_ids:
         id_pat = "|".join(re.escape(s) for s in subject_ids)

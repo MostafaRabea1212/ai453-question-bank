@@ -14690,6 +14690,25 @@ body.tab-hidden .owner-pulse-dot {
   background: var(--surface);
 }
 
+/* Wide Desktop: exact mathematical dead-center in topbar */
+@media (min-width: 1241px) {
+  .topbar-right {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .topbar-left {
+    flex: 1 1 0;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .topbar-center {
+    flex: 0 0 auto;
+    margin-inline: 0;
+  }
+}
+
 /* Medium & Mobile Screens: clean centered sticky 2nd row inside .topbar so zero crowding! */
 @media (max-width: 1240px) {
   .topbar {
