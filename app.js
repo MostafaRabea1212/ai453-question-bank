@@ -6161,9 +6161,94 @@
     }
   }
 
+  // =========================================================================
+  // EVERY-VISIT TOP SALAWAT NOTIFICATION (Always appears on every site open!)
+  // =========================================================================
+  function initSalawatTopNotice() {
+    const notice = document.getElementById('salawatTopNotice');
+    if (!notice) return;
+    if (window.location.hash === '#owner-stats') return;
+    const closeBtn = document.getElementById('salawatTopCloseBtn');
+    const replyBtn = document.getElementById('salawatTopReplyBtn');
+    const barEl = document.getElementById('salawatTopBar');
+    const DURATION_MS = 8500;
+    let remainingMs = DURATION_MS;
+    let startedAt = 0;
+    let hideTimer = null;
+    let dismissed = false;
+
+    function dismissNotice() {
+      if (dismissed) return;
+      dismissed = true;
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      notice.classList.remove('is-visible');
+      notice.classList.add('is-leaving');
+      setTimeout(() => {
+        notice.classList.add('hidden');
+        notice.classList.remove('is-leaving');
+      }, 360);
+    }
+
+    function scheduleAutoHide(ms) {
+      if (dismissed) return;
+      if (hideTimer) clearTimeout(hideTimer);
+      startedAt = Date.now();
+      if (barEl) {
+        barEl.style.transition = `transform ${Math.max(100, ms)}ms linear`;
+        requestAnimationFrame(() => {
+          barEl.style.transform = 'scaleX(0)';
+        });
+      }
+      hideTimer = setTimeout(dismissNotice, ms);
+    }
+
+    function pauseAutoHide() {
+      if (dismissed || !hideTimer) return;
+      clearTimeout(hideTimer);
+      hideTimer = null;
+      const elapsed = Date.now() - startedAt;
+      remainingMs = Math.max(1200, remainingMs - elapsed);
+      if (barEl) {
+        const frac = Math.max(0.05, Math.min(1, remainingMs / DURATION_MS));
+        barEl.style.transition = 'none';
+        barEl.style.transform = `scaleX(${frac})`;
+      }
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', dismissNotice);
+    if (replyBtn) {
+      replyBtn.addEventListener('click', () => {
+        if (dismissed) return;
+        replyBtn.disabled = true;
+        replyBtn.classList.add('is-confirmed');
+        replyBtn.textContent = 'جزاك الله خيراً 🤍';
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        setTimeout(dismissNotice, 700);
+      });
+    }
+    notice.addEventListener('mouseenter', pauseAutoHide);
+    notice.addEventListener('mouseleave', () => {
+      if (!dismissed && !(replyBtn && replyBtn.disabled)) scheduleAutoHide(remainingMs);
+    });
+
+    setTimeout(() => {
+      if (dismissed) return;
+      notice.classList.remove('hidden');
+      if (barEl) {
+        barEl.style.transition = 'none';
+        barEl.style.transform = 'scaleX(1)';
+      }
+      requestAnimationFrame(() => {
+        notice.classList.add('is-visible');
+        scheduleAutoHide(DURATION_MS);
+      });
+    }, 380);
+  }
+
   updateMinyaPrayerUI();
   setInterval(updateMinyaPrayerUI, 1000);
   setInterval(updateLiveExamCountdowns, 1000);
   setTimeout(() => checkForUpdates(true), 600);
   setInterval(() => checkForUpdates(false), 120000);
+  initSalawatTopNotice();
 })();

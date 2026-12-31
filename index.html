@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231-8" />
+  <link rel="stylesheet" href="styles.css?v=20261231-9" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -533,6 +533,26 @@
     </footer>
   </div>
 
+  <!-- Every-Visit Floating Top Salawat Greeting Notice (appears gracefully from the top on EVERY visit) -->
+  <aside id="salawatTopNotice" class="salawat-top-notice hidden" role="status" aria-live="polite" aria-label="تذكير الصلاة على النبي">
+    <div class="salawat-top-inner">
+      <div class="salawat-top-emblem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </div>
+      <div class="salawat-top-content">
+        <div class="salawat-top-head">
+          <strong class="salawat-top-title">صلِّ على النبي ﷺ</strong>
+          <button id="salawatTopCloseBtn" class="salawat-top-close" type="button" aria-label="إغلاق التذكير">✕</button>
+        </div>
+        <p class="salawat-top-verse">﴿إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾</p>
+        <div class="salawat-top-actions">
+          <button id="salawatTopReplyBtn" class="salawat-top-reply-btn" type="button">عليه الصلاة والسلام 🤍</button>
+        </div>
+      </div>
+    </div>
+    <div class="salawat-top-progress" aria-hidden="true"><span id="salawatTopBar"></span></div>
+  </aside>
+
   <!-- Creative Floating Minya Adhan Reminder Slip (auto-appears across the site when prayer time arrives) -->
   <aside id="minyaPrayerAlert" class="minya-prayer-alert hidden" role="status" aria-live="polite">
     <div class="minya-alert-icon" aria-hidden="true">
@@ -778,18 +798,18 @@
         </div>
       </div>
       <div class="exam-image-stage">
-        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261231-8" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
+        <img id="examScheduleImgPreview" src="assets/exam_schedule_2027.jpg?v=20261231-9" alt="جدول الامتحانات النهائية للفرقة الرابعة جامعة المنيا الأهلية" loading="lazy" />
       </div>
     </div>
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20261231-8"></script>
-  <script defer src="data/exam_schedule.js?v=20261231-8"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261231-8"></script>
-  <script defer src="data/lecture_recordings.js?v=20261231-8"></script>
-  <script defer src="app.js?v=20261231-8"></script>
-  <script defer src="chat_crypto.js?v=20261231-8"></script>
-  <script defer src="analytics.js?v=20261231-8"></script>
+  <script defer src="data/subjects_config.js?v=20261231-9"></script>
+  <script defer src="data/exam_schedule.js?v=20261231-9"></script>
+  <script defer src="data/lecture_pdfs.js?v=20261231-9"></script>
+  <script defer src="data/lecture_recordings.js?v=20261231-9"></script>
+  <script defer src="app.js?v=20261231-9"></script>
+  <script defer src="chat_crypto.js?v=20261231-9"></script>
+  <script defer src="analytics.js?v=20261231-9"></script>
 </body>
 </html>
