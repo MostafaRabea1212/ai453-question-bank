@@ -6481,9 +6481,14 @@
     } catch (_) {}
   }
 
+  let latestDetectedVersion = '';
+
   function forceFreshReload(verTag) {
     try {
       saveState();
+      if (typeof window.__saveQuranPositionNow === 'function') {
+        window.__saveQuranPositionNow();
+      }
       const url = new URL(window.location.href);
       url.searchParams.set('r', verTag || String(Date.now()));
       window.location.replace(url.toString());
@@ -6492,10 +6497,13 @@
     }
   }
 
+  // Non-intrusive update check: NEVER forces an automatic page reload while a student is studying!
+  // Students automatically receive the newest version on their next visit/manual refresh,
+  // or whenever they explicitly click «تحديث الآن».
   async function checkForUpdates(forceNow) {
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
     const now = Date.now();
-    if (!forceNow && now - lastUpdateCheckAt < 20000) return;
+    if (!forceNow && now - lastUpdateCheckAt < 60000) return;
     lastUpdateCheckAt = now;
 
     try {
@@ -6506,18 +6514,12 @@
       const current = window.APP_VERSION ? String(window.APP_VERSION) : '';
       if (!latest || !current || latest === current) return;
 
-      let alreadyTried = false;
+      latestDetectedVersion = latest;
+      let dismissedVer = '';
       try {
-        alreadyTried = sessionStorage.getItem('ai453_auto_reloaded_ver') === latest;
+        dismissedVer = sessionStorage.getItem('ai453_dismissed_update_ver') || '';
       } catch (_) {}
-
-      if (!alreadyTried) {
-        try {
-          sessionStorage.setItem('ai453_auto_reloaded_ver', latest);
-        } catch (_) {}
-        forceFreshReload(latest);
-        return;
-      }
+      if (dismissedVer === latest) return;
 
       const banner = document.getElementById('updateBanner');
       if (banner) banner.classList.remove('hidden');
@@ -6526,7 +6528,19 @@
 
   const updateNowBtn = document.getElementById('updateNowBtn');
   if (updateNowBtn) {
-    updateNowBtn.addEventListener('click', () => forceFreshReload(String(Date.now())));
+    updateNowBtn.addEventListener('click', () => forceFreshReload(latestDetectedVersion || String(Date.now())));
+  }
+  const updateDismissBtn = document.getElementById('updateDismissBtn');
+  if (updateDismissBtn) {
+    updateDismissBtn.addEventListener('click', () => {
+      try {
+        if (latestDetectedVersion) {
+          sessionStorage.setItem('ai453_dismissed_update_ver', latestDetectedVersion);
+        }
+      } catch (_) {}
+      const banner = document.getElementById('updateBanner');
+      if (banner) banner.classList.add('hidden');
+    });
   }
 
   window.addEventListener('pageshow', (e) => {
@@ -7056,6 +7070,7 @@
   // GLOBAL TOP-CENTER QURAN MP3 PLAYER (Persistent Sticky Across All Pages)
   // Driven declaratively by window.SITE_QURAN_AUDIO in data/subjects_config.js
   // Audio file is frame-accurately trimmed from sourceStartSec (13.5s)
+  // Remembers exact playback position in localStorage across reload & close!
   // =========================================================================
   function initQuranTopPlayer() {
     const cfg = window.SITE_QURAN_AUDIO;
@@ -7071,6 +7086,8 @@
     const restartBtn = document.getElementById('quranRestartBtn');
     if (!cfg || !cfg.file || !player || !audio || !playBtn) return;
 
+    const QURAN_POS_KEY = 'mnu_quran_pos_v1';
+    const trackId = String(cfg.id || cfg.file);
     const fullTitle = cfg.titleAr || 'قرآن كريم';
     const fullReciter = cfg.reciterAr || cfg.shortReciterAr || '';
     if (titleEl) titleEl.textContent = fullTitle;
@@ -7080,17 +7097,89 @@
     player.classList.remove('hidden');
 
     let isSeeking = false;
+    let pendingRestoreSec = null;
+    let knownDuration = 0;
+    let lastSavedAt = 0;
+
+    function loadSavedQuranState() {
+      try {
+        const raw = localStorage.getItem(QURAN_POS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.id === trackId && Number.isFinite(Number(parsed.time))) {
+          return {
+            time: Math.max(0, Number(parsed.time)),
+            duration: Number.isFinite(Number(parsed.duration)) && Number(parsed.duration) > 0 ? Number(parsed.duration) : 0
+          };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function writeQuranPos(sec, dur) {
+      try {
+        const safeSec = Math.max(0, Math.round(Number(sec || 0) * 10) / 10);
+        const safeDur = Number.isFinite(Number(dur)) && Number(dur) > 0 ? Math.round(Number(dur) * 10) / 10 : knownDuration;
+        localStorage.setItem(
+          QURAN_POS_KEY,
+          JSON.stringify({ id: trackId, time: safeSec, duration: safeDur, updatedAt: Date.now() })
+        );
+      } catch (_) {}
+    }
+
+    function saveQuranPos(force) {
+      // Never clobber an unapplied saved resume timestamp with 0 before metadata loads!
+      if (pendingRestoreSec !== null) return;
+      const now = Date.now();
+      if (!force && now - lastSavedAt < 2000) return;
+      const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : knownDuration;
+      if (dur > 0) knownDuration = dur;
+      if (cur <= 0 && !force) return;
+      lastSavedAt = now;
+      const posToSave = dur > 0 && cur >= dur - 2 ? 0 : cur;
+      writeQuranPos(posToSave, dur);
+    }
+
+    window.__saveQuranPositionNow = () => saveQuranPos(true);
+
+    function applyPendingRestore() {
+      if (pendingRestoreSec === null) return false;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      if (audio.readyState < 1 && dur <= 0) return false;
+      if (dur > 0) knownDuration = dur;
+      const target = dur > 2 ? Math.min(pendingRestoreSec, dur - 1.5) : pendingRestoreSec;
+      try {
+        if (target > 0) audio.currentTime = target;
+        pendingRestoreSec = null;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // Restore last saved timestamp immediately in UI (zero network bytes until user hits Play!)
+    const saved = loadSavedQuranState();
+    if (saved) {
+      if (saved.duration > 0) knownDuration = saved.duration;
+      if (saved.time > 0.5) {
+        pendingRestoreSec = saved.time;
+      }
+    }
 
     function syncQuranTime() {
-      const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
-      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : knownDuration;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) knownDuration = audio.duration;
+      const cur = pendingRestoreSec !== null
+        ? pendingRestoreSec
+        : (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
       if (timeEl) {
         timeEl.textContent = dur > 0
           ? `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`
           : formatAudioTime(cur);
       }
       if (seekBar && !isSeeking && dur > 0) {
-        seekBar.value = String((cur / dur) * 100);
+        seekBar.value = String(Math.min(100, Math.max(0, (cur / dur) * 100)));
       }
     }
 
@@ -7115,9 +7204,11 @@
         navigator.mediaSession.setActionHandler('pause', () => audio.pause());
         navigator.mediaSession.setActionHandler('seekbackward', () => {
           audio.currentTime = Math.max(0, audio.currentTime - 15);
+          saveQuranPos(true);
         });
         navigator.mediaSession.setActionHandler('seekforward', () => {
           audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + 15);
+          saveQuranPos(true);
         });
       } catch (_) {}
     }
@@ -7127,12 +7218,23 @@
         if (el.globalAudioEl && !el.globalAudioEl.paused) {
           try { el.globalAudioEl.pause(); } catch (_) {}
         }
-        if (audio.ended) audio.currentTime = 0;
-        audio.play().catch(() => {
-          if (timeEl) timeEl.textContent = 'تعذر التشغيل';
-        });
+        if (audio.ended) {
+          pendingRestoreSec = null;
+          audio.currentTime = 0;
+        } else if (pendingRestoreSec !== null) {
+          applyPendingRestore();
+        }
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (pendingRestoreSec !== null) applyPendingRestore();
+          }).catch(() => {
+            if (timeEl) timeEl.textContent = 'تعذر التشغيل';
+          });
+        }
       } else {
         audio.pause();
+        saveQuranPos(true);
       }
     });
 
@@ -7141,7 +7243,9 @@
         if (el.globalAudioEl && !el.globalAudioEl.paused) {
           try { el.globalAudioEl.pause(); } catch (_) {}
         }
+        pendingRestoreSec = null;
         audio.currentTime = 0;
+        writeQuranPos(0, knownDuration);
         if (seekBar) seekBar.value = '0';
         syncQuranTime();
         audio.play().catch(() => {});
@@ -7153,23 +7257,35 @@
       seekBar.addEventListener('pointerup', () => { isSeeking = false; });
       seekBar.addEventListener('blur', () => { isSeeking = false; });
       seekBar.addEventListener('input', () => {
+        const pct = Number(seekBar.value) / 100;
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
-          audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+          pendingRestoreSec = null;
+          audio.currentTime = pct * audio.duration;
+          syncQuranTime();
+          saveQuranPos(true);
+        } else if (knownDuration > 0) {
+          pendingRestoreSec = pct * knownDuration;
+          writeQuranPos(pendingRestoreSec, knownDuration);
           syncQuranTime();
         }
       });
-      seekBar.addEventListener('change', () => { isSeeking = false; });
+      seekBar.addEventListener('change', () => {
+        isSeeking = false;
+        saveQuranPos(true);
+      });
     }
 
     audio.addEventListener('play', () => {
       if (el.globalAudioEl && !el.globalAudioEl.paused) {
         try { el.globalAudioEl.pause(); } catch (_) {}
       }
+      if (pendingRestoreSec !== null) applyPendingRestore();
       updateQuranMediaSession();
       syncQuranUI();
     });
     audio.addEventListener('playing', () => {
       player.classList.remove('is-loading');
+      if (pendingRestoreSec !== null) applyPendingRestore();
       syncQuranUI();
     });
     audio.addEventListener('waiting', () => {
@@ -7177,31 +7293,58 @@
     });
     audio.addEventListener('pause', () => {
       player.classList.remove('is-loading');
+      saveQuranPos(true);
       syncQuranUI();
     });
     audio.addEventListener('ended', () => {
       player.classList.remove('is-loading');
+      pendingRestoreSec = null;
       audio.currentTime = 0;
+      writeQuranPos(0, knownDuration);
       if (seekBar) seekBar.value = '0';
       syncQuranTime();
       syncQuranUI();
     });
-    audio.addEventListener('loadedmetadata', syncQuranTime);
-    audio.addEventListener('timeupdate', syncQuranTime);
+    audio.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) knownDuration = audio.duration;
+      if (pendingRestoreSec !== null) applyPendingRestore();
+      syncQuranTime();
+    });
+    audio.addEventListener('canplay', () => {
+      if (pendingRestoreSec !== null) {
+        applyPendingRestore();
+        syncQuranTime();
+      }
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (pendingRestoreSec !== null && audio.readyState >= 1) {
+        applyPendingRestore();
+      }
+      syncQuranTime();
+      if (!audio.paused) saveQuranPos(false);
+    });
     audio.addEventListener('error', () => {
       player.classList.remove('is-loading', 'is-playing');
       syncQuranUI();
       if (timeEl) timeEl.textContent = 'خطأ تحميل';
     });
 
+    // Always persist exact second when closing tab, refreshing, or backgrounding the browser
+    window.addEventListener('pagehide', () => saveQuranPos(true));
+    window.addEventListener('beforeunload', () => saveQuranPos(true));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveQuranPos(true);
+    });
+
+    syncQuranTime();
     syncQuranUI();
   }
 
   updateMinyaPrayerUI();
   setInterval(updateMinyaPrayerUI, 1000);
   setInterval(updateLiveExamCountdowns, 1000);
-  setTimeout(() => checkForUpdates(true), 600);
-  setInterval(() => checkForUpdates(false), 120000);
+  setTimeout(() => checkForUpdates(true), 2500);
+  setInterval(() => checkForUpdates(false), 300000);
   initSalawatTopNotice();
   initQuranTopPlayer();
 })();

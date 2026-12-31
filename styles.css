@@ -45,34 +45,36 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0d1426;
-  --rule: rgba(140, 174, 245, 0.1);
-  --margin-line: rgba(196, 148, 232, 0.28);
-  --surface: #121c33;
-  --surface-alt: #182542;
-  --border: #2a3b61;
-  --border-strong: #6b86bd;
-  --text: #eef3fc;
-  --text-body: #d3ddf0;
-  --text-muted: #98abc9;
-  --primary: #4d94ff;
-  --primary-hover: #70abff;
-  --primary-soft: #172b52;
-  --navy: #0a1429;
-  --success: #34d399;
-  --success-bg: #0d2b24;
-  --success-border: #1e6b53;
-  --danger: #f87171;
-  --danger-bg: #32161c;
-  --danger-border: #7f2934;
-  --sticky-yellow: #4b3a12;
-  --sticky-mint: #123626;
-  --sticky-pink: #3f1a24;
-  --explain-bg: #201b10;
-  --explain-border: #634d1d;
-  --explain-accent: #fbbf24;
-  --code-bg: #0f172a;
-  --offset-shadow: -3px 4px 0 rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+  --bg: #12151c;
+  --rule: rgba(203, 213, 225, 0.055);
+  --margin-line: rgba(224, 150, 150, 0.14);
+  --surface: #191d27;
+  --surface-alt: #202634;
+  --border: rgba(203, 213, 225, 0.14);
+  --border-strong: rgba(203, 213, 225, 0.28);
+  --text: #dfe5ef;
+  --text-body: #c5cedb;
+  --text-muted: #8f9bb0;
+  --primary: #79aef2;
+  --primary-hover: #96c1f7;
+  --primary-soft: rgba(121, 174, 242, 0.12);
+  --navy: #dfe5ef;
+  --success: #6ad39a;
+  --success-soft: rgba(52, 211, 153, 0.10);
+  --success-bg: rgba(52, 211, 153, 0.10);
+  --success-border: rgba(106, 211, 154, 0.30);
+  --danger: #ea8888;
+  --danger-bg: rgba(239, 68, 68, 0.10);
+  --danger-border: rgba(234, 136, 136, 0.32);
+  --sticky-yellow: #2b2619;
+  --sticky-mint: #182922;
+  --sticky-pink: #2c1c21;
+  --explain-bg: #201e19;
+  --explain-border: rgba(217, 179, 98, 0.30);
+  --explain-accent: #e0b965;
+  --code-bg: #131720;
+  --offset-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   --shadow-sm: none;
   --shadow-md: none;
 }
@@ -3688,11 +3690,8 @@ kbd {
 }
 
 [data-theme="dark"] .topbar {
-  background: rgba(18, 28, 51, 0.96);
-}
-
-[data-theme="dark"] .topbar {
-  background: rgba(13, 20, 38, 0.92);
+  background: rgba(18, 21, 28, 0.94);
+  border-bottom-color: rgba(203, 213, 225, 0.12);
 }
 
 /* Clean HiredCamp Wordmark (NO bulky box or purple SaaS gradient!) */
@@ -15336,4 +15335,318 @@ body.rating-gate-locked {
   flex-wrap: wrap;
   padding-top: 4px;
   border-top: 1px dashed var(--border);
+}
+
+.update-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================================
+   EYE-FRIENDLY NIGHT-STUDY DARK MODE POLISH (v20261231-29)
+   Matte Warm Charcoal Surfaces · Soft Off-White Ink · Low-Glare Muted Accents
+   Light Mode remains 100% untouched!
+   ============================================================================ */
+[data-theme="dark"] body {
+  background-color: #12151c;
+  color: #dfe5ef;
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(18, 21, 28, 0.95);
+  border-bottom: 1px solid rgba(203, 213, 225, 0.12);
+}
+
+/* Calm muted cobalt filled buttons — zero neon glare at night */
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .tab-btn.active,
+[data-theme="dark"] .chip-btn.active,
+[data-theme="dark"] .q-dot.current,
+[data-theme="dark"] .quran-play-btn,
+[data-theme="dark"] .audio-play-btn,
+[data-theme="dark"] .pr-q-num-pill {
+  background: #2f64b5;
+  border-color: #3f76ca;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .btn-primary:hover:not(:disabled),
+[data-theme="dark"] .quran-play-btn:hover,
+[data-theme="dark"] .audio-play-btn:hover {
+  background: #3a73c9;
+  border-color: #5b93e6;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .subject-enter-btn,
+[data-theme="dark"] .continue-resume-btn,
+[data-theme="dark"] .home-feedback-btn,
+[data-theme="dark"] .feedback-trigger-btn,
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .btn-pdf-outline,
+[data-theme="dark"] .btn-ailab-outline,
+[data-theme="dark"] .btn-audio-outline {
+  background: #202634;
+  border-color: rgba(121, 174, 242, 0.42);
+  color: #a9ccf8;
+}
+
+[data-theme="dark"] .subject-enter-btn:hover:not(:disabled),
+[data-theme="dark"] .continue-resume-btn:hover:not(:disabled),
+[data-theme="dark"] .home-feedback-btn:hover:not(:disabled),
+[data-theme="dark"] .feedback-trigger-btn:hover:not(:disabled),
+[data-theme="dark"] .btn-audio-outline:hover,
+[data-theme="dark"] .btn-audio-outline.is-playing {
+  background: #2f64b5;
+  border-color: #3f76ca;
+  color: #f1f5f9;
+}
+
+/* Soft Matte Study Cards, Options, Sidebar & Modals */
+[data-theme="dark"] .subject-card,
+[data-theme="dark"] .continue-study-banner,
+[data-theme="dark"] .home-feedback-strip,
+[data-theme="dark"] .sidebar,
+[data-theme="dark"] .lecture-header,
+[data-theme="dark"] .mcq-card,
+[data-theme="dark"] .sum-card,
+[data-theme="dark"] .nb-sheet,
+[data-theme="dark"] .sheet-hero,
+[data-theme="dark"] .pdfs-hero,
+[data-theme="dark"] .pdf-card,
+[data-theme="dark"] .formulas-intro-banner,
+[data-theme="dark"] .formula-cheat-item,
+[data-theme="dark"] .question-map,
+[data-theme="dark"] .owner-modal-card,
+[data-theme="dark"] .rating-gate-card,
+[data-theme="dark"] .audio-dock-inner {
+  background-color: #191d27;
+  border-color: rgba(203, 213, 225, 0.16);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .option-btn {
+  background: #202634;
+  border-color: rgba(203, 213, 225, 0.15);
+  color: #d6dde9;
+}
+
+[data-theme="dark"] .option-btn:hover:not(:disabled) {
+  background: #262e40;
+  border-color: rgba(121, 174, 242, 0.45);
+}
+
+[data-theme="dark"] .option-btn.correct {
+  background: rgba(52, 211, 153, 0.11);
+  border-color: rgba(106, 211, 154, 0.42);
+  color: #b7f0cf;
+}
+
+[data-theme="dark"] .option-btn.wrong {
+  background: rgba(239, 68, 68, 0.11);
+  border-color: rgba(234, 136, 136, 0.42);
+  color: #f6c2c2;
+}
+
+[data-theme="dark"] .lec-item {
+  background: #1d222e;
+  border-color: rgba(203, 213, 225, 0.12);
+}
+
+[data-theme="dark"] .lec-item.active {
+  background: rgba(121, 174, 242, 0.13);
+  border-color: rgba(121, 174, 242, 0.46);
+}
+
+/* Warm Low-Glare Hints, Explanations & Notebook Answers */
+[data-theme="dark"] .hint-panel,
+[data-theme="dark"] .explain-body,
+[data-theme="dark"] .explain-q-card,
+[data-theme="dark"] .nb-explain-sheet,
+[data-theme="dark"] .topic-explain-panel,
+[data-theme="dark"] .sum-callout,
+[data-theme="dark"] .nb-exam-tip {
+  background: #211f1a;
+  border-color: rgba(224, 185, 101, 0.28);
+  color: #dcd6c8;
+}
+
+[data-theme="dark"] .hint-btn,
+[data-theme="dark"] .explain-toggle-btn,
+[data-theme="dark"] .topic-explain-btn,
+[data-theme="dark"] .nb-explain-toggle-btn {
+  background: #22252f;
+  border-color: rgba(224, 185, 101, 0.34);
+  color: #e4c680;
+}
+
+[data-theme="dark"] .hint-btn:hover,
+[data-theme="dark"] .explain-toggle-btn:hover,
+[data-theme="dark"] .topic-explain-btn:hover,
+[data-theme="dark"] .nb-explain-toggle-btn:hover {
+  background: #2a2820;
+  border-color: rgba(224, 185, 101, 0.52);
+}
+
+[data-theme="dark"] .verdict-bar.correct {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(106, 211, 154, 0.32);
+  color: #8ce2b5;
+}
+
+[data-theme="dark"] .verdict-bar.wrong {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(234, 136, 136, 0.32);
+  color: #f3a6a6;
+}
+
+/* Soft Calm Exam Heat Progression on Dark Mode (clear urgency without eye-blinding red glare!) */
+[data-theme="dark"] .subject-card.card-heat-1 {
+  background-color: #1c1b22;
+  background-image: linear-gradient(165deg, rgba(224, 108, 117, 0.04) 0%, rgba(224, 108, 117, 0.07) 100%);
+  border-color: rgba(234, 136, 136, 0.24);
+}
+
+[data-theme="dark"] .subject-card.card-heat-2 {
+  background-color: #1f1b21;
+  background-image: linear-gradient(165deg, rgba(224, 108, 117, 0.07) 0%, rgba(220, 88, 96, 0.11) 100%);
+  border-color: rgba(234, 136, 136, 0.32);
+}
+
+[data-theme="dark"] .subject-card.card-heat-3 {
+  background-color: #231b20;
+  background-image: linear-gradient(165deg, rgba(220, 88, 96, 0.11) 0%, rgba(196, 72, 82, 0.16) 100%);
+  border-color: rgba(234, 136, 136, 0.42);
+}
+
+[data-theme="dark"] .subject-card.card-heat-4 {
+  background-color: #261a1e;
+  background-image: linear-gradient(165deg, rgba(210, 78, 86, 0.14) 0%, rgba(180, 62, 72, 0.20) 100%);
+  border-color: rgba(234, 136, 136, 0.52);
+  box-shadow: 0 4px 16px rgba(180, 62, 72, 0.16);
+}
+
+[data-theme="dark"] .subject-card.card-heat-5 {
+  background-color: #2a1a1f;
+  background-image: linear-gradient(165deg, rgba(210, 78, 86, 0.18) 0%, rgba(168, 52, 62, 0.26) 100%);
+  border-color: rgba(239, 128, 128, 0.62);
+  box-shadow: 0 4px 18px rgba(180, 62, 72, 0.22);
+}
+
+[data-theme="dark"] .subject-card.card-heat-6 {
+  background-color: #2e1a1f;
+  background-image: linear-gradient(165deg, rgba(210, 78, 86, 0.24) 0%, rgba(168, 52, 62, 0.34) 100%);
+  border-color: rgba(244, 138, 138, 0.72);
+}
+
+[data-theme="dark"] .subject-exam-strip {
+  background: rgba(18, 21, 28, 0.55);
+  border-color: rgba(203, 213, 225, 0.16);
+}
+
+[data-theme="dark"] .subject-exam-cd.heat-5,
+[data-theme="dark"] .subject-exam-cd.heat-6,
+[data-theme="dark"] .subject-exam-cd.is-live {
+  background: rgba(210, 68, 76, 0.38);
+  color: #fde2e2;
+  border-color: rgba(239, 128, 128, 0.62);
+}
+
+[data-theme="dark"] .subject-card.is-exam-done {
+  background-color: #22191c;
+  background-image: linear-gradient(165deg, rgba(153, 55, 65, 0.16) 0%, rgba(127, 42, 52, 0.22) 100%);
+  border-color: rgba(220, 118, 126, 0.38);
+}
+
+/* Soft Calm Spiritual Bar, Quran Player, Review Sheet & Code/Math */
+[data-theme="dark"] .salawat-margin-note {
+  color: rgba(150, 193, 247, 0.72);
+}
+
+[data-theme="dark"] .minya-prayer-pill,
+[data-theme="dark"] .quran-top-player {
+  background: #1d222e;
+  border-color: rgba(203, 213, 225, 0.22);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.26);
+}
+
+[data-theme="dark"] .quran-top-player.is-playing {
+  background: rgba(121, 174, 242, 0.14);
+  border-color: rgba(121, 174, 242, 0.48);
+}
+
+[data-theme="dark"] .pr-q-zone {
+  background: rgba(121, 174, 242, 0.09);
+  border-right-color: #79aef2;
+}
+
+[data-theme="dark"] .pr-ans-divider {
+  background: rgba(106, 211, 154, 0.10);
+  border-top-color: rgba(106, 211, 154, 0.28);
+  border-bottom-color: rgba(106, 211, 154, 0.28);
+}
+
+[data-theme="dark"] .pr-ans-divider-ar,
+[data-theme="dark"] .pr-ans-divider-en,
+[data-theme="dark"] .pr-compact-final-tag {
+  color: #8ce2b5;
+}
+
+[data-theme="dark"] .pr-compact-final {
+  background: rgba(106, 211, 154, 0.09);
+  border-color: rgba(106, 211, 154, 0.30);
+}
+
+[data-theme="dark"] .data-code-block,
+[data-theme="dark"] pre,
+[data-theme="dark"] .inline-code {
+  background: #131720;
+  border-color: rgba(203, 213, 225, 0.14);
+  color: #d6e0f0;
+}
+
+[data-theme="dark"] .katex {
+  color: #e3e9f4;
+}
+
+[data-theme="dark"] input:not([type="range"]):not([type="checkbox"]),
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background: #151923;
+  border-color: rgba(203, 213, 225, 0.22);
+  color: #dfe5ef;
+}
+
+[data-theme="dark"] input:not([type="range"]):not([type="checkbox"]):focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] select:focus {
+  border-color: #79aef2;
+  box-shadow: 0 0 0 3px rgba(121, 174, 242, 0.15);
+}
+
+[data-theme="dark"] .update-banner {
+  background: #1d2432;
+  border-bottom: 1px solid rgba(121, 174, 242, 0.32);
+  color: #dfe5ef;
+}
+
+[data-theme="dark"] .rating-stars-section {
+  background: #141821;
+  border-color: rgba(203, 213, 225, 0.18);
+}
+
+[data-theme="dark"] .rating-star-btn {
+  background: #1d222e;
+  border-color: rgba(203, 213, 225, 0.16);
+  color: #4b5568;
+}
+
+[data-theme="dark"] .rating-star-btn.is-lit,
+[data-theme="dark"] .rating-star-btn.is-active,
+[data-theme="dark"] .rating-star-btn.is-hover {
+  color: #e6b84c;
+  border-color: rgba(230, 184, 76, 0.45);
+  background: rgba(230, 184, 76, 0.10);
 }
