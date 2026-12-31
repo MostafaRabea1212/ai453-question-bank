@@ -498,9 +498,17 @@
   let activeFbModalTab = 'compose';
   let myChatThreads = [];
   let myUnreadReplyCount = 0;
+  let myLegacyReplyItems = [];
+  let myLegacyUnreadCount = 0;
+  let legacyCheckedOnce = false;
+  let lastLegacyCheckAt = 0;
   let lastReplyCheckAt = 0;
   let shownReplyToastKey = '';
   let activeStudentThreadId = null;
+
+  function totalUnreadReplyCount() {
+    return Number(myUnreadReplyCount || 0) + Number(myLegacyUnreadCount || 0);
+  }
   let studentPinnedListView = false;
   let studentPollTimer = null;
   let lastKnownChatSig = '';
@@ -711,7 +719,7 @@
   }
 
   function updateReplyBadgesUI() {
-    const cnt = Number(myUnreadReplyCount || 0);
+    const cnt = totalUnreadReplyCount();
     if (fbEl.replyBadge) {
       fbEl.replyBadge.textContent = String(cnt);
       fbEl.replyBadge.classList.toggle('hidden', cnt <= 0);
@@ -725,6 +733,60 @@
     }
     try {
       document.title = cnt > 0 ? `(${cnt}) ${baseDocumentTitle}` : baseDocumentTitle;
+    } catch (_) {}
+  }
+
+  async function markLegacyRepliesSeenNow() {
+    if (myLegacyUnreadCount <= 0 || !isConfigured()) return;
+    try {
+      const res = await callRpc('mark_legacy_feedback_seen_v1', { p_visitor_id: visitorId }, false);
+      if (res && res.ok) {
+        const nowIso = new Date().toISOString();
+        myLegacyReplyItems = myLegacyReplyItems.map((x) => (!x.reply_seen_at ? { ...x, reply_seen_at: nowIso } : x));
+        myLegacyUnreadCount = 0;
+        updateReplyBadgesUI();
+        if (totalUnreadReplyCount() === 0) dismissLiveReplyCard();
+      }
+    } catch (_) {}
+  }
+
+  async function loadLegacyFeedbackReplies(showToastIfUnread, forceNow) {
+    if (!isConfigured()) return;
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    let hasLegacyHint = false;
+    try { hasLegacyHint = localStorage.getItem('mnu_has_sent_fb_v1') === '1'; } catch (_) {}
+    if (legacyCheckedOnce && !hasLegacyHint && !myLegacyReplyItems.length && !forceNow) return;
+    const now = Date.now();
+    if (!forceNow && now - lastLegacyCheckAt < 25000) return;
+    lastLegacyCheckAt = now;
+    try {
+      const res = await callRpc('get_legacy_feedback_replies_v1', { p_visitor_id: visitorId }, false);
+      legacyCheckedOnce = true;
+      if (!res || !res.ok) return;
+      myLegacyReplyItems = Array.isArray(res.items) ? res.items : [];
+      myLegacyUnreadCount = Number(res.unread_count || 0);
+      if (myLegacyReplyItems.length) {
+        try { localStorage.setItem('mnu_has_sent_fb_v1', '1'); } catch (_) {}
+      }
+      updateReplyBadgesUI();
+      const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
+      if (modalOpen && activeFbModalTab === 'replies') {
+        await renderMyFeedbackReplies();
+      } else if (showToastIfUnread && myLegacyUnreadCount > 0) {
+        const latest = myLegacyReplyItems.find((x) => x.owner_reply && !x.reply_seen_at) || myLegacyReplyItems[0];
+        if (latest) {
+          const legacyMsgKey = `legacy:${latest.id}:${latest.replied_at || ''}`;
+          if (lastNotifiedMsgId !== legacyMsgKey) {
+            lastNotifiedMsgId = legacyMsgKey;
+            showReplyNotificationToast(totalUnreadReplyCount(), {
+              threadId: null,
+              msgId: legacyMsgKey,
+              senderLabel: 'صاحب المنصة',
+              preview: latest.owner_reply
+            });
+          }
+        }
+      }
     } catch (_) {}
   }
 
@@ -908,7 +970,7 @@
   async function renderMyFeedbackReplies() {
     if (!fbEl.myRepliesList) return;
     updateSameChatHintUI();
-    if (!activeStudentThreadId && !studentPinnedListView && myChatThreads.length === 1) {
+    if (!activeStudentThreadId && !studentPinnedListView && myChatThreads.length === 1 && !myLegacyReplyItems.length) {
       activeStudentThreadId = myChatThreads[0].id;
     }
     if (activeStudentThreadId) {
@@ -925,7 +987,7 @@
     if (fbEl.activeThreadView) fbEl.activeThreadView.classList.add('hidden');
     fbEl.myRepliesList.classList.remove('hidden');
 
-    if (!myChatThreads.length) {
+    if (!myChatThreads.length && !myLegacyReplyItems.length) {
       fbEl.myRepliesList.innerHTML =
         '<div class="owner-empty">لا توجد محادثات مشفّرة محفوظة على هذا الجهاز بعد. ابدأ محادثة جديدة من التبويب الأول، أو استخدم زر «استعادة» إذا كنت تملك نسخة احتياطية مشفّرة لمفتاحك.</div>';
       return;
@@ -959,7 +1021,42 @@
         </button>
       `);
     }
+
+    for (const item of myLegacyReplyItems) {
+      const cat = CATEGORY_LABELS[item.category] || item.category;
+      const subj = SUBJECT_SHORT[item.subject] || item.subject || '';
+      const ctxStr = [subj, item.lecture_label].filter(Boolean).join(' · ');
+      const isUnread = !item.reply_seen_at;
+      cards.push(`
+        <article class="student-fb-item ${isUnread ? 'is-unread-reply' : ''}">
+          <div class="student-fb-item-top">
+            <div class="owner-fb-meta-left">
+              <span class="owner-fb-cat cat-${escapeHtml(item.category)}">${escapeHtml(cat)}</span>
+              <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.created_at))}</span>
+            </div>
+            <span class="owner-live-chip is-live">${isUnread ? '🔔 رد جديد' : 'تم الرد'}</span>
+          </div>
+          <p class="student-fb-msg">${escapeHtml(item.message)}</p>
+          ${ctxStr ? `<div class="owner-row-meta">المكان: ${escapeHtml(ctxStr)}</div>` : ''}
+          <div class="student-fb-owner-reply">
+            <div class="student-fb-reply-head">
+              <strong>↩ رد صاحب المنصة</strong>
+              <span class="owner-row-meta">${escapeHtml(formatDateTimeAr(item.replied_at))}</span>
+            </div>
+            <p class="student-fb-reply-text">${escapeHtml(item.owner_reply)}</p>
+          </div>
+          <div class="chat-thread-card-foot">
+            <span class="owner-row-meta">بلاغ سابق قبل تحديث الشات المشفّر</span>
+            <button type="button" class="btn-sm btn-primary" data-continue-in-e2ee="1">💬 كمّل الكلام في الشات المشفّر ←</button>
+          </div>
+        </article>
+      `);
+    }
+
     fbEl.myRepliesList.innerHTML = cards.join('');
+    if (myLegacyUnreadCount > 0 && fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden') && activeFbModalTab === 'replies') {
+      markLegacyRepliesSeenNow();
+    }
   }
 
   async function hydrateStudentImage(imgWrap, thread, msg) {
@@ -1080,7 +1177,7 @@
             });
             myUnreadReplyCount = myChatThreads.reduce((a, t) => a + Number(t.unread_for_student || 0), 0);
             updateReplyBadgesUI();
-            if (myUnreadReplyCount === 0) dismissLiveReplyCard();
+            if (totalUnreadReplyCount() === 0) dismissLiveReplyCard();
           })
           .catch(() => {});
       }
@@ -1217,6 +1314,7 @@
       syncNotifyBtnUI();
       renderMyFeedbackReplies();
       loadMyFeedbackReplies(false, true);
+      loadLegacyFeedbackReplies(false, true);
     } else {
       activeStudentThreadId = null;
       ensureStudentVaultLoaded().then(updateSameChatHintUI).catch(() => {});
@@ -1324,7 +1422,7 @@
     setStatus(fbEl.keyBackupStatus, '', true);
     fbEl.backdrop.classList.remove('hidden');
     refreshOwnerSafetyFingerprint();
-    const startTab = preferredTab === 'replies' || (!preferredTab && myUnreadReplyCount > 0) ? 'replies' : 'compose';
+    const startTab = preferredTab === 'replies' || (!preferredTab && totalUnreadReplyCount() > 0) ? 'replies' : 'compose';
     switchFbModalTab(startTab);
     if (startTab === 'compose') loadMyFeedbackReplies(false, true);
     if (!wasOpen) {
@@ -1357,6 +1455,10 @@
   }
   if (fbEl.myRepliesList) {
     fbEl.myRepliesList.addEventListener('click', (e) => {
+      if (e.target.closest('[data-continue-in-e2ee]')) {
+        switchFbModalTab('compose');
+        return;
+      }
       const card = e.target.closest('[data-open-thread-id]');
       if (!card) return;
       studentPinnedListView = false;
@@ -2034,20 +2136,23 @@
     });
   }
 
-  // Auto-check owner broadcasts (all visitors) & INSTANT encrypted chat reply monitor (5s lightweight)
+  // Auto-check owner broadcasts (all visitors) & INSTANT encrypted + legacy chat reply monitor
   if (isConfigured() && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
     setTimeout(() => checkSiteAnnouncement(true), 900);
     setTimeout(() => {
       pollStudentChatLightweight(true);
+      loadLegacyFeedbackReplies(true, true);
     }, 600);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         checkSiteAnnouncement(false);
         pollStudentChatLightweight(true);
+        loadLegacyFeedbackReplies(true, false);
       }
     });
     window.addEventListener('focus', () => {
       pollStudentChatLightweight(true);
+      loadLegacyFeedbackReplies(true, false);
     });
     setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -2058,6 +2163,7 @@
       const modalOpen = fbEl.backdrop && !fbEl.backdrop.classList.contains('hidden');
       if (document.visibilityState === 'visible' && !modalOpen) {
         pollStudentChatLightweight(true);
+        loadLegacyFeedbackReplies(true, false);
       }
     }, 5000);
   }
