@@ -1,23 +1,38 @@
 /* ============================================================================
-   MNU·AI End-to-End Encryption (E2EE) Module — Zero Dependencies
-   Pure Web Crypto API: ECDH P-256 (ephemeral per message) + HKDF-SHA-256
-   + AES-256-GCM (messages, optional names, and EXIF-stripped image blobs)
-   + PBKDF2-SHA-256 (600,000 iterations) for Admin Vault private-key backup.
+   MNU·AI End-to-End Encryption (E2EE v2) Module — Zero External Dependencies
+   Pure Web Crypto API:
+   - ECDH P-384 (192-bit security, ephemeral per recipient per message)
+   - ECDSA P-384 + SHA-384 digital signatures on every message & image hash
+   - HKDF-SHA-512 key derivation with recipient + ephemeral key binding
+   - AES-256-GCM with Strict Additional Authenticated Data (AAD) binding
+     thread_token_hash + sender_role + payload type (prevents transplant/spoofing)
+   - PBKDF2-SHA-512 (600,000 iterations) + AES-256-GCM AAD Admin Vault
+   - IndexedDB Non-Extractable Device Key Vault for students (zero keys in localStorage)
+   - Passphrase-encrypted portable Recovery Backup (PBKDF2-SHA-512 300k + AES-256-GCM)
    ============================================================================ */
 (function () {
   'use strict';
 
   const subtle = window.crypto && window.crypto.subtle;
-  const HKDF_INFO = new TextEncoder().encode('mnu-e2ee-wrap-v1');
+  const HKDF_INFO_V1 = new TextEncoder().encode('mnu-e2ee-wrap-v1');
   const DEFAULT_KDF_ITERS = 600000;
+  const BACKUP_KDF_ITERS = 300000;
   const MAX_IMAGE_EDGE = 1280;
-  const MAX_IMAGE_BYTES = 1887436; // ~1.8 MB compressed before encryption
+  const MAX_IMAGE_BYTES = 1887436;
   const HARD_MAX_CIPHER_BYTES = 2500000;
+  const IDB_NAME = 'mnu_e2ee_vault_db';
+  const IDB_STORE = 'vault';
+  const LEGACY_ID_KEY = 'mnu_chat_identity_v1';
+  const LEGACY_THREADS_KEY = 'mnu_chat_threads_v1';
 
   function ensureCrypto() {
     if (!subtle || !window.crypto.getRandomValues) {
       throw new Error('WEBCRYPTO_UNAVAILABLE');
     }
+  }
+
+  function utf8(str) {
+    return new TextEncoder().encode(String(str || ''));
   }
 
   function bytesToB64(bytes) {
@@ -54,44 +69,147 @@
 
   async function sha256Hex(text) {
     ensureCrypto();
-    const data = new TextEncoder().encode(String(text || ''));
-    const digest = await subtle.digest('SHA-256', data);
+    const digest = await subtle.digest('SHA-256', utf8(text));
     return bytesToHex(new Uint8Array(digest));
+  }
+
+  async function sha384B64(bytes) {
+    ensureCrypto();
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const digest = await subtle.digest('SHA-384', arr);
+    return bytesToB64(new Uint8Array(digest));
   }
 
   function generateThreadSecret() {
     ensureCrypto();
-    return bytesToHex(randomBytes(32)); // 256-bit random token (64 hex chars)
+    return bytesToHex(randomBytes(32));
   }
 
-  async function generateIdentityKeyPair() {
+  function curveBits(crv) {
+    return crv === 'P-384' ? 384 : 256;
+  }
+
+  // Generate Dual P-384 Identity Bundle (ECDH encryption + ECDSA signing)
+  async function generateIdentityBundle() {
     ensureCrypto();
-    const kp = await subtle.generateKey(
-      { name: 'ECDH', namedCurve: 'P-256' },
+    const encKp = await subtle.generateKey(
+      { name: 'ECDH', namedCurve: 'P-384' },
       true,
       ['deriveBits']
     );
-    const fullPub = await subtle.exportKey('jwk', kp.publicKey);
-    const priv = await subtle.exportKey('jwk', kp.privateKey);
-    const publicKeyJwk = { kty: 'EC', crv: 'P-256', x: fullPub.x, y: fullPub.y };
-    const privateKeyJwk = { kty: 'EC', crv: 'P-256', x: priv.x, y: priv.y, d: priv.d };
-    return { publicKeyJwk, privateKeyJwk };
+    const signKp = await subtle.generateKey(
+      { name: 'ECDSA', namedCurve: 'P-384' },
+      true,
+      ['sign', 'verify']
+    );
+    const ep = await subtle.exportKey('jwk', encKp.publicKey);
+    const es = await subtle.exportKey('jwk', encKp.privateKey);
+    const sp = await subtle.exportKey('jwk', signKp.publicKey);
+    const ss = await subtle.exportKey('jwk', signKp.privateKey);
+    return {
+      v: 2,
+      publicKeyJwk: { kty: 'EC', crv: 'P-384', x: ep.x, y: ep.y },
+      privateKeyJwk: { kty: 'EC', crv: 'P-384', x: es.x, y: es.y, d: es.d },
+      signPublicKeyJwk: { kty: 'EC', crv: 'P-384', x: sp.x, y: sp.y },
+      signPrivateKeyJwk: { kty: 'EC', crv: 'P-384', x: ss.x, y: ss.y, d: ss.d }
+    };
   }
 
-  async function importPublicKey(pubJwk) {
-    const clean = { kty: 'EC', crv: 'P-256', x: pubJwk.x, y: pubJwk.y };
-    return subtle.importKey('jwk', clean, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+  async function importEcdhPublicKey(pubJwk) {
+    const crv = pubJwk.crv === 'P-384' ? 'P-384' : 'P-256';
+    return subtle.importKey(
+      'jwk',
+      { kty: 'EC', crv, x: pubJwk.x, y: pubJwk.y },
+      { name: 'ECDH', namedCurve: crv },
+      true,
+      []
+    );
   }
 
-  async function importPrivateKey(privJwk) {
-    const clean = { kty: 'EC', crv: 'P-256', x: privJwk.x, y: privJwk.y, d: privJwk.d };
-    return subtle.importKey('jwk', clean, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+  async function importEcdhPrivateKey(privOrKey) {
+    if (privOrKey instanceof CryptoKey) return privOrKey;
+    const crv = privOrKey.crv === 'P-384' ? 'P-384' : 'P-256';
+    return subtle.importKey(
+      'jwk',
+      { kty: 'EC', crv, x: privOrKey.x, y: privOrKey.y, d: privOrKey.d },
+      { name: 'ECDH', namedCurve: crv },
+      false,
+      ['deriveBits']
+    );
   }
 
-  async function deriveWrappingAesKey(sharedBits, saltBytes) {
+  async function importEcdsaPublicKey(pubJwk) {
+    const crv = pubJwk.crv === 'P-384' ? 'P-384' : 'P-256';
+    return subtle.importKey(
+      'jwk',
+      { kty: 'EC', crv, x: pubJwk.x, y: pubJwk.y },
+      { name: 'ECDSA', namedCurve: crv },
+      true,
+      ['verify']
+    );
+  }
+
+  async function importEcdsaPrivateKey(privOrKey) {
+    if (privOrKey instanceof CryptoKey) return privOrKey;
+    const crv = privOrKey.crv === 'P-384' ? 'P-384' : 'P-256';
+    return subtle.importKey(
+      'jwk',
+      { kty: 'EC', crv, x: privOrKey.x, y: privOrKey.y, d: privOrKey.d },
+      { name: 'ECDSA', namedCurve: crv },
+      false,
+      ['sign']
+    );
+  }
+
+  // Import non-extractable runtime CryptoKeys and immediately wipe raw JWK private scalars!
+  async function importRuntimePrivateHandles(bundle) {
+    ensureCrypto();
+    const encPrivJwk = bundle.privateKeyJwk || bundle;
+    const encCrv = encPrivJwk.crv === 'P-384' ? 'P-384' : 'P-256';
+    const encKey = await importEcdhPrivateKey(encPrivJwk);
+    let signKey = null;
+    let signCrv = null;
+    if (bundle.signPrivateKeyJwk && bundle.signPrivateKeyJwk.d) {
+      signCrv = bundle.signPrivateKeyJwk.crv === 'P-384' ? 'P-384' : 'P-256';
+      signKey = await importEcdsaPrivateKey(bundle.signPrivateKeyJwk);
+    }
+    try { if (encPrivJwk && typeof encPrivJwk === 'object') encPrivJwk.d = ''; } catch (_) {}
+    try { if (bundle.signPrivateKeyJwk) bundle.signPrivateKeyJwk.d = ''; } catch (_) {}
+    return { v: signKey ? 2 : 1, encKey, encCrv, signKey, signCrv };
+  }
+
+  async function computeSafetyFingerprint(encPubJwk, signPubJwk) {
+    ensureCrypto();
+    if (!encPubJwk || !encPubJwk.x || !encPubJwk.y) return '';
+    const canon = JSON.stringify({
+      e: [encPubJwk.crv || 'P-256', encPubJwk.x, encPubJwk.y],
+      s: signPubJwk && signPubJwk.x ? [signPubJwk.crv || 'P-384', signPubJwk.x, signPubJwk.y] : null
+    });
+    const hex = (await sha256Hex(canon)).toUpperCase();
+    return `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}`;
+  }
+
+  function buildPayloadAad(threadTokenHash, senderRole, kind) {
+    return utf8(`mnu-e2ee-v2|${threadTokenHash || ''}|${senderRole || ''}|${kind}`);
+  }
+
+  function buildSignatureTranscript(params) {
+    return utf8([
+      'mnu-sig-v2',
+      params.threadTokenHash || '',
+      params.senderRole || '',
+      params.iv_b64 || '',
+      params.ciphertext_b64 || '',
+      params.image_iv_b64 || '',
+      params.image_sha384_b64 || ''
+    ].join('|'));
+  }
+
+  async function deriveWrappingAesKeyV2(sharedBits, saltBytes, keyId, epk) {
     const hkdfKey = await subtle.importKey('raw', sharedBits, 'HKDF', false, ['deriveKey']);
+    const info = utf8(`mnu-wrap-v2|${keyId}|${epk.x}|${epk.y}`);
     return subtle.deriveKey(
-      { name: 'HKDF', hash: 'SHA-256', salt: saltBytes, info: HKDF_INFO },
+      { name: 'HKDF', hash: 'SHA-512', salt: saltBytes, info },
       hkdfKey,
       { name: 'AES-GCM', length: 256 },
       false,
@@ -99,134 +217,222 @@
     );
   }
 
-  async function wrapCekForPublicKey(cekBytes, recipientPubJwk) {
-    const ephem = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
-    const recipPub = await importPublicKey(recipientPubJwk);
-    const shared = await subtle.deriveBits({ name: 'ECDH', public: recipPub }, ephem.privateKey, 256);
-    const salt = randomBytes(16);
-    const wrapKey = await deriveWrappingAesKey(shared, salt);
-    const iv = randomBytes(12);
-    const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, wrapKey, cekBytes);
+  async function deriveWrappingAesKeyV1(sharedBits, saltBytes) {
+    const hkdfKey = await subtle.importKey('raw', sharedBits, 'HKDF', false, ['deriveKey']);
+    return subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt: saltBytes, info: HKDF_INFO_V1 },
+      hkdfKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function wrapCekForRecipient(cekBytes, keyId, recipientPubJwk) {
+    const crv = recipientPubJwk.crv === 'P-384' ? 'P-384' : 'P-256';
+    const ephem = await subtle.generateKey({ name: 'ECDH', namedCurve: crv }, true, ['deriveBits']);
+    const recipPub = await importEcdhPublicKey(recipientPubJwk);
+    const shared = await subtle.deriveBits({ name: 'ECDH', public: recipPub }, ephem.privateKey, curveBits(crv));
     const epkRaw = await subtle.exportKey('jwk', ephem.publicKey);
+    const epk = { kty: 'EC', crv, x: epkRaw.x, y: epkRaw.y };
+    const salt = randomBytes(16);
+    const wrapKey = await deriveWrappingAesKeyV2(shared, salt, keyId, epk);
+    const iv = randomBytes(12);
+    const aad = utf8(`mnu-wrap-v2|${keyId}`);
+    const ct = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, wrapKey, cekBytes);
     return {
-      epk: { kty: 'EC', crv: 'P-256', x: epkRaw.x, y: epkRaw.y },
+      v: 2,
+      epk,
       salt: bytesToB64(salt),
       iv: bytesToB64(iv),
       ct: bytesToB64(new Uint8Array(ct))
     };
   }
 
-  async function unwrapCekWithPrivateKey(wrappedEntry, myPrivJwk) {
+  async function unwrapCekForRecipient(wrappedEntry, keyId, myEncPrivOrHandle) {
     if (!wrappedEntry || !wrappedEntry.epk || !wrappedEntry.salt || !wrappedEntry.iv || !wrappedEntry.ct) {
       throw new Error('KEY_MISSING');
     }
-    const myPriv = await importPrivateKey(myPrivJwk);
-    const ephemPub = await importPublicKey(wrappedEntry.epk);
-    const shared = await subtle.deriveBits({ name: 'ECDH', public: ephemPub }, myPriv, 256);
-    const wrapKey = await deriveWrappingAesKey(shared, b64ToBytes(wrappedEntry.salt));
-    const raw = await subtle.decrypt(
-      { name: 'AES-GCM', iv: b64ToBytes(wrappedEntry.iv) },
-      wrapKey,
-      b64ToBytes(wrappedEntry.ct)
-    );
+    const myPriv = await importEcdhPrivateKey(myEncPrivOrHandle.encKey || myEncPrivOrHandle);
+    const crv = wrappedEntry.epk.crv === 'P-384' ? 'P-384' : 'P-256';
+    const ephemPub = await importEcdhPublicKey(wrappedEntry.epk);
+    const shared = await subtle.deriveBits({ name: 'ECDH', public: ephemPub }, myPriv, curveBits(crv));
+    const isV2 = wrappedEntry.v === 2;
+    const wrapKey = isV2
+      ? await deriveWrappingAesKeyV2(shared, b64ToBytes(wrappedEntry.salt), keyId, wrappedEntry.epk)
+      : await deriveWrappingAesKeyV1(shared, b64ToBytes(wrappedEntry.salt));
+    const decParams = isV2
+      ? { name: 'AES-GCM', iv: b64ToBytes(wrappedEntry.iv), additionalData: utf8(`mnu-wrap-v2|${keyId}`) }
+      : { name: 'AES-GCM', iv: b64ToBytes(wrappedEntry.iv) };
+    const raw = await subtle.decrypt(decParams, wrapKey, b64ToBytes(wrappedEntry.ct));
     return new Uint8Array(raw);
   }
 
-  async function encryptMessageForRecipients(plaintext, recipients, imageBytes) {
-    ensureCrypto();
-    if (!Array.isArray(recipients) || !recipients.length) {
-      throw new Error('NO_RECIPIENTS');
+  async function signTranscript(transcriptBytes, signPrivOrHandle) {
+    const key = await importEcdsaPrivateKey(signPrivOrHandle.signKey || signPrivOrHandle);
+    const crv = signPrivOrHandle.signCrv || (signPrivOrHandle.crv) || 'P-384';
+    const hash = crv === 'P-384' ? 'SHA-384' : 'SHA-256';
+    const sig = await subtle.sign({ name: 'ECDSA', hash }, key, transcriptBytes);
+    return bytesToB64(new Uint8Array(sig));
+  }
+
+  async function verifyTranscript(transcriptBytes, signatureB64, senderSignPubJwk) {
+    if (!signatureB64 || !senderSignPubJwk || !senderSignPubJwk.x) return 'unverified';
+    try {
+      const pub = await importEcdsaPublicKey(senderSignPubJwk);
+      const hash = senderSignPubJwk.crv === 'P-384' ? 'SHA-384' : 'SHA-256';
+      const ok = await subtle.verify({ name: 'ECDSA', hash }, pub, b64ToBytes(signatureB64), transcriptBytes);
+      return ok ? 'verified' : 'forged';
+    } catch (_) {
+      return 'forged';
     }
+  }
+
+  // Encrypt + Sign Message & Optional Image (E2EE v2)
+  async function encryptAndSignMessage(opts) {
+    ensureCrypto();
+    const { plaintext, recipients, imageBytes, threadTokenHash, senderRole, signPrivateKey } = opts;
+    if (!Array.isArray(recipients) || !recipients.length) throw new Error('NO_RECIPIENTS');
+    if (!signPrivateKey) throw new Error('SIGN_KEY_REQUIRED');
+
     const cekBytes = randomBytes(32);
     const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
 
     const iv = randomBytes(12);
-    const encoded = new TextEncoder().encode(String(plaintext || ''));
-    const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv }, cekKey, encoded);
+    const msgAad = buildPayloadAad(threadTokenHash, senderRole, 'msg');
+    const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: msgAad }, cekKey, utf8(plaintext || ''));
 
     let imageCipherBytes = null;
     let imageIvB64 = null;
     let imageSizeBytes = null;
+    let imageSha384B64 = null;
     if (imageBytes && imageBytes.byteLength > 0) {
       const imgIv = randomBytes(12);
-      const imgCtBuf = await subtle.encrypt({ name: 'AES-GCM', iv: imgIv }, cekKey, imageBytes);
+      const imgAad = buildPayloadAad(threadTokenHash, senderRole, 'img');
+      const imgCtBuf = await subtle.encrypt({ name: 'AES-GCM', iv: imgIv, additionalData: imgAad }, cekKey, imageBytes);
       imageCipherBytes = new Uint8Array(imgCtBuf);
-      if (imageCipherBytes.byteLength > HARD_MAX_CIPHER_BYTES) {
-        throw new Error('IMAGE_TOO_LARGE');
-      }
+      if (imageCipherBytes.byteLength > HARD_MAX_CIPHER_BYTES) throw new Error('IMAGE_TOO_LARGE');
       imageIvB64 = bytesToB64(imgIv);
       imageSizeBytes = imageCipherBytes.byteLength;
+      imageSha384B64 = await sha384B64(imageCipherBytes);
     }
 
     const wrappedKeys = {};
     for (const rec of recipients) {
       if (!rec || !rec.keyId || !rec.publicKeyJwk) continue;
-      wrappedKeys[rec.keyId] = await wrapCekForPublicKey(cekBytes, rec.publicKeyJwk);
+      wrappedKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
     }
     if (!Object.keys(wrappedKeys).length) throw new Error('NO_WRAPPED_KEYS');
 
+    const ciphertext_b64 = bytesToB64(new Uint8Array(ctBuf));
+    const iv_b64 = bytesToB64(iv);
+    const transcript = buildSignatureTranscript({
+      threadTokenHash,
+      senderRole,
+      iv_b64,
+      ciphertext_b64,
+      image_iv_b64: imageIvB64,
+      image_sha384_b64: imageSha384B64
+    });
+    const signature_b64 = await signTranscript(transcript, signPrivateKey);
+
     return {
-      ciphertext_b64: bytesToB64(new Uint8Array(ctBuf)),
-      iv_b64: bytesToB64(iv),
+      crypto_version: 2,
+      ciphertext_b64,
+      iv_b64,
       wrapped_keys: wrappedKeys,
+      signature_b64,
       has_image: Boolean(imageCipherBytes),
       image_iv_b64: imageIvB64,
       image_size_bytes: imageSizeBytes,
+      image_sha384_b64: imageSha384B64,
       imageCipherBytes
     };
   }
 
-  async function encryptFieldForRecipients(text, recipients) {
+  async function encryptFieldForRecipients(text, recipients, threadTokenHash) {
+    ensureCrypto();
     const clean = String(text || '').trim();
     if (!clean) return null;
-    const enc = await encryptMessageForRecipients(clean, recipients, null);
-    return {
-      ct: enc.ciphertext_b64,
-      iv: enc.iv_b64,
-      keys: enc.wrapped_keys
-    };
+    const cekBytes = randomBytes(32);
+    const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
+    const iv = randomBytes(12);
+    const aad = buildPayloadAad(threadTokenHash, 'student', 'name');
+    const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, cekKey, utf8(clean));
+    const wrappedKeys = {};
+    for (const rec of recipients) {
+      if (!rec || !rec.keyId || !rec.publicKeyJwk) continue;
+      wrappedKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
+    }
+    return { v: 2, ct: bytesToB64(new Uint8Array(ctBuf)), iv: bytesToB64(iv), keys: wrappedKeys };
   }
 
-  async function decryptMessageForRecipient(msg, keyId, myPrivJwk) {
+  async function decryptAndVerifyMessage(opts) {
     ensureCrypto();
+    const { msg, keyId, myPrivateHandle, threadTokenHash, senderSignPubJwk } = opts;
     const wrapped = msg && msg.wrapped_keys ? msg.wrapped_keys[keyId] : null;
-    if (!wrapped) return { ok: false, error: 'NO_KEY_FOR_RECIPIENT', text: '' };
-    const cekBytes = await unwrapCekWithPrivateKey(wrapped, myPrivJwk);
+    if (!wrapped) return { ok: false, error: 'NO_KEY_FOR_RECIPIENT', text: '', sigStatus: 'unverified' };
+
+    const cekBytes = await unwrapCekForRecipient(wrapped, keyId, myPrivateHandle);
     const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
-    const ptBuf = await subtle.decrypt(
-      { name: 'AES-GCM', iv: b64ToBytes(msg.iv_b64) },
-      cekKey,
-      b64ToBytes(msg.ciphertext_b64)
-    );
+    const isV2 = Number(msg.crypto_version || 1) >= 2;
+    const decParams = isV2
+      ? { name: 'AES-GCM', iv: b64ToBytes(msg.iv_b64), additionalData: buildPayloadAad(threadTokenHash, msg.sender_role, 'msg') }
+      : { name: 'AES-GCM', iv: b64ToBytes(msg.iv_b64) };
+    const ptBuf = await subtle.decrypt(decParams, cekKey, b64ToBytes(msg.ciphertext_b64));
+
+    let sigStatus = 'unverified';
+    if (isV2 && msg.signature_b64) {
+      const transcript = buildSignatureTranscript({
+        threadTokenHash,
+        senderRole: msg.sender_role,
+        iv_b64: msg.iv_b64,
+        ciphertext_b64: msg.ciphertext_b64,
+        image_iv_b64: msg.image_iv_b64 || '',
+        image_sha384_b64: msg.image_sha384_b64 || ''
+      });
+      sigStatus = await verifyTranscript(transcript, msg.signature_b64, senderSignPubJwk || msg.sender_sign_pub_key_jwk);
+    }
+
     return {
       ok: true,
       text: new TextDecoder().decode(ptBuf),
-      cekBytes
+      cekBytes,
+      sigStatus,
+      isV2
     };
   }
 
-  async function decryptFieldForRecipient(fieldObj, keyId, myPrivJwk) {
+  async function decryptFieldForRecipient(fieldObj, keyId, myPrivateHandle, threadTokenHash) {
     if (!fieldObj || !fieldObj.ct || !fieldObj.iv || !fieldObj.keys) return '';
     try {
-      const res = await decryptMessageForRecipient(
-        { ciphertext_b64: fieldObj.ct, iv_b64: fieldObj.iv, wrapped_keys: fieldObj.keys },
-        keyId,
-        myPrivJwk
-      );
-      return res.ok ? res.text : '';
+      const wrapped = fieldObj.keys[keyId];
+      if (!wrapped) return '';
+      const cekBytes = await unwrapCekForRecipient(wrapped, keyId, myPrivateHandle);
+      const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+      const isV2 = Number(fieldObj.v || 1) >= 2;
+      const params = isV2
+        ? { name: 'AES-GCM', iv: b64ToBytes(fieldObj.iv), additionalData: buildPayloadAad(threadTokenHash, 'student', 'name') }
+        : { name: 'AES-GCM', iv: b64ToBytes(fieldObj.iv) };
+      const pt = await subtle.decrypt(params, cekKey, b64ToBytes(fieldObj.ct));
+      return new TextDecoder().decode(pt);
     } catch (_) {
       return '';
     }
   }
 
-  async function decryptImageBytes(cipherBytes, cekBytes, imageIvB64) {
+  async function decryptVerifiedImageBytes(opts) {
     ensureCrypto();
+    const { cipherBytes, cekBytes, imageIvB64, threadTokenHash, senderRole, expectedSha384B64, isV2 } = opts;
+    if (isV2 && expectedSha384B64) {
+      const actualHash = await sha384B64(cipherBytes);
+      if (actualHash !== expectedSha384B64) throw new Error('IMAGE_HASH_MISMATCH');
+    }
     const cekKey = await subtle.importKey('raw', cekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
-    const plainBuf = await subtle.decrypt(
-      { name: 'AES-GCM', iv: b64ToBytes(imageIvB64) },
-      cekKey,
-      cipherBytes
-    );
+    const params = isV2
+      ? { name: 'AES-GCM', iv: b64ToBytes(imageIvB64), additionalData: buildPayloadAad(threadTokenHash, senderRole, 'img') }
+      : { name: 'AES-GCM', iv: b64ToBytes(imageIvB64) };
+    const plainBuf = await subtle.decrypt(params, cekKey, cipherBytes);
     return new Uint8Array(plainBuf);
   }
 
@@ -240,30 +446,23 @@
     return 'image/jpeg';
   }
 
-  async function rewrapMessageKeys(msg, myKeyId, myPrivJwk, missingRecipients) {
-    if (!msg || !msg.wrapped_keys || !msg.wrapped_keys[myKeyId]) return null;
-    const cekBytes = await unwrapCekWithPrivateKey(msg.wrapped_keys[myKeyId], myPrivJwk);
+  async function rewrapWrappedKeysMap(wrappedKeys, myKeyId, myPrivateHandle, missingRecipients) {
+    if (!wrappedKeys || !wrappedKeys[myKeyId]) return null;
+    const cekBytes = await unwrapCekForRecipient(wrappedKeys[myKeyId], myKeyId, myPrivateHandle);
     const addKeys = {};
     for (const rec of missingRecipients) {
       if (!rec || !rec.keyId || !rec.publicKeyJwk || rec.keyId === 'student') continue;
-      if (msg.wrapped_keys[rec.keyId]) continue;
-      addKeys[rec.keyId] = await wrapCekForPublicKey(cekBytes, rec.publicKeyJwk);
+      if (wrappedKeys[rec.keyId]) continue;
+      addKeys[rec.keyId] = await wrapCekForRecipient(cekBytes, rec.keyId, rec.publicKeyJwk);
     }
-    if (!Object.keys(addKeys).length) return null;
-    return { message_id: msg.id, add_keys: addKeys };
+    return Object.keys(addKeys).length ? addKeys : null;
   }
 
-  // Admin Vault Private Key Backup (PBKDF2-SHA-256 600k + AES-256-GCM)
-  async function deriveVaultKey(passphrase, saltBytes, iters) {
-    const baseKey = await subtle.importKey(
-      'raw',
-      new TextEncoder().encode(String(passphrase || '')),
-      'PBKDF2',
-      false,
-      ['deriveKey']
-    );
+  // Admin Vault Private Key Backup (PBKDF2-SHA-512 600k + AES-256-GCM AAD, backward-compat v1)
+  async function deriveVaultKey(passphrase, saltBytes, iters, hashAlg) {
+    const baseKey = await subtle.importKey('raw', utf8(passphrase), 'PBKDF2', false, ['deriveKey']);
     return subtle.deriveKey(
-      { name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations: iters },
+      { name: 'PBKDF2', hash: hashAlg, salt: saltBytes, iterations: iters },
       baseKey,
       { name: 'AES-GCM', length: 256 },
       false,
@@ -271,34 +470,199 @@
     );
   }
 
-  async function wrapPrivateKeyForBackup(privateKeyJwk, passphrase, iters = DEFAULT_KDF_ITERS) {
+  async function wrapVaultBundleV2(bundle, passphrase, username, iters = DEFAULT_KDF_ITERS) {
     ensureCrypto();
     if (!passphrase || passphrase.length < 10) throw new Error('PASSPHRASE_TOO_SHORT');
     const salt = randomBytes(16);
     const iv = randomBytes(12);
-    const kKey = await deriveVaultKey(passphrase, salt, iters);
-    const pt = new TextEncoder().encode(JSON.stringify(privateKeyJwk));
-    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, kKey, pt));
+    const kKey = await deriveVaultKey(passphrase, salt, iters, 'SHA-512');
+    const aad = utf8(`mnu-vault-v2|${String(username || '').toLowerCase()}`);
+    const pt = utf8(JSON.stringify(bundle));
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, kKey, pt));
     const packed = new Uint8Array(iv.length + ct.length);
     packed.set(iv, 0);
     packed.set(ct, iv.length);
     return {
       enc_private_key: bytesToB64(packed),
       key_kdf_salt: bytesToB64(salt),
-      key_kdf_iters: iters
+      key_kdf_iters: iters,
+      crypto_version: 2
     };
   }
 
-  async function unwrapPrivateKeyFromBackup(encB64, passphrase, saltB64, iters) {
+  async function unwrapVaultBundle(encB64, passphrase, saltB64, iters, cryptoVersion, username) {
     ensureCrypto();
     const packed = b64ToBytes(encB64);
     if (packed.length < 28) throw new Error('BAD_VAULT');
     const iv = packed.slice(0, 12);
     const ct = packed.slice(12);
     const salt = b64ToBytes(saltB64);
-    const kKey = await deriveVaultKey(passphrase, salt, Number(iters) || DEFAULT_KDF_ITERS);
-    const pt = await subtle.decrypt({ name: 'AES-GCM', iv }, kKey, ct);
-    return JSON.parse(new TextDecoder().decode(pt));
+    const nIters = Number(iters) || DEFAULT_KDF_ITERS;
+    const isV2 = Number(cryptoVersion || 1) >= 2;
+    const kKey = await deriveVaultKey(passphrase, salt, nIters, isV2 ? 'SHA-512' : 'SHA-256');
+    const params = isV2
+      ? { name: 'AES-GCM', iv, additionalData: utf8(`mnu-vault-v2|${String(username || '').toLowerCase()}`) }
+      : { name: 'AES-GCM', iv };
+    const pt = await subtle.decrypt(params, kKey, ct);
+    const parsed = JSON.parse(new TextDecoder().decode(pt));
+    if (parsed && parsed.v === 2 && parsed.privateKeyJwk) return parsed;
+    return { v: 1, privateKeyJwk: parsed };
+  }
+
+  // =========================================================================
+  // STUDENT SECURE INDEXEDDB VAULT (Non-Extractable Device Wrapping Key!)
+  // Zero plaintext private keys or thread tokens stored in localStorage!
+  // =========================================================================
+  let memFallbackState = null;
+
+  function openVaultDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('NO_IDB')); return; }
+      const req = window.indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IDB_OPEN_FAILED'));
+    });
+  }
+
+  function idbGet(db, key) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbPut(db, key, val) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const req = tx.objectStore(IDB_STORE).put(val, key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function getOrCreateDeviceKey(db) {
+    let key = await idbGet(db, 'device_kwk');
+    if (key instanceof CryptoKey) return key;
+    key = await subtle.generateKey(
+      { name: 'AES-GCM', length: 256 },
+      false, // STRICTLY NON-EXTRACTABLE! Cannot be exported by JS or DevTools!
+      ['encrypt', 'decrypt']
+    );
+    await idbPut(db, 'device_kwk', key);
+    return key;
+  }
+
+  async function loadStudentVaultState() {
+    ensureCrypto();
+    try {
+      const db = await openVaultDb();
+      const devKey = await getOrCreateDeviceKey(db);
+      const enc = await idbGet(db, 'state_enc');
+      if (enc && enc.iv && enc.ct) {
+        const pt = await subtle.decrypt(
+          { name: 'AES-GCM', iv: new Uint8Array(enc.iv), additionalData: utf8('mnu-student-idb-v2') },
+          devKey,
+          new Uint8Array(enc.ct)
+        );
+        const state = JSON.parse(new TextDecoder().decode(pt));
+        purgeLegacyLocalStorage();
+        return state;
+      }
+      // Auto-migrate any legacy plaintext localStorage data into encrypted IndexedDB and wipe localStorage!
+      const migrated = readLegacyLocalStorage();
+      if (migrated.identity || migrated.threads.length) {
+        await saveStudentVaultState(migrated);
+        purgeLegacyLocalStorage();
+        return migrated;
+      }
+      return { identity: null, threads: [] };
+    } catch (_) {
+      return memFallbackState || { identity: null, threads: [] };
+    }
+  }
+
+  async function saveStudentVaultState(stateObj) {
+    ensureCrypto();
+    const clean = {
+      identity: stateObj && stateObj.identity ? stateObj.identity : null,
+      threads: Array.isArray(stateObj && stateObj.threads) ? stateObj.threads.slice(0, 25) : []
+    };
+    memFallbackState = clean;
+    try {
+      const db = await openVaultDb();
+      const devKey = await getOrCreateDeviceKey(db);
+      const iv = randomBytes(12);
+      const ct = await subtle.encrypt(
+        { name: 'AES-GCM', iv, additionalData: utf8('mnu-student-idb-v2') },
+        devKey,
+        utf8(JSON.stringify(clean))
+      );
+      await idbPut(db, 'state_enc', { iv: Array.from(iv), ct: Array.from(new Uint8Array(ct)) });
+      purgeLegacyLocalStorage();
+    } catch (_) {}
+  }
+
+  function readLegacyLocalStorage() {
+    let identity = null;
+    let threads = [];
+    try {
+      const rawId = localStorage.getItem(LEGACY_ID_KEY);
+      if (rawId) identity = JSON.parse(rawId);
+      const rawT = localStorage.getItem(LEGACY_THREADS_KEY);
+      if (rawT) {
+        const parsed = JSON.parse(rawT);
+        if (Array.isArray(parsed)) threads = parsed.filter((x) => x && x.thread_id && x.token);
+      }
+    } catch (_) {}
+    return { identity, threads };
+  }
+
+  function purgeLegacyLocalStorage() {
+    try { localStorage.removeItem(LEGACY_ID_KEY); } catch (_) {}
+    try { localStorage.removeItem(LEGACY_THREADS_KEY); } catch (_) {}
+  }
+
+  // Passphrase-Encrypted Portable Recovery Backup (PBKDF2-SHA-512 300k + AES-256-GCM)
+  async function exportPassphraseBackup(stateObj, passphrase) {
+    ensureCrypto();
+    if (!passphrase || passphrase.length < 8) throw new Error('PASSPHRASE_TOO_SHORT');
+    const salt = randomBytes(16);
+    const iv = randomBytes(12);
+    const key = await deriveVaultKey(passphrase, salt, BACKUP_KDF_ITERS, 'SHA-512');
+    const aad = utf8('mnu-student-backup-v2');
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, utf8(JSON.stringify({
+      v: 2,
+      identity: stateObj.identity,
+      threads: stateObj.threads
+    }))));
+    return 'MNU-E2EE-V2:' + bytesToB64(utf8(JSON.stringify({
+      s: bytesToB64(salt),
+      i: BACKUP_KDF_ITERS,
+      iv: bytesToB64(iv),
+      ct: bytesToB64(ct)
+    })));
+  }
+
+  async function importPassphraseBackup(code, passphrase) {
+    ensureCrypto();
+    const raw = String(code || '').trim();
+    if (!raw.startsWith('MNU-E2EE-V2:')) throw new Error('BAD_BACKUP_FORMAT');
+    const env = JSON.parse(new TextDecoder().decode(b64ToBytes(raw.slice('MNU-E2EE-V2:'.length))));
+    const key = await deriveVaultKey(passphrase, b64ToBytes(env.s), Number(env.i) || BACKUP_KDF_ITERS, 'SHA-512');
+    const pt = await subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(env.iv), additionalData: utf8('mnu-student-backup-v2') },
+      key,
+      b64ToBytes(env.ct)
+    );
+    const parsed = JSON.parse(new TextDecoder().decode(pt));
+    if (!parsed || !parsed.identity || !Array.isArray(parsed.threads)) throw new Error('BAD_BACKUP_DATA');
+    return { identity: parsed.identity, threads: parsed.threads };
   }
 
   // Image Sanitization & EXIF-Stripping Compression via Canvas (rejects SVG/scripts!)
@@ -306,31 +670,21 @@
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        resolve(img);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error('INVALID_IMAGE'));
-      };
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('INVALID_IMAGE')); };
       img.src = url;
     });
   }
 
   function canvasToBlob(canvas, mime, quality) {
-    return new Promise((resolve) => {
-      canvas.toBlob((blob) => resolve(blob), mime, quality);
-    });
+    return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), mime, quality));
   }
 
   async function prepareSanitizedImage(file) {
     if (!file || !file.type || !/^image\/(jpeg|jpg|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.type)) {
       throw new Error('UNSUPPORTED_IMAGE_TYPE');
     }
-    if (file.size > 15 * 1024 * 1024) {
-      throw new Error('SOURCE_IMAGE_TOO_LARGE');
-    }
+    if (file.size > 15 * 1024 * 1024) throw new Error('SOURCE_IMAGE_TOO_LARGE');
     const img = await loadBitmapOrImage(file);
     const srcW = img.naturalWidth || img.width;
     const srcH = img.naturalHeight || img.height;
@@ -341,7 +695,6 @@
       { maxEdge: 1024, quality: 0.74 },
       { maxEdge: 820, quality: 0.66 }
     ];
-
     for (const att of attempts) {
       const scale = Math.min(1, att.maxEdge / Math.max(srcW, srcH));
       const w = Math.max(1, Math.round(srcW * scale));
@@ -353,11 +706,8 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
-
       let blob = await canvasToBlob(canvas, 'image/webp', att.quality);
-      if (!blob || blob.type !== 'image/webp') {
-        blob = await canvasToBlob(canvas, 'image/jpeg', att.quality);
-      }
+      if (!blob || blob.type !== 'image/webp') blob = await canvasToBlob(canvas, 'image/jpeg', att.quality);
       if (blob && blob.size > 0 && blob.size <= MAX_IMAGE_BYTES) {
         const bytes = new Uint8Array(await blob.arrayBuffer());
         return { bytes, mime: blob.type || 'image/jpeg', width: w, height: h, sizeBytes: bytes.byteLength };
@@ -366,7 +716,7 @@
     throw new Error('IMAGE_TOO_LARGE');
   }
 
-  // Edge Function Encrypted Media Upload / Download / Delete
+  // Edge Function Encrypted Media Upload / Download / Atomic Delete / Orphan Sweep
   async function uploadEncryptedImage(opts) {
     const headers = {
       apikey: opts.apiKey,
@@ -377,11 +727,8 @@
     };
     if (opts.adminToken) headers['x-admin-token'] = opts.adminToken;
     else if (opts.threadToken) headers['x-thread-token'] = opts.threadToken;
-
     const res = await fetch(`${opts.supabaseUrl}/functions/v1/chat-media`, {
-      method: 'POST',
-      headers,
-      body: opts.cipherBytes
+      method: 'POST', headers, body: opts.cipherBytes
     });
     const data = await res.json().catch(() => ({ ok: false }));
     if (!res.ok || !data.ok) throw new Error(data.error || `UPLOAD_HTTP_${res.status}`);
@@ -397,46 +744,66 @@
     };
     if (opts.adminToken) headers['x-admin-token'] = opts.adminToken;
     else if (opts.threadToken) headers['x-thread-token'] = opts.threadToken;
-
-    const res = await fetch(`${opts.supabaseUrl}/functions/v1/chat-media`, {
-      method: 'POST',
-      headers
-    });
+    const res = await fetch(`${opts.supabaseUrl}/functions/v1/chat-media`, { method: 'POST', headers });
     if (!res.ok) throw new Error(`DOWNLOAD_HTTP_${res.status}`);
     return new Uint8Array(await res.arrayBuffer());
   }
 
-  async function deleteEncryptedImagesOwner(opts) {
-    if (!opts.paths || !opts.paths.length || !opts.adminToken) return;
-    await fetch(`${opts.supabaseUrl}/functions/v1/chat-media`, {
+  async function deleteThreadAtomicOwner(opts) {
+    const res = await fetch(`${opts.supabaseUrl}/functions/v1/chat-media`, {
       method: 'POST',
       headers: {
         apikey: opts.apiKey,
-        'x-chat-action': 'delete',
-        'x-admin-token': opts.adminToken,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ paths: opts.paths })
-    }).catch(() => {});
+        'x-chat-action': 'delete_thread',
+        'x-thread-id': opts.threadId,
+        'x-admin-token': opts.adminToken
+      }
+    });
+    const data = await res.json().catch(() => ({ ok: false }));
+    if (!res.ok || !data.ok) throw new Error(data.error || `DELETE_HTTP_${res.status}`);
+    return data;
+  }
+
+  async function cleanupOrphanMediaOwner(opts) {
+    const res = await fetch(`${opts.supabaseUrl}/functions/v1/chat-media`, {
+      method: 'POST',
+      headers: {
+        apikey: opts.apiKey,
+        'x-chat-action': 'cleanup_orphans',
+        'x-admin-token': opts.adminToken
+      }
+    });
+    const data = await res.json().catch(() => ({ ok: false }));
+    if (!res.ok || !data.ok) throw new Error(data.error || `SWEEP_HTTP_${res.status}`);
+    return data;
   }
 
   window.MNU_CHAT_CRYPTO = {
+    CRYPTO_VERSION: 2,
     DEFAULT_KDF_ITERS,
     sha256Hex,
+    sha384B64,
     generateThreadSecret,
-    generateIdentityKeyPair,
-    encryptMessageForRecipients,
+    generateIdentityBundle,
+    importRuntimePrivateHandles,
+    computeSafetyFingerprint,
+    encryptAndSignMessage,
     encryptFieldForRecipients,
-    decryptMessageForRecipient,
+    decryptAndVerifyMessage,
     decryptFieldForRecipient,
-    decryptImageBytes,
+    decryptVerifiedImageBytes,
     detectImageMime,
-    rewrapMessageKeys,
-    wrapPrivateKeyForBackup,
-    unwrapPrivateKeyFromBackup,
+    rewrapWrappedKeysMap,
+    wrapVaultBundleV2,
+    unwrapVaultBundle,
+    loadStudentVaultState,
+    saveStudentVaultState,
+    exportPassphraseBackup,
+    importPassphraseBackup,
     prepareSanitizedImage,
     uploadEncryptedImage,
     downloadEncryptedImage,
-    deleteEncryptedImagesOwner
+    deleteThreadAtomicOwner,
+    cleanupOrphanMediaOwner
   };
 })();

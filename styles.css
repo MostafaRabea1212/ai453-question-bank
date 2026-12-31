@@ -12713,3 +12713,55 @@ body.tab-hidden .owner-pulse-dot {
     order: -1;
   }
 }
+
+/* E2EE v2 Safety Fingerprint & ECDSA Digital Signature Verification Badges */
+.e2ee-fingerprint-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px dashed var(--primary);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  text-align: center;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chat-sig-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.chat-sig-badge.is-verified {
+  color: #15803d;
+  background: rgba(21, 128, 61, 0.08);
+}
+
+[data-theme="dark"] .chat-sig-badge.is-verified {
+  color: #86efac;
+  background: rgba(134, 239, 172, 0.12);
+}
+
+.chat-sig-badge.is-forged {
+  color: #b91c1c;
+  background: rgba(185, 28, 28, 0.12);
+}
+
+[data-theme="dark"] .chat-sig-badge.is-forged {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+}

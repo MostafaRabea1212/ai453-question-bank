@@ -117,8 +117,10 @@
   };
 
   let activeOwnerToken = null;
-  let activeAdminProfile = null; // { id, username, display_name, role, has_e2ee_key, public_key_jwk, enc_private_key, key_kdf_salt, key_kdf_iters, must_change_password }
-  let unlockedPrivateKeyJwk = null; // Strictly RAM-only! Wiped on close/lock/logout!
+  let activeAdminProfile = null;
+  let unlockedKeyHandles = null; // Strictly RAM-only non-extractable CryptoKeys! Wiped on close/lock/5m idle!
+  let vaultIdleTimer = null;
+  const VAULT_IDLE_MS = 5 * 60 * 1000;
   let activeChatThreads = [];
   let activeChatAdmins = [];
   let activeAdminThreadId = null;
@@ -231,11 +233,24 @@
     modalEl.ignoreSelfChk = null;
   }
 
+  function resetVaultIdleTimer() {
+    if (vaultIdleTimer) { clearTimeout(vaultIdleTimer); vaultIdleTimer = null; }
+    if (!unlockedKeyHandles) return;
+    vaultIdleTimer = setTimeout(() => {
+      unlockedKeyHandles = null;
+      revokeAdminImageUrls();
+      clearPendingAdminImage();
+      lastRenderedAdminChatSig = '';
+      renderChatVaultSection();
+    }, VAULT_IDLE_MS);
+  }
+
   function destroyDashboardSession(revokeOnServer = true, keepalive = false) {
     const tokenToRevoke = activeOwnerToken;
     activeOwnerToken = null;
     activeAdminProfile = null;
-    unlockedPrivateKeyJwk = null;
+    unlockedKeyHandles = null;
+    if (vaultIdleTimer) { clearTimeout(vaultIdleTimer); vaultIdleTimer = null; }
     activeChatThreads = [];
     activeChatAdmins = [];
     activeAdminThreadId = null;
@@ -1407,28 +1422,12 @@
                 <div class="owner-fb-foot">
                   <div class="owner-fb-actions">
                     ${item.visitor_id ? `<button class="btn-sm btn-outline" data-inspect-visitor="${escapeHtml(item.visitor_id)}" type="button">👤 ملف المستخدم</button>` : ''}
-                    <button class="btn-sm btn-outline owner-fb-reply-btn" data-fb-toggle-reply="${item.id}" type="button">${hasReply ? '✏️ تعديل الرد' : '💬 رد على الطالب'}</button>
                     ${item.status === 'new' ? `<button class="btn-sm btn-outline" data-fb-act="mark_read" data-fb-id="${item.id}" type="button">✓ مقروء</button>` : ''}
                     ${item.status !== 'resolved' ? `<button class="btn-sm btn-outline" data-fb-act="mark_resolved" data-fb-id="${item.id}" type="button">✅ تم الحل</button>` : `<button class="btn-sm btn-outline" data-fb-act="reopen" data-fb-id="${item.id}" type="button">↺ إعادة فتح</button>`}
                     ${item.visitor_id ? `<button class="btn-sm btn-outline ${item.is_blocked ? '' : 'owner-fb-del'}" data-toggle-block-visitor="${escapeHtml(item.visitor_id)}" data-block-state="${item.is_blocked ? '0' : '1'}" type="button">${item.is_blocked ? '✓ فك الحظر' : '🚫 حظر'}</button>` : ''}
                     <button class="btn-sm btn-outline owner-fb-del" data-fb-act="delete" data-fb-id="${item.id}" type="button">🗑 حذف</button>
                   </div>
                 </div>
-                <form class="owner-fb-reply-form hidden" data-fb-reply-form="${item.id}">
-                  <textarea class="owner-fb-reply-input" rows="3" maxlength="1500" placeholder="اكتب ردك على الطالب هنا... هيوصله إشعار تلقائي في زر «بلاغ / طلب» ويقدر يقرأه فوراً.">${escapeHtml(item.owner_reply || '')}</textarea>
-                  <div class="owner-fb-reply-form-foot">
-                    <label class="owner-check-row">
-                      <input type="checkbox" class="owner-fb-reply-resolve" checked />
-                      <span>تحديد البلاغ كـ «تم الحل» مع الرد</span>
-                    </label>
-                    <div class="owner-fb-actions">
-                      ${hasReply ? `<button class="btn-sm btn-outline owner-fb-del" data-fb-clear-reply="${item.id}" type="button">مسح الرد</button>` : ''}
-                      <button class="btn-sm btn-secondary" data-fb-cancel-reply="${item.id}" type="button">إلغاء</button>
-                      <button class="btn-sm btn-primary" type="submit">إرسال الرد ←</button>
-                    </div>
-                  </div>
-                  <div class="owner-fb-reply-status hidden"></div>
-                </form>
               </div>
             `;
           })
@@ -2082,53 +2081,11 @@
     }
     if (modalEl.feedbackList) {
       modalEl.feedbackList.addEventListener('click', async (e) => {
-        const toggleReplyBtn = e.target.closest('[data-fb-toggle-reply]');
-        if (toggleReplyBtn) {
-          const id = toggleReplyBtn.dataset.fbToggleReply;
-          const form = modalEl.feedbackList.querySelector(`[data-fb-reply-form="${id}"]`);
-          if (form) {
-            const willOpen = form.classList.contains('hidden');
-            form.classList.toggle('hidden', !willOpen);
-            if (willOpen) {
-              const ta = form.querySelector('.owner-fb-reply-input');
-              if (ta) setTimeout(() => ta.focus(), 30);
-            }
-          }
-          return;
-        }
-        const cancelReplyBtn = e.target.closest('[data-fb-cancel-reply]');
-        if (cancelReplyBtn) {
-          const form = cancelReplyBtn.closest('[data-fb-reply-form]');
-          if (form) form.classList.add('hidden');
-          return;
-        }
-        const clearReplyBtn = e.target.closest('[data-fb-clear-reply]');
-        if (clearReplyBtn && activeOwnerToken) {
-          if (!confirm('هل تريد مسح ردك على هذا البلاغ؟')) return;
-          const id = Number(clearReplyBtn.dataset.fbClearReply);
-          clearReplyBtn.disabled = true;
-          try {
-            const res = await callRpc('reply_student_feedback_v2', {
-              p_token: activeOwnerToken,
-              p_id: id,
-              p_reply: '',
-              p_mark_resolved: false
-            }, false);
-            if (res && res.error === 'SESSION_EXPIRED') {
-              handleSessionExpired();
-              return;
-            }
-            await fetchAnalyticsWithToken(activeOwnerToken, true);
-          } catch (_) {
-            clearReplyBtn.disabled = false;
-          }
-          return;
-        }
         const btn = e.target.closest('[data-fb-act]');
         if (!btn || !activeOwnerToken) return;
         const action = btn.dataset.fbAct;
         const id = Number(btn.dataset.fbId);
-        if (action === 'delete' && !confirm('هل تريد حذف هذه الرسالة نهائياً؟')) return;
+        if (action === 'delete' && !confirm('هل تريد حذف هذه الرسالة من الأرشيف نهائياً؟')) return;
         btn.disabled = true;
         try {
           const res = await callRpc('manage_student_feedback_v2', { p_token: activeOwnerToken, p_id: id, p_action: action }, false);
@@ -2139,57 +2096,6 @@
           await fetchAnalyticsWithToken(activeOwnerToken, true);
         } catch (_) {
           btn.disabled = false;
-        }
-      });
-
-      modalEl.feedbackList.addEventListener('submit', async (e) => {
-        const form = e.target.closest('[data-fb-reply-form]');
-        if (!form || !activeOwnerToken) return;
-        e.preventDefault();
-        const id = Number(form.dataset.fbReplyForm);
-        const ta = form.querySelector('.owner-fb-reply-input');
-        const resolveChk = form.querySelector('.owner-fb-reply-resolve');
-        const statusEl = form.querySelector('.owner-fb-reply-status');
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const replyText = (ta ? ta.value : '').trim();
-        if (!replyText) {
-          if (statusEl) {
-            statusEl.textContent = 'اكتب نص الرد أولاً قبل الإرسال.';
-            statusEl.className = 'owner-fb-reply-status owner-pin-error';
-          }
-          return;
-        }
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'جاري الإرسال...';
-        }
-        try {
-          const res = await callRpc('reply_student_feedback_v2', {
-            p_token: activeOwnerToken,
-            p_id: id,
-            p_reply: replyText,
-            p_mark_resolved: Boolean(resolveChk ? resolveChk.checked : true)
-          }, false);
-          if (res && res.error === 'SESSION_EXPIRED') {
-            handleSessionExpired();
-            return;
-          }
-          if (res && res.ok) {
-            await fetchAnalyticsWithToken(activeOwnerToken, true);
-          } else if (statusEl) {
-            statusEl.textContent = 'تعذر حفظ الرد، حاول مرة أخرى.';
-            statusEl.className = 'owner-fb-reply-status owner-pin-error';
-          }
-        } catch (_) {
-          if (statusEl) {
-            statusEl.textContent = 'حدث خطأ في الاتصال. حاول مرة أخرى.';
-            statusEl.className = 'owner-fb-reply-status owner-pin-error';
-          }
-        } finally {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'إرسال الرد ←';
-          }
         }
       });
     }
@@ -2274,15 +2180,88 @@
   }
 
   // =========================================================================
-  // E2EE ADMIN VAULT & TWO-WAY ENCRYPTED CHAT ENGINE
+  // E2EE v2 ADMIN VAULT (P-384 + ECDSA Signatures + 5m Auto-Lock) & CHAT ENGINE
   // =========================================================================
   function adminCrypto() {
     return window.MNU_CHAT_CRYPTO || null;
   }
 
+  function renderVaultSetupCard(isUpgrade) {
+    modalEl.chatVaultBox.innerHTML = `
+      <h5>${isUpgrade ? '⬆️ ترقية خزنة التشفير إلى الجيل الثاني (P-384 + التوقيع الرقمي ECDSA)' : '🔐 إعداد خزنة التشفير الجيل الثاني (P-384 + التوقيع الرقمي)'}</h5>
+      <p class="owner-row-meta">${
+        isUpgrade
+          ? 'خزنتك الحالية تستخدم الجيل الأول (P-256). اضغط أدناه لترقيتها فوراً إلى تشفير P-384 + توقيع رقمي ECDSA + AAD + PBKDF2-SHA-512 (600,000 دورة).'
+          : 'أنشئ <strong>كلمة سر خزنة التشفير</strong> (10 حروف على الأقل — منفصلة عن كلمة سر الدخول ومستحيل وصولها للخادم). يُشفّر مفتاح التشفير ومفتاح التوقيع الرقمي داخل متصفحك فقط.'
+      }</p>
+      <form id="adminVaultSetupForm" class="e2ee-vault-form" autocomplete="off">
+        <input id="adminVaultPass1" type="password" minlength="10" maxlength="128" placeholder="كلمة سر خزنة التشفير (10 حروف على الأقل)..." dir="ltr" required />
+        <input id="adminVaultPass2" type="password" minlength="10" maxlength="128" placeholder="تأكيد كلمة سر خزنة التشفير..." dir="ltr" required />
+        <button class="btn-sm btn-primary" type="submit">${isUpgrade ? 'ترقية وتفعيل الجيل الثاني ←' : 'إنشاء وتفعيل مفاتيح التشفير ←'}</button>
+      </form>
+      <div id="adminVaultStatus" class="hidden"></div>
+    `;
+    const f = document.getElementById('adminVaultSetupForm');
+    if (f) {
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const C = adminCrypto();
+        const p1 = (document.getElementById('adminVaultPass1') || {}).value || '';
+        const p2 = (document.getElementById('adminVaultPass2') || {}).value || '';
+        const st = document.getElementById('adminVaultStatus');
+        if (!C) return;
+        if (p1.length < 10) {
+          if (st) { st.textContent = 'استخدم 10 حروف أو أرقام على الأقل.'; st.className = 'owner-pin-error'; }
+          return;
+        }
+        if (p1 !== p2) {
+          if (st) { st.textContent = 'كلمتا السر غير متطابقتين.'; st.className = 'owner-pin-error'; }
+          return;
+        }
+        const btn = f.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = 'جاري توليد مفاتيح P-384...'; }
+        try {
+          const bundle = await C.generateIdentityBundle();
+          const backup = await C.wrapVaultBundleV2(bundle, p1, activeAdminProfile.username, C.DEFAULT_KDF_ITERS);
+          const res = await callRpc('admin_set_e2ee_keys_v2', {
+            p_token: activeOwnerToken,
+            p_public_key_jwk: bundle.publicKeyJwk,
+            p_sign_public_key_jwk: bundle.signPublicKeyJwk,
+            p_enc_private_key: backup.enc_private_key,
+            p_key_kdf_salt: backup.key_kdf_salt,
+            p_key_kdf_iters: backup.key_kdf_iters,
+            p_crypto_version: 2
+          }, false);
+          if (res && res.ok) {
+            activeAdminProfile.has_e2ee_key = true;
+            activeAdminProfile.crypto_version = 2;
+            activeAdminProfile.public_key_jwk = bundle.publicKeyJwk;
+            activeAdminProfile.sign_public_key_jwk = bundle.signPublicKeyJwk;
+            activeAdminProfile.enc_private_key = backup.enc_private_key;
+            activeAdminProfile.key_kdf_salt = backup.key_kdf_salt;
+            activeAdminProfile.key_kdf_iters = backup.key_kdf_iters;
+            unlockedKeyHandles = await C.importRuntimePrivateHandles(bundle);
+            resetVaultIdleTimer();
+            renderChatVaultSection();
+            await fetchAdminChats();
+          } else if (st) {
+            st.textContent = 'تعذر حفظ مفاتيح التشفير.';
+            st.className = 'owner-pin-error';
+          }
+        } catch (_) {
+          if (st) { st.textContent = 'حدث خطأ أثناء توليد مفاتيح التشفير.'; st.className = 'owner-pin-error'; }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = isUpgrade ? 'ترقية وتفعيل الجيل الثاني ←' : 'إنشاء وتفعيل مفاتيح التشفير ←'; }
+        }
+      });
+    }
+  }
+
   function renderChatVaultSection() {
     if (!modalEl.chatVaultBox || !modalEl.chatWorkspace || !activeAdminProfile) return;
-    if (unlockedPrivateKeyJwk) {
+    const isV2 = Number(activeAdminProfile.crypto_version || 1) >= 2 && Boolean(activeAdminProfile.sign_public_key_jwk);
+
+    if (unlockedKeyHandles && unlockedKeyHandles.signKey) {
       modalEl.chatVaultBox.classList.add('hidden');
       modalEl.chatVaultBox.innerHTML = '';
       modalEl.chatWorkspace.classList.remove('hidden');
@@ -2292,72 +2271,14 @@
     modalEl.chatWorkspace.classList.add('hidden');
     modalEl.chatVaultBox.classList.remove('hidden');
 
-    if (!activeAdminProfile.has_e2ee_key) {
-      modalEl.chatVaultBox.innerHTML = `
-        <h5>🔐 إعداد خزنة التشفير الخاصة بك (مرة واحدة فقط)</h5>
-        <p class="owner-row-meta">أنشئ <strong>كلمة سر خزنة التشفير</strong> (10 حروف على الأقل — منفصلة عن كلمة سر الدخول ومستحيل وصولها للخادم). مفتاحك الخاص يُشفّر بها داخل المتصفح فقط.</p>
-        <form id="adminVaultSetupForm" class="e2ee-vault-form" autocomplete="off">
-          <input id="adminVaultPass1" type="password" minlength="10" maxlength="128" placeholder="كلمة سر خزنة التشفير (10 حروف على الأقل)..." dir="ltr" required />
-          <input id="adminVaultPass2" type="password" minlength="10" maxlength="128" placeholder="تأكيد كلمة سر خزنة التشفير..." dir="ltr" required />
-          <button class="btn-sm btn-primary" type="submit">إنشاء وتفعيل مفتاح التشفير ←</button>
-        </form>
-        <div id="adminVaultStatus" class="hidden"></div>
-      `;
-      const f = document.getElementById('adminVaultSetupForm');
-      if (f) {
-        f.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const C = adminCrypto();
-          const p1 = (document.getElementById('adminVaultPass1') || {}).value || '';
-          const p2 = (document.getElementById('adminVaultPass2') || {}).value || '';
-          const st = document.getElementById('adminVaultStatus');
-          if (!C) return;
-          if (p1.length < 10) {
-            if (st) { st.textContent = 'استخدم 10 حروف أو أرقام على الأقل.'; st.className = 'owner-pin-error'; }
-            return;
-          }
-          if (p1 !== p2) {
-            if (st) { st.textContent = 'كلمتا السر غير متطابقتين.'; st.className = 'owner-pin-error'; }
-            return;
-          }
-          const btn = f.querySelector('button[type="submit"]');
-          if (btn) { btn.disabled = true; btn.textContent = 'جاري توليد المفاتيح...'; }
-          try {
-            const kp = await C.generateIdentityKeyPair();
-            const backup = await C.wrapPrivateKeyForBackup(kp.privateKeyJwk, p1, C.DEFAULT_KDF_ITERS);
-            const res = await callRpc('admin_set_e2ee_keys_v1', {
-              p_token: activeOwnerToken,
-              p_public_key_jwk: kp.publicKeyJwk,
-              p_enc_private_key: backup.enc_private_key,
-              p_key_kdf_salt: backup.key_kdf_salt,
-              p_key_kdf_iters: backup.key_kdf_iters
-            }, false);
-            if (res && res.ok) {
-              activeAdminProfile.has_e2ee_key = true;
-              activeAdminProfile.public_key_jwk = kp.publicKeyJwk;
-              activeAdminProfile.enc_private_key = backup.enc_private_key;
-              activeAdminProfile.key_kdf_salt = backup.key_kdf_salt;
-              activeAdminProfile.key_kdf_iters = backup.key_kdf_iters;
-              unlockedPrivateKeyJwk = kp.privateKeyJwk;
-              renderChatVaultSection();
-              await fetchAdminChats();
-            } else if (st) {
-              st.textContent = 'تعذر حفظ مفاتيح التشفير.';
-              st.className = 'owner-pin-error';
-            }
-          } catch (_) {
-            if (st) { st.textContent = 'حدث خطأ أثناء توليد مفاتيح التشفير.'; st.className = 'owner-pin-error'; }
-          } finally {
-            if (btn) { btn.disabled = false; btn.textContent = 'إنشاء وتفعيل مفتاح التشفير ←'; }
-          }
-        });
-      }
+    if (!activeAdminProfile.has_e2ee_key || !isV2) {
+      renderVaultSetupCard(Boolean(activeAdminProfile.has_e2ee_key));
       return;
     }
 
     modalEl.chatVaultBox.innerHTML = `
-      <h5>🔓 افتح خزنة التشفير لقراءة والرد على المحادثات</h5>
-      <p class="owner-row-meta">أدخل <strong>كلمة سر خزنة التشفير</strong> لفك تشفير مفتاحك الخاص داخل الذاكرة مؤقتاً (يُمسح تلقائياً بمجرد إغلاق اللوحة).</p>
+      <h5>🔓 افتح خزنة التشفير الجيل الثاني (P-384 + التوقيع الرقمي)</h5>
+      <p class="owner-row-meta">أدخل <strong>كلمة سر خزنة التشفير</strong> لاستيراد مفاتيحك غير القابلة للاستخراج داخل الذاكرة (تُقفل تلقائياً بعد 5 دقائق خمول أو عند الإغلاق).</p>
       <form id="adminVaultUnlockForm" class="e2ee-vault-form" autocomplete="off">
         <input id="adminVaultUnlockPass" type="password" maxlength="128" placeholder="كلمة سر خزنة التشفير..." dir="ltr" required />
         <button class="btn-sm btn-primary" type="submit">فتح الخزنة 🔓</button>
@@ -2375,13 +2296,16 @@
         const btn = uf.querySelector('button[type="submit"]');
         if (btn) { btn.disabled = true; btn.textContent = 'جاري فك التشفير...'; }
         try {
-          const priv = await C.unwrapPrivateKeyFromBackup(
+          const bundle = await C.unwrapVaultBundle(
             activeAdminProfile.enc_private_key,
             pass,
             activeAdminProfile.key_kdf_salt,
-            activeAdminProfile.key_kdf_iters
+            activeAdminProfile.key_kdf_iters,
+            activeAdminProfile.crypto_version || 1,
+            activeAdminProfile.username
           );
-          unlockedPrivateKeyJwk = priv;
+          unlockedKeyHandles = await C.importRuntimePrivateHandles(bundle);
+          resetVaultIdleTimer();
           renderChatVaultSection();
           await fetchAdminChats();
         } catch (_) {
@@ -2410,6 +2334,7 @@
       modalEl.chatThreadsList.addEventListener('click', (e) => {
         const card = e.target.closest('[data-admin-thread-id]');
         if (!card) return;
+        resetVaultIdleTimer();
         activeAdminThreadId = card.dataset.adminThreadId;
         clearPendingAdminImage();
         renderAdminChatThreads();
@@ -2421,27 +2346,29 @@
         const actBtn = e.target.closest('[data-chat-act]');
         if (!actBtn || !activeOwnerToken || !activeAdminThreadId) return;
         const action = actBtn.dataset.chatAct;
-        if (action === 'delete' && !confirm('هل تريد حذف هذه المحادثة المشفّرة وصورها نهائياً؟')) return;
+        if (action === 'delete' && !confirm('هل تريد حذف هذه المحادثة المشفّرة وصورها نهائياً من قاعدة البيانات والتخزين؟')) return;
         actBtn.disabled = true;
         try {
+          if (action === 'delete') {
+            const C = adminCrypto();
+            await C.deleteThreadAtomicOwner({
+              supabaseUrl: baseUrl(),
+              apiKey: apiKey(),
+              threadId: activeAdminThreadId,
+              adminToken: activeOwnerToken
+            });
+            activeAdminThreadId = null;
+            lastRenderedAdminChatSig = '';
+            await fetchAdminChats();
+            return;
+          }
           const res = await callRpc('admin_manage_chat_thread_v1', {
             p_token: activeOwnerToken,
             p_thread_id: activeAdminThreadId,
             p_action: action
           }, false);
           if (res && res.ok) {
-            if (action === 'delete') {
-              const C = adminCrypto();
-              if (C && Array.isArray(res.storage_paths_to_delete) && res.storage_paths_to_delete.length) {
-                C.deleteEncryptedImagesOwner({
-                  supabaseUrl: baseUrl(),
-                  apiKey: apiKey(),
-                  adminToken: activeOwnerToken,
-                  paths: res.storage_paths_to_delete
-                });
-              }
-              activeAdminThreadId = null;
-            }
+            lastRenderedAdminChatSig = '';
             await fetchAdminChats();
           }
         } catch (_) {
@@ -2454,9 +2381,10 @@
         const C = adminCrypto();
         const file = modalEl.chatReplyImgInput.files && modalEl.chatReplyImgInput.files[0];
         if (!C || !file) return;
+        resetVaultIdleTimer();
         try {
           if (modalEl.chatReplyStatus) {
-            modalEl.chatReplyStatus.textContent = 'جاري ضغط الصورة وتشفيرها...';
+            modalEl.chatReplyStatus.textContent = 'جاري ضغط الصورة ومسح بياناتها للتشفير...';
             modalEl.chatReplyStatus.className = 'owner-pin-success';
           }
           const clean = await C.prepareSanitizedImage(file);
@@ -2487,7 +2415,8 @@
         const C = adminCrypto();
         const t = activeChatThreads.find((x) => x.id === activeAdminThreadId);
         const msg = (modalEl.chatReplyInput ? modalEl.chatReplyInput.value : '').trim();
-        if (!C || !t || !activeOwnerToken || !unlockedPrivateKeyJwk) return;
+        if (!C || !t || !activeOwnerToken || !unlockedKeyHandles || !unlockedKeyHandles.signKey) return;
+        resetVaultIdleTimer();
         if (!msg && !pendingAdminReplyImage) {
           if (modalEl.chatReplyStatus) {
             modalEl.chatReplyStatus.textContent = 'اكتب رداً أو أرفق صورة.';
@@ -2497,24 +2426,34 @@
         }
         if (modalEl.chatReplySendBtn) {
           modalEl.chatReplySendBtn.disabled = true;
-          modalEl.chatReplySendBtn.textContent = '🔒 جاري الإرسال...';
+          modalEl.chatReplySendBtn.textContent = '🔒 جاري التشفير والتوقيع...';
         }
         try {
           const recipients = [
             { keyId: 'student', publicKeyJwk: t.student_pub_key_jwk },
             ...activeChatAdmins.map((a) => ({ keyId: a.id, publicKeyJwk: a.public_key_jwk }))
           ];
-          const enc = await C.encryptMessageForRecipients(msg, recipients, pendingAdminReplyImage ? pendingAdminReplyImage.bytes : null);
-          const res = await callRpc('admin_send_chat_message_v1', {
+          const enc = await C.encryptAndSignMessage({
+            plaintext: msg,
+            recipients,
+            imageBytes: pendingAdminReplyImage ? pendingAdminReplyImage.bytes : null,
+            threadTokenHash: t.thread_token_hash || '',
+            senderRole: activeAdminProfile.role,
+            signPrivateKey: unlockedKeyHandles
+          });
+          const res = await callRpc('admin_send_chat_message_v2', {
             p_token: activeOwnerToken,
             p_thread_id: t.id,
             p_ciphertext_b64: enc.ciphertext_b64,
             p_iv_b64: enc.iv_b64,
             p_wrapped_keys: enc.wrapped_keys,
+            p_signature_b64: enc.signature_b64,
             p_has_image: enc.has_image,
             p_image_iv_b64: enc.image_iv_b64,
             p_image_size_bytes: enc.image_size_bytes,
-            p_mark_resolved: Boolean(modalEl.chatReplyResolveChk && modalEl.chatReplyResolveChk.checked)
+            p_image_sha384_b64: enc.image_sha384_b64,
+            p_mark_resolved: Boolean(modalEl.chatReplyResolveChk && modalEl.chatReplyResolveChk.checked),
+            p_crypto_version: 2
           }, false);
           if (res && res.ok && res.message_id) {
             if (enc.has_image && enc.imageCipherBytes) {
@@ -2530,6 +2469,7 @@
             if (modalEl.chatReplyInput) modalEl.chatReplyInput.value = '';
             clearPendingAdminImage();
             if (modalEl.chatReplyStatus) modalEl.chatReplyStatus.className = 'hidden';
+            lastRenderedAdminChatSig = '';
             await fetchAdminChats();
           } else if (res && res.error === 'SESSION_EXPIRED') {
             handleSessionExpired();
@@ -2565,7 +2505,7 @@
         modalEl.tabUnreadPill.textContent = String(chatUnread + legacyUnread);
         modalEl.tabUnreadPill.classList.toggle('is-danger', (chatUnread + legacyUnread) > 0);
       }
-      if (unlockedPrivateKeyJwk && modalEl.panelInbox && !modalEl.panelInbox.classList.contains('hidden')) {
+      if (unlockedKeyHandles && modalEl.panelInbox && !modalEl.panelInbox.classList.contains('hidden')) {
         const sig = `${activeAdminThreadId || ''}|${activeChatFilter}|` + activeChatThreads
           .map((t) => `${t.id}:${t.status}:${t.unread_for_admin}:${(t.messages || []).length}:${t.last_message_at}:${(t.messages || []).map((m) => `${m.id}:${m.image_ready ? 1 : 0}:${m.seen_at ? 1 : 0}`).join(',')}`)
           .join(';');
@@ -2579,7 +2519,7 @@
   }
 
   async function renderAdminChatThreads() {
-    if (!modalEl.chatThreadsList || !unlockedPrivateKeyJwk || !activeAdminProfile) return;
+    if (!modalEl.chatThreadsList || !unlockedKeyHandles || !activeAdminProfile) return;
     const C = adminCrypto();
     const list = activeChatThreads.filter((t) => {
       if (activeChatFilter === 'open') return t.status === 'open';
@@ -2594,14 +2534,20 @@
     const items = [];
     for (const t of list) {
       const name = t.sender_name_enc
-        ? await C.decryptFieldForRecipient(t.sender_name_enc, activeAdminProfile.id, unlockedPrivateKeyJwk)
+        ? await C.decryptFieldForRecipient(t.sender_name_enc, activeAdminProfile.id, unlockedKeyHandles, t.thread_token_hash || '')
         : '';
       const msgs = Array.isArray(t.messages) ? t.messages : [];
       const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
       let preview = '🔒 رسالة مشفّرة';
       if (lastMsg) {
         try {
-          const dec = await C.decryptMessageForRecipient(lastMsg, activeAdminProfile.id, unlockedPrivateKeyJwk);
+          const dec = await C.decryptAndVerifyMessage({
+            msg: lastMsg,
+            keyId: activeAdminProfile.id,
+            myPrivateHandle: unlockedKeyHandles,
+            threadTokenHash: t.thread_token_hash || '',
+            senderSignPubJwk: lastMsg.sender_sign_pub_key_jwk || null
+          });
           preview = dec.ok ? (dec.text || (lastMsg.has_image ? '📷 صورة مشفّرة' : 'رسالة')) : '🔑 بانتظار مشاركة المفتاح من المالك';
         } catch (_) {
           preview = '🔑 بانتظار مشاركة المفتاح';
@@ -2623,7 +2569,7 @@
     modalEl.chatThreadsList.innerHTML = items.join('');
   }
 
-  async function hydrateAdminImage(imgWrap, thread, msg, cekBytes) {
+  async function hydrateAdminImage(imgWrap, thread, msg, cekBytes, isV2) {
     const C = adminCrypto();
     if (!C || !activeOwnerToken || !msg.image_ready || !msg.image_iv_b64 || !cekBytes) return;
     const cached = adminImageUrlCache.get(msg.id);
@@ -2645,7 +2591,15 @@
         messageId: msg.id,
         adminToken: activeOwnerToken
       });
-      const plainBytes = await C.decryptImageBytes(cipherBytes, cekBytes, msg.image_iv_b64);
+      const plainBytes = await C.decryptVerifiedImageBytes({
+        cipherBytes,
+        cekBytes,
+        imageIvB64: msg.image_iv_b64,
+        threadTokenHash: thread.thread_token_hash || '',
+        senderRole: msg.sender_role,
+        expectedSha384B64: msg.image_sha384_b64 || '',
+        isV2
+      });
       const mime = C.detectImageMime(plainBytes);
       const blobUrl = URL.createObjectURL(new Blob([plainBytes], { type: mime }));
       adminImageUrlCache.set(msg.id, blobUrl);
@@ -2656,15 +2610,18 @@
       img.addEventListener('click', () => openChatLightbox(blobUrl, mime));
       imgWrap.innerHTML = '';
       imgWrap.appendChild(img);
-    } catch (_) {
-      imgWrap.innerHTML = '<span class="owner-row-meta">تعذر تحميل أو فك تشفير الصورة</span>';
+    } catch (err) {
+      const isTamper = String(err && err.message || '') === 'IMAGE_HASH_MISMATCH';
+      imgWrap.innerHTML = isTamper
+        ? '<span class="chat-sig-badge is-forged">⚠️ تحذير: تم رفض الصورة لاختلاف بصمتها الرقمية!</span>'
+        : '<span class="owner-row-meta">تعذر تحميل أو فك تشفير الصورة</span>';
     }
   }
 
   async function renderAdminActiveThread() {
     if (!modalEl.chatActiveHead || !modalEl.chatActiveStream || !modalEl.chatReplyForm) return;
     const t = activeChatThreads.find((x) => x.id === activeAdminThreadId);
-    if (!t || !unlockedPrivateKeyJwk || !activeAdminProfile) {
+    if (!t || !unlockedKeyHandles || !activeAdminProfile) {
       modalEl.chatActiveHead.innerHTML = '<span class="owner-row-meta">اختر محادثة من القائمة لفتح الشات وفك تشفير الرسائل والصور</span>';
       modalEl.chatActiveStream.innerHTML = '';
       modalEl.chatReplyForm.classList.add('hidden');
@@ -2673,7 +2630,7 @@
 
     const C = adminCrypto();
     const name = t.sender_name_enc
-      ? await C.decryptFieldForRecipient(t.sender_name_enc, activeAdminProfile.id, unlockedPrivateKeyJwk)
+      ? await C.decryptFieldForRecipient(t.sender_name_enc, activeAdminProfile.id, unlockedKeyHandles, t.thread_token_hash || '')
       : '';
     const isOwner = activeAdminProfile.role === 'owner';
     const tech = [DEVICE_LABELS[t.device_type] || t.device_type, OS_LABELS[t.os_family] || t.os_family, BROWSER_LABELS[t.browser_family] || t.browser_family, t.viewport].filter(Boolean).join(' · ');
@@ -2703,21 +2660,41 @@
       const head = document.createElement('div');
       head.className = 'chat-bubble-head';
       head.textContent = isStudent ? (name || `طالب #${t.visitor_tag}`) : (m.sender_admin_name || (m.sender_role === 'owner' ? 'صاحب المنصة' : 'مشرف'));
-      bubble.appendChild(head);
 
-      let dec = { ok: false, text: '', cekBytes: null };
+      let dec = { ok: false, text: '', cekBytes: null, sigStatus: 'unverified', isV2: false };
       try {
-        dec = await C.decryptMessageForRecipient(m, activeAdminProfile.id, unlockedPrivateKeyJwk);
-      } catch (_) {}
+        dec = await C.decryptAndVerifyMessage({
+          msg: m,
+          keyId: activeAdminProfile.id,
+          myPrivateHandle: unlockedKeyHandles,
+          threadTokenHash: t.thread_token_hash || '',
+          senderSignPubJwk: m.sender_sign_pub_key_jwk || null
+        });
+      } catch (_) {
+        dec.sigStatus = 'forged';
+      }
+
+      if (dec.sigStatus === 'verified') {
+        const badge = document.createElement('span');
+        badge.className = 'chat-sig-badge is-verified';
+        badge.textContent = '✓ موقّع رقمياً';
+        head.appendChild(badge);
+      } else if (dec.sigStatus === 'forged') {
+        const badge = document.createElement('span');
+        badge.className = 'chat-sig-badge is-forged';
+        badge.textContent = '⚠️ فشل التحقق من التوقيع!';
+        head.appendChild(badge);
+      }
+      bubble.appendChild(head);
 
       if (m.has_image) {
         const imgWrap = document.createElement('div');
         imgWrap.className = 'chat-bubble-img-wrap';
         imgWrap.innerHTML = dec.ok && m.image_ready
-          ? '<span class="owner-row-meta">جاري فك تشفير الصورة...</span>'
+          ? '<span class="owner-row-meta">جاري فك تشفير الصورة والتحقق من بصمتها...</span>'
           : (dec.ok ? '<span class="owner-row-meta">الصورة غير مكتملة</span>' : '<span class="owner-row-meta">🔑 بانتظار مشاركة مفتاح هذه الرسالة</span>');
         bubble.appendChild(imgWrap);
-        if (dec.ok && m.image_ready) hydrateAdminImage(imgWrap, t, m, dec.cekBytes);
+        if (dec.ok && m.image_ready) hydrateAdminImage(imgWrap, t, m, dec.cekBytes, dec.isV2);
       }
 
       if (dec.ok && dec.text) {
@@ -2748,7 +2725,7 @@
   }
 
   // =========================================================================
-  // OWNER-ONLY SECURITY, MULTI-ADMIN & 1-SHOT LOCKOUT PANEL
+  // OWNER-ONLY SECURITY, MULTI-ADMIN, SAFETY FINGERPRINT & 1-SHOT LOCKOUT PANEL
   // =========================================================================
   async function fetchOwnerSecurityPanel() {
     if (!modalEl.panelSecurity || !activeOwnerToken || !activeAdminProfile || activeAdminProfile.role !== 'owner') return;
@@ -2757,17 +2734,35 @@
       if (!res || res.authorized === false) { handleSessionExpired(); return; }
       if (!res.ok) return;
       latestSecurityData = res;
-      renderOwnerSecurityPanel(res);
+      await renderOwnerSecurityPanel(res);
     } catch (_) {}
   }
 
-  function renderOwnerSecurityPanel(sec) {
+  async function renderOwnerSecurityPanel(sec) {
     if (!modalEl.panelSecurity) return;
+    const C = adminCrypto();
     const admins = Array.isArray(sec.admins) ? sec.admins : [];
     const locks = Array.isArray(sec.locks) ? sec.locks : [];
     const logs = Array.isArray(sec.audit_logs) ? sec.audit_logs : [];
+    let myFingerprint = 'لم تُفعّل بعد';
+    if (C && activeAdminProfile && activeAdminProfile.public_key_jwk) {
+      myFingerprint = await C.computeSafetyFingerprint(activeAdminProfile.public_key_jwk, activeAdminProfile.sign_public_key_jwk);
+    }
 
     modalEl.panelSecurity.innerHTML = `
+      <div class="owner-section-box">
+        <div class="owner-sec-head-row">
+          <h4>🔑 بصمة الأمان العامة وصيانة التخزين المشفّر</h4>
+          <div class="owner-mini-pills">
+            <button id="secCopyFpBtn" class="btn-sm btn-outline" type="button">📋 نسخ البصمة للدفعة</button>
+            <button id="secSweepOrphansBtn" class="btn-sm btn-outline" type="button">🧹 تنظيف الصور المهملة</button>
+          </div>
+        </div>
+        <div class="e2ee-fingerprint-chip" dir="ltr">${escapeHtml(myFingerprint)}</div>
+        <p class="owner-row-meta" style="margin-top:6px;">ثبّت هذه البصمة في جروب الدفعة ليتمكن أي طالب من التحقق أن مفتاح التشفير لم يتم التلاعب به.</p>
+        <div id="secSweepStatus" class="hidden"></div>
+      </div>
+
       <div class="owner-section-box">
         <div class="owner-sec-head-row">
           <h4>👥 إدارة المشرفين (حسابات منفصلة بصلاحيات كاملة)</h4>
@@ -2864,6 +2859,33 @@
       </div>
     `;
 
+    const copyFpBtn = document.getElementById('secCopyFpBtn');
+    if (copyFpBtn) {
+      copyFpBtn.addEventListener('click', async () => {
+        const st = document.getElementById('secSweepStatus');
+        try {
+          await navigator.clipboard.writeText(myFingerprint);
+          if (st) { st.textContent = `✓ تم نسخ بصمة الأمان: ${myFingerprint}`; st.className = 'owner-pin-success'; }
+        } catch (_) {}
+      });
+    }
+
+    const sweepBtn = document.getElementById('secSweepOrphansBtn');
+    if (sweepBtn && C) {
+      sweepBtn.addEventListener('click', async () => {
+        const st = document.getElementById('secSweepStatus');
+        sweepBtn.disabled = true;
+        try {
+          const r = await C.cleanupOrphanMediaOwner({ supabaseUrl: baseUrl(), apiKey: apiKey(), adminToken: activeOwnerToken });
+          if (st) { st.textContent = `✓ تم تنظيف التخزين المشفّر (حُذف ${r.deleted_blobs || 0} ملف مهمل).`; st.className = 'owner-pin-success'; }
+        } catch (_) {
+          if (st) { st.textContent = 'تعذر تنظيف الملفات المهملة.'; st.className = 'owner-pin-error'; }
+        } finally {
+          sweepBtn.disabled = false;
+        }
+      });
+    }
+
     const addForm = document.getElementById('secAddAdminForm');
     if (addForm) {
       addForm.addEventListener('submit', async (e) => {
@@ -2874,14 +2896,10 @@
         const r = (document.getElementById('secNewRole') || {}).value || 'admin';
         const p = (document.getElementById('secNewPass') || {}).value || '';
         const res = await callRpc('owner_create_admin_v1', {
-          p_token: activeOwnerToken,
-          p_username: u,
-          p_display_name: n,
-          p_role: r,
-          p_temp_password: p
+          p_token: activeOwnerToken, p_username: u, p_display_name: n, p_role: r, p_temp_password: p
         }, false);
         if (res && res.ok) {
-          if (st) { st.textContent = `✓ تم إنشاء حساب @${u}. عند أول دخول سيُطلب منه تغيير كلمة السر وإنشاء مفتاح التشفير الخاص به.`; st.className = 'owner-pin-success'; }
+          if (st) { st.textContent = `✓ تم إنشاء حساب @${u}. عند أول دخول سيُطلب منه تغيير كلمة السر وتفعيل التشفير P-384.`; st.className = 'owner-pin-success'; }
           addForm.reset();
           fetchOwnerSecurityPanel();
         } else if (st) {
@@ -2895,8 +2913,7 @@
     if (rewrapBtn) {
       rewrapBtn.addEventListener('click', async () => {
         const st = document.getElementById('secRewrapStatus');
-        const C = adminCrypto();
-        if (!unlockedPrivateKeyJwk) {
+        if (!unlockedKeyHandles) {
           if (st) { st.textContent = 'افتح خزنة التشفير أولاً من تبويب «الشات المشفّر» علشان نقدر نفك المفاتيح في الذاكرة ونشاركها بأمان.'; st.className = 'owner-pin-error'; }
           return;
         }
@@ -2910,24 +2927,32 @@
             if (st) { st.textContent = 'لا يوجد مشرفون آخرون فعّلوا مفاتيح التشفير بعد.'; st.className = 'owner-pin-error'; }
             return;
           }
-          const updates = [];
+          const msgUpdates = [];
+          const nameUpdates = [];
           for (const t of activeChatThreads) {
+            if (t.sender_name_enc && t.sender_name_enc.keys) {
+              const addNameKeys = await C.rewrapWrappedKeysMap(t.sender_name_enc.keys, activeAdminProfile.id, unlockedKeyHandles, targets);
+              if (addNameKeys) nameUpdates.push({ thread_id: t.id, add_keys: addNameKeys });
+            }
             for (const m of (t.messages || [])) {
-              const up = await C.rewrapMessageKeys(m, activeAdminProfile.id, unlockedPrivateKeyJwk, targets);
-              if (up) updates.push(up);
+              const addMsgKeys = await C.rewrapWrappedKeysMap(m.wrapped_keys, activeAdminProfile.id, unlockedKeyHandles, targets);
+              if (addMsgKeys) msgUpdates.push({ message_id: m.id, add_keys: addMsgKeys });
             }
           }
-          if (!updates.length) {
-            if (st) { st.textContent = '✓ جميع الرسائل مشتركة بالفعل مع كل المشرفين الجاهزين!'; st.className = 'owner-pin-success'; }
+          if (!msgUpdates.length && !nameUpdates.length) {
+            if (st) { st.textContent = '✓ جميع الرسائل والأسماء مشتركة بالفعل مع كل المشرفين الجاهزين!'; st.className = 'owner-pin-success'; }
             return;
           }
           let totalUpdated = 0;
-          for (let i = 0; i < updates.length; i += 100) {
-            const chunk = updates.slice(i, i + 100);
-            const r = await callRpc('admin_rewrap_message_keys_v1', { p_token: activeOwnerToken, p_updates: chunk }, false);
+          for (let i = 0; i < Math.max(msgUpdates.length, 1); i += 100) {
+            const chunk = msgUpdates.slice(i, i + 100);
+            const nChunk = i === 0 ? nameUpdates : [];
+            const r = await callRpc('admin_rewrap_message_keys_v1', {
+              p_token: activeOwnerToken, p_updates: chunk, p_thread_name_updates: nChunk
+            }, false);
             if (r && r.ok) totalUpdated += Number(r.updated || 0);
           }
-          if (st) { st.textContent = `✓ تمت مشاركة مفاتيح ${totalUpdated} رسالة مشفّرة مع المشرفين الجدد بأمان!`; st.className = 'owner-pin-success'; }
+          if (st) { st.textContent = `✓ تمت مشاركة مفاتيح ${totalUpdated} رسالة و ${nameUpdates.length} اسم طالب مع المشرفين الجدد بأمان!`; st.className = 'owner-pin-success'; }
         } catch (_) {
           if (st) { st.textContent = 'حدث خطأ أثناء مشاركة المفاتيح.'; st.className = 'owner-pin-error'; }
         } finally {
@@ -3036,8 +3061,8 @@
 
       if (modalEl.pinInput) modalEl.pinInput.value = '';
       activeOwnerToken = loginRes.token;
-      activeAdminProfile = loginRes.admin || { id: 'owner', username, role: 'owner', has_e2ee_key: false };
-      unlockedPrivateKeyJwk = null;
+      activeAdminProfile = loginRes.admin || { id: 'owner', username, role: 'owner', has_e2ee_key: false, crypto_version: 1 };
+      unlockedKeyHandles = null;
       const loaded = await fetchAnalyticsWithToken(activeOwnerToken, false);
       if (loaded) {
         stopAutoRefresh();

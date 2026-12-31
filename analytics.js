@@ -494,9 +494,6 @@
     close: document.getElementById('chatLightboxClose')
   };
 
-  const CHAT_ID_KEY = 'mnu_chat_identity_v1';
-  const CHAT_THREADS_KEY = 'mnu_chat_threads_v1';
-
   let fbCategory = 'bug';
   let activeFbModalTab = 'compose';
   let myChatThreads = [];
@@ -507,8 +504,13 @@
   let studentPollTimer = null;
   let pendingComposeImage = null;
   let pendingReplyImage = null;
-  const studentImageUrlCache = new Map(); // msgId -> blobUrl
+  const studentImageUrlCache = new Map();
   let currentLightboxUrl = null;
+  let studentVaultState = { identity: null, threads: [] };
+  let studentVaultLoaded = false;
+  let cachedAdminKeysMeta = null;
+
+  const fbFingerprintEl = document.getElementById('fbSafetyFingerprint');
 
   function cryptoApi() {
     return window.MNU_CHAT_CRYPTO || null;
@@ -546,20 +548,23 @@
     studentImageUrlCache.clear();
   }
 
-  function loadStudentCreds() {
-    try {
-      const raw = localStorage.getItem(CHAT_THREADS_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr.filter((x) => x && x.thread_id && x.token) : [];
-    } catch (_) {
-      return [];
-    }
+  async function ensureStudentVaultLoaded() {
+    if (studentVaultLoaded) return studentVaultState;
+    const C = cryptoApi();
+    if (!C) return studentVaultState;
+    studentVaultState = await C.loadStudentVaultState();
+    studentVaultLoaded = true;
+    return studentVaultState;
   }
 
-  function saveStudentCreds(list) {
-    try {
-      localStorage.setItem(CHAT_THREADS_KEY, JSON.stringify((list || []).slice(0, 25)));
-    } catch (_) {}
+  function loadStudentCreds() {
+    return Array.isArray(studentVaultState.threads) ? studentVaultState.threads : [];
+  }
+
+  async function saveStudentCreds(list) {
+    const C = cryptoApi();
+    studentVaultState.threads = (list || []).slice(0, 25);
+    if (C) await C.saveStudentVaultState(studentVaultState);
   }
 
   function findThreadToken(threadId) {
@@ -567,38 +572,48 @@
     return entry ? entry.token : '';
   }
 
-  function hasSentFeedbackBefore() {
-    return loadStudentCreds().length > 0;
-  }
-
   async function getOrCreateStudentIdentity() {
     const C = cryptoApi();
     if (!C) throw new Error('CRYPTO_MISSING');
-    try {
-      const raw = localStorage.getItem(CHAT_ID_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.publicKeyJwk && parsed.privateKeyJwk && parsed.privateKeyJwk.d) {
-          return parsed;
-        }
-      }
-    } catch (_) {}
-    const kp = await C.generateIdentityKeyPair();
-    try {
-      localStorage.setItem(CHAT_ID_KEY, JSON.stringify(kp));
-    } catch (_) {}
-    return kp;
+    await ensureStudentVaultLoaded();
+    const cur = studentVaultState.identity;
+    if (cur && cur.publicKeyJwk && cur.privateKeyJwk && cur.signPublicKeyJwk && cur.signPrivateKeyJwk) {
+      return cur;
+    }
+    const fresh = await C.generateIdentityBundle();
+    // Preserve legacy v1 encryption key only if student had old threads; attach new P-384 signing pair
+    if (cur && cur.publicKeyJwk && cur.privateKeyJwk && loadStudentCreds().length > 0) {
+      studentVaultState.identity = {
+        v: 2,
+        publicKeyJwk: cur.publicKeyJwk,
+        privateKeyJwk: cur.privateKeyJwk,
+        signPublicKeyJwk: fresh.signPublicKeyJwk,
+        signPrivateKeyJwk: fresh.signPrivateKeyJwk
+      };
+    } else {
+      studentVaultState.identity = fresh;
+    }
+    await C.saveStudentVaultState(studentVaultState);
+    return studentVaultState.identity;
   }
 
-  function loadStoredStudentIdentityOnly() {
+  async function refreshOwnerSafetyFingerprint() {
+    const C = cryptoApi();
+    if (!C || !fbFingerprintEl || !isConfigured()) return;
     try {
-      const raw = localStorage.getItem(CHAT_ID_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed && parsed.publicKeyJwk && parsed.privateKeyJwk ? parsed : null;
-    } catch (_) {
-      return null;
-    }
+      const keysRes = await callRpc('chat_get_active_admin_keys', {}, false);
+      const admins = keysRes && Array.isArray(keysRes.admins) ? keysRes.admins : [];
+      cachedAdminKeysMeta = admins;
+      const owner = admins.find((a) => a.role === 'owner') || admins[0];
+      if (owner && owner.public_key_jwk) {
+        const fp = await C.computeSafetyFingerprint(owner.public_key_jwk, owner.sign_public_key_jwk);
+        const grade = Number(owner.crypto_version || 1) >= 2 ? 'P-384 + ECDSA' : 'P-256';
+        fbFingerprintEl.textContent = `🔑 بصمة أمان الإدارة (${grade}): ${fp}`;
+        fbFingerprintEl.classList.remove('hidden');
+      } else {
+        fbFingerprintEl.classList.add('hidden');
+      }
+    } catch (_) {}
   }
 
   function updateReplyBadgesUI() {
@@ -627,8 +642,8 @@
     toast.className = 'update-toast fb-reply-toast';
     toast.setAttribute('role', 'status');
     toast.textContent = cnt === 1
-      ? '🔒 وصلك رد جديد مشفّر في الشات — اضغط هنا للرد أو عرض الرسالة'
-      : `🔒 وصلك ${cnt} رسائل جديدة مشفّرة — اضغط هنا لفتح الشات`;
+      ? '🔒 وصلك رد جديد مشفّر وموقّع رقمياً في الشات — اضغط هنا للعرض'
+      : `🔒 وصلك ${cnt} رسائل جديدة مشفّرة وموقّعة — اضغط هنا لفتح الشات`;
     toast.addEventListener('click', () => {
       toast.remove();
       openFeedbackModal('replies');
@@ -642,16 +657,37 @@
 
   async function decryptThreadMessagesForStudent(thread) {
     const C = cryptoApi();
-    const id = loadStoredStudentIdentityOnly();
-    if (!C || !id) return { title: 'محادثة مشفّرة', messages: [] };
+    await ensureStudentVaultLoaded();
+    const id = studentVaultState.identity;
+    if (!C || !id || !id.privateKeyJwk) return [];
     const msgs = Array.isArray(thread.messages) ? thread.messages : [];
     const decrypted = [];
     for (const m of msgs) {
       try {
-        const res = await C.decryptMessageForRecipient(m, 'student', id.privateKeyJwk);
-        decrypted.push({ ...m, text: res.ok ? res.text : 'تعذر فك التشفير', cekBytes: res.cekBytes || null, decryptOk: res.ok });
+        const res = await C.decryptAndVerifyMessage({
+          msg: m,
+          keyId: 'student',
+          myPrivateHandle: id.privateKeyJwk,
+          threadTokenHash: thread.thread_token_hash || '',
+          senderSignPubJwk: m.sender_sign_pub_key_jwk || null
+        });
+        decrypted.push({
+          ...m,
+          text: res.ok ? res.text : 'تعذر فك التشفير',
+          cekBytes: res.cekBytes || null,
+          decryptOk: res.ok,
+          sigStatus: res.sigStatus || 'unverified',
+          isV2: Boolean(res.isV2)
+        });
       } catch (_) {
-        decrypted.push({ ...m, text: 'تعذر فك التشفير (مفتاح غير مطابق)', cekBytes: null, decryptOk: false });
+        decrypted.push({
+          ...m,
+          text: 'تعذر فك التشفير (مفتاح غير مطابق أو بيانات تالفة)',
+          cekBytes: null,
+          decryptOk: false,
+          sigStatus: 'forged',
+          isV2: false
+        });
       }
     }
     return decrypted;
@@ -681,7 +717,7 @@
 
     if (!myChatThreads.length) {
       fbEl.myRepliesList.innerHTML =
-        '<div class="owner-empty">لا توجد محادثات مشفّرة محفوظة على هذا الجهاز بعد. ابدأ محادثة جديدة من التبويب الأول، أو استخدم زر «استعادة» إذا كنت تملك نسخة احتياطية لمفتاحك.</div>';
+        '<div class="owner-empty">لا توجد محادثات مشفّرة محفوظة على هذا الجهاز بعد. ابدأ محادثة جديدة من التبويب الأول، أو استخدم زر «استعادة» إذا كنت تملك نسخة احتياطية مشفّرة لمفتاحك.</div>';
       return;
     }
 
@@ -739,7 +775,15 @@
         messageId: msg.id,
         threadToken: token
       });
-      const plainBytes = await C.decryptImageBytes(cipherBytes, msg.cekBytes, msg.image_iv_b64);
+      const plainBytes = await C.decryptVerifiedImageBytes({
+        cipherBytes,
+        cekBytes: msg.cekBytes,
+        imageIvB64: msg.image_iv_b64,
+        threadTokenHash: thread.thread_token_hash || '',
+        senderRole: msg.sender_role,
+        expectedSha384B64: msg.image_sha384_b64 || '',
+        isV2: msg.isV2
+      });
       const mime = C.detectImageMime(plainBytes);
       const blobUrl = URL.createObjectURL(new Blob([plainBytes], { type: mime }));
       studentImageUrlCache.set(msg.id, blobUrl);
@@ -750,8 +794,11 @@
       img.addEventListener('click', () => openChatLightbox(blobUrl, mime));
       imgWrap.innerHTML = '';
       imgWrap.appendChild(img);
-    } catch (_) {
-      imgWrap.innerHTML = '<span class="owner-row-meta">تعذر تحميل الصورة المشفّرة</span>';
+    } catch (err) {
+      const isTamper = String(err && err.message || '') === 'IMAGE_HASH_MISMATCH';
+      imgWrap.innerHTML = isTamper
+        ? '<span class="chat-sig-badge is-forged">⚠️ تحذير: تم رفض الصورة لاختلاف بصمتها الرقمية!</span>'
+        : '<span class="owner-row-meta">تعذر تحميل الصورة المشفّرة</span>';
     }
   }
 
@@ -771,18 +818,27 @@
       const head = document.createElement('div');
       head.className = 'chat-bubble-head';
       head.textContent = isMe ? 'أنت' : (m.sender_role === 'owner' ? 'صاحب المنصة' : 'مشرف المنصة');
+      if (m.sigStatus === 'verified') {
+        const badge = document.createElement('span');
+        badge.className = 'chat-sig-badge is-verified';
+        badge.textContent = '✓ موقّع رقمياً';
+        head.appendChild(badge);
+      } else if (m.sigStatus === 'forged') {
+        const badge = document.createElement('span');
+        badge.className = 'chat-sig-badge is-forged';
+        badge.textContent = '⚠️ فشل التحقق من التوقيع!';
+        head.appendChild(badge);
+      }
       bubble.appendChild(head);
 
       if (m.has_image) {
         const imgWrap = document.createElement('div');
         imgWrap.className = 'chat-bubble-img-wrap';
         imgWrap.innerHTML = m.image_ready
-          ? '<span class="owner-row-meta">جاري فك تشفير الصورة...</span>'
+          ? '<span class="owner-row-meta">جاري فك تشفير الصورة والتحقق من بصمتها...</span>'
           : '<span class="owner-row-meta">جاري رفع الصورة...</span>';
         bubble.appendChild(imgWrap);
-        if (m.image_ready && m.decryptOk) {
-          hydrateStudentImage(imgWrap, thread, m);
-        }
+        if (m.image_ready && m.decryptOk) hydrateStudentImage(imgWrap, thread, m);
       }
       if (m.text) {
         const p = document.createElement('p');
@@ -817,6 +873,7 @@
 
   async function loadMyFeedbackReplies(showToastIfUnread, forceNow) {
     if (!isConfigured()) return;
+    await ensureStudentVaultLoaded();
     const creds = loadStudentCreds();
     if (!creds.length) {
       myChatThreads = [];
@@ -995,6 +1052,7 @@
     setStatus(fbEl.replyStatus, '', true);
     setStatus(fbEl.keyBackupStatus, '', true);
     fbEl.backdrop.classList.remove('hidden');
+    refreshOwnerSafetyFingerprint();
     const startTab = preferredTab === 'replies' || (!preferredTab && myUnreadReplyCount > 0) ? 'replies' : 'compose';
     switchFbModalTab(startTab);
     if (startTab === 'compose') loadMyFeedbackReplies(false, true);
@@ -1035,37 +1093,50 @@
   }
   if (fbEl.backupKeyBtn) {
     fbEl.backupKeyBtn.addEventListener('click', async () => {
-      const id = loadStoredStudentIdentityOnly();
-      const threads = loadStudentCreds();
-      if (!id && !threads.length) {
+      const C = cryptoApi();
+      await ensureStudentVaultLoaded();
+      if (!C || (!studentVaultState.identity && !studentVaultState.threads.length)) {
         setStatus(fbEl.keyBackupStatus, 'لا توجد محادثات بعد لعمل نسخة احتياطية منها.', false);
         return;
       }
-      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, identity: id, threads }))));
+      const pass = window.prompt('أدخل كلمة سر لحماية النسخة الاحتياطية (8 حروف أو أرقام على الأقل):');
+      if (!pass) return;
+      if (pass.length < 8) {
+        setStatus(fbEl.keyBackupStatus, 'كلمة سر النسخة الاحتياطية يجب أن تكون 8 حروف على الأقل.', false);
+        return;
+      }
+      setStatus(fbEl.keyBackupStatus, 'جاري تشفير النسخة الاحتياطية...', true);
       try {
-        await navigator.clipboard.writeText(payload);
-        setStatus(fbEl.keyBackupStatus, '✓ تم نسخ كود استعادة الشات المشفّر. احتفظ به في مكان آمن خاص بك فقط.', true);
+        const code = await C.exportPassphraseBackup(studentVaultState, pass);
+        try {
+          await navigator.clipboard.writeText(code);
+          setStatus(fbEl.keyBackupStatus, '✓ تم نسخ كود الاستعادة المشفّر بنجاح. لن يعمل بدون كلمة السر التي اخترتها.', true);
+        } catch (_) {
+          window.prompt('انسخ كود الاستعادة المشفّر واحفظه في مكان آمن:', code);
+        }
       } catch (_) {
-        window.prompt('انسخ كود الاستعادة واحفظه في مكان آمن خاص بك:', payload);
+        setStatus(fbEl.keyBackupStatus, 'تعذر إنشاء النسخة الاحتياطية المشفّرة.', false);
       }
     });
   }
   if (fbEl.restoreKeyBtn) {
-    fbEl.restoreKeyBtn.addEventListener('click', () => {
-      const raw = window.prompt('الصق كود الاستعادة المحفوظ مسبقاً:');
+    fbEl.restoreKeyBtn.addEventListener('click', async () => {
+      const C = cryptoApi();
+      if (!C) return;
+      const raw = window.prompt('الصق كود الاستعادة المشفّر (MNU-E2EE-V2:...):');
       if (!raw) return;
+      const pass = window.prompt('أدخل كلمة سر النسخة الاحتياطية لفك تشفيرها:');
+      if (!pass) return;
+      setStatus(fbEl.keyBackupStatus, 'جاري فك تشفير النسخة الاحتياطية...', true);
       try {
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw.trim()))));
-        if (parsed && parsed.v === 1 && parsed.identity && parsed.identity.privateKeyJwk && Array.isArray(parsed.threads)) {
-          localStorage.setItem(CHAT_ID_KEY, JSON.stringify(parsed.identity));
-          saveStudentCreds(parsed.threads);
-          setStatus(fbEl.keyBackupStatus, '✓ تم استعادة مفتاحك ومحادثاتك بنجاح!', true);
-          loadMyFeedbackReplies(false, true);
-        } else {
-          setStatus(fbEl.keyBackupStatus, 'كود الاستعادة غير صالح.', false);
-        }
+        const restored = await C.importPassphraseBackup(raw, pass);
+        studentVaultState = restored;
+        studentVaultLoaded = true;
+        await C.saveStudentVaultState(studentVaultState);
+        setStatus(fbEl.keyBackupStatus, '✓ تم فك تشفير واستعادة مفتاحك ومحادثاتك بنجاح!', true);
+        loadMyFeedbackReplies(false, true);
       } catch (_) {
-        setStatus(fbEl.keyBackupStatus, 'تعذر قراءة كود الاستعادة.', false);
+        setStatus(fbEl.keyBackupStatus, 'كود الاستعادة أو كلمة السر غير صحيحة.', false);
       }
     });
   }
@@ -1125,15 +1196,23 @@
         const threadSecret = C.generateThreadSecret();
         const tokenHash = await C.sha256Hex(threadSecret);
         const nameVal = fbEl.senderName ? fbEl.senderName.value.trim() : '';
-        const nameEnc = nameVal ? await C.encryptFieldForRecipients(nameVal, recipients) : null;
-        const enc = await C.encryptMessageForRecipients(msg, recipients, pendingComposeImage ? pendingComposeImage.bytes : null);
+        const nameEnc = nameVal ? await C.encryptFieldForRecipients(nameVal, recipients, tokenHash) : null;
+        const enc = await C.encryptAndSignMessage({
+          plaintext: msg,
+          recipients,
+          imageBytes: pendingComposeImage ? pendingComposeImage.bytes : null,
+          threadTokenHash: tokenHash,
+          senderRole: 'student',
+          signPrivateKey: studentId.signPrivateKeyJwk
+        });
 
         const viewportStr = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
         const pageRouteStr = window.location.hash && window.location.hash !== '#owner-stats' ? window.location.hash : '';
-        const res = await callRpc('chat_start_thread_v1', {
+        const res = await callRpc('chat_start_thread_v2', {
           p_visitor_id: visitorId,
           p_thread_token_hash: tokenHash,
           p_student_pub_key_jwk: studentId.publicKeyJwk,
+          p_student_sign_pub_key_jwk: studentId.signPublicKeyJwk,
           p_category: fbCategory,
           p_sender_name_enc: nameEnc,
           p_subject: ctx.subject || 'home',
@@ -1149,9 +1228,12 @@
           p_ciphertext_b64: enc.ciphertext_b64,
           p_iv_b64: enc.iv_b64,
           p_wrapped_keys: enc.wrapped_keys,
+          p_signature_b64: enc.signature_b64,
           p_has_image: enc.has_image,
           p_image_iv_b64: enc.image_iv_b64,
-          p_image_size_bytes: enc.image_size_bytes
+          p_image_size_bytes: enc.image_size_bytes,
+          p_image_sha384_b64: enc.image_sha384_b64,
+          p_crypto_version: 2
         }, false);
 
         if (res && res.ok && res.thread_id && res.message_id) {
@@ -1165,18 +1247,18 @@
               cipherBytes: enc.imageCipherBytes
             });
           }
-          const creds = loadStudentCreds();
+          const creds = loadStudentCreds().slice();
           creds.unshift({ thread_id: res.thread_id, token: threadSecret, created_at: new Date().toISOString() });
-          saveStudentCreds(creds);
+          await saveStudentCreds(creds);
           if (fbEl.message) fbEl.message.value = '';
           clearPendingImage('compose');
           activeStudentThreadId = res.thread_id;
-          setStatus(fbEl.status, '✓ تم تشفير رسالتك وإرسالها بنجاح!', true);
+          setStatus(fbEl.status, '✓ تم تشفير رسالتك وتوقيعها رقمياً وإرسالها بنجاح!', true);
           switchFbModalTab('replies');
         } else if (res && res.error === 'BLOCKED') {
           setStatus(fbEl.status, 'عذراً، تم إيقاف المراسلة من هذا الجهاز.', false);
         } else if (res && res.error === 'TOO_FAST') {
-          setStatus(fbEl.status, 'انتظر 15 ثانية قبل فتح محادثة جديدة.', false);
+          setStatus(fbEl.status, 'انتظر قليلاً قبل فتح محادثة جديدة (حماية ضد الإغراق).', false);
         } else if (res && res.error === 'E2EE_NOT_READY') {
           setStatus(fbEl.status, 'الإدارة لم تفعّل مفاتيح التشفير بعد. حاول لاحقاً.', false);
         } else {
@@ -1214,16 +1296,27 @@
       try {
         const studentId = await getOrCreateStudentIdentity();
         const recipients = await buildRecipientsForStudent(studentId);
-        const enc = await C.encryptMessageForRecipients(msg, recipients, pendingReplyImage ? pendingReplyImage.bytes : null);
-        const res = await callRpc('chat_send_student_message_v1', {
+        const tokenHash = await C.sha256Hex(token);
+        const enc = await C.encryptAndSignMessage({
+          plaintext: msg,
+          recipients,
+          imageBytes: pendingReplyImage ? pendingReplyImage.bytes : null,
+          threadTokenHash: tokenHash,
+          senderRole: 'student',
+          signPrivateKey: studentId.signPrivateKeyJwk
+        });
+        const res = await callRpc('chat_send_student_message_v2', {
           p_thread_id: tid,
           p_thread_token: token,
           p_ciphertext_b64: enc.ciphertext_b64,
           p_iv_b64: enc.iv_b64,
           p_wrapped_keys: enc.wrapped_keys,
+          p_signature_b64: enc.signature_b64,
           p_has_image: enc.has_image,
           p_image_iv_b64: enc.image_iv_b64,
-          p_image_size_bytes: enc.image_size_bytes
+          p_image_size_bytes: enc.image_size_bytes,
+          p_image_sha384_b64: enc.image_sha384_b64,
+          p_crypto_version: 2
         }, false);
         if (res && res.ok && res.message_id) {
           if (enc.has_image && enc.imageCipherBytes) {
@@ -1571,16 +1664,18 @@
     });
   }
 
-  // Auto-check owner broadcasts (all visitors) & owner replies (feedback senders)
+  // Auto-check owner broadcasts (all visitors) & encrypted chat replies
   if (isConfigured() && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
     setTimeout(() => checkSiteAnnouncement(true), 900);
-    if (hasSentFeedbackBefore()) {
-      setTimeout(() => loadMyFeedbackReplies(true, true), 1800);
-    }
+    setTimeout(() => {
+      ensureStudentVaultLoaded().then(() => {
+        if (loadStudentCreds().length > 0) loadMyFeedbackReplies(true, true);
+      });
+    }, 1800);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         checkSiteAnnouncement(false);
-        if (hasSentFeedbackBefore()) loadMyFeedbackReplies(true, false);
+        if (loadStudentCreds().length > 0) loadMyFeedbackReplies(true, false);
       }
     });
     setInterval(() => {
@@ -1589,7 +1684,7 @@
       }
     }, 90000);
     setInterval(() => {
-      if (document.visibilityState === 'visible' && hasSentFeedbackBefore()) {
+      if (document.visibilityState === 'visible' && loadStudentCreds().length > 0) {
         loadMyFeedbackReplies(true, false);
       }
     }, 180000);
