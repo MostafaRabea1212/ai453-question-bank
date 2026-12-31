@@ -12281,6 +12281,7 @@ body.tab-hidden .owner-pulse-dot {
 .nb-sheet .katex-display,
 .nb-sheet .data-table-wrap {
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: visible;
+  padding-block: 6px;
   -webkit-overflow-scrolling: touch;
 }

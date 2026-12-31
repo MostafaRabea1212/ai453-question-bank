@@ -6,1128 +6,1127 @@ window.registerLecture('pattern', {
   headerLabelEn: 'Lecture 02',
   titleEn: 'Introduction to Pattern Recognition & Project Setup',
   titleAr: 'أنواع التجميع ومراحل النظام العام ومفردات المادة وإعداد بيئة بايثون',
-  subtitleAr: 'Partitional vs Hierarchical Clustering، مخطط المراحل السبع والإشارات d(t) إلى x(k)، مفردات Lab 01، مشروع أرقام MNIST، وأداة فحص البيئة lab1_setup.py',
+  subtitleAr: 'Partitional vs Hierarchical Clustering، مخطط المراحل السبع والإشارات d(t) إلى x(k)، مفردات Lab 01، مشروع أرقام MNIST، وكود فحص البيئة lab1_setup.py (مرقّم على ملف الـ 27 شريحة)',
   mcqs: [
     {
       num: 1,
       type: "mcq",
-      questionEn: "According to the Objectives and Agenda of Lecture 02 (Slides 1–3), what are the TWO core learning goals and the continuous course project?",
+      questionEn: "Which option accurately matches the Lecture 02 Objectives and Agenda (Slides 2–3) together with the continuous course project?",
       options: {
-        A: "Derive Support Vector Machine kernels and build a real-time speech translator",
-        B: "Understand what Pattern Recognition is, prepare your Python environment, and build the Handwritten Digit Recognition System project",
-        C: "Train a Deep Convolutional Neural Network on ImageNet and deploy a mobile application",
-        D: "Implement Principal Component Analysis from scratch and evaluate a medical MRI database"
+        A: "Derive Bayes decision rules, compare linear classifiers, and build a face-based attendance project across the labs",
+        B: "Understand Pattern Recognition, prepare the Python environment, study clustering types and the general system, and build a Handwritten Digit Recognition System",
+        C: "Design hierarchical dendrogram metrics, benchmark kernel SVMs, and build a real-time speech waveform classification pipeline in Python",
+        D: "Configure C++ sensor interfaces, implement Laplacian smoothing on text data, and evaluate multi-class confusion matrices using Kaggle datasets"
       },
       answer: "B",
       hintAr: {
-        questionExplain: "السؤال يسأل عن هدفي اليوم والمشروع العملي المستمر المذكورين في افتتاحية المحاضرة الثانية (`Slides 1–3`).",
-        conceptClue: "ركّز على عنوان المحاضرة `Introduction to Pattern Recognition & Project Setup` وما ورد في `Slide 2` تحت بند `Today's goal` و `Project`.",
-        watchOut: "الموضوعات المتقدمة مثل `SVM` أو `PCA` أو الشبكات العميقة ليست أهداف `Lecture 02` التأسيسية."
+        questionExplain: "السؤال يجمع بين هدفي اليوم وبنود جدول الأعمال والمشروع العملي المستمر في افتتاحية المحاضرة الثانية.",
+        conceptClue: "راجع الشريحتين 2 و3: المحاضرة تأسيسية تركز على معنى العلم وتجهيز بيئة بايثون ونوعَي التجميع والنظام العام.",
+        watchOut: "المصنّفات المتقدمة مثل بايز أو آلة متجهات الدعم أو مشروع الحضور بالوجوه تنتمي لمحاضرات لاحقة في المنهج."
       },
-      whyEn: "Slide 2 explicitly lists Today's goal as (1) Understand what Pattern Recognition is, and (2) prepare your Python environment, with the course Project: Handwritten Digit Recognition System.",
+      whyEn: "Slide 2 sets Today's goal as understanding Pattern Recognition and preparing the Python environment for the Handwritten Digit Recognition System project. Slide 3 Agenda covers What is Pattern Recognition?, Types of Clustering, and General Classification System.",
       explanationAr: {
-        questionExplain: "السؤال يختبر المعرفة الأساسية بأهداف المحاضرة الثانية والمشروع العملي الممتد عبر معامل المادة.",
-        summary: "تركّز المحاضرة الثانية (`HU103`, د. مينا س. يونان) على هدفين أساسيين هما فهم معنى التعرف على الأنماط وتجهيز بيئة بايثون، وذلك لبناء مشروع نظام التعرف على الأرقام المكتوبة بخط اليد `Handwritten Digit Recognition System`.",
+        questionExplain: "السؤال يتحقق من الإلمام بمحاور المحاضرة الثانية ومشروعها العملي مقارنة ببقية محاضرات المقرر.",
+        summary: "تهدف المحاضرة الثانية إلى فهم مفهوم التعرف على الأنماط وتجهيز بيئة بايثون لبناء مشروع التعرف على الأرقام المكتوبة بخط اليد `Handwritten Digit Recognition System`، وتغطي جدول أعمال مكوّن من التعرف على الأنماط وأنواع التجميع والنظام العام للتصنيف.",
         details: [
-          "في `Slide 1`: عنوان المحاضرة `Lecture 02: Introduction to Pattern Recognition & Project Setup` للعام الجامعي `2026/2027`.",
-          "في `Slide 2`: بندا `Today's goal` هما فهم التعرف على الأنماط وإعداد بيئة `Python`، والمشروع هو `Handwritten Digit Recognition System`.",
-          "في `Slide 3`: جدول الأعمال `Agenda` يغطي ثلاث نقاط: `What is Pattern Recognition?`، `Types of Clustering`، و `General Classification System`."
+          "في `Slide 1`: المقرر `Pattern Recognition (HU103)` والمحاضرة `Lecture 02: Introduction to Pattern Recognition & Project Setup` للأستاذ الدكتور مينا س. يونان.",
+          "في `Slide 2`: بندا `Today's goal` هما فهم التعرف على الأنماط وتجهيز بيئة `Python`، والمشروع هو `Handwritten Digit Recognition System`.",
+          "في `Slide 3`: بنود `Agenda` الثلاثة هي `What is Pattern Recognition?` و `Types of Clustering` و `General Classification System`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `SVM` ومترجم الصوت ليسا ضمن أهداف المحاضرة الثانية.\n• الاختيار (C): خاطئ لأن `CNN` و `ImageNet` تخص التعلم العميق وليست مشروع `Lab 01`.\n• الاختيار (D): خاطئ لأن قاعدة `MRI` وتنفيذ `PCA` من الصفر لم يردا في `Slides 1–3`."
+        whyOthersWrong: "• الاختيار (A): يصف محتوى محاضرات لاحقة (`Lecture 03` عن بايز و `Lectures 08–09` عن حضور الطلاب بالوجوه).\n• الاختيار (C): يضيف مواضيع متقدمة غير مطروحة هنا مثل `SVM` وتصنيف موجات الكلام.\n• الاختيار (D): يخلط بين هذه المحاضرة وتنعيم لابلاس (`Lecture 04`) وبرمجة مستشعرات غير مذكورة."
       }
     },
     {
       num: 2,
       type: "mcq",
-      questionEn: "How does 'Partitional Clustering' organize a dataset of N objects according to Slide 4?",
+      questionEn: "Which definition BEST describes Partitional Clustering as introduced on Slide 4?",
       options: {
-        A: "It builds a nested binary tree of merged clusters starting from single isolated objects",
-        B: "It recursively splits the dataset inside a Dendrogram without defining K",
-        C: "It divides N objects into K disjoint partitions without any hierarchical structure",
-        D: "It requires labeled target classes for every object before forming clusters"
+        A: "Constructing a nested tree of clusters that records every merge or split step across all distance levels inside a dendrogram",
+        B: "Assigning each labeled training object to one of K known categories by estimating class means and maximizing decision scores",
+        C: "Dividing N objects into K disjoint partitions with no hierarchical structure while optimizing a mathematical clustering criterion",
+        D: "Iteratively splitting one root cluster containing all N objects into smaller overlapping groups until every pair shares a label"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يختبر تعريف التجميع التقسيمي `Partitional Clustering` في `Slide 4`.",
-        conceptClue: "الاسم نفسه `Partitional` يعني «تقسيمي» — يقسّم `N` كائناً إلى `K` مجموعات منفصلة `disjoint` بدون شجرة أو تسلسل هرمي.",
-        watchOut: "الشجرة المتداخلة `nested tree` والـ `Dendrogram` تخصان التجميع الهرمي `Hierarchical Clustering` وليس التقسيمي."
+        questionExplain: "السؤال يسأل عن التعريف الدقيق للتجميع التقسيمي `Partitional Clustering`.",
+        conceptClue: "اسأل نفسك: هل هذا النوع يبني شجرة متداخلة أم يقسّم الكائنات مباشرة إلى مجموعات منفصلة غير متداخلة؟ وهل يحتاج تسميات؟",
+        watchOut: "الكلمات الفارقة هي `disjoint` (منفصلة غير متداخلة) و `without hierarchical structure` (بلا بنية هرمية)."
       },
-      whyEn: "Slide 4 defines Partitional Clustering as dividing N objects into K disjoint partitions without hierarchical structure.",
+      whyEn: "Slide 4 defines Partitional Clustering as dividing N objects into K disjoint partitions without hierarchical structure, optimizing a mathematical criterion (typically minimizing WCSS).",
       explanationAr: {
-        questionExplain: "السؤال يتناول التعريف الدقيق لأول نوع من أنواع التجميع في `Slide 4`.",
-        summary: "التجميع التقسيمي `Partitional Clustering` يقسّم `N` كائناً إلى `K` أقسام منفصلة غير متداخلة `disjoint partitions` بدون أي بنية هرمية `without hierarchical structure`.",
+        questionExplain: "السؤال يميّز بين التجميع التقسيمي والتجميع الهرمي والتصنيف الموجّه.",
+        summary: "التجميع التقسيمي `Partitional Clustering` يقسّم `N` كائناً إلى `K` أقسام منفصلة `disjoint partitions` بدون أي بنية هرمية، معتمداً على تحسين معيار رياضي مثل تقليل `WCSS`.",
         details: [
-          "كلمة `disjoint` تعني أن كل كائن ينتمي إلى مجموعة واحدة فقط ولا يشترك بين مجموعتين.",
-          "لا ينشئ هذا النوع شجرة متداخلة، بل قسماً مباشراً ومسطحاً من `K` مجموعات.",
-          "يُصنَّف التجميع `Clustering` ضمن التعلم غير الموجّه `Unsupervised Learning` أي بدون تسميات `labels` مسبقة."
+          "كلمة `disjoint` تعني أن كل عنصر يقع في مجموعة واحدة فقط بلا تداخل بين المجموعات.",
+          "لا توجد شجرة متداخلة أو تاريخ دمج/تقسيم كما في التجميع الهرمي.",
+          "التجميع بأكمله يُعد أسلوباً غير موجّه `unsupervised` لا يستخدم تسميات `labels` مسبقة."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه يصف التجميع الهرمي التصاعدي `Agglomerative`.\n• الاختيار (B): خاطئ لأن `Dendrogram` والتقسيم التنازلي يخصان التجميع الهرمي `Hierarchical`.\n• الاختيار (D): خاطئ لأن التجميع لا يتطلب تسميات مسبقة للبيانات."
+        whyOthersWrong: "• الاختيار (A): يصف التجميع الهرمي `Hierarchical Clustering` وليس التقسيمي.\n• الاختيار (B): يصف تصنيفاً موجّهاً (`Supervised Classification`) بوجود فئات معروفة وتسميات.\n• الاختيار (D): يصف جزئياً التجميع الهرمي التنازلي لكنه يخطئ بإضافة التداخل `overlapping` والتسميات."
       }
     },
     {
       num: 3,
       type: "mcq",
-      questionEn: "What mathematical Optimization Objective does Partitional Clustering typically seek to achieve (Slides 4–5)?",
+      questionEn: "What optimization criterion is typically used by a partitional clustering algorithm according to Slides 4–5?",
       options: {
-        A: "Minimizing the Within-Cluster Sum of Squares (WCSS) — the sum of squared distances from the mean within each cluster",
-        B: "Maximizing the distance between each object and its own cluster mean",
-        C: "Maximizing the number of empty clusters to equal the total number of objects N",
-        D: "Minimizing the height of a Dendrogram regardless of point positions"
+        A: "Minimizing the Within-Cluster Sum of Squares (WCSS) from the mean within each cluster",
+        B: "Maximizing the Within-Cluster Sum of Squares (WCSS) so points spread farther from the mean",
+        C: "Minimizing the inter-cluster distance between the means of different disjoint partitions",
+        D: "Maximizing the total height of the dendrogram generated by merging the closest object pairs"
       },
       answer: "A",
       hintAr: {
-        questionExplain: "السؤال يسأل عن دالة الهدف الرياضية `Optimization Objective` المعتادة في التجميع التقسيمي (`Slides 4–5`).",
-        conceptClue: "الهدف هو أن تكون نقاط كل مجموعة قريبة ومتماسكة حول مركزها (`mean`) — أي تقليل مجموع مربعات المسافات داخل كل مجموعة (`WCSS`).",
-        watchOut: "لا تعكس الاتجاه فتختار `Maximizing` للمسافة داخل المجموعة؛ نحن نريد **تصغير** `minimizing` التشتت الداخلي."
+        questionExplain: "السؤال يركز على المعيار الرياضي الذي تسعى خوارزمية التجميع التقسيمي لتحسينه.",
+        conceptClue: "المجموعة الجيدة تكون نقاطها متقاربة من مركزها `mean` وليست مشتتة بعيداً عنه؛ فهل نريد تصغير أم تعظيم مربع المسافة داخل المجموعة؟",
+        watchOut: "فرّق بين المسافة **داخل** المجموعة `Within-Cluster` (نصغّرها) والمسافة **بين** المجموعات `inter-cluster` (لا نصغّرها)."
       },
-      whyEn: "Slide 4 states the typical objective is minimizing Within-Cluster Sum of Squares (WCSS); Slide 5 elaborates this as minimizing the sum of squared distance from the mean within each cluster.",
+      whyEn: "Slide 4 specifies minimizing Within-Cluster Sum of Squares (WCSS), and Slide 5 writes: minimization of the sum of squared distance from the mean within each cluster.",
       explanationAr: {
-        questionExplain: "السؤال يختبر المعيار الرياضي الذي يقيّم جودة المجموعات في `Partitional Clustering`.",
-        summary: "الهدف الرياضي المعتاد في التجميع التقسيمي هو **تقليل** مجموع مربعات المسافات داخل كل مجموعة `Within-Cluster Sum of Squares (WCSS)`، أي تقليل مجموع مربعات المسافات بين كل نقطة ومتوسط مجموعتها `mean`.",
+        questionExplain: "السؤال يختبر المعنى الرياضي واتجاه التحسين (`minimize` مقابل `maximize`) في `Partitional Clustering`.",
+        summary: "المعيار الرياضي المعتاد هو **تقليل** مجموع مربعات المسافات داخل كل مجموعة `Within-Cluster Sum of Squares (WCSS)` أي تقليل بُعد كل نقطة عن متوسط مجموعتها `mean`.",
         details: [
-          "في `Slide 4`: `Optimizes a mathematical criterion, typically minimizing Within-Cluster Sum of Squares (WCSS)`.",
-          "في `Slide 5`: يوضح النص الأحمر أنه يتم `minimization of the sum of squared distance from the mean within each cluster`.",
-          "كلما كانت قيمة `WCSS` أصغر، كانت النقاط داخل كل `cluster` أقرب لبعضها وأكثر تماسكاً حول المركز `+`."
+          "في `Slide 4`: `typically minimizing Within-Cluster Sum of Squares (WCSS)`.",
+          "في `Slide 5`: `minimization of the sum of squared distance from the mean within each cluster`.",
+          "كلما صغرت `WCSS` زاد تماسك النقاط حول المركز `+` المرسوم داخل كل مجموعة."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن تعظيم المسافة عن مركز المجموعة يجعل المجموعات مشتتة وسيئة.\n• الاختيار (C): خاطئ لأننا نريد تقسيمات فعلية ذات معنى وليس مجموعات فارغة.\n• الاختيار (D): خاطئ لأن `Dendrogram` يخص التجميع الهرمي وليس `Partitional Clustering`."
+        whyOthersWrong: "• الاختيار (B): يعكس الاتجاه إلى تعظيم `WCSS` مما يشتت نقاط المجموعة الواحدة.\n• الاختيار (C): تقليل المسافة بين متوسطات مجموعات مختلفة يجعل المجموعات تندمج بدلاً من أن تنفصل بوضوح.\n• الاختيار (D): الـ `dendrogram` يخص التجميع الهرمي وليس التقسيمي."
       }
     },
     {
       num: 4,
       type: "mcq",
-      questionEn: "In the Slide 5 Partitional Clustering diagrams, how do the clusters change when moving from 'Clustering with k=2' (top) to 'Clustering with k=3' (bottom)?",
+      questionEn: "When moving from the top diagram (k = 2) to the bottom diagram (k = 3) on Slide 5, how are the objects redistributed across Clusters A, B, and C?",
       options: {
-        A: "Cluster A (triangles) splits into two clusters while all squares stay merged in Cluster B",
-        B: "All triangles and squares merge into a single cluster labeled A",
-        C: "The squares are discarded as outliers so only triangles remain in A, B, and C",
-        D: "Cluster A keeps the triangles, while the squares split into Cluster B (left group) and Cluster C (right group)"
+        A: "Triangles split into Cluster A (left) and Cluster B (right), while all squares stay grouped together in Cluster C",
+        B: "All objects merge into Cluster A and Cluster B, leaving Cluster C reserved only for future unseen test samples",
+        C: "Left squares join the triangles inside Cluster A, while right squares form Cluster B and the centroid forms Cluster C",
+        D: "Cluster A continues to hold the triangles, while the squares split into Cluster B (left group) and Cluster C (right group)"
       },
       answer: "D",
       hintAr: {
-        questionExplain: "السؤال يختبر قراءتك الدقيقة للرسمين التوضيحيين في `Slide 5` (`k=2` في الأعلى و `k=3` في الأسفل).",
-        conceptClue: "انظر للفرق بين الشكلين: المثلثات في الأعلى بقيت في `Cluster A` في الرسمين، بينما انقسمت المربعات في الأسفل إلى مجموعتين منفصلتين.",
-        watchOut: "تأكد أيهما انقسم: **المربعات** (`left group` و `right group`) هي التي تحولت إلى `B` و `C`، وليست المثلثات."
+        questionExplain: "السؤال يتتبّع الفرق البصري بين الرسم العلوي `k=2` والرسم السفلي `k=3` في الشريحة 5.",
+        conceptClue: "راقب أي شكل هندسي ظل في مجموعة واحدة في كلا الرسمين وأي شكل انقسم إلى مجموعتين منفصلتين (`B` و `C`).",
+        watchOut: "علامة `+` داخل كل دائرة تمثل مركز المجموعة `mean / centroid` وليست كائناً أو مجموعة مستقلة."
       },
-      whyEn: "Slide 5: Top (k=2) has Cluster A (triangles) and Cluster B (squares). Bottom (k=3) keeps Cluster A (triangles) and splits squares into Cluster B (left group) and Cluster C (right group).",
+      whyEn: "Slide 5: Top (k=2) has Cluster A (triangles) and Cluster B (squares). Bottom (k=3) retains Cluster A (triangles) and splits the squares into Cluster B (left group) and Cluster C (right group).",
       explanationAr: {
-        questionExplain: "السؤال يركز على تتبّع التغير في تشكيل المجموعات عند زيادة قيمة `k` من `2` إلى `3` في `Slide 5`.",
-        summary: "عند `k=2` توجد مجموعتان: `Cluster A` تضم المثلثات و `Cluster B` تضم كل المربعات، أما عند `k=3` فتبقى المثلثات في `Cluster A` وتنقسم المربعات إلى مجموعتين: `Cluster B` (المجموعة اليسرى) و `Cluster C` (المجموعة اليمنى).",
+        questionExplain: "السؤال يتحقق من قراءة رسم `Partitional Clustering` في الشريحة 5 بدقة.",
+        summary: "عند `k=2` تضم `Cluster A` المثلثات و `Cluster B` جميع المربعات؛ وعند `k=3` تبقى المثلثات كما هي في `Cluster A` بينما تنقسم المربعات إلى `Cluster B` للمجموعة اليسرى و `Cluster C` للمجموعة اليمنى.",
         details: [
-          "في الرسم العلوي (`Clustering with k=2`): `Cluster A` (مثلثات حول علامة `+`) و `Cluster B` (مربعات حول علامة `+`).",
-          "في الرسم السفلي (`Clustering with k=3`): `Cluster A` (مثلثات)، `Cluster B` (المجموعة اليسرى من المربعات)، و `Cluster C` (المجموعة اليمنى من المربعات).",
-          "كل مجموعة لها علامة `+` تمثّل مركزها `centroid / mean`، وفصل المربعات إلى مجموعتين يقلّل `WCSS` بشكل ملحوظ."
+          "في الرسم العلوي (`k=2`): مجموعتان (`A` مثلثات، `B` كل المربعات).",
+          "في الرسم السفلي (`k=3`): ثلاث مجموعات (`A` مثلثات، `B` مربعات يسار، `C` مربعات يمين).",
+          "فصل مجموعتي المربعات يضع مركز `+` قريباً من كل مجموعة فرعية فيقلل مجموع مربعات المسافات."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه عكس المثلثات بالمربعات؛ المثلثات بقيت مجموعة واحدة `A`.\n• الاختيار (B): خاطئ لأن `k=3` يزيد عدد المجموعات إلى 3 ولا يدمجها في مجموعة واحدة.\n• الاختيار (C): خاطئ لأن المربعات لم تُحذف بل قُسّمت إلى `B` و `C`."
+        whyOthersWrong: "• الاختيار (A): يعكس المثلثات بالمربعات؛ المثلثات لم تنقسم.\n• الاختيار (B): التجميع هنا غير موجّه ولا توجد فئة محجوزة لعينات اختبار.\n• الاختيار (C): المثلثات والمربعات لا تندمج في `A` ورمز `+` مركز المجموعة وليس مجموعة مستقلة."
       }
     },
     {
       num: 5,
       type: "mcq",
-      questionEn: "In the Partitional Clustering slide (Slide 5), notice the slight wording quirk on the bullet line. What does standard clustering notation (matching Slide 4) mean by the two parameters in 'dividing objects into partitions'?",
+      questionEn: "What does the '+' marker drawn inside each oval cluster on Slide 5 represent conceptually in WCSS-based partitional clustering?",
       options: {
-        A: "N denotes the total number of objects in the database, and K denotes the number of disjoint partitions (clusters)",
-        B: "N denotes the number of labels per sample, and K denotes the height of the Dendrogram",
-        C: "K must always equal N so every cluster contains exactly one single object",
-        D: "Both N and K must always be fixed to 2 for every dataset"
+        A: "The farthest outlier object that must be removed before computing cluster variance",
+        B: "The cluster mean (centroid) from which squared distances of member objects are summed and minimized",
+        C: "The split threshold separating agglomerative merges from divisive splits in the tree",
+        D: "The ground-truth class label assigned by a human supervisor during training"
       },
-      answer: "A",
+      answer: "B",
       hintAr: {
-        questionExplain: "السؤال ينبّهك لصياغة مهمة بين `Slide 4` و `Slide 5` بخصوص رمزَي عدد الكائنات وعدد المجموعات.",
-        conceptClue: "في `Slide 4` الصياغة الأدق: نقسّم `N` كائناً إلى `K` أقسام منفصلة؛ وفي `Slide 5` كُتبت `k objects` سهواً قبل `k partitions`، بينما المقصود في الرسم فعلياً `k=2` ثم `k=3` مجموعات.",
-        watchOut: "تذكّر القاعدة الصحيحة: `N` هو عدد العناصر الكلي في البيانات، و `K` هو عدد التجمعات المطلوبة."
+        questionExplain: "السؤال يربط بين علامة `+` الموجودة داخل كل دائرة في رسم الشريحة 5 وبين القانون النصي بجوارها.",
+        conceptClue: "اقرأ النص الأحمر في الشريحة 5: المجموع يعتمد على المسافة بين كل نقطة ونقطة مرجعية واحدة داخل كل مجموعة.",
+        watchOut: "تذكّر أن التجميع التقسيمي يعمل بلا تسميات بشرية وبلا شجرة هرمية."
       },
-      whyEn: "Slide 4 uses standard notation: N objects divided into K disjoint partitions. Slide 5's diagram confirms k=2 and k=3 represent the number of clusters (while the bullet text loosely wrote 'k objects').",
+      whyEn: "Slide 5 marks the cluster mean/centroid with '+' inside each cluster oval; WCSS minimizes the sum of squared distances from each object to its cluster's mean.",
       explanationAr: {
-        questionExplain: "السؤال يحميك من الالتباس اللفظي بين الشريحتين `4` و `5` في الامتحان.",
-        summary: "الترميز القياسي الصحيح (كما في `Slide 4`) هو أن `N` يمثّل إجمالي عدد الكائنات `objects` في قاعدة البيانات، بينما `K` يمثّل عدد الأقسام أو التجمعات `clusters` المطلوبة.",
+        questionExplain: "السؤال يوضح المعنى الهندسي لعلامة `+` في رسومات التجميع التقسيمي بالشريحة 5.",
+        summary: "علامة `+` داخل كل مجموعة تمثل **المتوسط الحسابي أو المركز** `mean / centroid` الذي تُقاس وتُربَّع وتُجمَع المسافات من كل نقطة في المجموعة إليه بهدف تقليلها.",
         details: [
-          "في `Slide 4`: `Divides N objects into K disjoint partitions` — هذا هو التعبير الرياضي القياسي الدقيق.",
-          "في `Slide 5`: ورد في النص عبارة `database of k objects, constructs k partitions` كتقريب/سهو نصي، لكن الرسم تحتها يوضّح بوضوح أن `k=2` تعني مجموعتين (`A, B`) و `k=3` تعني ثلاث مجموعات (`A, B, C`) وليست `2` أو `3` نقاط فقط.",
-          "التمييز بين `N` و `K` أساسي لتجنب الأخطاء في أسئلة `WCSS` وحسابات `K-means`."
+          "عند `k=2` يظهر مركز واحد لكل المربعات (`Cluster B`) وسط المجموعتين اليسرى واليمنى.",
+          "عند `k=3` يظهر مركز `+` منفصل داخل المجموعة اليسرى `B` ومركز `+` منفصل داخل المجموعة اليمنى `C`.",
+          "اقتراب المركز `+` من أعضاء كل مجموعة هو ما يُخفض `WCSS`."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن التجميع لا يعتمد على `labels`، و `K` ليس ارتفاع الـ `Dendrogram`.\n• الاختيار (C): خاطئ لأنه لو كان `K = N` لما حدث تجميع أصلاً (كل عنصر سيكون وحده).\n• الاختيار (D): خاطئ لأن `k` يتغير حسب البيانات كما يظهر في `k=2` و `k=3`."
+        whyOthersWrong: "• الاختيار (A): العلامة تمثل مركز المجموعة لا نقطة شاذة محذوفة.\n• الاختيار (C): لا علاقة للتجميع التقسيمي بعتبات الأشجار الهرمية.\n• الاختيار (D): التجميع غير موجّه فلا توجد تسمية بشرية مسبقة."
       }
     },
     {
       num: 6,
       type: "mcq",
-      questionEn: "Which statement ACCURATELY defines 'Hierarchical Clustering' and its visualization diagram (Slide 6)?",
+      questionEn: "Which statement accurately captures Hierarchical Clustering and its visual representation (Slide 6)?",
       options: {
-        A: "It forces data into flat non-overlapping partitions without any tree structure, visualized by a confusion matrix",
-        B: "It constructs a nested tree hierarchy of cluster groupings, visualized using a Dendrogram",
-        C: "It classifies labeled samples into predefined digits 0–9 using a scatter plot",
-        D: "It only works with k=2 and never tracks cluster merge or split history"
+        A: "It splits N objects into K flat partitions with no ordering between merges and visualizes centroids with '+' markers",
+        B: "It stores labeled feature vectors inside a Features Database and passes learned parameters to a Classifier",
+        C: "It assigns new images directly to class labels 0–9 using an 80% / 20% train-test split",
+        D: "It constructs a nested tree hierarchy of cluster groupings and visualizes merge/split hierarchies with a Dendrogram"
       },
-      answer: "B",
+      answer: "D",
       hintAr: {
-        questionExplain: "السؤال يسأل عن تعريف التجميع الهرمي `Hierarchical Clustering` وأداة تمثيله البصري في `Slide 6`.",
-        conceptClue: "كلمة `Hierarchical` تعني «شجري / هرمي متداخل» `nested tree`، وأداة الرسم الخاصة به تبدأ بحرف `D`.",
-        watchOut: "لا تخلط بين `Dendrogram` (رسم شجرة الدمج/الفصل في التجميع الهرمي) وبين `Confusion Matrix` (مصفوفة تقييم التصنيف)."
+        questionExplain: "السؤال يسأل عن البنية الناتجة عن التجميع الهرمي `Hierarchical Clustering` وأداة تمثيله البصري.",
+        conceptClue: "الفرق الجوهري عن التقسيمي هو وجود «تدرج شجري متداخل» يوثّق تسلسل الدمج أو الفصل.",
+        watchOut: "لا تخلط بين رسم الـ `Dendrogram` في التجميع الهرمي ومراكز `+` في التجميع التقسيمي."
       },
       whyEn: "Slide 6: Hierarchical Clustering constructs a nested tree hierarchy of cluster groupings, and uses a Dendrogram representation to map cluster merge/split hierarchies.",
       explanationAr: {
-        questionExplain: "السؤال يختبر الفهم المباشر لتعريف التجميع الهرمي والرسم البياني المميز له في `Slide 6`.",
-        summary: "التجميع الهرمي `Hierarchical Clustering` يبني بنية شجرية متداخلة `nested tree hierarchy` من التجمعات، وتُعرض عمليات الدمج أو التقسيم عبر رسم شجري يُسمّى `Dendrogram`.",
+        questionExplain: "السؤال يرسّخ التعريف الأساسي للتجميع الهرمي والـ `Dendrogram` في الشريحة 6.",
+        summary: "التجميع الهرمي `Hierarchical Clustering` يبني تسلسلاً شجرياً متداخلاً `nested tree hierarchy` من التجمعات، ويُمثَّل بصرياً برسم `Dendrogram` الذي يعرض تاريخ الدمج والتقسيم.",
         details: [
-          "في `Slide 6`: `Constructs a nested tree hierarchy of cluster groupings`.",
-          "الـ `Dendrogram` يعرض تاريخ الدمج من أسفل لأعلى (`Agglomerative`) أو التقسيم من أعلى لأسفل (`Divisive`).",
-          "تظهر في الرسم أربعة كائنات هي `x, y, z, w` متصلة بخطوط متدرجة الارتفاع توضح ترتيب الاندماج."
+          "النص في `Slide 6`: `Constructs a nested tree hierarchy of cluster groupings`.",
+          "الـ `Dendrogram` يتيح رؤية كل مستويات التجميع في رسم واحد.",
+          "يشمل طريقتين متعاكستين: `Agglomerative` (من أسفل لأعلى) و `Divisive` (من أعلى لأسفل)."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه يصف التجميع التقسيمي المسطح و `confusion matrix` لا تمثل التجميع الهرمي.\n• الاختيار (C): خاطئ لأن تصنيف الأرقام المصنّفة `0–9` تعلم موجّه وليس تجميعاً هرمياً.\n• الاختيار (D): خاطئ لأن الميزة الأساسية للهرمي هي تسجيل تاريخ الدمج والتقسيم بالكامل."
+        whyOthersWrong: "• الاختيار (A): يصف التجميع التقسيمي المسطح (`Slides 4–5`).\n• الاختيار (B): يصف مرحلة التعلم في نظام التصنيف (`Slide 12`).\n• الاختيار (C): يصف التصنيف الموجّه وتقسيم بيانات التدريب والاختبار (`Slide 17`)."
       }
     },
     {
       num: 7,
       type: "mcq",
-      questionEn: "How do 'Agglomerative' and 'Divisive' hierarchical clustering differ according to Slide 6?",
+      questionEn: "Which option correctly contrasts Agglomerative and Divisive hierarchical clustering (Slide 6)?",
       options: {
-        A: "Agglomerative (Top-Down) splits all objects apart; Divisive (Bottom-Up) merges isolated objects",
-        B: "Both start with every object in one single cluster and never split clusters",
-        C: "Agglomerative (Bottom-Up) starts with each object isolated and iteratively merges closest pairs; Divisive (Top-Down) starts with all objects in one cluster and iteratively splits into smaller disjoint groups",
-        D: "Agglomerative is supervised using true labels, whereas Divisive is unsupervised"
+        A: "Agglomerative (Top-Down) starts with one group containing all objects and splits it; Divisive (Bottom-Up) merges isolated objects",
+        B: "Agglomerative optimizes WCSS across flat K partitions; Divisive optimizes a neural model across labeled training examples",
+        C: "Agglomerative (Bottom-Up) starts with each object isolated and iteratively merges closest pairs; Divisive (Top-Down) starts with all objects together and splits them",
+        D: "Both start with each object isolated in its own cluster, differing only in whether they draw the dendrogram left-to-right or right-to-left"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يقارن بين الاتجاهين الرئيسيين في التجميع الهرمي: `Agglomerative` و `Divisive` (`Slide 6`).",
-        conceptClue: "اربط الأسهم في `Slide 6`: السهم الأيمن المتجه **لأعلى** `Agglomerative` يبدأ بأشياء منفردة ويدمج `merges`، بينما السهم الأيسر المتجه **لأسفل** `Divisive` يبدأ بالكل معاً ويقسّم `splits`.",
-        watchOut: "أشهر فخ في الامتحان هو عكس `Bottom-Up` و `Top-Down` بين الطريقتين!"
+        questionExplain: "السؤال يقارن بين اتجاه العمل ونقطة البداية في طريقتَي التجميع الهرمي.",
+        conceptClue: "تذكّر اتجاه السهمين على جانبي الـ `Dendrogram` في الشريحة 6: أيهما يصعد بدمج الأقرب وأيهما يهبط بالتقسيم؟",
+        watchOut: "الفخ الأشهر هو تبديل `Bottom-Up` و `Top-Down` بين `Agglomerative` و `Divisive`."
       },
       whyEn: "Slide 6: Agglomerative (Bottom-Up) starts with each object in its own isolated cluster and iteratively merges closest pairs based on distance metrics; Divisive (Top-Down) starts with all objects in a single cluster and iteratively splits into smaller disjoint groups.",
       explanationAr: {
-        questionExplain: "السؤال يختبر التفريق الدقيق بين طريقتَي البناء في التجميع الهرمي `Slide 6`.",
-        summary: "الطريقة التجميعية `Agglomerative` تعمل من أسفل لأعلى `Bottom-Up` فتبدأ بكل كائن وحده وتدمج أقرب زوجين تكرارياً، بينما الطريقة التقسيمية `Divisive` تعمل من أعلى لأسفل `Top-Down` فتبدأ بكل الكائنات في مجموعة واحدة وتقسمها تكرارياً.",
+        questionExplain: "السؤال يتأكد من التمييز الدقيق بين أسلوبَي البناء في التجميع الهرمي.",
+        summary: "التجميعي `Agglomerative (Bottom-Up)` يبدأ بكل كائن منفصلاً ويدمج أقرب زوجين تكرارياً حسب مقياس المسافة، بينما التقسيمي `Divisive (Top-Down)` يبدأ بكل الكائنات في مجموعة واحدة ويقسمها تكرارياً لمجموعات أصغر منفصلة.",
         details: [
-          "`Agglomerative (Bottom-Up)`: يعتمد الدمج على مقاييس المسافة `distance metrics` بين أقرب زوج من التجمعات.",
-          "`Divisive (Top-Down)`: يبدأ بمجموعة شاملة واحدة ثم يقسّمها تدريجياً إلى مجموعات أصغر منفصلة `smaller disjoint groups`.",
-          "في رسم الـ `Dendrogram` في `Slide 6`: السهم الأيسر المتقطع متجه لأسفل مع كلمة `Divisive`، والسهم الأيمن المتقطع متجه لأعلى مع كلمة `Agglomerative`."
+          "السهم الأيمن في رسم الشريحة 6 متجه لأعلى ويمثّل `Agglomerative`.",
+          "السهم الأيسر في رسم الشريحة 6 متجه لأسفل ويمثّل `Divisive`.",
+          "الدمج في `Agglomerative` يعتمد على `distance metrics` بين أقرب زوج من المجموعات."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه عكس تماماً اتجاهي `Top-Down` و `Bottom-Up` وعمليتي الدمج والتقسيم.\n• الاختيار (B): خاطئ لأن `Agglomerative` لا يبدأ بمجموعة واحدة، و `Divisive` يقوم بالتقسيم.\n• الاختيار (D): خاطئ لأن كلا الأسلوبين غير موجّه `unsupervised`."
+        whyOthersWrong: "• الاختيار (A): يعكس الاتجاه ونقطة البداية بين الطريقتين تماماً.\n• الاختيار (B): يخلط التجميع الهرمي مع التقسيمي والتعلم الموجّه.\n• الاختيار (D): خطأ لأن `Divisive` لا يبدأ بكائنات معزولة بل بمجموعة شاملة واحدة."
       }
     },
     {
       num: 8,
       type: "mcq",
-      questionEn: "In the Dendrogram diagram on Slide 6 containing objects x, y, z, and w, what is the EXACT Bottom-Up (Agglomerative) merge sequence?",
+      questionEn: "Reading the Dendrogram on Slide 6 from bottom to top for objects x, y, z, and w, which merge order matches the drawn tree?",
       options: {
-        A: "First merge x and y into {x, y}; next merge {x, y} with z into {x, y, z}; finally merge {x, y, z} with w into {x, y, z, w}",
-        B: "First merge z and w; next merge x and w; finally merge y",
-        C: "First merge x and w; next merge y and z; finally merge both pairs together",
-        D: "All four objects x, y, z, and w merge simultaneously at the exact same height"
+        A: "Merge {x, y} first, then merge z into {x, y, z}, and finally merge w into {x, y, z, w}",
+        B: "Merge {y, z} first, then merge x into {x, y, z}, and finally merge w into {x, y, z, w}",
+        C: "Merge {x, y} and {z, w} separately at the bottom, then merge both pairs together at the top",
+        D: "Merge {z, w} first, then merge y into {y, z, w}, and finally merge x into {x, y, z, w}"
       },
       answer: "A",
       hintAr: {
-        questionExplain: "السؤال يطلب قراءة ترتيب الدمج التصاعدي من رسم الـ `Dendrogram` في `Slide 6`.",
-        conceptClue: "ابدأ من أسفل الشجرة عند `Objects: x  y  z  w` واصعد خطوة بخطوة: أي حرفين يرتبطان بأقصر جسر أفقي في الأسفل أولاً؟",
-        watchOut: "القوس الأقرب للقاعدة هو الدمج **الأول**، ثم الذي يعلوه هو الثاني، وأعلى قوس هو الدمج الأخير."
+        questionExplain: "السؤال يختبر قدرتك على تتبع خطوط الدمج الأفقية في رسم الشريحة 6 من أسفل إلى أعلى.",
+        conceptClue: "ابدأ عند القاعدة `x y z w` وابحث عن أدنى قوس يربط بين حرفين فقط، ثم تتبّع الحرف الذي ينضم في الارتفاع التالي.",
+        watchOut: "تحقق هل `z` و `w` يجتمعان معاً أولاً كزوج مستقل أم ينضمان واحداً تلو الآخر."
       },
-      whyEn: "Reading the Slide 6 Dendrogram bottom-up: x and y join first at the lowest bar, then that cluster joins z, and finally joins w at the highest bar.",
+      whyEn: "In Slide 6's dendrogram, the lowest horizontal bar connects x and y; the next bar connects {x, y} with z; the highest bar connects {x, y, z} with w.",
       explanationAr: {
-        questionExplain: "السؤال يختبر قدرتك العملية على قراءة أي `Dendrogram` في الامتحان من الأسفل للأعلى.",
-        summary: "الترتيب التصاعدي الدقيق في `Slide 6` هو: دمج `x` مع `y` أولاً في `{x, y}`، ثم دمج `{x, y}` مع `z` في `{x, y, z}`، وأخيراً دمج `{x, y, z}` مع `w` في المجموعة الكاملة `{x, y, z, w}`.",
+        questionExplain: "السؤال يقيس مهارة قراءة شجرة الـ `Dendrogram` في الشريحة 6 عملياً.",
+        summary: "الترتيب التصاعدي في الرسم هو دمج `x` مع `y` أولاً في `{x, y}`، ثم ضم `z` لتكوين `{x, y, z}`، ثم ضم `w` أخيراً لتكوين `{x, y, z, w}`.",
         details: [
-          "المستوى الأول (الأدنى): التجمع `{x, y}` يظهر كأقرب زوجين لأن خط وصلهما هو الأوطأ.",
-          "المستوى الثاني (الأوسط): ينضم الكائن `z` إلى التجمع `{x, y}` لتكوين `{x, y, z}`.",
-          "المستوى الثالث (الأعلى): ينضم الكائن `w` أخيراً إلى `{x, y, z}` لتكوين الجذر `{x, y, z, w}`."
+          "المستوى الأدنى: خط الوصل الأقرب للقاعدة يجمع `x` و `y`.",
+          "المستوى الأوسط: الخط الأعلى منه يربط `{x, y}` بالعنصر `z`.",
+          "المستوى الأعلى: القمة تربط `{x, y, z}` بالعنصر `w`."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن `z` و `w` غير متصلين معاً كزوج أولي في الرسم.\n• الاختيار (C): خاطئ لأن الرسم يظهر شجرة متتابعة `((x, y), z), w` وليس زوجين منفصلين متوازيين.\n• الاختيار (D): خاطئ لأن خطوط الربط ذات ارتفاعات مختلفة ومتدرجة بوضوح."
+        whyOthersWrong: "• الاختيار (B): `y` يرتبط بـ `x` أولاً وليس بـ `z`.\n• الاختيار (C): لا يوجد قوس سفلي يربط `z` و `w` معاً كزوج منفصل.\n• الاختيار (D): يعكس ترتيب الدمج من اليمين لليسار خلافاً للرسم."
       }
     },
     {
       num: 9,
       type: "mcq",
-      questionEn: "In the General Pattern Recognition Process block diagram (Slide 7), which blocks are enclosed inside the top dashed red box labeled 'Analysis/Description'?",
+      questionEn: "Inside the General Pattern Recognition Process diagram (Slide 7), which EXACT set of blocks lies inside the upper dashed box labeled 'Analysis/Description'?",
       options: {
-        A: "Signal conditioning, Preprocessing, and Classifier",
-        B: "Model of features, Features database, and Classifier",
+        A: "Signal conditioning, Preprocessing, and Feature extraction",
+        B: "Feature extraction, Features selection, and Classifier",
         C: "Preprocessing, Feature extraction, and Features selection",
-        D: "Signal conditioning, Interpretation, and Features database"
+        D: "Signal conditioning, Preprocessing, Feature extraction, and Features selection"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يختبر قراءتك لمحتويات المستطيل الأحمر المتقطع العلوي `Analysis/Description` في مخطط `Slide 7`.",
-        conceptClue: "تتبّع المستطيل العلوي من اليسار لليمين: يبدأ بعد `Signal conditioning` (`d*(k)`) وينتهي عند خروج المتجه المختار `x(k)`.",
-        watchOut: "انتبه! صندوق `Signal conditioning` موجود **خارج** المستطيل الأحمر العلوي، وصندوق `Classifier` موجود في المستطيل السفلي."
+        questionExplain: "السؤال يفحص الحدود الدقيقة للمربع الأحمر المتقطع العلوي `Analysis/Description` في مخطط الشريحة 7.",
+        conceptClue: "انظر بدقة إلى نقطة بداية المربع الأحمر العلوي على اليسار ونقطة نهايته على اليمين مقارنة بصندوقي `Signal conditioning` و `Classifier`.",
+        watchOut: "الكثير يخطئون ويُدخلون `Signal conditioning` داخل هذا المربع — راجع موقع الخط المتقطع الأحمر!"
       },
-      whyEn: "In Slide 7's diagram, the top dashed red box labeled 'Analysis/Description' encloses exactly three blocks: Preprocessing, Feature extraction, and Features selection.",
+      whyEn: "On Slide 7, the upper dashed red box 'Analysis/Description' wraps exactly Preprocessing, Feature extraction, and Features selection. Signal conditioning sits outside on the left, and Classifier sits inside the lower-right box.",
       explanationAr: {
-        questionExplain: "السؤال يدقق في حدود المراحل الثلاث الكبرى داخل المخطط الكتلي في `Slide 7`.",
-        summary: "المربع الأحمر المتقطع العلوي المسمّى `Analysis/Description` يضم ثلاث مراحل بالضبط: `Preprocessing` ثم `Feature extraction` ثم `Features selection`.",
+        questionExplain: "السؤال يركّز على التوزيع البصري الدقيق للمراحل داخل مخطط الشريحة 7.",
+        summary: "المربع الأحمر المتقطع العلوي `Analysis/Description` يحتوي بالضبط على ثلاث كتل: `Preprocessing` و `Feature extraction` و `Features selection`.",
         details: [
-          "`Signal conditioning` يقع **خارج** مربع `Analysis/Description` (يسبقه مباشرة ويسلّمه الإشارة `d*(k)`).",
-          "داخل `Analysis/Description`: `d*(k) → Preprocessing → m(k) → Feature extraction → X(k) → Features selection → x(k)`.",
-          "المربعان المتقطعان الآخران في الأسفل هما `learning` و `Classification/Recognition`."
+          "المدخل إلى هذا المربع هو الإشارة المكيّفة `d*(k)` الخارجة من `Signal conditioning`.",
+          "المخرج من هذا المربع هو متجه الخصائص المختارة `x(k)`.",
+          "يقع كل من `Signal conditioning` و `Interpretation` خارج جميع المربعات الحمراء المتقطعة الثلاثة."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `Signal conditioning` و `Classifier` كلاهما خارج مربع `Analysis/Description`.\n• الاختيار (B): خاطئ لأن هذه الكتل تقع في الجزء السفلي (`learning` و `Classification/Recognition`).\n• الاختيار (D): خاطئ لأن `Interpretation` خارج كل المربعات المتقطعة و `Features database` داخل `learning`."
+        whyOthersWrong: "• الاختيار (A): يُدخل `Signal conditioning` ويُخرج `Features selection` عكس الرسم.\n• الاختيار (B): يُدخل `Classifier` ويُخرج `Preprocessing` عكس الرسم.\n• الاختيار (D): خطأ لأن `Signal conditioning` خارج المربع العلوي."
       }
     },
     {
       num: 10,
       type: "mcq",
-      questionEn: "In the same block diagram (Slide 7), what is the exact role of the 'learning' box, the dashed arrow 'update', and the arrow 'parameters'?",
+      questionEn: "Which statement accurately describes the membership of 'Model of features' and 'Features database' across the lower dashed boxes on Slide 7?",
       options: {
-        A: "The dashed 'update' arrow goes from x(k) into Features database; inside 'learning', Model of features learns from Features database and sends 'parameters' into Classifier inside Classification/Recognition",
-        B: "The 'parameters' arrow feeds the raw signal d(t) directly back into Signal conditioning",
-        C: "Features database is located inside the Analysis/Description box and connects directly to Interpretation",
-        D: "The dashed 'update' arrow goes from Classifier back to Preprocessing to erase extracted features"
+        A: "Both boxes lie inside Classification/Recognition, while Classifier sits inside the learning box",
+        B: "Features database lies inside Analysis/Description, while Model of features connects straight to Preprocessing",
+        C: "Features database is shared by both lower boxes, while Model of features lies outside all dashed boxes",
+        D: "Features database lies only inside learning, whereas Model of features is enclosed by both learning and Classification/Recognition"
       },
-      answer: "A",
+      answer: "D",
       hintAr: {
-        questionExplain: "السؤال يفحص الأسهم والروابط بين المربعين السفليين `learning` و `Classification/Recognition` في مخطط `Slide 7`.",
-        conceptClue: "اتبع السهم المتقطع `update` القادم من الخط العمودي لـ `x(k)` — إلى أي صندوق يتجه؟ واتبع السهم `parameters` الخارج من `Model of features` — أين يدخل؟",
-        watchOut: "انتبه أن `Model of features` يشترك فيه مربعا `learning` و `Classification/Recognition`، بينما `Features database` داخل `learning` فقط."
+        questionExplain: "السؤال يدقق في تقاطع المربعين السفليين المتقطعين `learning` و `Classification/Recognition` في مخطط الشريحة 7.",
+        conceptClue: "تتبّع المستطيل المتقطع الأيسر `learning` والمستطيل السفلي `Classification/Recognition` — أي كتلة تقع داخل كليهما؟",
+        watchOut: "راجع موقع `Features database`: هل الخط المتقطع الخاص بـ `Classification/Recognition` يلف حولها أم يتوقف عند `Model of features`؟"
       },
-      whyEn: "Slide 7 shows x(k) sending a dashed 'update' arrow left to 'Features database'; 'learning' links Features database to 'Model of features'; and 'Model of features' passes 'parameters' right to 'Classifier' (both enclosed in 'Classification/Recognition').",
+      whyEn: "Slide 7's diagram shows the 'learning' dashed box enclosing Features database + Model of features, while the 'Classification/Recognition' dashed box wraps Model of features + the 'parameters' arrow + Classifier (leaving Features database solely inside 'learning').",
       explanationAr: {
-        questionExplain: "السؤال يختبر فهمك لتدفق البيانات والتحديث والتدريب داخل المخطط الرسمي في `Slide 7`.",
-        summary: "المتجه المختار `x(k)` يرسل سهماً متقطعاً `update` لتحديث `Features database`، ثم داخل نطاق `learning` يتعلّم `Model of features` الأنماط من قاعدة الخصائص ويمرّر المعاملات `parameters` إلى `Classifier` داخل نطاق `Classification/Recognition`.",
+        questionExplain: "السؤال يختبر قراءة دقيقة لتقاطع مرحلتَي التعلم والتصنيف في مخطط الشريحة 7.",
+        summary: "تقع `Features database` داخل مربع `learning` فقط، بينما تشترك `Model of features` في المربعين معاً (`learning` و `Classification/Recognition`) وترسل سهم `parameters` إلى `Classifier`.",
         details: [
-          "السهم المتقطع `update`: يتجه يساراً من مسار `x(k)` نحو `Features database`.",
-          "مربع `learning` يضم: `Features database` و `Model of features` مع السهم الواصل بينهما.",
-          "مربع `Classification/Recognition` يضم: `Model of features` ← سهم `parameters` ← `Classifier`، بينما يخرج `Interpretation` من أسفل `Classifier` خارج المربع."
+          "السهم المتقطع `update` يتجه يساراً من مسار `x(k)` إلى `Features database`.",
+          "داخل `learning`: تتغذّى `Model of features` من `Features database`.",
+          "داخل `Classification/Recognition`: تنتقل `parameters` من `Model of features` إلى `Classifier`، ويخرج `Interpretation` للأسفل خارج المربع."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن `parameters` تخرج من `Model of features` إلى `Classifier` وليس إلى `Signal conditioning`.\n• الاختيار (C): خاطئ لأن `Features database` داخل مربع `learning` وليست في `Analysis/Description`.\n• الاختيار (D): خاطئ لأن سهم `update` يخرج من `x(k)` نحو `Features database` لتحديثها وليس لمسح الخصائص."
+        whyOthersWrong: "• الاختيار (A): يعكس موقع `Classifier` و `Features database`.\n• الاختيار (B): `Features database` ليست داخل `Analysis/Description`.\n• الاختيار (C): `Model of features` ليست خارج المربعات، و `Features database` ليست مشتركة في المربعين."
       }
     },
     {
       num: 11,
       type: "mcq",
-      questionEn: "In Stage 1 — Signal Conditioning (Slide 8), what are the Input symbol, the three given examples of raw signals, and the Output symbol?",
+      questionEn: "Which stage receives a raw continuous signal d(t) (image, audio recording, or IoT sensor signal) and outputs the conditioned signal d*(k) (Slide 8)?",
       options: {
-        A: "Input m(k) (feature vectors only); Output X(k)",
-        B: "Input x(k) (selected features only); Output Cat",
-        C: "Input d*(k) (conditioned signal only); Output m(k)",
-        D: "Input raw signal d(t) (an image, an audio recording, or an IoT sensor signal); Output conditioned signal d*(k)"
+        A: "Signal Conditioning",
+        B: "Preprocessing",
+        C: "Feature Extraction",
+        D: "Feature Selection"
       },
-      answer: "D",
+      answer: "A",
       hintAr: {
-        questionExplain: "السؤال يسأل عن رموز المدخل والمخرج وأمثلة الإشارات الخام في المرحلة الأولى `Signal Conditioning` (`Slide 8`).",
-        conceptClue: "الإشارة الخام المستمرة تُرمز بـ `d(t)`، وبعد تكييفها وتحويلها لمجال `k` تخرج بعلامة النجمة `d*(k)`.",
-        watchOut: "لا تخلط بين `d(t)` (الخام) و `d*(k)` (المكيَّفة الخارجة من المرحلة 1 والداخلة للمرحلة 2)."
+        questionExplain: "السؤال يسأل عن اسم المرحلة التي تستقبل `d(t)` الخام وتُخرج `d*(k)`.",
+        conceptClue: "انظر لبداية مخطط الشريحة 7 من أقصى اليسار: أول صندوق يواجه الإشارة الخام قبل دخول `Analysis/Description`.",
+        watchOut: "لا تخلط بين أول مرحلتين: إحداهما تأخذ `d(t)` وتخرج `d*(k)` والأخرى تأخذ `d*(k)` وتخرج `m(k)`."
       },
-      whyEn: "Slide 8: Signal Conditioning takes raw signal d(t) — such as an image, an audio recording, or a sensor signal (IoT) — and outputs the conditioned signal d*(k).",
+      whyEn: "Slide 8: Signal Conditioning takes raw signal d(t) (an image, an audio recording, or a sensor signal / IoT) and outputs conditioned signal d*(k).",
       explanationAr: {
-        questionExplain: "السؤال يختبر تفاصيل المرحلة الأولى في `General Pattern Recognition Process` (`Slide 8`).",
-        summary: "مرحلة `Signal Conditioning` تستقبل الإشارة الخام `d(t)` (صورة، أو تسجيل صوتي، أو إشارة مستشعر `IoT`) وتُخرج الإشارة المكيّفة `d*(k)`.",
+        questionExplain: "السؤال يميّز بين المرحلة الأولى وبقية مراحل خط أنابيب التعرف على الأنماط.",
+        summary: "المرحلة هي **تكييف الإشارة** `Signal Conditioning`، ومدخلها `d(t)` (صورة أو تسجيل صوتي أو إشارة مستشعر `IoT`) ومخرجها `d*(k)`.",
         details: [
-          "الأمثلة الثلاثة المذكورة حرفياً في `Slide 8`: `An image`، `An audio recording`، و `A sensor signal (IoT)`.",
-          "المدخل `d(t)` يعتمد على الزمن/الإشارة الخام المستمرة `t`، بينما المخرج `d*(k)` مُفهرس بـ `k`.",
-          "بعد هذه المرحلة مباشرة تنتقل `d*(k)` إلى المرحلة الثانية `Preprocessing`."
+          "المدخل `d(t)` يمثل الإشارة الخام، بينما المخرج `d*(k)` يمثل الإشارة المكيّفة والمُحسَّنة.",
+          "تقع هذه المرحلة خارج مربع `Analysis/Description` مباشرة قبل `Preprocessing`.",
+          "تُسلّم خرجها `d*(k)` إلى المرحلة الثانية `Preprocessing`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `m(k)` و `X(k)` هما مدخل ومخرج `Feature Extraction`.\n• الاختيار (B): خاطئ لأن `x(k)` و `Cat` هما مدخل ومخرج `Classification`.\n• الاختيار (C): خاطئ لأن `d*(k)` إلى `m(k)` هما مدخل ومخرج `Preprocessing`."
+        whyOthersWrong: "• الاختيار (B): `Preprocessing` مدخلها `d*(k)` ومخرجها `m(k)`.\n• الاختيار (C): `Feature Extraction` مدخلها `m(k)` ومخرجها `X(k)`.\n• الاختيار (D): `Feature Selection` مدخلها `X(k)` ومخرجها `x(k)`."
       }
     },
     {
       num: 12,
       type: "mcq",
-      questionEn: "What is the stated PURPOSE of Stage 1 — Signal Conditioning according to Slide 8?",
+      questionEn: "What is the exact stated purpose of Signal Conditioning on Slide 8?",
       options: {
-        A: "To select the best 20 features out of 100 extracted features",
-        B: "To improve signal quality by removing noise, filtering, or adjusting the signal",
-        C: "To store labeled feature vectors permanently in the Features Database",
-        D: "To present the final recognized class in a human-readable sentence"
+        A: "To resize and normalize images, perform signal segmentation, and output the preprocessed signal m(k)",
+        B: "To improve signal quality by removing noise, filtering, or adjusting the signal before preprocessing",
+        C: "To transform the preprocessed signal m(k) into meaningful numerical characteristics called features",
+        D: "To select the most relevant subset of features and discard redundant information to boost efficiency"
       },
       answer: "B",
       hintAr: {
-        questionExplain: "السؤال يسأل عن الغرض الأساسي من مرحلة تكييف الإشارة `Signal Conditioning` كما ورد في `Slide 8`.",
-        conceptClue: "فكّر في معنى كلمة `Conditioning` (تحسين/تكييف): إزالة الضوضاء، الترشح `filtering`، وضبط الإشارة.",
-        watchOut: "انتقاء 20 من 100 خاصية هو غرض `Feature Selection` (المرحلة 4)، وتخزين المتجهات هو دور `Features Database` (المرحلة 5)."
+        questionExplain: "السؤال يفرّق بين وظيفة `Signal Conditioning` ووظائف المراحل الثلاث التي تليها مباشرة.",
+        conceptClue: "الاختيارات الأربعة كلها من مراحل النظام الفعلية! تذكّر أي عبارة تنص حرفياً على `filtering, or adjusting the signal`.",
+        watchOut: "تغيير الحجم والتطبيع والتجزئة (`resizing, normalization, segmentation`) أُوردت كأمثلة في `Preprocessing` (`Slide 9`) وليس `Signal Conditioning`."
       },
-      whyEn: "Slide 8 explicitly states: 'Purpose: Improve signal quality by removing noise, filtering, or adjusting the signal.'",
+      whyEn: "Slide 8 states verbatim: 'Purpose: Improve signal quality by removing noise, filtering, or adjusting the signal.'",
       explanationAr: {
-        questionExplain: "السؤال يتحقق من حفظك الدقيق لوظيفة المرحلة الأولى في `Slide 8`.",
-        summary: "الهدف من `Signal Conditioning` هو تحسين جودة الإشارة `improve signal quality` عن طريق إزالة الضوضاء `removing noise`، والترشيح `filtering`، أو ضبط الإشارة `adjusting the signal`.",
+        questionExplain: "السؤال يقارن الغرض الدقيق للمرحلة الأولى بما يشبهها في المرحلة الثانية والثالثة والرابعة.",
+        summary: "هدف `Signal Conditioning` هو تحسين جودة الإشارة `improve signal quality` عبر إزالة الضوضاء `removing noise` والترشيح `filtering` أو ضبط الإشارة `adjusting the signal`.",
         details: [
-          "هذه المرحلة تمهّد الطريق قبل الدخول لمربع `Analysis/Description` حتى لا تؤثر التشوهات الخام على المراحل التالية.",
-          "الإشارة الناتجة عنها هي `d*(k)` التي تمثّل إشارة محسّنة وجاهزة للمعالجة المسبقة `Preprocessing`.",
-          "لاحظ أن كل من `Signal Conditioning` و `Preprocessing` تتعامل مع تقليل الضوضاء ولكن `Signal Conditioning` تهتم بالضبط/الترشيح الأولي للإشارة الخام."
+          "الخرج الناتج عنها هو `d*(k)` الذي يدخل بعد ذلك إلى `Preprocessing`.",
+          "لاحظ التداخل الطبيعي مع `Preprocessing` في تقليل الضوضاء، لكن `Signal Conditioning` يركز على الترشيح والضبط المبدئي للإشارة الخام.",
+          "المقارنة بين الخيارات هنا تشبه تماماً أسئلة التمييز في الامتحان."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه وصف مرحلة `Feature Selection` في `Slide 11`.\n• الاختيار (C): خاطئ لأنه وصف `Features Database` في `Slide 12`.\n• الاختيار (D): خاطئ لأنه وصف مرحلة `Interpretation` في `Slide 14`."
+        whyOthersWrong: "• الاختيار (A): يصف `Preprocessing` (`Slide 9`).\n• الاختيار (C): يصف `Feature Extraction` (`Slide 10`).\n• الاختيار (D): يصف `Feature Selection` (`Slide 11`)."
       }
     },
     {
       num: 13,
       type: "mcq",
-      questionEn: "In Stage 2 — Preprocessing (Slide 9), which triplet lists the exact examples mentioned, and what is the output signal symbol?",
+      questionEn: "Which stage takes d*(k), lists 'image resizing and normalization, noise reduction, signal segmentation' as examples, and outputs m(k)?",
       options: {
-        A: "Edge patterns, texture, shape — output X(k)",
-        B: "Spell-checking, thresholding, decision routing — output d*(k)",
-        C: "Image resizing and normalization, noise reduction, signal segmentation — output m(k)",
-        D: "Hierarchical merging, Dendrogram building, WCSS minimization — output x(k)"
+        A: "Signal Conditioning (Stage 1)",
+        B: "Feature Extraction (Stage 3)",
+        C: "Preprocessing (Stage 2)",
+        D: "Interpretation (Stage 7)"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يختبر الأمثلة الثلاثة ورمز المخرج لمرحلة المعالجة المسبقة `Preprocessing` في `Slide 9`.",
-        conceptClue: "المدخل هنا `d*(k)`، والغرض هو تجهيز الإشارة لاستخراج الخصائص، والمخرج يُرمز بحرف صغير `m(k)`.",
-        watchOut: "الحواف والنسيج والشكل (`Edge patterns, texture, shape`) تخص `Feature Extraction` (`Slide 10`) وليس `Preprocessing` (`Slide 9`)."
+        questionExplain: "السؤال يربط أمثلة `Slide 9` ورمزي المدخل والمخرج باسم المرحلة الصحيحة.",
+        conceptClue: "المرحلة تتهيّأ فيها الإشارة **قبل** استخراج الخصائص، ومخرجها هو الحرف الصغير `m(k)`.",
+        watchOut: "لا تخلط بين `signal segmentation` هنا (في `Slide 9`) وبين تحويل `m(k)` إلى خصائص رقمية في `Slide 10`."
       },
-      whyEn: "Slide 9: Preprocessing takes d*(k), lists (1) Image resizing and normalization, (2) Noise reduction, and (3) Signal segmentation, and outputs preprocessed signal m(k).",
+      whyEn: "Slide 9: 2. Preprocessing takes d*(k), lists image resizing and normalization, noise reduction, and signal segmentation, and outputs preprocessed signal m(k).",
       explanationAr: {
-        questionExplain: "السؤال يراجع محتوى `Slide 9` بالكامل: المدخل، الأمثلة، والمخرج.",
-        summary: "مرحلة `Preprocessing` تستقبل `d*(k)` وتطبّق عمليات مثل تغيير الحجم والتطبيع `image resizing and normalization` وتقليل الضوضاء `noise reduction` وتجزئة الإشارة `signal segmentation`، وتُخرج الإشارة المعالجة مسبقاً `m(k)`.",
+        questionExplain: "السؤال يراجع محتوى `Slide 9` الكامل ويميزه عن المراحل المجاورة.",
+        summary: "المرحلة الثانية `Preprocessing` تستقبل `d*(k)` وتنفذ أمثلة مثل تغيير حجم الصورة وتطبيعها وتقليل الضوضاء وتجزئة الإشارة لتنتج الإشارة المعالجة مسبقاً `m(k)`.",
         details: [
-          "المدخل: `d*(k)` (قادم من `Signal Conditioning`).",
-          "الهدف: تهيئة الإشارة لتكون جاهزة لاستخراج الخصائص `Prepares the signal for feature extraction`.",
-          "المخرج: `m(k)` (يُمرَّر مباشرة لمرحلة `Feature Extraction`)."
+          "المدخل: `d*(k)`.",
+          "الأمثلة الثلاثة في `Slide 9`: `Image resizing and normalization`، `Noise reduction`، و `Signal segmentation`.",
+          "المخرج: `m(k)`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن هذه خصائص مستخرجة في المرحلة 3 (`Feature Extraction`) ومخرجها `X(k)`.\n• الاختيار (B): خاطئ لأن `spell-checking` يخص ما بعد التصنيف و `d*(k)` هو المدخل وليس المخرج.\n• الاختيار (D): خاطئ لأن هذه مفاهيم تجميع `Clustering` لا علاقة لها بـ `Preprocessing`."
+        whyOthersWrong: "• الاختيار (A): `Signal Conditioning` تأخذ `d(t)` وتُخرج `d*(k)`.\n• الاختيار (B): `Feature Extraction` تأخذ `m(k)` وتُخرج `X(k)`.\n• الاختيار (D): `Interpretation` آخر مرحلة وتعرض النتيجة النهائية بصورة مفهومة."
       }
     },
     {
       num: 14,
       type: "mcq",
-      questionEn: "What transformation happens in Stage 3 — Feature Extraction (Slide 10), and what is its exact output symbol?",
+      questionEn: "Which option accurately states the input, transformation, and output symbol of Feature Extraction (Slide 10)?",
       options: {
-        A: "It converts m(k) into meaningful numerical characteristics called features, outputting the feature vector X(k)",
-        B: "It reduces 100 features down to 20 features, outputting d(t)",
-        C: "It trains the classifier parameters using labeled data, outputting m(k)",
-        D: "It maps a predicted class index to a readable English sentence, outputting x(k)"
+        A: "Input X(k) → discards redundant features to retain the best subset → Output x(k)",
+        B: "Input m(k) → converts the data into meaningful numerical characteristics called features → Output X(k)",
+        C: "Input d*(k) → resizes, normalizes, and segments the signal → Output m(k)",
+        D: "Input x(k) → applies learned model parameters to determine the class label → Output class"
       },
-      answer: "A",
+      answer: "B",
       hintAr: {
-        questionExplain: "السؤال يختبر تعريف المرحلة الثالثة `Feature Extraction` ورمز متجه الخصائص الناتج عنها (`Slide 10`).",
-        conceptClue: "الانتقال هنا من إشارة معالَجة `m(k)` إلى أرقام معبّرة `numerical characteristics` تُجمع في متجه بحرف كبير `X(k)`.",
-        watchOut: "فرّق بدقة بين `X(k)` (حرف كبير = كل الخصائص المستخرجة) و `x(k)` (حرف صغير = الخصائص المختارة فقط في المرحلة 4)."
+        questionExplain: "السؤال يطلب التطابق الدقيق بين المدخل والعملية والمخرج في مرحلة استخراج الخصائص `Feature Extraction`.",
+        conceptClue: "الانتقال هنا من إشارة معالَجة `m(k)` إلى متجه خصائص رقمي كامل بالحرف الكبير `X(k)`.",
+        watchOut: "راجع بدقة اتجاه الحرف الكبير `X(k)` والحرف الصغير `x(k)`."
       },
-      whyEn: "Slide 10: Input m(k) → converts data into meaningful numerical characteristics called features → Output: Feature vector X(k).",
+      whyEn: "Slide 10: Input m(k) → converts the data into meaningful numerical characteristics called features → Output: Feature vector X(k).",
       explanationAr: {
-        questionExplain: "السؤال يرسّخ وظيفة استخراج الخصائص `Feature Extraction` وترميزها الدقيق في `Slide 10`.",
-        summary: "مرحلة `Feature Extraction` تأخذ الإشارة المعالجة `m(k)` وتحوّلها إلى خصائص رقمية ذات معنى `meaningful numerical characteristics`، وتُخرج متجه الخصائص `X(k)` (بحرف `X` كبير).",
+        questionExplain: "السؤال يتحقق من التفريق الدقيق بين مراحل التحويل الأربع الأولى في خط الأنابيب.",
+        summary: "تأخذ مرحلة `Feature Extraction` الإشارة `m(k)` وتحوّلها إلى خصائص رقمية ذات معنى وتُخرج متجه الخصائص `X(k)` بحرف `X` كبير.",
         details: [
-          "هذه المرحلة تمثّل الجسر الفاصل بين «الإشارة» (`m(k)`) وبين «الأرقام المعبّرة» (`X(k)`).",
-          "في `Slide 10` يوضّح الجدول أمثلة الخصائص المستخرجة من الصور.",
-          "يتدفق `X(k)` بعد ذلك إلى مرحلة `Feature Selection` لاختيار الأكثر أهمية منها."
+          "المدخل `m(k)` قادم من `Preprocessing`.",
+          "المخرج `X(k)` يحوي كل الخصائص المستخرجة ويمرّ إلى `Feature Selection`.",
+          "مثال الصور في `Slide 10` يذكر `Edge patterns, texture, shape`."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن تقليل `100` إلى `20` خاصية هو `Feature Selection` وليس `Feature Extraction`، كما أن `d(t)` هي الإشارة الخام.\n• الاختيار (C): خاطئ لأن تدريب المعاملات يحدث في مرحلة `Learning`.\n• الاختيار (D): خاطئ لأن عرض الجملة المفهومة هو مرحلة `Interpretation`."
+        whyOthersWrong: "• الاختيار (A): يصف `Feature Selection` (`Slide 11`).\n• الاختيار (C): يصف `Preprocessing` (`Slide 9`).\n• الاختيار (D): يصف `Classification / Recognition` (`Slide 13`)."
       }
     },
     {
       num: 15,
       type: "mcq",
-      questionEn: "In the image recognition table on Slide 10 (Feature Extraction), which extracted features are listed for BOTH 'Cat image' and 'Dog image'?",
+      questionEn: "In the Slide 10 image recognition example table, what extracted features are listed for both 'Cat image' and 'Dog image'?",
       options: {
-        A: "Audio pitch, MFCCs, and speaker accent",
-        B: "DNA sequence, protein fold, and gene count",
-        C: "Python version, NumPy version, and RAM usage",
+        A: "Image resizing, normalization, and noise reduction",
+        B: "Pixel brightness of one pixel, label, and dataset size",
+        C: "Signal filtering, sample adjustment, and segmentation",
         D: "Edge patterns, texture, shape"
       },
       answer: "D",
       hintAr: {
-        questionExplain: "السؤال يسأل عن القيمة المذكورة حرفياً في جدول مثال الصور داخل `Slide 10`.",
-        conceptClue: "كل من `Cat image` و `Dog image` في الجدول يشتركان في نفس الثلاث خصائص البصرية: الحواف، النسيج، والشكل.",
-        watchOut: "المتغيرات الصوتية أو الجينية أو البرمجية لا تمت بصلة لمثال صور القطط والكلاب في `Slide 10`."
+        questionExplain: "السؤال يختبر الفرق بين أمثلة الخصائص المستخرجة (`Slide 10`) وعمليات المعالجة المسبقة (`Slide 9`).",
+        conceptClue: "تذكّر الصفات البصرية الثلاث المكررة في صفّي `Cat image` و `Dog image` في جدول الشريحة 10.",
+        watchOut: "تغيير الحجم والتطبيع والتجزئة والترشيح كلها *عمليات معالجة* وليست *خصائص وصفية* للشكل."
       },
-      whyEn: "Slide 10 table explicitly shows: Cat image → Edge patterns, texture, shape; Dog image → Edge patterns, texture, shape.",
+      whyEn: "Slide 10 table lists identically for both Cat image and Dog image: 'Edge patterns, texture, shape'.",
       explanationAr: {
-        questionExplain: "السؤال يتأكد من عدم تفويت الجدول التوضيحي داخل `Slide 10`.",
-        summary: "الجدول في `Slide 10` يذكر نفس الثلاث خصائص لكل من صورة القطة وصورة الكلب: أنماط الحواف `Edge patterns`، والنسيج `texture`، والشكل `shape`.",
+        questionExplain: "السؤال يتأكد من عدم خلط عمليات `Preprocessing` بخصائص `Feature Extraction`.",
+        summary: "الجدول في `Slide 10` يذكر نفس الخصائص الثلاث لكل من صورة القطة وصورة الكلب: أنماط الحواف `Edge patterns`، والنسيج `texture`، والشكل `shape`.",
         details: [
-          "الصف الأول في الجدول: `Cat image` ← `Edge patterns, texture, shape`.",
-          "الصف الثاني في الجدول: `Dog image` ← `Edge patterns, texture, shape`.",
-          "الفكرة أن نفس نوع الخصائص الرقمية يُستخرج لكل صورة لكي يتمكن المصنف من المقارنة بينهما على أساس متماثل."
+          "الصف الأول: `Cat image` ← `Edge patterns, texture, shape`.",
+          "الصف الثاني: `Dog image` ← `Edge patterns, texture, shape`.",
+          "توحيد نوع الخصائص المستخرجة هو ما يسمح للمصنّف بالمقارنة الرقمية بين الفئتين."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن هذه خصائص إشارات صوتية وكلام.\n• الاختيار (B): خاطئ لأنها تخص المعلوماتية الحيوية `Bioinformatics`.\n• الاختيار (C): خاطئ لأنها تفاصيل فحص بيئة بايثون في `Slide 27`."
+        whyOthersWrong: "• الاختيار (A): عمليات تخص `Preprocessing` (`Slide 9`).\n• الاختيار (B): مفردات عامة من `Vocabulary Primer` (`Slide 16`).\n• الاختيار (C): عمليات تخص `Signal Conditioning` و `Preprocessing` (`Slides 8–9`)."
       }
     },
     {
       num: 16,
       type: "mcq",
-      questionEn: "In Stage 4 — Feature Selection (Slide 11), using the slide's numerical example (100 extracted features → 20 selected features), what percentage of features is eliminated, and what is the output vector symbol?",
+      questionEn: "In the Feature Selection numerical example on Slide 11 (100 extracted features → 20 selected features), what fraction is removed and which symbol represents the output?",
       options: {
-        A: "20% eliminated; output X(k)",
-        B: "80% eliminated; output x(k)",
-        C: "50% eliminated; output m(k)",
-        D: "100% eliminated; output d*(k)"
+        A: "80% removed (80 features dropped); output x(k)",
+        B: "20% removed (20 features dropped); output x(k)",
+        C: "80% removed (80 features dropped); output X(k)",
+        D: "20% removed (20 features dropped); output X(k)"
       },
-      answer: "B",
+      answer: "A",
       hintAr: {
-        questionExplain: "السؤال يجمع بين حساب نسبة الحذف في مثال `Slide 11` وبين رمز المتجه الناتج عن `Feature Selection`.",
-        conceptClue: "إذا كان لدينا `100` خاصية واخترنا `20` فقط، فكم خاصية تم الاستغناء عنها؟ وما الفرق بين رمز `X(k)` الكبير و `x(k)` الصغير؟",
-        watchOut: "السؤال يسأل عن نسبة **الخصائص المحذوفة** `eliminated` (`100 − 20 = 80%`) وليس نسبة المحتفَظ بها (`20%`)."
+        questionExplain: "السؤال يجمع بين حساب نسبة المحذوف في مثال الشريحة 11 واختيار رمز المخرج الصحيح بين `X(k)` و `x(k)`.",
+        conceptClue: "إذا بقي `20` من أصل `100`، كم حُذف؟ وما حالة حرف المتجه بعد الاختيار (كبير أم صغير)؟",
+        watchOut: "الاختيارات الأربعة تتشابه جداً: اقرأ الفرق بين `removed` و `retained` وبين `X(k)` الكبير و `x(k)` الصغير."
       },
-      whyEn: "Slide 11: Extracted features = 100, Selected features = 20 → 80 features removed = 80% reduction. Output is selected feature vector x(k) (lowercase x).",
+      whyEn: "Slide 11: Extracted = 100, Selected = 20 → 80 removed (80% eliminated, 20% kept); output is selected feature vector x(k) (lowercase x).",
       explanationAr: {
-        questionExplain: "السؤال يختبر مثال `Slide 11` الرقمي ورمز المخرج المميز لهذه المرحلة.",
-        summary: "الاحتفاظ بـ `20` خاصية من أصل `100` يعني حذف `80` خاصية بنسبة تقليص قدرها `80%` (ضغط `5×`)، ورمز متجه الخصائص المختارة هو `x(k)` بحرف `x` صغير.",
+        questionExplain: "السؤال يفحص دقة قراءة مثال `Slide 11` وتفريق `X(k)` عن `x(k)`.",
+        summary: "الاحتفاظ بـ `20` خاصية من `100` يحذف **`80`** خاصية بنسبة **`80%`**، ورمز المتجه المختار الخارج هو **`x(k)`** بحرف صغير.",
         details: [
           "المدخل إلى المرحلة 4 هو `X(k)` (`100` خاصية مستخرجة).",
-          "عدد الخصائص المحذوفة = `100 − 20 = 80` خاصية، والنسبة = `(80 / 100) × 100% = 80%`.",
-          "المخرج من المرحلة 4 هو `x(k)` (`20` خاصية مختارة فقط) الذي يتجه للمصنّف وكذلك لتحديث قاعدة الخصائص عبر سهم `update`."
+          "المحذوف = `100 − 20 = 80`، أي `80%` (`5×` ضغط).",
+          "المخرج من المرحلة 4 هو `x(k)` (`20` خاصية مختارة فقط)."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `20%` هي نسبة الخصائص *المحتفَظ بها* وليس المحذوفة، و `X(k)` هو المدخل وليس المخرج.\n• الاختيار (C): خاطئ لأن الحساب ليس `50%`، و `m(k)` مخرج `Preprocessing`.\n• الاختيار (D): خاطئ لأن `100%` يعني حذف جميع الخصائص، و `d*(k)` مخرج `Signal Conditioning`."
+        whyOthersWrong: "• الاختيار (B): `20%` هي نسبة *المحتفَظ به* وليست المحذوف.\n• الاختيار (C): نسبة الحذف صحيحة لكن `X(k)` هو المدخل لا المخرج.\n• الاختيار (D): يخطئ في كل من نسبة الحذف ورمز المخرج."
       }
     },
     {
       num: 17,
       type: "mcq",
-      questionEn: "Which option states ALL THREE purposes of Stage 4 — Feature Selection listed on Slide 11?",
+      questionEn: "Which statement reproduces the exact THREE purposes of Feature Selection stated on Slide 11?",
       options: {
-        A: "Increase noise, slow down training, and expand memory usage",
-        B: "Replace Python with C++, generate raw signals, and delete all labels",
+        A: "Remove raw signal noise, filter IoT voltages, and normalize image brightness values",
+        B: "Store labeled vectors permanently, update model weights, and compute class probabilities",
         C: "Reduce unnecessary information, improve efficiency, and potentially improve classification performance",
-        D: "Convert images into audio, assign random classes, and hide the testing dataset"
+        D: "Convert images into numerical features, guarantee 100% test accuracy, and expand memory usage"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يسأل عن الأغراض الثلاثة المذكورة حرفياً لمرحلة اختيار الخصائص `Feature Selection` في `Slide 11`.",
-        conceptClue: "اختيار أهم الخصائص يزيل المعلومات الزائدة، ويزيد الكفاءة والسرعة، وقد يحسّن أداء التصنيف.",
-        watchOut: "لاحظ كلمة `potentially` (محتمل/قد يحسّن) في `Slide 11` لأن تقليص الخصائص يُحسّن الأداء غالباً لكنه ليس ضماناً مطلقاً في كل حالة."
+        questionExplain: "السؤال يسأل عن الفوائد الثلاث المنصوص عليها في الشريحة 11 لمرحلة `Feature Selection`.",
+        conceptClue: "انتبه للكلمة الدقيقة التي تحفظ الأمانة العلمية في الشريحة: هل التحسّن في أداء التصنيف «مضمون دائماً» أم «محتمل»؟",
+        watchOut: "تذكّر أن اختيار الخصائص لا يضمن `100%` دقة اختبار ولا يحفظ المتجهات في قاعدة البيانات."
       },
-      whyEn: "Slide 11 states verbatim: 'Purpose: Reduce unnecessary information, improve efficiency, and potentially improve classification performance.'",
+      whyEn: "Slide 11 verbatim: 'Purpose: Reduce unnecessary information, improve efficiency, and potentially improve classification performance.'",
       explanationAr: {
-        questionExplain: "السؤال يراجع صياغة الفائدة الثلاثية لمرحلة `Feature Selection` في `Slide 11`.",
-        summary: "تهدف `Feature Selection` إلى ثلاثة أمور: تقليل المعلومات غير الضرورية `reduce unnecessary information`، وتحسين الكفاءة `improve efficiency`، وإمكانية تحسين أداء التصنيف `potentially improve classification performance`.",
+        questionExplain: "السؤال يراجع الفوائد الدقيقة لمرحلة `Feature Selection` مقارنة ببقية المراحل.",
+        summary: "الأغراض الثلاثة لـ `Feature Selection` هي: تقليل المعلومات غير الضرورية، وتحسين الكفاءة، وإمكانية تحسين أداء التصنيف `potentially improve classification performance`.",
         details: [
-          "1) `Reduce unnecessary information`: التخلص من الخصائص المكررة أو المزعجة غير المرتبطة بالفئة.",
-          "2) `Improve efficiency`: عدد أبعاد أصغر (`20` بدل `100`) يعني وقت حساب وذاكرة أقل.",
-          "3) `Potentially improve classification performance`: تقليل الضوضاء والـ `overfitting` قد يرفع دقة المصنّف."
+          "تقليل المعلومات غير الضرورية عبر التخلص من الخصائص المكررة أو غير المؤثرة.",
+          "تحسين الكفاءة في زمن الحساب والذاكرة بتخفيض الأبعاد (مثل `100 → 20`).",
+          "إمكانية تحسين دقة التصنيف عبر تقليل الضوضاء (`potentially` وليست ضماناً مطلقاً)."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ تماماً لأنه يعكس فوائد اختيار الخصائص.\n• الاختيار (B): خاطئ لأنه لا علاقة له بتغيير اللغة أو حذف التسميات.\n• الاختيار (D): خاطئ لأن تحويل الصور لصوت والتصنيف العشوائي غير منطقيين."
+        whyOthersWrong: "• الاختيار (A): يصف `Signal Conditioning` و `Preprocessing`.\n• الاختيار (B): يصف `Features Database` ومرحلة التدريب `Learning`.\n• الاختيار (D): تحويل الإشارة لخصائص هو `Feature Extraction`، ولا يوجد ضمان `100%` ولا هدف لتوسيع الذاكرة."
       }
     },
     {
       num: 18,
       type: "mcq",
-      questionEn: "In Stage 5 — Learning / Training Phase (Slide 12), what is stored in the 'Features Database'?",
+      questionEn: "During the Learning (Training Phase) on Slide 12, what does the 'Features Database' specifically store?",
       options: {
-        A: "Feature vectors and their associated classes or labels",
-        B: "Only raw unlabeled analog voltages from IoT sensors",
-        C: "Only final English sentences produced by the Interpretation stage",
-        D: "Only Python version numbers and Anaconda build timestamps"
+        A: "Learned classifier parameters passed forward to evaluate new test images",
+        B: "Raw unconditioned signals d(t) recorded directly from cameras and microphones",
+        C: "Only the final human-readable interpretation messages produced after recognition",
+        D: "Feature vectors together with their associated classes or labels"
       },
-      answer: "A",
+      answer: "D",
       hintAr: {
-        questionExplain: "السؤال يسأل عن محتوى `Features Database` داخل مرحلة التعلم والتدريب (`Slide 12`).",
-        conceptClue: "لكي يتعلّم النظام التمييز بين فئة وأخرى (مثل القطط والكلاب)، ماذا يجب أن تخزّن قاعدة بيانات الخصائص مع كل متجه خصائص؟",
-        watchOut: "القاعدة لا تخزّن الإشارة الخام `d(t)`، بل متجهات الخصائص `feature vectors` مقترنة بـ `classes / labels`."
+        questionExplain: "السؤال يميّز بين ما يُخزَّن في `Features Database` وبين ما ينتج من `Model of Features` في الشريحة 12.",
+        conceptClue: "ماذا يحتاج نموذج الخصائص لكي يتعلّم التمييز بين صور القطط وصور الكلاب؟",
+        watchOut: "المعاملات المتعلَّمة `parameters` يخرجها `Model of Features` ولا تُعد هي المحتوى الأساسي المخزَّن في قاعدة الخصائص."
       },
-      whyEn: "Slide 12 defines Features Database as storing 'feature vectors and their associated classes or labels.'",
+      whyEn: "Slide 12 states: 'Features Database: Stores feature vectors and their associated classes or labels.'",
       explanationAr: {
-        questionExplain: "السؤال يتأكد من تمييزك بين المكونات الثلاثة داخل مرحلة التعلم في `Slide 12`.",
-        summary: "تخزّن `Features Database` متجهات الخصائص `feature vectors` ومعها الفئات أو التسميات المرتبطة بكل متجه `associated classes or labels`.",
+        questionExplain: "السؤال يتحقق من التفريق الدقيق بين العناصر الثلاثة داخل مرحلة التعلم (`Slide 12`).",
+        summary: "تخزّن `Features Database` متجهات الخصائص `feature vectors` مقترنةً بالفئات أو التسميات المرتبطة بها `associated classes or labels`.",
         details: [
-          "`Features Database`: مخزن متجهات الخصائص + التسميات المعروفة.",
-          "`Model of Features`: يتعلّم الأنماط التي تميّز بين الفئات المختلفة.",
-          "`Parameters`: المعاملات المتعلَّمة التي تُمرَّر لاحقاً إلى `Classifier`."
+          "محتوى `Features Database`: `feature vectors` + `classes / labels`.",
+          "وظيفة `Model of Features`: يتعلّم الأنماط المميّزة بين الفئات.",
+          "وظيفة `Parameters`: تُمرَّر للمصنّف `Classifier` لتطبيقها وقت التصنيف."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن الإشارة التناظرية الخام لم تُستخرج خصائصها بعد.\n• الاختيار (C): خاطئ لأن الجمل النهائية تخص مرحلة `Interpretation`.\n• الاختيار (D): خاطئ لأن هذه مخرجات `sys.version` في `Slide 27`."
+        whyOthersWrong: "• الاختيار (A): يصف مخرج `Model of Features` (`Parameters`).\n• الاختيار (B): الإشارات الخام `d(t)` لم تمر بعد باستخراج الخصائص.\n• الاختيار (C): يصف مخرج مرحلة `Interpretation` (`Slide 14`)."
       }
     },
     {
       num: 19,
       type: "mcq",
-      questionEn: "Which option correctly describes 'Model of Features' and 'Parameters' in Stage 5 — Learning (Slide 12)?",
+      questionEn: "Which option pairs 'Model of Features' and 'Parameters' accurately according to Slide 12?",
       options: {
-        A: "Model of Features removes image noise; Parameters stores Kaggle download URLs",
-        B: "Model of Features prints the Python version; Parameters creates the Lab_01 folder",
-        C: "Model of Features stores unlabeled raw images; Parameters splits clusters in a Dendrogram",
-        D: "Model of Features learns the patterns that distinguish different classes, and its learned Parameters are passed to the classifier"
+        A: "Model of Features learns the patterns distinguishing classes; Parameters are the learned values passed to the classifier",
+        B: "Model of Features stores raw images with labels; Parameters are the selected feature vectors x(k) from Stage 4",
+        C: "Model of Features presents the final recognized sentence; Parameters hold the unconditioned signal d(t)",
+        D: "Model of Features removes noise via filtering; Parameters specify the number of clusters K in hierarchical trees"
       },
-      answer: "D",
+      answer: "A",
       hintAr: {
-        questionExplain: "السؤال يختبر وظيفة `Model of Features` و `Parameters` في مرحلة التدريب (`Slide 12`).",
-        conceptClue: "ارجع لمثال القطط والكلاب في `Slide 12` ومخطط `Slide 7`: نموذج الخصائص يتعلّم الفروق بين الفئات، ثم يرسل الناتج الرقمي (`parameters`) للمصنف.",
-        watchOut: "المعاملات المتعلَّمة `parameters` هي الجسر المباشر الذي يربط مرحلة التدريب بمرحلة التصنيف."
+        questionExplain: "السؤال يربط تعريفَي `Model of Features` و `Parameters` في الشريحة 12 بأسهم مخطط الشريحة 7.",
+        conceptClue: "راجع السهم الأفقي المتجه يميناً من `Model of features` إلى `Classifier` — ماذا يحمل؟",
+        watchOut: "لا تخلط بين متجه الخصائص المختار `x(k)` (القادم من الأعلى) و `parameters` (القادمة من نموذج الخصائص)."
       },
-      whyEn: "Slide 12: 'Model of Features: Learns the patterns that distinguish different classes. Parameters: Learned model parameters are passed to the classifier.'",
+      whyEn: "Slide 12: Model of Features learns the patterns that distinguish different classes; Parameters are the learned model parameters passed to the classifier.",
       explanationAr: {
-        questionExplain: "السؤال يربط بين المفهوم النظري في `Slide 12` والسهم المكتوب عليه `parameters` في `Slide 7`.",
-        summary: "يقوم `Model of Features` بتعلّم الأنماط التي تفرّق بين الفئات المختلفة (مثل صور القطط والكلاب المصنَّفة)، ثم تُمرَّر المعاملات المتعلَّمة `Parameters` إلى `Classifier` لاستخدامها في التصنيف.",
+        questionExplain: "السؤال يوحّد الفهم النظري في الشريحة 12 مع المخطط الكتلي في الشريحة 7.",
+        summary: "يقوم `Model of Features` بتعلّم الأنماط التي تفصل بين الفئات المختلفة (مثل القطط والكلاب)، ثم يمرّر المعاملات المتعلَّمة `Parameters` إلى `Classifier`.",
         details: [
-          "مثال `Slide 12`: `Train a model to distinguish cats from dogs using labeled images`.",
-          "المعاملات `parameters` تخرج من `Model of Features` وتدخل إلى `Classifier`.",
-          "بدون هذه المعاملات لا يستطيع `Classifier` اتخاذ قرار صحيح على العينات الجديدة."
+          "مثال الشريحة 12: تدريب نموذج للتمييز بين القطط والكلاب باستخدام صور مصنَّفة.",
+          "المعاملات `parameters` تخرج من `Model of features` وتدخل إلى `Classifier`.",
+          "هذا الربط يسمح للمصنّف بالحكم على العينات الجديدة بناءً على ما تعلّمه."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن إزالة الضوضاء من مهام `Signal Conditioning / Preprocessing`.\n• الاختيار (B): خاطئ لأنه يخلط المفاهيم بأوامر إعداد بايثون.\n• الاختيار (C): خاطئ لأن `Dendrogram` يخص التجميع الهرمي غير الموجّه."
+        whyOthersWrong: "• الاختيار (B): تخزين المتجهات وتسمياتها مهمة `Features Database`، و `x(k)` مدخل من `Feature Selection` لا `parameters`.\n• الاختيار (C): يخلط بين `Interpretation` و `Signal Conditioning`.\n• الاختيار (D): يخلط بين تصفية الضوضاء والتجميع التقسيمي."
       }
     },
     {
       num: 20,
       type: "mcq",
-      questionEn: "During Stage 6 — Classification / Recognition (Slide 13), what TWO inputs does the trained classifier use to determine the class, and what example output is shown?",
+      questionEn: "Which two inputs enter the trained Classifier during Recognition (Slide 13), and what is the example output listed on that slide?",
       options: {
-        A: "The raw signal d(t) and a random threshold; output: 'Noise'",
-        B: "The selected features x(k) and the learned parameters; example output: 'Cat'",
-        C: "Only the Testing Data labels; example output: '20 features'",
-        D: "The unconditioned IoT voltage and a Kaggle link; example output: 'WCSS'"
+        A: "Feature vector X(k) and raw signal d(t); output: 'The input image is classified as a cat.'",
+        B: "Selected features x(k) and learned parameters; output: 'Cat'",
+        C: "Preprocessed signal m(k) and Features Database labels; output: 'Dog'",
+        D: "Testing Data labels and selected features x(k); output: '20 selected features'"
       },
       answer: "B",
       hintAr: {
-        questionExplain: "السؤال يختبر مدخلي المصنّف المدَّرب ومثال المخرج في المرحلة السادسة `Classification / Recognition` (`Slide 13`).",
-        conceptClue: "انظر لصندوق `Classifier` في الرسم: يدخل إليه سهم عمودي من الأعلى (`x(k)`) وسهم أفقي من اليسار (`parameters`).",
-        watchOut: "المخرج في `Slide 13` هو اسم الفئة (`Cat`)، وليس جملة كاملة مثل `Slide 14`."
+        questionExplain: "السؤال يركّز على السهمين الداخلين لصندوق `Classifier` ومخرج الشريحة 13 مقارنة بمخرج الشريحة 14.",
+        conceptClue: "السهم العلوي يحمل متجه الخصائص المختار، والسهم الأيسر يحمل ناتج التدريب — وتذكّر أن الشريحة 13 تكتفي باسم الفئة فقط.",
+        watchOut: "الجملة الكاملة `'The input image is classified as a cat.'` تظهر في الشريحة 14 (`Interpretation`) لا الشريحة 13."
       },
-      whyEn: "Slide 13: 'The trained classifier receives the selected features x(k) and uses the learned parameters to determine the class.' Example: Input image → Extract features → Classifier; Output: Cat.",
+      whyEn: "Slide 13: 'The trained classifier receives the selected features x(k) and uses the learned parameters to determine the class.' Example Output: Cat.",
       explanationAr: {
-        questionExplain: "السؤال يطابق وصف المرحلة السادسة مع السهمين الداخلين للمصنّف في المخطط الكتلي.",
-        summary: "المصنّف المدَّرب يستقبل الخصائص المختارة `x(k)` ويستخدم المعاملات المتعلَّمة `learned parameters` لتحديد الفئة، والمثال المذكور هو: `Input image → Extract features → Classifier` والناتج `Cat`.",
+        questionExplain: "السؤال يختبر التفريق الدقيق بين مدخلات ومخرج `Classification` (`Slide 13`) ومخرج `Interpretation` (`Slide 14`).",
+        summary: "يستقبل المصنّف المدَّرب الخصائص المختارة `x(k)` ويستخدم المعاملات المتعلَّمة `learned parameters` لتحديد الفئة، ومثال المخرج في الشريحة 13 هو `Cat`.",
         details: [
-          "المدخل الأول: متجه الخصائص المختارة `x(k)` القادم من `Feature Selection`.",
-          "المدخل الثاني: `parameters` القادمة من `Model of features` بعد مرحلة التعلم.",
-          "المخرج الخام للمصنّف في المثال: الفئة `Cat` (ثم تُعرض بشكل معنوي في المرحلة 7)."
+          "المسار في `Slide 13`: `Input image → Extract features → Classifier`.",
+          "المدخل الأول: `x(k)` بحرف صغير. المدخل الثاني: `parameters`.",
+          "الخرج: اسم الفئة `Cat`، ثم تتولى الشريحة 14 صياغته في جملة مفهومة."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن المصنّف لا يستلم الإشارة الخام `d(t)` ولا يستخدم عتبة عشوائية.\n• الاختيار (C): خاطئ لأن المصنّف لا يرى تسميات بيانات الاختبار `Testing Data labels` أثناء التنبؤ.\n• الاختيار (D): خاطئ لأن جهد الـ `IoT` ورابط `Kaggle` و `WCSS` غير مرتبطة بمدخلات ومخرجات المصنّف."
+        whyOthersWrong: "• الاختيار (A): `X(k)` و `d(t)` لا يدخلان المصنّف، والجملة الكاملة مخرج الشريحة 14.\n• الاختيار (C): `m(k)` مدخل `Feature Extraction` والمثال يعطي `Cat` لا `Dog`.\n• الاختيار (D): المصنّف لا يستقبل تسميات بيانات الاختبار أثناء التنبؤ."
       }
     },
     {
       num: 21,
       type: "mcq",
-      questionEn: "What happens in Stage 7 — Interpretation (Slide 14)?",
+      questionEn: "How does Stage 7 (Interpretation, Slide 14) differ from Stage 6 (Classification / Recognition, Slide 13)?",
       options: {
-        A: "The final recognized result is presented in a meaningful form (e.g., 'The input image is classified as a cat.')",
-        B: "The raw audio signal is filtered from background noise",
-        C: "80% of the extracted features are discarded to save memory",
-        D: "The dataset is randomly split into training and testing portions"
+        A: "Interpretation stores the predicted class inside Features Database to replace the labeled training set",
+        B: "Interpretation re-runs feature selection to reduce x(k) from 20 features to a single scalar number",
+        C: "Interpretation feeds raw sensory noise back into Signal Conditioning to improve input resolution",
+        D: "Classification determines the class using x(k) and parameters; Interpretation presents that final result in a meaningful form"
       },
-      answer: "A",
+      answer: "D",
       hintAr: {
-        questionExplain: "السؤال يختبر دور المرحلة الأخيرة `Interpretation` في نظام التعرف على الأنماط (`Slide 14`).",
-        conceptClue: "بعد أن يقرّر `Classifier` الفئة، نحتاج مرحلة أخيرة تعرض النتيجة النهائية بصورة مفهومة للمستخدم.",
-        watchOut: "فرّق بين قرار التصنيف الداخلي (`Output: Cat` في `Slide 13`) وبين صياغة النتيجة النهائية المفهومة في `Slide 14`."
+        questionExplain: "السؤال يقارن وظيفة آخر مرحلتين في خط أنابيب التعرف على الأنماط.",
+        conceptClue: "تذكّر مثال الشريحة 13 (`Output: Cat`) مقابل مثال الشريحة 14 (`The input image is classified as a cat.`).",
+        watchOut: "المرحلة السابعة لا تعيد تدريب النموذج ولا تعدّل قاعدة البيانات — هي مرحلة عرض النتيجة بشكل مفهوم."
       },
-      whyEn: "Slide 14: 'The final recognized result is presented in a meaningful form. Example: The input image is classified as a cat.'",
+      whyEn: "Slide 13 determines the class ('Output: Cat'), while Slide 14 (Interpretation) presents the final recognized result in a meaningful form ('The input image is classified as a cat.').",
       explanationAr: {
-        questionExplain: "السؤال يغطي المرحلة السابعة والأخيرة من خط أنابيب التعرف على الأنماط (`Slide 14`).",
-        summary: "مرحلة التفسير `Interpretation` تقدّم النتيجة النهائية المتعرَّف عليها في صورة ذات معنى `meaningful form`، ومثالها: «تم تصنيف الصورة المدخلة كقطة».",
+        questionExplain: "السؤال يرسّخ وظيفة المرحلة الأخيرة `Interpretation` وعلاقتها بمرحلة التصنيف.",
+        summary: "المصنّف يحدد الفئة (`Cat`) اعتماداً على `x(k)` والمعاملات، ثم تقدّم مرحلة التفسير `Interpretation` النتيجة النهائية بصيغة ذات معنى (`The input image is classified as a cat.`).",
         details: [
+          "موضع `Interpretation` في `Slide 7`: خارج مربع `Classification/Recognition` أسفل سهم `Classifier`.",
           "المثال الحرفي في `Slide 14`: `The input image is classified as a cat.`",
-          "تقع `Interpretation` في نهاية المخطط خارج مربع `Classification/Recognition`.",
-          "هي الواجهة التي تترجم خرج المصنّف إلى قرار أو رسالة مفهومة للمستخدم أو النظام."
+          "تترجم القرار الرقمي أو اسم الفئة إلى رسالة أو إجراء واضح للمستخدم."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأنه يخص `Signal Conditioning` أو `Preprocessing`.\n• الاختيار (C): خاطئ لأنه يخص `Feature Selection`.\n• الاختيار (D): خاطئ لأنه يخص تقسيم البيانات `Train/Test split`."
+        whyOthersWrong: "• الاختيار (A): التفسير لا يستبدل قاعدة البيانات التدريبية.\n• الاختيار (B): تقليص الخصائص يحدث في `Feature Selection` قبل التصنيف.\n• الاختيار (C): لا يوجد خط رجوع من `Interpretation` إلى `Signal Conditioning`."
       }
     },
     {
       num: 22,
       type: "mcq",
-      questionEn: "Which sequence lists the EXACT 7-step Pattern Recognition Pipeline shown in the summary slide (Slide 15)?",
+      questionEn: "Which ordered sequence reproduces the EXACT 7-step Pattern Recognition Pipeline on Slide 15?",
       options: {
-        A: "Raw Signal → Feature Selection → Preprocessing → Signal Conditioning → Feature Extraction → Interpretation → Classifier",
-        B: "Preprocessing → Raw Signal → Feature Extraction → Classifier → Feature Selection → Signal Conditioning → Interpretation",
-        C: "Raw Signal → Signal Conditioning → Preprocessing → Feature Extraction → Feature Selection → Classifier (using trained model) → Interpretation / Recognized Class",
-        D: "Interpretation → Classifier → Feature Selection → Feature Extraction → Preprocessing → Signal Conditioning → Raw Signal"
+        A: "Raw Signal → Signal Conditioning → Preprocessing → Feature Selection → Feature Extraction → Classifier → Interpretation",
+        B: "Raw Signal → Preprocessing → Signal Conditioning → Feature Extraction → Feature Selection → Classifier → Interpretation",
+        C: "Raw Signal → Signal Conditioning → Preprocessing → Feature Extraction → Feature Selection → Classifier → Interpretation",
+        D: "Raw Signal → Signal Conditioning → Feature Extraction → Preprocessing → Feature Selection → Classifier → Interpretation"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يختبر حفظ الترتيب التسلسلي الصحيح للخطوات السبع في ملخص `Slide 15`.",
-        conceptClue: "ابدأ بـ `Raw Signal`، ثم تكييف `Signal Conditioning`، ثم معالجة مسبقة `Preprocessing`، ثم استخراج `Feature Extraction` قبل اختيار `Feature Selection`، ثم المصنف، ثم التفسير.",
-        watchOut: "فخ شائع جداً: وضع `Feature Selection` قبل `Feature Extraction` — منطقياً لا يمكن «اختيار» خصائص قبل «استخراجها» أولاً!"
+        questionExplain: "السؤال يختبر الترتيب الدقيق بين كل زوج من المراحل المتجاورة في ملخص الشريحة 15.",
+        conceptClue: "تحقق من ترتيب زوجين متشابهين: أيهما أولاً `Signal Conditioning` أم `Preprocessing`؟ وأيهما أولاً `Feature Extraction` أم `Feature Selection`؟",
+        watchOut: "الخيارات الأربعة متقاربة جداً وتختبر فعلياً حفظك للترتيب الصحيح لكل زوج!"
       },
-      whyEn: "Slide 15 lists the exact 7 steps: 1. Raw Signal, 2. Signal Conditioning, 3. Preprocessing, 4. Feature Extraction, 5. Feature Selection, 6. Classifier (using trained model), 7. Interpretation / Recognized Class.",
+      whyEn: "Slide 15 pipeline: 1. Raw Signal, 2. Signal Conditioning, 3. Preprocessing, 4. Feature Extraction, 5. Feature Selection, 6. Classifier (using trained model), 7. Interpretation / Recognized Class.",
       explanationAr: {
-        questionExplain: "السؤال يثبّت الترتيب الرسمي للمراحل السبع الوارد في `Slide 15`.",
-        summary: "الترتيب الصحيح هو: `Raw Signal` ← `Signal Conditioning` ← `Preprocessing` ← `Feature Extraction` ← `Feature Selection` ← `Classifier` ← `Interpretation / Recognized Class`.",
+        questionExplain: "السؤال يثبّت الترتيب التسلسلي الرسمي للخطوات السبع كما في `Slide 15`.",
+        summary: "الترتيب الصحيح هو: `Raw Signal` ← `Signal Conditioning` ← `Preprocessing` ← `Feature Extraction` ← `Feature Selection` ← `Classifier` ← `Interpretation`.",
         details: [
-          "1) `Raw Signal` ثم 2) `Signal Conditioning` لتحسين الإشارة الخام.",
-          "3) `Preprocessing` للتهيئة، ثم 4) `Feature Extraction` لتحويل الإشارة لخصائص، ثم 5) `Feature Selection` لاختيار الأهم.",
-          "6) `Classifier (using trained model)` لإصدار الفئة، ثم 7) `Interpretation / Recognized Class` لعرض النتيجة بشكل مفهوم."
+          "أولاً تكييف الإشارة `Signal Conditioning` ثم المعالجة المسبقة `Preprocessing`.",
+          "بعدها استخراج الخصائص `Feature Extraction` ثم اختيار أهمها `Feature Selection`.",
+          "ثم المصنّف المدَّرب `Classifier` ثم التفسير `Interpretation / Recognized Class`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه يضع `Feature Selection` قبل `Feature Extraction` و `Preprocessing` ويضع `Interpretation` قبل `Classifier`.\n• الاختيار (B): خاطئ لأنه يبدأ بـ `Preprocessing` قبل `Raw Signal` و `Signal Conditioning`.\n• الاختيار (D): خاطئ لأنه يعكس الترتيب بالكامل من النهاية للبداية."
+        whyOthersWrong: "• الاختيار (A): يضع `Feature Selection` قبل `Feature Extraction`.\n• الاختيار (B): يضع `Preprocessing` قبل `Signal Conditioning`.\n• الاختيار (D): يضع `Feature Extraction` قبل `Preprocessing`."
       }
     },
     {
       num: 23,
       type: "mcq",
-      questionEn: "What is the 'Key difference' highlighted at the bottom of Slide 15 between Learning and Classification?",
+      questionEn: "Which option states the EXACT 'Key difference' emphasized at the bottom of Slide 15?",
       options: {
-        A: "Learning uses unseen test images only; Classification memorizes labeled training data without testing",
-        B: "Learning deletes the model parameters; Classification collects the raw signal",
-        C: "Learning and Classification are two names for the exact same noise-filtering step",
-        D: "Learning is where the model learns patterns from training data; Classification is where the trained model uses those patterns to recognize new input data"
+        A: "Learning operates on unseen test data to grade the model; Classification operates on labeled training data to adjust weights",
+        B: "Learning lets the model learn patterns from training data; Classification uses those learned patterns to recognize new input data",
+        C: "Learning divides N objects into K flat clusters; Classification builds a hierarchical dendrogram without any labels",
+        D: "Learning selects the best 20 features out of 100; Classification removes raw noise before feature extraction begins"
       },
-      answer: "D",
+      answer: "B",
       hintAr: {
-        questionExplain: "السؤال يقتبس مباشرة المقارنة الجوهرية في أسفل `Slide 15` بين `Learning` و `Classification`.",
-        conceptClue: "فرّق بين مرحلة **اكتساب** الأنماط من بيانات التدريب (`training data`) ومرحلة **استخدام** الأنماط للتعرّف على بيانات جديدة (`new input data`).",
-        watchOut: "التعلّم يتم على بيانات التدريب المعروفة، بينما التصنيف يتم على بيانات الإدخال الجديدة."
+        questionExplain: "السؤال يختبر الفرق المفاهيمي الأساسي بين `Learning` و `Classification` في أسفل الشريحة 15.",
+        conceptClue: "اسأل نفسك: في أي مرحلة **يُبنى** النموذج على بيانات التدريب، وفي أي مرحلة **يُستخدَم** للتعرّف على مدخل جديد؟",
+        watchOut: "الاختيار `A` يعكس نوع البيانات بين المرحلتين (`training` مقابل `new/test`)."
       },
-      whyEn: "Slide 15 states verbatim: 'Learning: The model learns patterns from training data. Classification: The trained model uses those patterns to recognize new input data.'",
+      whyEn: "Slide 15 verbatim: 'Learning: The model learns patterns from training data. Classification: The trained model uses those patterns to recognize new input data.'",
       explanationAr: {
-        questionExplain: "السؤال يتأكد من تمييزك الدقيق بين مفهومي التعلم والتصنيف في الامتحانات النظرية.",
-        summary: "في `Learning` يتعلّم النموذج الأنماط من بيانات التدريب `training data`، أما في `Classification` فيستخدم النموذج المدَّرب تلك الأنماط للتعرف على بيانات إدخال جديدة `new input data`.",
+        questionExplain: "السؤال يراجع المقارنة المحورية في نهاية القسم النظري للشريحة 15.",
+        summary: "في `Learning` يتعلّم النموذج الأنماط من بيانات التدريب، أما في `Classification` فيستخدم النموذج المدَّرب تلك الأنماط للتعرّف على بيانات إدخال جديدة.",
         details: [
-          "`Learning` = مرحلة البناء والتدريب (`Training Phase` في `Slide 12`).",
-          "`Classification` = مرحلة التطبيق والتنبؤ (`Recognition` في `Slide 13`).",
-          "هذا الفرق يفسّر لماذا نقسّم البيانات إلى `Training Data` و `Testing Data` لاحقاً في `Slide 17`."
+          "`Learning`: طور البناء والتدريب على `training data`.",
+          "`Classification`: طور الاستخدام والتنبؤ على `new input data`.",
+          "يمهّد هذا التفريق لفهم `Training Data` مقابل `Testing Data` في الشريحة 17."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه عكس دور بيانات التدريب وبيانات الاختبار الجديدة.\n• الاختيار (B): خاطئ لأن التعلم ينتج المعاملات ولا يحذفها.\n• الاختيار (C): خاطئ لأنهما مرحلتان مختلفتان تماماً ولا تقومان بترشيح الضوضاء."
+        whyOthersWrong: "• الاختيار (A): يعكس دوري بيانات التدريب والبيانات الجديدة غير المرئية.\n• الاختيار (C): يخلط التعلم والتصنيف بنوعَي التجميع غير الموجّه.\n• الاختيار (D): يصف `Feature Selection` و `Signal Conditioning` لا `Learning` و `Classification`."
       }
     },
     {
       num: 24,
       type: "mcq",
-      questionEn: "In the Vocabulary Primer 1 of 2 (Slide 16), how are a 'Sample' and a 'Feature' correctly defined and exemplified?",
+      questionEn: "In Vocabulary Primer 1 of 2 (Slide 16), which pair correctly matches 'Sample' and 'Feature' with their examples?",
       options: {
-        A: "Sample: one single piece of data (e.g., one image of a handwritten digit); Feature: a measurable piece of info about a sample (e.g., the brightness of one pixel in the image)",
-        B: "Sample: thousands of labeled images; Feature: the correct answer written on the image",
-        C: "Sample: the Python interpreter; Feature: the Kaggle website URL",
-        D: "Sample: a measurable brightness value; Feature: the entire dataset of 0–9 digits"
+        A: "Sample: one single piece of data (one digit image); Feature: a measurable piece of info about it (brightness of one pixel)",
+        B: "Sample: a collection of many labeled images (0–9); Feature: the correct digit label written on a single image",
+        C: "Sample: the brightness of one pixel in an image; Feature: one complete handwritten digit image in the dataset",
+        D: "Sample: the correct answer for an image ('7'); Feature: thousands of handwritten digit images collected together"
       },
       answer: "A",
       hintAr: {
-        questionExplain: "السؤال يختبر أول مصطلحين في قاموس مفردات `Lab 01` (`Slide 16`): `Sample` و `Feature`.",
-        conceptClue: "الصورة الواحدة لرقم مكتوب باليد هي `Sample`، وسطوع بكسل واحد داخل تلك الصورة هو `Feature`.",
-        watchOut: "لا تخلط بين `Sample` (عنصر بيانات واحد) و `Dataset` (مجموعة عينات كثيرة)، ولا بين `Feature` (معلومة مقاسة) و `Label` (الإجابة الصحيحة)."
+        questionExplain: "السؤال يختبر أول بطاقتين من `Vocabulary Primer · 1 of 2` في الشريحة 16.",
+        conceptClue: "الصورة الواحدة هي العنصر نفسه، وسطوع بكسل واحد داخلها معلومة مقاسة تصف جزءاً منها.",
+        watchOut: "الخيارات الخاطئة كلها تبدّل بين البطاقات الأربع الفعلية في الشريحة 16 (`Sample`, `Feature`, `Label`, `Dataset`)."
       },
-      whyEn: "Slide 16: Sample = one single piece of data (e.g., one image of a handwritten digit). Feature = a measurable piece of info about a sample (e.g., the brightness of one pixel in the image).",
+      whyEn: "Slide 16: Sample = one single piece of data (e.g., one image of a handwritten digit); Feature = a measurable piece of info about a sample (e.g., the brightness of one pixel in the image).",
       explanationAr: {
-        questionExplain: "السؤال يراجع التعريفات التأسيسية الأولى في `Vocabulary Primer · 1 of 2` (`Slide 16`).",
-        summary: "العيّنة `Sample` هي قطعة بيانات واحدة (مثل صورة واحدة لرقم مكتوب باليد)، والخاصية `Feature` هي معلومة قابلة للقياس عن العيّنة (مثل سطوع بكسل واحد داخل الصورة).",
+        questionExplain: "السؤال يختبر عدم خلطك بين المصطلحات الأربعة الأساسية في `Slide 16`.",
+        summary: "العيّنة `Sample` هي قطعة بيانات واحدة (مثل صورة رقم واحد مكتوب باليد)، والخاصية `Feature` هي معلومة قابلة للقياس عن العيّنة (مثل سطوع بكسل واحد داخل الصورة).",
         details: [
-          "مثال `Sample`: `One image of a handwritten digit`.",
-          "مثال `Feature`: `The brightness of one pixel in the image`.",
-          "في صورة `MNIST` مقاس `28 × 28`، تمثّل الصورة الواحدة `Sample` واحداً، بينما تمثّل سطوع كل بكسل من الـ `784` بكسلاً `Feature` مستقلاً."
+          "بطاقة `Sample`: `One single piece of data` — المثال: `One image of a handwritten digit`.",
+          "بطاقة `Feature`: `A measurable piece of info about a sample` — المثال: `The brightness of one pixel in the image`.",
+          "على سبيل المعلومة الإضافية (خارج نص الشريحة 19): في نسخة `MNIST` القياسية `28 × 28`، تمثّل الصورة الواحدة `Sample` واحداً، بينما يمثّل سطوع كل بكسل من الـ `784` بكسلاً `Feature` مستقلاً."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأنه عرّف `Dataset` و `Label` بدلاً من `Sample` و `Feature`.\n• الاختيار (C): خاطئ لأنه لا علاقة له بتعريف العينة والخاصية.\n• الاختيار (D): خاطئ لأنه عكس معنيَي `Feature` و `Dataset`."
+        whyOthersWrong: "• الاختيار (B): يعرّف `Dataset` و `Label` بدلاً من `Sample` و `Feature`.\n• الاختيار (C): يعكس تعريفي `Sample` و `Feature`.\n• الاختيار (D): يعرّف `Label` و `Dataset` بالعكس."
       }
     },
     {
       num: 25,
       type: "mcq",
-      questionEn: "In the same Vocabulary Primer (Slide 16), which pair correctly defines 'Label / Class' and 'Dataset'?",
+      questionEn: "In Vocabulary Primer 1 of 2 (Slide 16), which pair accurately defines 'Label / Class' and 'Dataset'?",
       options: {
-        A: "Label / Class: the brightness of one pixel; Dataset: a math machine predicting labels",
-        B: "Label / Class: adjusting the model; Dataset: samples hidden from the model",
-        C: "Label / Class: the correct answer for a sample (e.g., the number '7' written on that image); Dataset: a collection of many samples with labels (e.g., thousands of digit images labeled 0–9)",
-        D: "Label / Class: a single handwritten image; Dataset: a single number from 0 to 9"
+        A: "Label / Class: a measurable brightness value of one pixel; Dataset: a math function predicting the digit label",
+        B: "Label / Class: one handwritten digit image; Dataset: the 20% subset hidden from the model strictly for grading",
+        C: "Label / Class: the correct answer for a sample (the number '7'); Dataset: a collection of many labeled samples (0–9)",
+        D: "Label / Class: adjusting the model until predictions improve; Dataset: one single piece of data without labels"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يختبر المصطلحين الثالث والرابع في `Slide 16`: `Label / Class` و `Dataset`.",
-        conceptClue: "الرقم الحقيقي «7» المكتوب على الصورة هو الإجابة الصحيحة (`Label / Class`)، وآلاف الصور المصنّفة من `0` إلى `9` معاً هي `Dataset`.",
-        watchOut: "تذكّر أن `Label / Class` ليس الصورة نفسها، بل **الجواب الصحيح** الخاص بتلك الصورة."
+        questionExplain: "السؤال يختبر البطاقتين الثالثة والرابعة في `Slide 16`: `Label / Class` و `Dataset`.",
+        conceptClue: "فرّق بين «الجواب الصحيح لعيّنة واحدة» وبين «المجموعة الكاملة التي تضم آلاف العيّنات مع تسمياتها».",
+        watchOut: "لا تخلط بين `Dataset` (المجموعة كاملة) و `Testing Data` (جزء محدد للاختبار فقط)."
       },
-      whyEn: "Slide 16: Label / Class = the correct answer for a sample (e.g., the number '7'). Dataset = a collection of many samples with labels (e.g., thousands of digit images labeled 0–9).",
+      whyEn: "Slide 16: Label / Class = the correct answer for a sample (e.g., the number '7' written on that image). Dataset = a collection of many samples (with labels), e.g., thousands of digit images labeled 0–9.",
       explanationAr: {
-        questionExplain: "السؤال يكمّل تغطية بطاقات `Vocabulary Primer · 1 of 2` في `Slide 16`.",
-        summary: "التسمية/الفئة `Label / Class` هي الإجابة الصحيحة للعيّنة (مثل الرقم `\"7\"`)، ومجموعة البيانات `Dataset` هي تجمّع لكثير من العيّنات مع تسمياتها (مثل آلاف صور الأرقام `0–9`).",
+        questionExplain: "السؤال يكمّل تغطية المفردات الأربع الأولى في `Slide 16`.",
+        summary: "التسمية `Label / Class` هي الإجابة الصحيحة للعيّنة (مثل الرقم `\"7\"`)، بينما `Dataset` هي مجموعة من عيّنات كثيرة مع تسمياتها (مثل آلاف صور الأرقام `0–9`).",
         details: [
-          "بطاقة `Label / Class`: `The correct answer for a sample` — المثال: `The number \"7\" written on that image`.",
-          "بطاقة `Dataset`: `A collection of many samples (with labels)` — المثال: `Thousands of digit images, labeled 0–9`.",
-          "هذان المصطلحان هما الأساس لبناء بيانات التدريب والاختبار في `Slide 17`."
+          "`Label / Class`: `The correct answer for a sample`.",
+          "`Dataset`: `A collection of many samples (with labels)`.",
+          "يتكامل المفهومان مع `Sample` و `Feature` لتشكيل أساس `Training` و `Testing` في الشريحة 17."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه يخلط `Feature` و `Model`.\n• الاختيار (B): خاطئ لأنه يخلط `Training` و `Testing Data`.\n• الاختيار (D): خاطئ لأنه عكس مفهومَي العينة والفئة."
+        whyOthersWrong: "• الاختيار (A): يخلط `Feature` و `Model`.\n• الاختيار (B): يخلط `Sample` و `Testing Data`.\n• الاختيار (D): يخلط `Training` و `Sample` غير المصنفة."
       }
     },
     {
       num: 26,
       type: "mcq",
-      questionEn: "In Vocabulary Primer 2 of 2 (Slide 17), how are 'Training Data' and 'Testing Data' distinguished, and what example percentages are given?",
+      questionEn: "Which option accurately distinguishes 'Training Data' from 'Testing Data' with the exact example split on Slide 17?",
       options: {
-        A: "Training Data (20%) is hidden from the model for grading; Testing Data (80%) teaches the model",
-        B: "Training Data (80%) consists of samples shown to the model so it can learn; Testing Data (the other 20%) consists of samples hidden from the model and used only to grade it",
-        C: "Training Data (50%) and Testing Data (50%) must always be identical duplicate copies",
-        D: "Training Data has no labels, whereas Testing Data is used to tune the model weights directly"
+        A: "Training Data (20%) is hidden from the model to grade it; Testing Data (80%) is shown so the model can learn",
+        B: "Training Data (80%) is shown to the model so it can learn; Testing Data (20%) is hidden and used only to grade it",
+        C: "Training Data (80%) has no labels; Testing Data (20%) holds the true labels used to adjust model parameters",
+        D: "Training Data (50%) and Testing Data (50%) are both shown to the model during training to maximize accuracy"
       },
       answer: "B",
       hintAr: {
-        questionExplain: "السؤال يختبر الفرق والنسب المئوية بين `Training Data` و `Testing Data` في `Slide 17`.",
-        conceptClue: "الأغلبية (`80%`) نعرضها للنموذج ليتعلّم، والنسبة المتبقية (`20%`) نخفيها عنه تماماً لكي نقيّمه بعدالة.",
-        watchOut: "بيانات الاختبار `Testing Data` تُستخدم **للتقييم فقط** (`used only to grade it / checking`) ولا يتعلّم منها النموذج."
+        questionExplain: "السؤال يختبر تعريف ونسبة كل من `Training Data` و `Testing Data` في الشريحة 17.",
+        conceptClue: "الجزء الأكبر يُستخدم ليتعلّم النموذج، والجزء الأصغر يبقى مخفياً تماماً للتأكد من صحة أدائه.",
+        watchOut: "راجع النسبتين في أمثلة الشريحة 17 (`80%` و `20%`) ولا تسمح بظهور بيانات الاختبار أثناء التدريب."
       },
       whyEn: "Slide 17: Training Data = samples we show the model so it can learn (Ex: 80% of our digit images). Testing Data = samples hidden from the model, used only to grade it (Ex: the other 20%, used only for checking).",
       explanationAr: {
-        questionExplain: "السؤال يرسّخ مبدأ الفصل الصارم بين التدريب والاختبار والنسب المذكورة في `Slide 17`.",
-        summary: "بيانات التدريب `Training Data` هي العينات التي نعرضها على النموذج ليتعلّم (مثل `80%`)، أما بيانات الاختبار `Testing Data` فهي العينات المخفية عن النموذج وتُستخدم فقط لتقييمه والتحقق من أدائه (مثل `20%`).",
+        questionExplain: "السؤال يثبّت مبدأ الفصل الصارم بين التدريب والتقييم ونسبة `80 / 20`.",
+        summary: "بيانات التدريب `Training Data` (`80%`) تُعرض للنموذج ليتعلّم منها، أما بيانات الاختبار `Testing Data` (`20%`) فتظل مخفية وتُستخدم فقط لتقييمه والتحقق من أدائه.",
         details: [
-          "مثال `Training Data` في `Slide 17`: `80% of our digit images`.",
-          "مثال `Testing Data` في `Slide 17`: `The other 20%, used only for checking`.",
-          "إخفاء بيانات الاختبار يمنع الغش ويضمن قياس قدرة النموذج على التعميم لصور لم يرها من قبل."
+          "مثال `Training Data`: `80% of our digit images`.",
+          "مثال `Testing Data`: `The other 20%, used only for checking`.",
+          "إخفاء بيانات الاختبار يضمن قياس قدرة النموذج على التعميم وليس الحفظ."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه عكس النسب والأدوار بين التدريب والاختبار.\n• الاختيار (C): خاطئ لأن تطابق المجموعتين يجعل الاختبار غير صادق (`data leakage`).\n• الاختيار (D): خاطئ لأن بيانات الاختبار لا تُستخدم أبداً لتعديل أوزان النموذج."
+        whyOthersWrong: "• الاختيار (A): يعكس النسب والأدوار تماماً.\n• الاختيار (C): بيانات التدريب في التعلم الموجّه هي التي تحتوي التسميات لتعديل النموذج.\n• الاختيار (D): عرض بيانات الاختبار أثناء التدريب يفسد عدالة التقييم ويغيّر النسب المذكورة."
       }
     },
     {
       num: 27,
       type: "mcq",
-      questionEn: "Which description BEST defines a 'Model' according to Vocabulary Primer 2 of 2 (Slide 17)?",
+      questionEn: "Which Vocabulary Primer card (Slide 17) matches: \"A math 'machine': features in, predicted label out\"?",
       options: {
-        A: "A physical camera sensor that captures raw analog signals",
-        B: "A spreadsheet containing 20% of the testing images",
-        C: "A folder named PR_Course created in Windows File Explorer",
-        D: "A math 'machine': features in, predicted label out (e.g., a function that outputs 'this looks like a 7')"
+        A: "Feature",
+        B: "Dataset",
+        C: "Training",
+        D: "Model"
       },
       answer: "D",
       hintAr: {
-        questionExplain: "السؤال يسأل عن التشبيه البسيط الذي استخدمه `Slide 17` لتعريف `Model`.",
-        conceptClue: "تذكّر عبارة `A math \"machine\"`: ماذا يدخل إليها؟ وماذا يخرج منها؟",
-        watchOut: "الـ `Model` ليس مستشعراً ولا مجلداً — إنه دالة رياضية تستقبل `features` وتُخرج `predicted label`."
+        questionExplain: "السؤال يسأل عن اسم المصطلح الذي عرّفته الشريحة 17 بأنه «آلة رياضية» تستقبل الخصائص وتُخرج التسمية المتوقعة.",
+        conceptClue: "هذا هو الصندوق الأصفر في حلقة الشريحة 18 (`learned function`) الذي يصدر عبارة مثل `\"this looks like a 7.\"`.",
+        watchOut: "فرّق بين **العملية** (`Training`) وبين **الدالة الناتجة عنها** (`Model`)."
       },
-      whyEn: "Slide 17 defines Model as: \"A math 'machine': features in, predicted label out.\" Example: \"A function that outputs 'this looks like a 7.'\"",
+      whyEn: "Slide 17 defines Model verbatim as: \"A math 'machine': features in, predicted label out. Ex: A function that outputs 'this looks like a 7.'\"",
       explanationAr: {
-        questionExplain: "السؤال يراجع تعريف النموذج `Model` في `Slide 17`.",
-        summary: "النموذج `Model` هو «آلة رياضية» (`math machine`): تدخل إليها الخصائص `features in` وتخرج منها التسمية المتوقعة `predicted label out`، مثل دالة تُخرج «هذا يشبه الرقم 7».",
+        questionExplain: "السؤال يتحقق من دقة تمييزك بين المصطلحات الخمسة في `Vocabulary Primer · 2 of 2`.",
+        summary: "المصطلح هو **`Model`**، وتصفه الشريحة بأنه آلة رياضية: تدخل إليها الخصائص `features in` وتخرج منها التسمية المتوقعة `predicted label out`.",
         details: [
-          "التعريف الحرفي في `Slide 17`: `A math \"machine\": features in, predicted label out`.",
-          "المثال في `Slide 17`: `A function that outputs \"this looks like a 7.\"`",
-          "وفي `Slide 18` يُوصف أيضاً بأنه الدالة المتعلَّمة `learned function`."
+          "المثال في `Slide 17`: دالة تُخرج `\"this looks like a 7.\"`",
+          "وفي `Slide 18` يُعرَّف بأنه الدالة المتعلَّمة `learned function`.",
+          "يُضبط الـ `Model` أثناء `Training` ثم يُستخدم في `Prediction`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن الكاميرا مستشعر استشعار بيانات وليست `Model`.\n• الاختيار (B): خاطئ لأنه يصف جزءاً من بيانات الاختبار لا النموذج.\n• الاختيار (C): خاطئ لأن `PR_Course` مجرد مجلد للمشروع في `Slide 26`."
+        whyOthersWrong: "• الاختيار (A): `Feature` معلومة قابلة للقياس عن عينة (`Slide 16`).\n• الاختيار (B): `Dataset` مجموعة عينات مع تسمياتها (`Slide 16`).\n• الاختيار (C): `Training` هي عملية ضبط النموذج نفسه لا الدالة نفسها."
       }
     },
     {
       num: 28,
       type: "mcq",
-      questionEn: "In Vocabulary Primer 2 of 2 (Slide 17), how do 'Training' and 'Supervised Learning' differ?",
+      questionEn: "Which option correctly separates 'Training' from 'Supervised Learning' as defined on Slide 17?",
       options: {
-        A: "Training means adjusting the model until it predicts well (showing it thousands of examples); Supervised Learning means learning from data where the correct answers are already known",
-        B: "Training means hiding all data permanently; Supervised Learning means learning without any labels or answers",
-        C: "Training is only running python --version; Supervised Learning is deleting misclassified images",
-        D: "Training only applies to hierarchical clustering; Supervised Learning only builds Dendrograms"
+        A: "Training is adjusting the model until it predicts well; Supervised Learning is learning from data where answers are already known",
+        B: "Training is grading the model on hidden 20% samples; Supervised Learning is learning patterns from unlabeled data clusters",
+        C: "Training is collecting raw images without labels; Supervised Learning is displaying the predicted result as a sentence",
+        D: "Training is selecting 20 features out of 100; Supervised Learning is running hierarchical clustering inside a dendrogram"
       },
       answer: "A",
       hintAr: {
-        questionExplain: "السؤال يقارن بين آخر بطاقتين في `Slide 17`: `Training` و `Supervised Learning`.",
-        conceptClue: "`Training` هو **عملية الضبط** نفسها حتى يتنبأ النموذج جيداً، بينما `Supervised Learning` هو **نمط التعلم** الذي تكون فيه الإجابات الصحيحة معروفة مسبقاً.",
-        watchOut: "لا تخلط بين التعلم الموجّه (`answers already known`) والتعلم غير الموجّه (`unlabeled clustering`)."
+        questionExplain: "السؤال يفرّق بين البطاقتين الأخيرتين في `Slide 17` (`Training` و `Supervised Learning`).",
+        conceptClue: "تذكّر أن إحداهما تصف **فعل الضبط والتكرار** على آلاف الأمثلة، والأخرى تصف **نوع التعلم** الذي تكون فيه الإجابة الصحيحة معلومة مسبقاً.",
+        watchOut: "التعلّم بلا تسميات هو `Unsupervised Learning` وليس `Supervised Learning`."
       },
-      whyEn: "Slide 17: Training = adjusting the model until it predicts well (showing thousands of examples). Supervised Learning = learning from data where answers are already known (we know each image's true digit already).",
+      whyEn: "Slide 17: Training = adjusting the model until it predicts well (showing thousands of examples). Supervised Learning = learning from data where answers are already known (true digit known already).",
       explanationAr: {
-        questionExplain: "السؤال يغطي البطاقتين الرابعة والخامسة في `Vocabulary Primer · 2 of 2` (`Slide 17`).",
-        summary: "التدريب `Training` هو ضبط النموذج `adjusting the model` حتى يتنبأ بدقة عبر عرضه على آلاف الأمثلة، بينما التعلم الموجّه `Supervised Learning` هو التعلّم من بيانات تكون إجاباتها الصحيحة معروفة مسبقاً `answers are already known`.",
+        questionExplain: "السؤال يختم تغطية `Vocabulary Primer · 2 of 2` (`Slide 17`).",
+        summary: "`Training` هو ضبط النموذج حتى يتنبأ بشكل جيد (بعرض آلاف الأمثلة)، بينما `Supervised Learning` هو التعلم من بيانات إجاباتها الصحيحة معروفة مسبقاً.",
         details: [
-          "بطاقة `Training`: مثالها عرض آلاف الأمثلة على النموذج ليتعلّم منها.",
-          "بطاقة `Supervised Learning`: مثالها أننا نعرف مسبقاً الرقم الحقيقي لكل صورة في `MNIST`.",
-          "كل مشروع تصنيف الأرقام `0–9` في هذا المقرر يعتمد على `Supervised Learning`."
+          "مثال `Training`: `Showing it thousands of examples to learn from`.",
+          "مثال `Supervised Learning`: `We know each image's true digit already`.",
+          "مشروع الأرقام المكتوبة باليد يطبّق `Supervised Learning`."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأنه عكس معنى التعلم الموجّه (التعلم بدون تسميات هو `Unsupervised`).\n• الاختيار (C): خاطئ لأنه يخلط المفاهيم بأوامر الطرفية.\n• الاختيار (D): خاطئ لأن التجميع الهرمي والـ `Dendrogram` يخصان التعلم غير الموجّه."
+        whyOthersWrong: "• الاختيار (B): التقييم على الـ `20%` هو `Testing` وليس `Training`، والتعلم بلا تسميات غير موجّه.\n• الاختيار (C): يصف جمع بيانات خام وعرض النتيجة (`Interpretation`).\n• الاختيار (D): يصف `Feature Selection` و `Hierarchical Clustering`."
       }
     },
     {
       num: 29,
       type: "mcq",
-      questionEn: "In 'THE BIG PICTURE — IN ONE SENTENCE' (Slide 18), what is the exact 4-step loop that repeats in every lab of this course?",
+      questionEn: "What is the exact 4-step repeating loop depicted in 'THE BIG PICTURE — IN ONE SENTENCE' (Slide 18)?",
       options: {
-        A: "Predict → Delete → Model → Data",
-        B: "Model → Data → Predict → Training",
+        A: "Data (labeled examples) → Model (learned function) → Training (learn patterns) → Prediction (label for new sample)",
+        B: "Training (learn patterns) → Data (labeled examples) → Prediction (label for new sample) → Model (learned function)",
         C: "Data (labeled examples) → Training (learn patterns) → Model (learned function) → Prediction (label for new sample)",
-        D: "Dendrogram → WCSS → Segmentation → Formatting"
+        D: "Model (learned function) → Prediction (label for new sample) → Training (learn patterns) → Data (labeled examples)"
       },
       answer: "C",
       hintAr: {
-        questionExplain: "السؤال يسأل عن الحلقة الرباعية المتكررة في كل معامل المادة كما في رسم `Slide 18`.",
-        conceptClue: "ابدأ بالأمثلة المصنّفة `Data` ← تعلّم الأنماط ← الدالة المتعلَّمة ← التنبؤ بتسمية عينة جديدة.",
-        watchOut: "تذكّر الصيغة المختصرة المكتوبة أسفل الرسم: `data → train → model → predict`."
+        questionExplain: "السؤال يختبر الترتيب الزمني الصحيح للخطوات الأربع في رسم `Slide 18`.",
+        conceptClue: "نفس العناصر الأربعة موجودة في كل الخيارات — رتبها منطقياً كما تبدأ: أمثلة مصنفة أولاً ثم تعلّم ثم ناتج ثم استخدام.",
+        watchOut: "راجع السطر المختصر في أسفل الشريحة 18: الأداة المتعلَّمة (`Model`) تأتي **بعد** التدريب و**قبل** التنبؤ."
       },
-      whyEn: "Slide 18 explicitly depicts: Data (labeled examples) → Training (learn patterns) → Model (learned function) → Prediction (label for new sample), summarizing 'data → train → model → predict'.",
+      whyEn: "Slide 18 shows verbatim: Data (labeled examples) → Training (learn patterns) → Model (learned function) → Prediction (label for new sample), repeating as data → train → model → predict.",
       explanationAr: {
-        questionExplain: "السؤال يختبر الصورة الكلية للمادة المذكورة في `Slide 18`.",
-        summary: "الحلقة الأساسية التي تتكرر في كل معمل هي: `Data` (أمثلة مصنَّفة) ← `Training` (تعلّم الأنماط) ← `Model` (دالة متعلَّمة) ← `Prediction` (تسمية لعيّنة جديدة).",
+        questionExplain: "السؤال يتحقق من الترتيب الدقيق للحلقة المتكررة في كل معامل المقرر (`Slide 18`).",
+        summary: "الترتيب الصحيح هو: `Data` (أمثلة مصنفة) ← `Training` (تعلّم الأنماط) ← `Model` (دالة متعلَّمة) ← `Prediction` (تسمية لعينة جديدة).",
         details: [
-          "التعريف الجامع في `Slide 18`: تعليم برنامج حاسوبي (`model`) أن ينظر إلى `features` لعيّنات جديدة (`samples`) لم يرها من قبل ويخمّن تسميتها (`label`) بالتعلّم من أمثلة إجاباتها معروفة.",
-          "الصناديق الأربعة بالترتيب: `Data` ← `Training` ← `Model` (مميّز باللون الأصفر) ← `Prediction`.",
-          "هذه الحلقة تتكرر في كل `lab` من معامل المادة."
+          "الصيغة المختصرة أسفل الرسم: `data → train → model → predict`.",
+          "الجملة الجامعة تعرّف التعرف على الأنماط بأنه تدريب `model` للنظر إلى `features` لعينات جديدة وتخمين `label` الخاص بها.",
+          "تتكرر هذه الحلقة في كل `lab` من معامل المادة."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه يبدأ بالتنبؤ وينتهي بالبيانات مع إضافة خطوة غير موجودة.\n• الاختيار (B): خاطئ لأنه يضع `Model` قبل `Data` و `Training`.\n• الاختيار (D): خاطئ لأنها مصطلحات مبعثرة لا تمثل الحلقة الأساسية."
+        whyOthersWrong: "• الاختيار (A): يضع `Model` قبل `Training`.\n• الاختيار (B): يضع `Training` قبل `Data` و `Prediction` قبل `Model`.\n• الاختيار (D): يعكس التسلسل ليبدأ بالـ `Model` وينتهي بالـ `Data`."
       }
     },
     {
       num: 30,
       type: "mcq",
-      questionEn: "How does a computer process a handwritten digit image from the MNIST Dataset compared to a human (Slide 19)?",
+      questionEn: "Why can't a computer recognize a handwritten MNIST digit the same way a human does, and what does it use instead (Slide 19)?",
       options: {
-        A: "A computer visually interprets the digit with human intuition rather than numbers",
-        B: "A computer does not understand the image like humans do; instead, it uses numerical information (pixels) and algorithms to learn patterns",
-        C: "A computer converts each digit image into a sound wave before calling Scikit-learn",
-        D: "A computer ignores pixel values completely and only reads the filename"
+        A: "It relies on direct visual intuition first and converts the predicted label back into pixels only afterward",
+        B: "It classifies images strictly from the cluster count k and ignores individual pixel intensities",
+        C: "It memorizes only the label '7' for every unseen sample without running any learning algorithm",
+        D: "It does not understand images like humans do; instead, it uses numerical information (pixels) and algorithms to learn patterns"
       },
-      answer: "B",
+      answer: "D",
       hintAr: {
-        questionExplain: "السؤال يوضح الفرق بين رؤية الإنسان ورؤية الحاسوب لصورة رقم مكتوب باليد من `MNIST` (`Slide 19`).",
-        conceptClue: "الإنسان ينظر ويقول فوراً: «هذا الرقم 7»، بينما ماذا يستخدم الحاسوب لفهم الصورة؟",
-        watchOut: "الحاسوب لا يرى الأرقام بمعناها الإنساني بل يتعامل مع أرقام **البكسلات** (`pixels`) والخوارزميات."
+        questionExplain: "السؤال يشرح كيف ينظر الحاسوب لصور الأرقام المكتوبة بخط اليد في `Slide 19`.",
+        conceptClue: "الإنسان يرى الشكل ويسمي الرقم فوراً؛ فما الصيغة العددية الأساسية التي يراها الحاسوب؟",
+        watchOut: "الحاسوب يجمع بين شيئين معاً في نص الشريحة: المعلومات الرقمية (`pixels`) + الخوارزميات (`algorithms`)."
       },
-      whyEn: "Slide 19 states: 'The computer does not understand the image in the same way that humans do. Instead, it uses numerical information (pixels) and algorithms to learn patterns.'",
+      whyEn: "Slide 19 states verbatim: 'The computer does not understand the image in the same way that humans do. Instead, it uses numerical information (pixels) and algorithms to learn patterns.'",
       explanationAr: {
-        questionExplain: "السؤال يختبر الفكرة الرئيسية في `Slide 19` (`Handwritten Digits`).",
-        summary: "الحاسوب لا يفهم الصورة بنفس طريقة الإنسان، بل يعتمد على المعلومات الرقمية أي قيم البكسلات `pixels` والخوارزميات `algorithms` لتعلّم الأنماط.",
+        questionExplain: "السؤال يتناول الفكرة التمهيدية لصور الأرقام في `Slide 19`.",
+        summary: "لا يفهم الحاسوب الصورة بالطريقة البشرية، بل يستخدم معلومات رقمية (`pixels`) وخوارزميات (`algorithms`) لتعلّم الأنماط وتوقع الرقم.",
         details: [
-          "تعرض `Slide 19` شبكة عينات من `MNIST Dataset Samples` للأرقام من `0` إلى `8`.",
-          "الإنسان يقول مباشرة: `This is the digit 7.`",
-          "مهمتنا في المشروع هي تدريب الحاسوب على إصدار تنبؤ مماثل انطلاقاً من قيم البكسلات الرقمية."
+          "الشريحة 19 تعرض شبكة عينات `MNIST Dataset Samples` للأرقام `0` حتى `8` (تظهر محاور الرسم تقريباً من `0` إلى `25`).",
+          "تنص الشريحة على مثال الإنسان الذي يرى الرقم `7` (أوردت الشريحة نصاً عبارة `at box 1` وهو سهو طباعي لأن الرقم `7` موجود في الخانة السابعة).",
+          "دورنا هو تدريب الحاسوب على استنتاج تنبؤ مشابه اعتماداً على قيم البكسلات."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن الحاسوب لا يملك حدساً بشرياً بصرياً بدون أرقام.\n• الاختيار (C): خاطئ لأن صور `MNIST` لا تُحوّل إلى موجات صوتية.\n• الاختيار (D): خاطئ لأن الاعتماد على اسم الملف يُفشل التعميم تماماً على أي صورة جديدة."
+        whyOthersWrong: "• الاختيار (A): الحاسوب لا يمتلك حدساً بصرياً بشرياً مسبقاً.\n• الاختيار (B): تجاهل شدة البكسلات يزيل كل المعلومات اللازمة لتمييز الرقم.\n• الاختيار (C): حفظ تسمية واحدة فقط يفشل في تصنيف بقية الأرقام `0–9`."
       }
     },
     {
       num: 31,
       type: "mcq",
-      questionEn: "On Slide 20 ('How will our project work?'), what is the 4-stage flow of the Handwritten Digit Recognition project, and across how many labs will the system be gradually built?",
+      questionEn: "Which option states the EXACT 4-step project workflow and total number of labs given on Slide 20?",
       options: {
-        A: "Input: Handwritten digit image → Extract numerical features → Apply Machine Learning Model → Output: Predicted digit (e.g., 7), built across 14 labs",
-        B: "Input: Audio file → Cluster using Dendrogram → Print Matplotlib chart → Output: WCSS, built across 2 labs",
-        C: "Input: Raw text → Remove stopwords → Build SQL table → Output: Email label, built across 6 labs",
-        D: "Input: Handwritten digit image → Skip feature extraction → Apply hard-coded if/else rules → Output: Digit 0 only, built across 20 labs"
+        A: "Input digit image → Extract numerical features → Apply Machine Learning Model → Output predicted digit (e.g., 7); across 14 labs",
+        B: "Input digit image → Extract numerical features → Apply Machine Learning Model → Output predicted digit (e.g., 7); across 10 labs",
+        C: "Input digit image → Apply Machine Learning Model → Extract numerical features → Output predicted digit (e.g., 7); across 14 labs",
+        D: "Input digit image → Extract numerical features → Build Dendrogram → Output WCSS score; across 12 labs"
       },
       answer: "A",
       hintAr: {
-        questionExplain: "السؤال يراجع خطوات مشروع المادة الأربع وعدد المعامل المذكورين في `Slide 20`.",
-        conceptClue: "المدخل صورة رقم مكتوب باليد ← نستخرج خصائص رقمية ← نطبق نموذج تعلم آلي ← المخرج رقم متوقع مثل `7`؛ وتُبنى الأجزاء تدريجياً خلال كم `lab`؟",
-        watchOut: "تذكّر الرقم الدقيق في أسفل `Slide 20`: **`14` labs**."
+        questionExplain: "السؤال يختبر الترتيب الصحيح لخطوات المشروع وعدد المعامل المذكور في `Slide 20`.",
+        conceptClue: "الخيارات الثلاثة الأولى تبدو متشابهة جداً — تحقق من شيئين: هل نطبق النموذج قبل أم بعد استخراج الخصائص؟ وما الرقم الدقيق لعدد الـ `labs`؟",
+        watchOut: "راجع السطر الأخير في `Slide 20`: `during the 14 labs`."
       },
-      whyEn: "Slide 20: Input (Handwritten digit image) → Extract numerical features → Apply Machine Learning Model → Output (Predicted digit, e.g., 7); built gradually during the 14 labs.",
+      whyEn: "Slide 20: Input (Handwritten digit image) → Extract numerical features → Apply Machine Learning Model → Output (Predicted digit, e.g., 7); 'We will gradually build every part of this system during the 14 labs.'",
       explanationAr: {
-        questionExplain: "السؤال يتأكد من عدم تفويت الخطوات الأربع أو عدد المعامل المذكور في `Slide 20`.",
-        summary: "مسار المشروع هو: صورة رقم مكتوب باليد ← استخراج خصائص رقمية ← تطبيق نموذج تعلّم آلي ← الرقم المتوقَّع (مثل `7`)، وسنبني كل جزء منه تدريجياً خلال `14` معملاً (`14 labs`).",
+        questionExplain: "السؤال يراجع ملخص خطة بناء مشروع الأرقام على مدار معامل المادة في `Slide 20`.",
+        summary: "المسار الصحيح هو: صورة رقم مكتوب باليد ← استخراج خصائص رقمية ← تطبيق نموذج تعلّم آلي ← الرقم المتوقع مثل `7`، وتُبنى كل أجزائه تدريجياً خلال **`14` معملاً**.",
         details: [
           "`Input`: `Handwritten digit image`.",
           "`Extract`: `numerical features from the image`.",
           "`Apply`: `Machine Learning Model` ← `Output`: `Predicted digit (e.g., 7)`.",
-          "الجملة الختامية في `Slide 20`: `We will gradually build every part of this system during the 14 labs.`"
+          "عدد المعامل المذكور حرفياً: `14 labs`."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأنه يخلط المشروع بملف صوتي وتجميع هرمي وعدد معامل غير صحيح.\n• الاختيار (C): خاطئ لأنه يصف تصنيف نصوص وبريد إلكتروني وليس مشروع الأرقام.\n• الاختيار (D): خاطئ لأن المشروع لا يتخطى استخراج الخصائص ولا يقتصر على الرقم `0` ولا يمتد لـ `20` معملاً."
+        whyOthersWrong: "• الاختيار (B): الخطوات صحيحة لكن عدد المعامل `10` غير صحيح (الصواب `14`).\n• الاختيار (C): يعكس ترتيب تطبيق النموذج واستخراج الخصائص.\n• الاختيار (D): يخلط مشروع التصنيف بالتجميع الهرمي ويذكر عدد معامل غير صحيح."
       }
     },
     {
       num: 32,
       type: "mcq",
-      questionEn: "In 'Your first practical task' (Slides 21–22), if we give the computer 1,000 labeled handwritten digit images, what is the correct answer and key caveat?",
+      questionEn: "In the practical task on Slides 21–22, if we give the computer 1,000 labeled handwritten digit images, what can it actually learn?",
       options: {
-        A: "B — It can automatically understand every image perfectly, including all unseen images",
-        B: "C — It cannot learn anything useful from only 1,000 labeled images",
-        C: "A — It can learn patterns (shapes, curves, and strokes) that help distinguish different digits, though it won't necessarily recognize every unseen image perfectly",
-        D: "None of A/B/C — it can only store the images without ever making predictions"
+        A: "It can automatically understand every image perfectly, including all completely unseen handwritten digits",
+        B: "It can learn patterns such as shapes, curves, and strokes that help distinguish digits, without guaranteeing perfection on every unseen image",
+        C: "It cannot learn anything from 1,000 labeled images unless every image is identical to one template per digit",
+        D: "It learns only to sort digits hierarchically without ever predicting labels for new handwritten images"
       },
-      answer: "C",
+      answer: "B",
       hintAr: {
-        questionExplain: "السؤال مأخوذ مباشرة من السؤال العملي الأول المحلول في `Slides 21–22`.",
-        conceptClue: "الإجابة الرسمية بالأحمر في `Slide 22` هي الاختيار `(A)` — الحاسوب يتعلّم أنماطاً مثل الأشكال والمنحنيات والخطوط `shapes, curves, and strokes` لتحسين التوقعات تدريجياً.",
-        watchOut: "كلمة `automatically ... perfectly` في الاختيار `B` غير صحيحة لأن النموذج قد يخطئ في بعض الصور غير المرئية."
+        questionExplain: "السؤال ينقل المسألة الفكرية الأولى المحلولة في الشريحتين 21 و22.",
+        conceptClue: "اسأل نفسك: هل يستفيد النموذج فعلاً من `1,000` مثال مصنف، وهل تصبح دقته `100%` بلا أي أخطاء على الصور الجديدة؟",
+        watchOut: "تجنّب التطرفين: لا «فهم مثالي تلقائي لكل صورة»، ولا «عدم القدرة على تعلم أي شيء»."
       },
-      whyEn: "Slides 21–22 answer key: A. 'It can learn patterns that help distinguish different digits.' Specifically shapes, curves, and strokes — it won't understand every image perfectly, especially unseen ones, but makes increasingly accurate predictions.",
+      whyEn: "Slides 21–22 state that with labeled examples, a computer trains a model to recognize features and patterns — shapes, curves, and strokes — useful for classifying digits, though it won't understand every image perfectly, especially unseen ones.",
       explanationAr: {
-        questionExplain: "السؤال ينقل السؤال التفاعلي المحلول في `Slides 21–22` بدقة كاملة.",
-        summary: "الإجابة الصحيحة داخل الشريحة هي `(A)`: يمكن للحاسوب تعلّم أنماط (`shapes, curves, and strokes`) تساعد على تمييز الأرقام المختلفة، لكنه لا يضمن التعرّف الصحيح بنسبة `100%` على كل صورة خصوصاً الصور الجديدة غير المرئية.",
+        questionExplain: "السؤال يختبر الفهم العلمي لسؤال التفكير الأول في `Slides 21–22` (بدون إظهار رمز الإجابة من الشريحة).",
+        summary: "يمكن للحاسوب تعلّم أنماط مثل الأشكال `shapes` والمنحنيات `curves` والخطوط `strokes` لتمييز الأرقام المختلفة، لكنه لا يضمن دقة مثالية على كل صورة خاصة الصور غير المرئية.",
         details: [
-          "سؤال `Slide 21`: إعطاء الحاسوب `1,000` صورة رقم مكتوب باليد مصنَّفة.",
-          "الجواب المعتمد في `Slide 22`: `A. It can learn patterns that help distinguish different digits.`",
-          "الخصائص المذكورة كمثال: الأشكال `shapes`، المنحنيات `curves`، والخطوط/الضربات `strokes`."
+          "في `Slide 21`: يُطرح السؤال حول `1,000` صورة أرقام مكتوبة باليد مع تسمياتها الصحيحة.",
+          "في `Slide 22`: الإجابة المعتمدة توضح أن النموذج يكتسب أنماطاً تساعد على التصنيف وتزداد دقة توقعاته، لكنه قد يخطئ في بعض الصور الجديدة.",
+          "الأمثلة الثلاثة للأنماط المتعلَّمة: `shapes, curves, and strokes`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `B` تدّعي الفهم المثالي لكل صورة وهذا غير صحيح علمياً.\n• الاختيار (B): خاطئ لأن `C` تنفي إمكانية التعلم تماماً رغم توفر أمثلة مصنفة.\n• الاختيار (D): خاطئ لأن الهدف هو التدريب على التنبؤ وليس التخزين فقط."
+        whyOthersWrong: "• الاختيار (A): يبالغ بالقول إن الفهم مثالي تلقائياً على كل صورة، وهو غير صحيح.\n• الاختيار (C): ينفي إمكانية التعلم تماماً رغم توافر أمثلة مصنفة.\n• الاختيار (D): يخلط التصنيف الموجّه بالتجميع الهرمي."
       }
     },
     {
       num: 33,
       type: "mcq",
-      questionEn: "In the Course Project overview card (Slide 23), which 4 Python libraries are listed alongside their EXACT roles?",
+      questionEn: "Which option accurately pairs ALL FOUR Python libraries in the Slide 23 Course Project overview with their exact stated roles?",
       options: {
-        A: "NumPy (arrays/grids of numbers), Pandas (tables of data), Matplotlib (charts & images), Scikit-learn (ready-made PR algorithms)",
-        B: "Flask (web servers), SQLite (databases), Pygame (3D graphics), TensorFlow (video editing)",
-        C: "NumPy (drawing charts), Pandas (PR algorithms), Matplotlib (grids of numbers), Scikit-learn (organizing tables)",
-        D: "OpenCV (tables of data), Seaborn (Python interpreter), Keras (file explorer), PyTorch (PowerShell)"
+        A: "NumPy: organizing data into tables; Pandas: arrays/grids of numbers; Matplotlib: PR algorithms; Scikit-learn: drawing charts & images",
+        B: "NumPy: drawing charts & images; Pandas: organizing data into tables; Matplotlib: arrays/grids of numbers; Scikit-learn: PR algorithms",
+        C: "NumPy: arrays/grids of numbers; Pandas: organizing data into tables; Matplotlib: drawing charts & images; Scikit-learn: ready-made PR algorithms",
+        D: "NumPy: arrays/grids of numbers; Pandas: ready-made PR algorithms; Matplotlib: drawing charts & images; Scikit-learn: organizing data into tables"
       },
-      answer: "A",
+      answer: "C",
       hintAr: {
-        questionExplain: "السؤال يختبر المكتبات الأربع الأساسية وأدوارها في بطاقة المشروع بـ `Slide 23`.",
-        conceptClue: "طابق كل رقم بدوره: (1) `NumPy` = مصفوفات/شبكات أرقام، (2) `Pandas` = جداول، (3) `Matplotlib` = رسوم وصور، (4) `Scikit-learn` = خوارزميات جاهزة.",
-        watchOut: "الاختيار `C` يعكس الأدوار الأربعة بين المكتبات نفسها — اقرأ كل ثنائي بدقة!"
+        questionExplain: "السؤال يختبر المطابقة الصحيحة لأدوار المكتبات الأربع المذكورة في بطاقة مشروع `Lab 01` بالشريحة 23.",
+        conceptClue: "طابق كل مكتبة بدورها المميز: المصفوفات الرقمية، الجداول، الرسوم والصور، وخوارزميات التعرف على الأنماط الجاهزة.",
+        watchOut: "كل الخيارات تحتوي نفس المكتبات الأربع ونفس الأدوار الأربعة مع تبديل بينها — دقّق في كل زوج."
       },
-      whyEn: "Slide 23 lists: 1. NumPy (numbers arranged in grids/arrays), 2. Pandas (organizing data into tables), 3. Matplotlib (drawing charts & images), 4. Scikit-learn (ready-made PR algorithms); Dataset: MNIST; Language: Python.",
+      whyEn: "Slide 23: 1. NumPy (numbers arranged in grids/arrays), 2. Pandas (organizing data into tables), 3. Matplotlib (drawing charts & images), 4. Scikit-learn (ready-made PR algorithms).",
       explanationAr: {
-        questionExplain: "السؤال يغطي البطاقات الأربع للمكتبات ومعلومات المشروع في `Slide 23`.",
-        summary: "المكتبات الأربع الأساسية هي: `NumPy` (شبكات ومصفوفات الأرقام)، و `Pandas` (تنظيم البيانات في جداول)، و `Matplotlib` (رسم المخططات والصور)، و `Scikit-learn` (خوارزميات التعرف على الأنماط الجاهزة).",
+        questionExplain: "السؤال يحمي الطالب من تبديل أدوار المكتبات الأربع الأساسية في الامتحان.",
+        summary: "التطابق الصحيح في `Slide 23` هو: `NumPy` للشبكات والمصفوفات الرقمية، `Pandas` لتنظيم البيانات في جداول، `Matplotlib` لرسم المخططات والصور، و `Scikit-learn` لخوارزميات التعرف على الأنماط الجاهزة.",
         details: [
-          "`DATASET`: `MNIST` — آلاف الصور الحقيقية للأرقام المكتوبة باليد `0–9`.",
-          "`LANGUAGE`: `Python`.",
-          "`APPROACH`: `One step at a time — every line of code explained and commented`."
+          "`DATASET`: `MNIST` (`0–9`). `LANGUAGE`: `Python`.",
+          "`APPROACH`: `One step at a time — every line of code explained and commented`.",
+          "انتبه للملاحظة المهمة: `Pandas` ظهرت في `Slide 23` و `Slide 27`، بينما ظهر `Jupyter Notebook` مكانها في جدول `Slide 24`."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن هذه المكتبات لم تُذكر في `Slide 23`.\n• الاختيار (C): خاطئ لأنه بدّل أدوار المكتبات الأربع فيما بينها.\n• الاختيار (D): خاطئ لأن هذه الأدوات غير مذكورة وتطابقات أدوارها خاطئة تماماً."
+        whyOthersWrong: "• الاختيار (A): بدّل بين `NumPy` و `Pandas` وكذلك بين `Matplotlib` و `Scikit-learn`.\n• الاختيار (B): بدّل بين `NumPy` و `Matplotlib`.\n• الاختيار (D): بدّل بين `Pandas` و `Scikit-learn`."
       }
     },
     {
       num: 34,
       type: "mcq",
-      questionEn: "Looking at Step 1 — 'Install Recommended tools' table (Slide 24), which tool is added to write and execute code step by step, and what policy is stated about installing libraries?",
+      questionEn: "Comparing the Slide 24 'Install Recommended tools' table against Slides 23 and 27, which statement is TRUE?",
       options: {
-        A: "Visual Studio C++ — every library must be installed on day one before Lecture 2 ends",
-        B: "Jupyter Notebook — we will install and use these tools as needed; we do not need to install every library immediately",
-        C: "PyCharm Enterprise — MNIST must be manually drawn instead of downloaded from Kaggle",
-        D: "MATLAB — Scikit-learn is only used for creating PowerShell windows"
+        A: "Slide 24 lists Pandas instead of Jupyter Notebook and requires installing all libraries before running python --version",
+        B: "Slide 24 lists TensorFlow and PyTorch as mandatory tools to download alongside the Kaggle MNIST dataset",
+        C: "Slide 24 omits Scikit-learn and states that MNIST images should be captured manually with an IoT camera",
+        D: "Slide 24 includes Jupyter Notebook (step-by-step execution) and the Kaggle MNIST link, and notes tools will be installed as needed"
       },
-      answer: "B",
+      answer: "D",
       hintAr: {
-        questionExplain: "السؤال يختبر جدول الأدوات الموصى بها والملاحظة أسفله في `Slide 24`.",
-        conceptClue: "تذكّر الأداة التي وظيفتها `Write and execute code step by step` (مذكورة في جدول `Slide 24`)، وتذكّر ملاحظة الدكتور حول توقيت التثبيت.",
-        watchOut: "الدكتور يذكر صراحة أنه **لا داعي لتثبيت كل المكتبات فوراً** بل حسب الحاجة `as needed`."
+        questionExplain: "السؤال يختبر أدق تفاصيل جدول الشريحة 24 والملاحظة المكتوبة تحته مقارنة بالشريحتين 23 و27.",
+        conceptClue: "انظر للأداة المضافة لتنفيذ الكود خطوة بخطوة في الجدول، وتذكّر جملة توقيت تثبيت المكتبات أسفل الجدول.",
+        watchOut: "الشريحة 24 تنص على أنه لا حاجة لتثبيت كل مكتبة فوراً بل حسب الحاجة `as needed`."
       },
-      whyEn: "Slide 24 table lists Jupyter Notebook ('Write and execute code step by step') and MNIST Dataset (Kaggle link); bottom note states: 'We will install and use these tools as needed. We do not need to install every library immediately.'",
+      whyEn: "Slide 24 lists Python, Jupyter Notebook (write and execute code step by step), NumPy, Matplotlib, Scikit-learn, and MNIST Dataset (Kaggle link), noting: 'We will install and use these tools as needed. We do not need to install every library immediately.'",
       explanationAr: {
-        questionExplain: "السؤال يغطي جدول `Step 1` والملاحظة أسفله في `Slide 24`.",
-        summary: "الأداة المذكورة لكتابة وتنفيذ الكود خطوة بخطوة هي `Jupyter Notebook`، والملاحظة الصريحة هي أننا سنثبّت ونستخدم الأدوات حسب الحاجة `as needed` ولا نحتاج تثبيت كل مكتبة فوراً.",
+        questionExplain: "السؤال يغطي جدول `Step 1` وسياسة التثبيت التدريجي في `Slide 24`.",
+        summary: "تشمل الشريحة 24 أداة `Jupyter Notebook` لكتابة وتنفيذ الكود خطوة بخطوة ورابط `MNIST` على `Kaggle`، وتوضح أن التثبيت يتم حسب الحاجة `as needed` وليس فوراً للكل.",
         details: [
-          "صفوف جدول `Slide 24`: `Python` (لغة البرمجة)، `Jupyter Notebook` (كتابة وتنفيذ خطوة بخطوة)، `NumPy` (البيانات الرقمية والمصفوفات)، `Matplotlib` (عرض الصور والرسوم)، `Scikit-learn` (خوارزميات تعلم الآلة)، `MNIST Dataset` (رابط `kaggle.com/datasets/hojjatk/mnist-dataset`).",
-          "لاحظ أن `Jupyter Notebook` ظهر هنا بدلاً من `Pandas` التي ظهرت في `Slide 23` و `Slide 27`."
+          "الأدوات الست في جدول `Slide 24`: `Python`، `Jupyter Notebook`، `NumPy`، `Matplotlib`، `Scikit-learn`، و `MNIST Dataset`.",
+          "الرابط المذكور: `https://www.kaggle.com/datasets/hojjatk/mnist-dataset`.",
+          "ملاحظة للامتحان: `Pandas` غير مدرجة في جدول الشريحة 24 لكنها مذكورة في `Slide 23` و `Slide 27`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `Visual Studio C++` غير مذكور ولأن التثبيت الفوري لكل شيء عكس الملاحظة.\n• الاختيار (C): خاطئ لأن `MNIST` تُحمّل من رابط `Kaggle` المذكور في الجدول.\n• الاختيار (D): خاطئ لأن `MATLAB` غير مذكور و `Scikit-learn` مخصصة لخوارزميات تعلم الآلة."
+        whyOthersWrong: "• الاختيار (A): الشريحة 24 تدرج `Jupyter Notebook` لا `Pandas` ولا تشترط التثبيت الفوري للجميع.\n• الاختيار (B): `TensorFlow` و `PyTorch` غير مذكورتين في الشريحة.\n• الاختيار (C): `Scikit-learn` مذكورة و `MNIST` تُحمّل من `Kaggle`."
       }
     },
     {
       num: 35,
       type: "mcq",
-      questionEn: "In Step 2 (Slide 25), which command checks the installed Python version in PowerShell or Command Prompt, and what does each part of the command do?",
+      questionEn: "In Step 2 (Slide 25), what command checks your Python installation on Windows, and what is the role of its two tokens?",
       options: {
-        A: "python --check-all → installs NumPy and Scikit-learn automatically",
-        B: "pip --version → prints the MNIST dataset size in megabytes",
-        C: "python --version → 'python' calls the Python interpreter, and '--version' asks Python to display its installed version",
-        D: "import sys → runs directly inside Windows File Explorer to open Jupyter Notebook"
+        A: "python --version → 'python' calls the Python interpreter, and '--version' asks it to display its installed version",
+        B: "python -v → 'python' creates the Lab_01 directory, and '-v' prints the versions of NumPy, Pandas, and Scikit-learn",
+        C: "py --check → 'py' starts Jupyter Notebook, and '--check' downloads the MNIST dataset from Kaggle automatically",
+        D: "python version → 'python' prints sys.version inside File Explorer, and 'version' verifies Matplotlib is installed"
       },
-      answer: "C",
+      answer: "A",
       hintAr: {
-        questionExplain: "السؤال يسأل عن أمر التحقق من إصدار بايثون وشرح جزأيه في `Slide 25`.",
-        conceptClue: "الجزء الأول ينادي المفسّر `interpreter`، والجزء الثاني يطلب عرض رقم الإصدار المثبّت.",
-        watchOut: "تأكد من الشرطتين `--version` (وليس شرطة واحدة أو كلمة `check-all`)."
+        questionExplain: "السؤال يسأل عن الصيغة الدقيقة للأمر في `PowerShell` أو `Command Prompt` ودور كل جزء منه (`Slide 25`).",
+        conceptClue: "راقب الشرطتين قبل الخيار الثاني (`--`) وتذكّر أن الكلمة الأولى تنادي المفسّر فقط.",
+        watchOut: "الأمر لا يطبع إصدارات `NumPy` و `Pandas` ولا يفتح `Jupyter` — ذلك يفعله سكربت `lab1_setup.py` في الشريحة 27."
       },
-      whyEn: "Slide 25: Open PowerShell or Command Prompt on Windows and run 'python --version'. 'python' calls the Python interpreter; '--version' asks Python to display its installed version.",
+      whyEn: "Slide 25 instructs running 'python --version' in PowerShell or Command Prompt: 'python' calls the Python interpreter; '--version' asks Python to display its installed version.",
       explanationAr: {
-        questionExplain: "السؤال يتناول تفاصيل `Step 2` في `Slide 25` كاملة.",
-        summary: "الأمر المطلوب في `PowerShell` أو `Command Prompt` هو `python --version`: كلمة `python` تستدعي مفسّر بايثون، والخيار `--version` يطلب منه عرض رقم الإصدار المثبّت.",
+        questionExplain: "السؤال يميّز أمر `Step 2` في الطرفية عن سكربت فحص المكتبات في `Step 3 / Slide 27`.",
+        summary: "الأمر الصحيح هو `python --version` داخل `PowerShell` أو `Command Prompt`؛ حيث تستدعي `python` المفسّر ويطلب الخيار `--version` عرض الإصدار المثبّت.",
         details: [
-          "المكان الموصى به للتشغيل على ويندوز: `PowerShell` أو `Command Prompt`.",
+          "مكان التنفيذ المذكور: `PowerShell or Command Prompt on your Windows`.",
           "`python` ← `Calls the Python interpreter`.",
           "`--version` ← `Asks Python to display its installed version`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `--check-all` ليس أمر فحص الإصدار ولا يثبّت المكتبات.\n• الاختيار (B): خاطئ لأن `pip --version` يخص مدير الحزم وليس حجم `MNIST`.\n• الاختيار (D): خاطئ لأن `import sys` تعليمة بايثون وليست أمراً يعمل داخل مستكشف الملفات."
+        whyOthersWrong: "• الاختيار (B): `-v` يفعّل الوضع المطوّل (`verbose`) ولا ينشئ مجلدات أو يفحص المكتبات.\n• الاختيار (C): ليس أمراً قياسياً لفتح `Jupyter` أو تحميل `MNIST`.\n• الاختيار (D): بدون `--` يظن المفسّر أن `version` اسم ملف سكريبت لتشغيله."
       }
     },
     {
       num: 36,
       type: "mcq",
-      questionEn: "In Step 3 — 'Create Our First Python Project' (Slide 26), what exact folder hierarchy and starter file are created?",
+      questionEn: "Which folder structure and initial script filename are prescribed in Step 3 (Slide 26), compared with the script filename on Slide 27?",
       options: {
-        A: "MNIST_Data / test_images / model.pkl",
-        B: "PR_Course / Lab_01 / main.py (with sibling folders Lab_0... for upcoming labs)",
-        C: "Python_Setup / Clustering / dendrogram.cpp",
-        D: "AI_Lab / Sheet_01 / ga_solver.java"
+        A: "PR_Course / Lab_01 / lab1_setup.py on Slide 26, and main.py for the environment check script on Slide 27",
+        B: "PR_Course / Lab_01 / main.py on Slide 26 (with Lab_0... siblings), and lab1_setup.py for the check script on Slide 27",
+        C: "Pattern_Recognition / Week_01 / mnist_train.py on Slide 26, and setup_env.py for the check script on Slide 27",
+        D: "PR_Course / main.py / Lab_01 on Slide 26, and lab1_check.py for the environment check script on Slide 27"
       },
       answer: "B",
       hintAr: {
-        questionExplain: "السؤال يراجع هيكل المجلدات المرسوم في `Slide 26`.",
-        conceptClue: "المجلد الرئيسي يبدأ بـ `PR_`، وداخله مجلد المعمل الأول، وبداخله الملف الأول المكتوب باللون الأحمر.",
-        watchOut: "اسم الملف الأساسي في `Slide 26` هو `main.py` (بينما سكربت فحص البيئة في `Slide 27` هو `lab1_setup.py`)."
+        questionExplain: "السؤال يختبر الفرق الدقيق بين اسم ملف البداية في الشريحة 26 واسم سكربت فحص البيئة في الشريحة 27.",
+        conceptClue: "المجلد الجذري `PR_Course` وبداخله `Lab_01` — تذكّر أي اسم ملف كُتب بالأحمر في الشريحة 26 وأي اسم ظهر أعلى الكود الأسود في الشريحة 27.",
+        watchOut: "الاختيار `A` يعكس اسمَي الملفين بين الشريحتين!"
       },
-      whyEn: "Slide 26 figure shows: PR_Course → Lab_01 → main.py (and sibling placeholder Lab_0...). 'The file main.py will contain our first Python program.'",
+      whyEn: "Slide 26 diagram shows PR_Course → Lab_01 → main.py (plus sibling Lab_0...). Slide 27's code header is 'lab1_setup.py'.",
       explanationAr: {
-        questionExplain: "السؤال يثبّت هيكل تنظيم مشروع بايثون المذكور في `Slide 26`.",
-        summary: "الهيكل الموضح في `Slide 26` هو المجلد الرئيسي `PR_Course` وبداخله `Lab_01` الذي يحتوي على ملف `main.py` (ومجلدات تالية مثل `Lab_0...`).",
+        questionExplain: "السؤال يثبت مسار المشروع واسمَي ملفي بايثون في الشريحتين الأخيرتين.",
+        summary: "تُظهر الشريحة 26 الهيكل `PR_Course / Lab_01 / main.py` (مع مجلدات تالية `Lab_0...`)، بينما يُسمّى سكربت فحص البيئة في الشريحة 27 **`lab1_setup.py`**.",
         details: [
-          "الأداة المستخدمة للإنشاء: `File Explorer`.",
-          "المجلد الجذري: `PR_Course` ← المجلد الفرعي `Lab_01` ← الملف `main.py`.",
-          "الغرض من `main.py`: سيحتوي على أول برنامج بايثون لنا في المقرر."
+          "الشريحة 26: إنشاء المجلد عبر `File Explorer` ووضع `main.py` داخل `Lab_01`.",
+          "الشريحة 27: كود التحقق من المكتبات بعنوان `lab1_setup.py`.",
+          "الخلط بين الاسمين خطأ شائع عند المراجعة السريعة."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأن `model.pkl` و `MNIST_Data` غير مذكورين في `Slide 26`.\n• الاختيار (C): خاطئ لأن الملف ليس `C++` (`dendrogram.cpp`).\n• الاختيار (D): خاطئ لأنه يخص مادة `AI Lab` ولغة `Java`."
+        whyOthersWrong: "• الاختيار (A): يعكس اسمَي `main.py` و `lab1_setup.py` بين الشريحتين.\n• الاختيار (C): أسماء مجلدات وملفات غير مذكورة في الشرائح.\n• الاختيار (D): يضع `main.py` فوق `Lab_01` ويغيّر اسم `lab1_setup.py`."
       }
     },
     {
       num: 37,
       type: "mcq",
-      questionEn: "In the Environment Check Script 'lab1_setup.py' (Slide 27), which set of Python import statements and aliases is EXACTLY written?",
+      questionEn: "Which block of imports reproduces the EXACT syntax and aliases written in 'lab1_setup.py' (Slide 27)?",
       options: {
-        A: "import system; import numpy as num; import pandas as pds; import matplotlib as mp; import scikit_learn",
-        B: "import sys; import array as np; import table as pd; import plot as plt; import ml",
-        C: "import python; import mnist; import keras; import torch; import scipy",
-        D: "import sys; import numpy as np; import pandas as pd; import matplotlib.pyplot as plt; import sklearn"
+        A: "import sys; import numpy as np; import pandas as pd; import matplotlib as plt; import sklearn",
+        B: "import sys; import numpy as np; import pandas as pd; import matplotlib.pyplot as plt; import scikit_learn",
+        C: "import sys; import numpy as np; import pandas as pd; import matplotlib.pyplot as plt; import sklearn",
+        D: "import sys.version; import numpy as np; import pandas as pd; import matplotlib.pyplot as plt; import sklearn"
       },
-      answer: "D",
+      answer: "C",
       hintAr: {
-        questionExplain: "السؤال يختبر جمل الاستيراد والأسماء المستعارة `aliases` الدقيقة في كود `lab1_setup.py` (`Slide 27`).",
-        conceptClue: "تذكّر الاختصارات القياسية: `np` و `pd` و `plt`، وتذكّر اسم استيراد `Scikit-learn` داخل بايثون.",
-        watchOut: "فخ كلاسيكي في الامتحان: اسم المكتبة هو `Scikit-learn` لكن اسم الاستيراد في بايثون هو **`sklearn`** وليس `scikit_learn`!"
+        questionExplain: "السؤال دقيق جداً ويختبر ثلاثة فخاخ بايثون حقيقية في أسطر الاستيراد داخل `lab1_setup.py`.",
+        conceptClue: "افحص كل خيار بحثاً عن خطأ واحد صغير: `matplotlib` أم `matplotlib.pyplot`؟ `scikit_learn` أم `sklearn`؟ `sys` أم `sys.version`؟",
+        watchOut: "استيراد `scikit_learn` أو `matplotlib as plt` أو `sys.version` كلها أخطاء برمجية شائعة في الامتحانات!"
       },
-      whyEn: "Slide 27 code verbatim: import sys; import numpy as np; import pandas as pd; import matplotlib.pyplot as plt; import sklearn.",
+      whyEn: "Slide 27 verbatim imports: import sys; import numpy as np; import pandas as pd; import matplotlib.pyplot as plt; import sklearn.",
       explanationAr: {
-        questionExplain: "السؤال يتأكد من حفظك لصيغ الاستيراد الرسمية المستخدمة في كود `Slide 27`.",
-        summary: "الاستيرادات الخمسة الدقيقة في `lab1_setup.py` هي: `import sys`، `import numpy as np`، `import pandas as pd`، `import matplotlib.pyplot as plt`، و `import sklearn`.",
+        questionExplain: "السؤال يتعامل مع كود `Slide 27` كسؤال امتحان برمجي دقيق.",
+        summary: "الاستيرادات الصحيحة حرفياً هي: `import sys`، `import numpy as np`، `import pandas as pd`، `import matplotlib.pyplot as plt`، و `import sklearn`.",
         details: [
-          "`import sys` — وحدة مدمجة `built-in module` لفحص تفاصيل وإصدار بايثون.",
-          "`import numpy as np` — مصفوفات الأرقام؛ `import pandas as pd` — جداول البيانات.",
-          "`import matplotlib.pyplot as plt` — المخططات والصور؛ `import sklearn` — خوارزميات التعرف على الأنماط الجاهزة."
+          "الوحدة المدمجة هي `sys` ثم تُطبع `sys.version` في السطر التالي.",
+          "وحدة الرسم الفرعية هي `matplotlib.pyplot` بالاختصار `plt`.",
+          "حزمة `Scikit-learn` تُستورد برمجياً باسم `sklearn`."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ في أسماء الوحدات والاختصارات (`system`, `num`, `pds`, `mp`, `scikit_learn`).\n• الاختيار (B): خاطئ تماماً لأن `array/table/plot/ml` ليست هذه المكتبات.\n• الاختيار (C): خاطئ لأن `keras/torch/scipy` غير مستوردة في `lab1_setup.py`."
+        whyOthersWrong: "• الاختيار (A): يكتب `matplotlib as plt` بدلاً من `matplotlib.pyplot as plt`.\n• الاختيار (B): يكتب `scikit_learn` بدلاً من `sklearn`.\n• الاختيار (D): يكتب `import sys.version` بدلاً من `import sys`."
       }
     },
     {
       num: 38,
       type: "mcq",
-      questionEn: "Which detail about the printed output of 'lab1_setup.py' (Slide 27) is TRUE?",
+      questionEn: "Inspecting the print statements and white output box of 'lab1_setup.py' (Slide 27), which statement is EXACTLY true?",
       options: {
-        A: "It prints Python 3.13.9 (Anaconda), NumPy 2.3.5, Pandas 2.3.3, Scikit-learn 1.7.2, and 'All libraries loaded successfully!' — while Matplotlib is imported WITHOUT printing its version",
-        B: "It prints Matplotlib's version using plt.__version__ and skips Pandas completely",
-        C: "It prints 'Python 2.7' and 'Scikit-learn: 0.1' and exits with an error message",
-        D: "It trains a digit classifier on MNIST and outputs 99% test accuracy"
+        A: "All four libraries (NumPy, Pandas, Matplotlib, Scikit-learn) have their __version__ attributes printed along with sys.version",
+        B: "It prints Python 3.13.9, NumPy 2.3.5, Matplotlib 3.9.0, and Scikit-learn 1.7.2, omitting Pandas from the output box",
+        C: "It prints NumPy 2.3.3, Pandas 2.3.5, and Scikit-learn 1.7.2, ending with 'Environment ready for Lab 2!'",
+        D: "It prints Python 3.13.9 (Anaconda), NumPy 2.3.5, Pandas 2.3.3, and Scikit-learn 1.7.2, leaving Matplotlib's version unprinted"
       },
-      answer: "A",
+      answer: "D",
       hintAr: {
-        questionExplain: "السؤال يدقق في أسطر `print(...)` وصندوق المخرجات الأبيض داخل `Slide 27`.",
-        conceptClue: "راجع الأسطر الأربعة للطباعة: هل تمت طباعة `sys.version` و `np.__version__` و `pd.__version__` و `sklearn.__version__`؟ ماذا عن `matplotlib`؟",
-        watchOut: "المكتبة الوحيدة المستوردة التي **لم يُطبع** رقم إصدارها في `lab1_setup.py` هي `matplotlib.pyplot as plt`!"
+        questionExplain: "السؤال يختبر قراءتك الدقيقة لأسطر `print(...)` وصندوق المخرجات الأبيض في `Slide 27`.",
+        conceptClue: "طابق رقم الإصدار الصحيح لكل مكتبة (`2.3.5` مقابل `2.3.3`)، وتحقق هل يوجد سطر `print` خاص بـ `matplotlib` أم لا.",
+        watchOut: "الاختيار `C` يعكس رقمي إصدار `NumPy` و `Pandas`!"
       },
-      whyEn: "Slide 27 output box shows: Python 3.13.9 | packaged by Anaconda, Inc., NumPy: 2.3.5, Pandas: 2.3.3, Scikit-learn: 1.7.2, and 'All libraries loaded successfully!' (matplotlib.pyplot is imported but no version line is printed for it).",
+      whyEn: "Slide 27 output: Python 3.13.9 | packaged by Anaconda, Inc., NumPy: 2.3.5, Pandas: 2.3.3, Scikit-learn: 1.7.2, 'All libraries loaded successfully!'. No version is printed for matplotlib.pyplot.",
       explanationAr: {
-        questionExplain: "السؤال يفحص تفاصيل الكود والمخرج الفعلي في `Slide 27`.",
-        summary: "يطبع `lab1_setup.py` إصدار `Python` (`3.13.9` عبر `Anaconda`)، و `NumPy: 2.3.5`، و `Pandas: 2.3.3`، و `Scikit-learn: 1.7.2`، ثم رسالة النجاح `All libraries loaded successfully!`، بينما يستورد `matplotlib.pyplot as plt` دون طباعة إصدارها.",
+        questionExplain: "السؤال يراجع بدقة مخرجات كود فحص البيئة في الشريحة الأخيرة.",
+        summary: "المخرجات الفعلية في `Slide 27` هي `Python 3.13.9 (Anaconda)` و `NumPy: 2.3.5` و `Pandas: 2.3.3` و `Scikit-learn: 1.7.2` ورسالة `All libraries loaded successfully!`، بينما لم يُطبع إصدار `matplotlib`.",
         details: [
-          "السطر الأول في المخرج: `3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]`.",
-          "الأسطر التالية: `NumPy: 2.3.5`، `Pandas: 2.3.3`، `Scikit-learn: 1.7.2`.",
-          "السطر الأخير: `All libraries loaded successfully!` — ولا يوجد سطر طباعة لإصدار `matplotlib`."
+          "السطر الأول: `3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]`.",
+          "الأسطر التالية: `NumPy: 2.3.5` ثم `Pandas: 2.3.3` ثم `Scikit-learn: 1.7.2`.",
+          "لا يوجد `plt.__version__` ولا `matplotlib.__version__` داخل السكربت."
         ],
-        whyOthersWrong: "• الاختيار (B): خاطئ لأن الكود يطبع `Pandas` ولا يستدعي `plt.__version__`.\n• الاختيار (C): خاطئ لأن الإصدار هو `3.13.9` وليس `2.7` والمخرج ينتهي برسالة نجاح بدون أخطاء.\n• الاختيار (D): خاطئ لأن السكربت يفحص تثبيت المكتبات فقط ولا يدرّب أي نموذج."
+        whyOthersWrong: "• الاختيار (A): `matplotlib` مستوردة بدون طباعة إصدارها.\n• الاختيار (B): `Pandas` مطبوعة فعلاً و `Matplotlib 3.9.0` غير موجود في الشريحة.\n• الاختيار (C): يعكس إصدارَي `NumPy` و `Pandas` ويذكر رسالة ختامية مختلفة عن النص الحرفي."
       }
     },
     {
       num: 39,
       type: "mcq",
-      questionEn: "Comparing Partitional Clustering (Slides 4–5) and Hierarchical Clustering (Slide 6), which comparison is COMPLETELY ACCURATE?",
+      questionEn: "Which comparison accurately contrasts Partitional Clustering (Slides 4–5) with Hierarchical Clustering (Slide 6)?",
       options: {
-        A: "Partitional constructs a Dendrogram with Bottom-Up merging; Hierarchical divides N objects into K flat partitions with no tree",
-        B: "Both require labeled target classes and minimize WCSS inside a nested binary tree",
-        C: "Partitional produces K flat disjoint partitions optimizing a criterion like WCSS without a tree; Hierarchical produces a nested tree (Dendrogram) via Agglomerative (Bottom-Up merging) or Divisive (Top-Down splitting)",
-        D: "Partitional only handles images; Hierarchical only handles IoT sensor signals"
+        A: "Partitional produces K disjoint flat partitions optimizing a criterion such as WCSS; Hierarchical builds a nested tree (Dendrogram) via Bottom-Up merging or Top-Down splitting",
+        B: "Partitional builds a nested tree by splitting one root cluster; Hierarchical divides N objects into K flat partitions with no ordering between steps",
+        C: "Partitional uses supervised class labels to minimize WCSS; Hierarchical uses unsupervised distance metrics without drawing any tree representation",
+        D: "Both produce flat disjoint partitions of K clusters visualized with '+' centroids, differing only in whether they use Agglomerative or Divisive labels"
       },
-      answer: "C",
+      answer: "A",
       hintAr: {
-        questionExplain: "السؤال سؤال مقارن يجمع `Slides 4–6` للتأكد من عدم خلطك بين نوعي التجميع.",
-        conceptClue: "تذكّر ثلاثة فروق: الشكل (مسطح `K` أقسام مقابل شجرة متداخلة)، المعيار (`WCSS` مقابل الدمج/التقسيم بالمسافة)، والرسم (`+` مراكز مقابل `Dendrogram`).",
-        watchOut: "تأكد أن `Agglomerative` و `Divisive` و `Dendrogram` تنتمي جميعها للهرمي فقط."
+        questionExplain: "السؤال يقارن بين نوعي التجميع عبر ثلاثة محاور: شكل البنية الناتجة، أداة التمثيل البصري، وآلية التكوين.",
+        conceptClue: "تذكّر ثنائية «أقسام مسطحة + معيار `WCSS`» مقابل «شجرة متداخلة + دمج أو تقسيم».",
+        watchOut: "كلا النوعين غير موجّه `unsupervised` فلا يستخدم أي منهما تسميات فئات."
       },
-      whyEn: "Slides 4–6: Partitional divides N objects into K disjoint flat partitions optimizing e.g. WCSS; Hierarchical builds a nested tree represented by a Dendrogram using Agglomerative (Bottom-Up) or Divisive (Top-Down).",
+      whyEn: "Slides 4–6: Partitional divides N objects into K flat disjoint partitions optimizing e.g. WCSS; Hierarchical builds a nested tree shown as a Dendrogram via Agglomerative (Bottom-Up) or Divisive (Top-Down).",
       explanationAr: {
-        questionExplain: "السؤال يجمع كل مفاهيم التجميع الثلاثة في `Lecture 02` في مقارنة واحدة شاملة.",
-        summary: "التجميع التقسيمي `Partitional` ينتج `K` أقسام منفصلة مسطحة بدون شجرة بتصغير معيار مثل `WCSS`، بينما التجميع الهرمي `Hierarchical` ينتج شجرة متداخلة تُعرض بـ `Dendrogram` عبر الدمج التصاعدي `Agglomerative` أو التقسيم التنازلي `Divisive`.",
+        questionExplain: "السؤال يجمع كل مفاهيم التجميع في مقارنة مركّزة على طريقة الامتحان.",
+        summary: "التجميع التقسيمي ينتج `K` أقسام منفصلة مسطحة بتحسين معيار مثل `WCSS`، بينما التجميع الهرمي يبني شجرة متداخلة (`Dendrogram`) بالدمج التصاعدي `Agglomerative` أو التقسيم التنازلي `Divisive`.",
         details: [
-          "`Partitional`: `N` كائناً ← `K` مجموعات منفصلة + تقليل `WCSS` (مثال `k=2` و `k=3` في `Slide 5`).",
-          "`Hierarchical`: `nested tree hierarchy` + `Dendrogram` (مثال `{x, y, z, w}` في `Slide 6`).",
-          "كلاهما من أساليب `Unsupervised Learning` لأن البيانات بدون تسميات مسبقة."
+          "التمثيل في `Slide 5`: مجموعات دائرية منفصلة لكل منها مركز `+`.",
+          "التمثيل في `Slide 6`: `Dendrogram` يربط `{x, y, z, w}` بخطوط متدرجة.",
+          "كلاهما ينتمي للتعلم غير الموجّه."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه بدّل تعريفَي التقسيمي والهرمي بالكامل.\n• الاختيار (B): خاطئ لأن التجميع لا يتطلب تسميات ولا يجمع بين `WCSS` والشجرة الثنائية كمتطلب مشترك.\n• الاختيار (D): خاطئ لأن كلا النوعين يعملان على أي بيانات رقمية وليسا محصورين في الصور أو `IoT`."
+        whyOthersWrong: "• الاختيار (B): يعكس تعريفَي التقسيمي والهرمي بالكامل.\n• الاختيار (C): التجميع التقسيمي لا يستخدم تسميات، والهرمي يرسم `Dendrogram`.\n• الاختيار (D): يطمس الفرق الجوهري بين المسطح والشجري."
       }
     },
     {
       num: 40,
       type: "mcq",
-      questionEn: "Which option correctly traces ALL signal symbols in order from Stage 1 to Stage 4 of the General Pattern Recognition Process (Slides 7–11)?",
+      questionEn: "Which option traces ALL five signal/feature symbols in exact order across Stages 1 to 4 of the General Pattern Recognition Process (Slides 7–11)?",
       options: {
-        A: "d*(k) → d(t) → x(k) → X(k) → m(k)",
-        B: "x(k) → X(k) → m(k) → d*(k) → d(t)",
-        C: "m(k) → d(t) → d*(k) → x(k) → X(k)",
-        D: "d(t) → d*(k) → m(k) → X(k) → x(k)"
+        A: "d*(k) → d(t) → m(k) → X(k) → x(k)",
+        B: "d(t) → d*(k) → m(k) → X(k) → x(k)",
+        C: "d(t) → d*(k) → m(k) → x(k) → X(k)",
+        D: "d(t) → m(k) → d*(k) → X(k) → x(k)"
       },
-      answer: "D",
+      answer: "B",
       hintAr: {
-        questionExplain: "السؤال يختبر حفظك لتسلسل الرموز الرياضية للإشارة عبر المراحل الأربع الأولى (`Slides 7–11`).",
-        conceptClue: "الإشارة الخام `d(t)` تتحوّل للنجمة `d*(k)`، ثم المعالَجة `m(k)`، ثم كل الخصائص بحرف كبير `X(k)`، وأخيراً المختارة بحرف صغير `x(k)`.",
-        watchOut: "حرف `X(k)` الكبير (جميع الخصائص المستخرجة) يسبق دائماً حرف `x(k)` الصغير (المجموعة الفرعية المختارة)."
+        questionExplain: "السؤال يختبر التسلسل الكامل للرموز الرياضية الخمسة في المخطط الكتلي.",
+        conceptClue: "تذكّر ثلاثة انتقالات: الخام إلى المكيَّف (`*`)، ثم المعالَج (`m`)، ثم مجموعة الخصائص الكاملة قبل المجموعة الفرعية المختارة.",
+        watchOut: "الاختيارات كلها تضم نفس الرموز الخمسة مع تبديل زوج واحد فقط في كل اختيار خاطئ!"
       },
-      whyEn: "Slides 7–11 trace: d(t) [raw] → Signal conditioning → d*(k) → Preprocessing → m(k) → Feature extraction → X(k) → Feature selection → x(k).",
+      whyEn: "Slides 7–11 trace: d(t) → Signal conditioning → d*(k) → Preprocessing → m(k) → Feature extraction → X(k) → Feature selection → x(k).",
       explanationAr: {
-        questionExplain: "السؤال يراجع الرموز الرياضية الخمسة المتسلسلة في مخطط `Slide 7` وشرائح `Slides 8–11`.",
-        summary: "التسلسل الرياضي الدقيق للإشارات والمتجهات هو: `d(t)` ← `d*(k)` ← `m(k)` ← `X(k)` ← `x(k)`.",
+        questionExplain: "السؤال يضبط حفظ رموز التدفق الرياضي في مخطط الشريحة 7 بدقة.",
+        summary: "التسلسل الدقيق للرموز عبر المراحل الأربع الأولى هو: `d(t) → d*(k) → m(k) → X(k) → x(k)`.",
         details: [
-          "`d(t)`: الإشارة الخام الداخلة إلى `Signal conditioning`.",
-          "`d*(k)`: الإشارة المكيّفة الداخلة إلى `Preprocessing`.",
-          "`m(k)`: الإشارة المعالجة مسبقاً الداخلة إلى `Feature extraction`.",
-          "`X(k)`: متجه الخصائص الكامل الداخل إلى `Feature selection`.",
-          "`x(k)`: متجه الخصائص المختار الداخل إلى `Classifier` (ويرسل سهم `update` لقاعدة البيانات)."
+          "`d(t)` خام ← `Signal Conditioning` ← `d*(k)` مكيّفة.",
+          "`d*(k)` ← `Preprocessing` ← `m(k)` معالجة مسبقاً.",
+          "`m(k)` ← `Feature Extraction` ← `X(k)` كل الخصائص ← `Feature Selection` ← `x(k)` المختارة."
         ],
-        whyOthersWrong: "• الاختيار (A): خاطئ لأنه يبدأ بـ `d*(k)` قبل `d(t)` ويضع `x(k)` قبل `X(k)`.\n• الاختيار (B): خاطئ لأنه يعكس التسلسل بالكامل.\n• الاختيار (C): خاطئ لأنه يبدأ بـ `m(k)` قبل `d(t)` ويعكس `x(k)` و `X(k)`."
+        whyOthersWrong: "• الاختيار (A): يعكس `d(t)` و `d*(k)`.\n• الاختيار (C): يعكس `X(k)` و `x(k)`.\n• الاختيار (D): يعكس `d*(k)` و `m(k)`."
       }
     }
   ],
@@ -1136,15 +1135,15 @@ window.registerLecture('pattern', {
       id: "2.1",
       kind: "notebook",
       slideRef: "Slides 4–5",
-      shortLabelAr: "التجميع التقسيمي وحساب WCSS",
-      titleEn: "Partitional Clustering & Within-Cluster Sum of Squares (WCSS): k = 2 vs. k = 3",
-      titleAr: "مثال تطبيقي على التجميع التقسيمي وحساب WCSS لمقارنة k = 2 مقابل k = 3 (مطابق لرسم الشريحة 5)",
-      givenEn: "Mirroring the Slide 5 Partitional Clustering diagram, consider N = 9 two-dimensional objects: 4 triangles at T = {(1,5), (1,7), (3,5), (3,7)} and 5 squares split visually into 2 left squares S_L = {(1,1), (1,3)} and 3 right squares S_R = {(5,1), (6,2), (7,3)}. Compare k = 2 (Cluster A = T, Cluster B = S_L ∪ S_R) against k = 3 (Cluster A = T, Cluster B = S_L, Cluster C = S_R).",
-      requiredEn: "1) Compute the centroid (mean μ_j) of every cluster for k = 2 and k = 3. 2) Compute each cluster's sum of squared distances from its mean and the total WCSS. 3) Compute the exact WCSS reduction and percentage improvement when splitting the squares into two clusters (k = 2 → k = 3).",
+      shortLabelAr: "التجميع التقسيمي وحساب WCSS (مثال توضيحي)",
+      titleEn: "Illustrative Exam-Style Example — Partitional Clustering & WCSS: k = 2 vs. k = 3 (Modeling Slide 5)",
+      titleAr: "مثال توضيحي بأرقام مفترضة على التجميع التقسيمي وحساب WCSS لمقارنة k = 2 مقابل k = 3 (يحاكي رسم الشريحة 5)",
+      givenEn: "Note: Slide 5 shows the shapes visually without numeric coordinates. Using illustrative coordinates matching the exact counts in Slide 5 (N = 9 objects: 4 triangles T = {(1,5), (1,7), (3,5), (3,7)}, 2 left squares S_L = {(1,1), (1,3)}, and 3 right squares S_R = {(5,1), (6,2), (7,3)}), compare k = 2 (Cluster A = T, Cluster B = S_L ∪ S_R) against k = 3 (Cluster A = T, Cluster B = S_L, Cluster C = S_R).",
+      requiredEn: "1) Compute the centroid (mean μ_j) of every cluster for k = 2 and k = 3. 2) Compute each cluster's sum of squared distances from its mean and total WCSS. 3) Compute the exact WCSS drop and percentage reduction from k = 2 to k = 3.",
       dataBlocks: [
         {
           type: "table",
-          headers: ["Shape Group (Slide 5)", "Object Count", "2D Coordinates (x, y)"],
+          headers: ["Shape Group (Slide 5)", "Object Count", "Illustrative 2D Coordinates (x, y)"],
           rows: [
             ["Triangles (Cluster A)", "4", "(1,5), (1,7), (3,5), (3,7)"],
             ["Left Squares (S_L)", "2", "(1,1), (1,3)"],
@@ -1207,24 +1206,24 @@ window.registerLecture('pattern', {
       finalAnswerLatex: "\\text{WCSS}_{k=2} = 44 \\;\\longrightarrow\\; \\text{WCSS}_{k=3} = 14 \\quad (\\Delta = 30,\\; 68.18\\%\\text{ reduction})",
       finalAnswerAr: "عند `k = 2` يكون إجمالي `WCSS = 44`، وعند تقسيم المربعات إلى مجموعتين (`k = 3`) ينخفض إلى `WCSS = 14` بتحسّن قدره `30` (`68.18%`).",
       explanationAr: {
-        overview: "المثال ده بيحوّل رسم `Slide 5` (المثلثات والمربعات عند `k=2` و `k=3`) لمسألة رقمية كاملة واضحة جداً بحيث تشوف بعينك ليه تقسيم المربعات لمجموعتين قلّل تشتت المجموعات بنسبة ضخمة.",
+        overview: "تنبيه مهم: الشريحة `5` تعرض الرسم بصرياً فقط بدون إحداثيات رقمية؛ لذلك افترضنا هنا إحداثيات سهلة بأرقام صحيحة تحاكي عدد المثلثات (`4`) والمربعات (`2` يسار و `3` يمين) في الرسم بالظبط عشان تفهم خطوات حساب `WCSS` في الامتحان.",
         steps: [
           "الخطوة 1: المثلثات الأربعة فضلت في `Cluster A` في الحالتين، فمتوسطها `(2, 6)` و `WCSS(A) = 8`.",
           "الخطوة 2: لما المربعات الخمسة اتجمعت كلها في `Cluster B` (`k = 2`)، المركز `(4, 2)` طلع في النص بين المجموعتين البعيدتين، فارتفعت مربعات المسافات إلى `36` وصار المجموع `44`.",
           "الخطوة 3: لما قسمنا المربعات إلى `B` (اليسرى، مركز `(1,2)`، `WCSS = 2`) و `C` (اليمنى، مركز `(6,2)`، `WCSS = 4`) هبط المجموع فوراً إلى `14`.",
-          "الخطوة 4: خلي بالك إن زيادة `K` دائماً تقلّل `WCSS` (لحد ما توصل للصفر عند `K = N`)، عشان كده في العملي بنختار قيمة `K` المناسبة لبنية البيانات."
+          "الخطوة 4: خلي بالك إن زيادة `K` دائماً تقلّل `WCSS` (لحد ما توصل للصفر عند `K = N`)، عشان كده بنختار قيمة `K` المناسبة لبنية البيانات."
         ],
-        examTip: "في الامتحان اكتب قانون المتوسط `μⱼ` وقانون `WCSS` أولاً، واحسب مربع المسافة **بدون جذر** (`(x − μₓ)² + (y − μᵧ)²`) لأن الاسم نفسه `Sum of Squares`!"
+        examTip: "في الامتحان اكتب قانون المتوسط `μⱼ` وقانون `WCSS` أولاً، واحسب مربع المسافة بدون جذر `(x − μₓ)² + (y − μᵧ)²` لأن الاسم نفسه `Sum of Squares`!"
       }
     },
     {
       id: "2.2",
       kind: "notebook",
       slideRef: "Slide 6",
-      shortLabelAr: "التجميع الهرمي وتتبع الـ Dendrogram",
-      titleEn: "Hierarchical Clustering Trace: Agglomerative (Bottom-Up) vs. Divisive (Top-Down) on {x, y, z, w}",
-      titleAr: "تتبّع التجميع الهرمي التصاعدي والتنازلي ورسم ترتيب الدمج للـ Dendrogram (الشريحة 6)",
-      givenEn: "Consider the 4 objects from Slide 6's Dendrogram: x, y, z, w placed on a 1D axis at coordinates x = 1, y = 2, z = 4, w = 8 using Euclidean distance d(a, b) = |a − b| and Single-Linkage cluster distance D(C_1, C_2) = min_{a ∈ C_1, b ∈ C_2} d(a, b).",
+      shortLabelAr: "التجميع الهرمي وتتبع الـ Dendrogram (مثال توضيحي)",
+      titleEn: "Illustrative Example — Hierarchical Clustering Trace: Agglomerative vs. Divisive on {x, y, z, w}",
+      titleAr: "مثال توضيحي بأرقام مفترضة لتتبّع التجميع الهرمي التصاعدي والتنازلي على الـ Dendrogram (الشريحة 6)",
+      givenEn: "Note: Slide 6 displays the dendrogram for {x, y, z, w} and refers generally to 'distance metrics' without specifying a linkage rule. Using illustrative 1D coordinates x = 1, y = 2, z = 4, w = 8 with Euclidean distance d(a, b) = |a − b| and Single-Linkage D(C_1, C_2) = min d(a, b), reproduce the exact merge tree of Slide 6.",
       requiredEn: "1) Construct the pairwise distance matrix. 2) Trace every Agglomerative (Bottom-Up) merge step and its height. 3) Write the reverse Divisive (Top-Down) split sequence matching Slide 6's Dendrogram.",
       dataBlocks: [
         {
@@ -1240,10 +1239,10 @@ window.registerLecture('pattern', {
       ],
       formulas: [
         {
-          labelEn: "Single-Linkage Inter-Cluster Distance",
+          labelEn: "Single-Linkage Inter-Cluster Distance (Illustrative Metric)",
           math: "D(C_1, C_2) = min_{a ∈ C_1, b ∈ C_2} d(a, b),    d(a, b) = |a − b|",
           latex: "D(C_1, C_2) = \\min_{a \\in C_1,\\, b \\in C_2} d(a, b), \\qquad d(a, b) = |a - b|",
-          noteAr: "المسافة بين مجموعتين في `Single-Linkage` هي أقصر مسافة بين أي عنصر من الأولى وأي عنصر من الثانية."
+          noteAr: "استُخدمت `Single-Linkage` كمثال توضيحي (الشريحة `6` تذكر `distance metrics` عامةً) وهي أقصر مسافة بين أي عنصر من الأولى وأي عنصر من الثانية."
         }
       ],
       examSteps: [
@@ -1280,7 +1279,7 @@ window.registerLecture('pattern', {
       finalAnswerLatex: "\\text{Merge tree: } \\big((\\{x,y\\}_{h=1},\\, z)_{h=2},\\, w\\big)_{h=4}",
       finalAnswerAr: "الترتيب التصاعدي المطابق لرسم الشريحة `6`: دمج `(x, y)` عند ارتفاع `1`، ثم ضم `z` عند ارتفاع `2`، ثم ضم `w` عند ارتفاع `4`؛ والتقسيم التنازلي عكس هذا التسلسل تماماً.",
       explanationAr: {
-        overview: "الشريحة `6` بتعرض `Dendrogram` فيه الكائنات `x, y, z, w` وسهمين متعاكسين (`Agglomerative` لفوق و `Divisive` لتحت). المثال ده بيوريك بالأرقام إزاي نفس الشجرة بتتكون خطوة بخطوة.",
+        overview: "تنبيه مهم: الشريحة `6` تعرض رسم الـ `Dendrogram` بدون إحداثيات ولا تحدد نوع `Linkage`؛ افترضنا قيماً بسيطة (`1, 2, 4, 8`) مع `Single-Linkage` لإنتاج نفس الشجرة `((x, y), z), w` خطوة بخطوة.",
         steps: [
           "الخطوة 1: في `Agglomerative` بنبدأ بـ `4` مجموعات منفصلة وندور على أصغر رقم في جدول المسافات (`1` بين `x` و `y`).",
           "الخطوة 2: بعد دمج `{x, y}` بنحدّث المسافات باستخدام `min` (`Single-Linkage`)، فبنلاقي أقرب مسافة هي `2` بين `{x, y}` و `z`.",
@@ -1349,7 +1348,7 @@ window.registerLecture('pattern', {
       finalAnswerLatex: "D_{\\text{ext}} = 100 \\to D_{\\text{sel}} = 20 \\implies 80\\text{ removed } (80\\%,\\; 5\\times)",
       finalAnswerAr: "مسار الإشارات هو `d(t) → d*(k) → m(k) → X(k) → x(k)`، ومثال `Slide 11` يحذف `80` خاصية من أصل `100` أي تقليص `80%` وضغط `5` أضعاف.",
       explanationAr: {
-        overview: "الشرائح `7–15` بتشكل قلب المحاضرة الثانية: جدول المرحلة ومدخلها ومخرجها ومكانها جوه المخطط الرسمي، مع المثال الرقمي لـ `Feature Selection`.",
+        overview: "الشرائح `7–15` بتشكل قلب المحاضرة الثانية: جدول المرحلة ومدخلها ومخرجها ومكانها جوه المخطط الرسمي، مع المثال الرقمي الحقيقي لـ `Feature Selection` في `Slide 11`.",
         steps: [
           "الخطوة 1: احفظ أن `Signal conditioning` و `Interpretation` خارج المربعات الحمراء المتقطعة الثلاثة.",
           "الخطوة 2: ميّز حرف `X(k)` الكبير (كل الخصائص = `100`) عن حرف `x(k)` الصغير (المختارة = `20`).",
@@ -1362,12 +1361,16 @@ window.registerLecture('pattern', {
       id: "2.4",
       kind: "notebook",
       slideRef: "Slides 16–27",
-      shortLabelAr: "تقسيم 80/20 ومراجعة كود lab1_setup.py",
-      titleEn: "Train/Test Split (80% / 20%), Project Stack & Environment Script Analysis",
-      titleAr: "حساب تقسيم 80/20 على 1,000 صورة رقم مكتوب باليد وتحليل كود lab1_setup.py (الشرائح 16–27)",
-      givenEn: "Combine Slide 17's 80% / 20% Train/Test split rule with Slide 21's practical task dataset of N = 1,000 labeled handwritten digit images, and verify the exact project directory structure (Slide 26) and 'lab1_setup.py' environment check script (Slide 27).",
-      requiredEn: "1) Calculate exact Training Data and Testing Data counts for N = 1,000 labeled images under the 80/20 split. 2) Map the 5 imported items in lab1_setup.py to their aliases, roles, and printed output values (noting which library version is NOT printed).",
+      shortLabelAr: "تقسيم 80/20 وكود lab1_setup.py الكامل",
+      titleEn: "Train/Test Split (80% / 20%), Project Stack & Complete lab1_setup.py Code Analysis",
+      titleAr: "حساب تقسيم 80/20 على 1,000 صورة ومراجعة كود lab1_setup.py ومخرجاته الكاملة (الشرائح 16–27)",
+      givenEn: "Combine Slide 17's 80% / 20% Train/Test split rule with Slide 21's practical task dataset of N = 1,000 labeled handwritten digit images, and review the verbatim 'lab1_setup.py' environment check script and its output box from Slide 27.",
+      requiredEn: "1) Calculate exact Training Data and Testing Data counts for N = 1,000 labeled images under the 80/20 split. 2) Trace the verbatim imports, aliases, roles, and printed output of lab1_setup.py (noting which library version is NOT printed).",
       dataBlocks: [
+        {
+          type: "code",
+          content: "# lab1_setup.py (Slide 27)\n# Check that Python and required libraries are installed\nimport sys                           # built-in module: check Python details\nprint(sys.version)                   # show Python version\n\nimport numpy as np                   # arrays: grids of numbers\nimport pandas as pd                  # tables of data\nimport matplotlib.pyplot as plt      # charts & images\nimport sklearn                       # ready-made PR algorithms\n\nprint(\"NumPy:\", np.__version__)\nprint(\"Pandas:\", pd.__version__)\nprint(\"Scikit-learn:\", sklearn.__version__)\n\nprint(\"All libraries loaded successfully!\")\n\n# Exact Output Box (Slide 27):\n# 3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]\n# NumPy: 2.3.5\n# Pandas: 2.3.3\n# Scikit-learn: 1.7.2\n# All libraries loaded successfully!"
+        },
         {
           type: "table",
           headers: ["Import Statement (Slide 27)", "Alias", "Role (Slides 23 & 27)", "Printed Version in Output Box"],
@@ -1397,7 +1400,7 @@ window.registerLecture('pattern', {
           table: null
         },
         {
-          titleEn: "Step 2: Verify Project Loop & Folder Structure (Slides 18, 25–26)",
+          titleEn: "Step 2: Verify Project Loop, Terminal Command & Folder Structure (Slides 18, 25–26)",
           textEn: "Confirm the repeating course loop, Windows check command, and starter folder hierarchy.",
           math: "Loop: Data → Training → Model → Prediction | Check: python --version | Path: PR_Course/Lab_01/main.py",
           latex: "\\text{Loop: Data} \\to \\text{Training} \\to \\text{Model} \\to \\text{Prediction}",
@@ -1415,13 +1418,13 @@ window.registerLecture('pattern', {
       finalAnswerLatex: "N = 1000 \\implies N_{\\text{train}} = 800,\\; N_{\\text{test}} = 200",
       finalAnswerAr: "بتقسيم `80/20` على `1,000` صورة: `800` للتدريب و `200` مخفية للاختبار فقط؛ وكود `lab1_setup.py` يستورد `5` وحدات ويطبع `4` إصدارات (`matplotlib` مستوردة بدون طباعة إصدارها).",
       explanationAr: {
-        overview: "المثال ده بيربط الشرائح العملية `16–27` ببعض في ورقة كشكول واحدة: حساب تقسيم البيانات، حلقة المشروع الرباعية، هيكل المجلد، وجدول استيرادات وإصدارات `lab1_setup.py`.",
+        overview: "المثال ده بيربط الشرائح العملية `16–27` ببعض في ورقة كشكول واحدة شاملة كود `lab1_setup.py` الحرفي ومخرجاته من الشريحة `27`.",
         steps: [
           "الخطوة 1: تطبيق نسبة `80% / 20%` المذكورة في `Slide 17` على الـ `1,000` صورة المذكورة في `Slide 21` يطلع `800` للتعلّم و `200` للاختبار العادل.",
           "الخطوة 2: راجع أمر `python --version` (`python` لاستدعاء المفسّر و `--version` لطباعة الإصدار) ومجلد `PR_Course/Lab_01/main.py`.",
-          "الخطوة 3: في جدول `lab1_setup.py` ركّز على نقطتين مهمتين للامتحان: اسم استيراد `Scikit-learn` هو `sklearn`، و `matplotlib.pyplot as plt` مستوردة لكن لم يُطبع إصدارها!"
+          "الخطوة 3: في كود `lab1_setup.py` ركّز على ثلاث نقاط مهمة للامتحان: اسم استيراد `Scikit-learn` هو `sklearn`، ووحدة الرسم هي `matplotlib.pyplot as plt`، وإصدار `matplotlib` لم يُطبع."
         ],
-        examTip: "تذكّر أن مشروع المادة يتبنّى التدرّج عبر `14 labs` باستخدام بيانات `MNIST` من `Kaggle`، وأن سؤال `Slide 21` جوابه الصحيح `A`: يتعلم الحاسوب الأنماط لكنه لا يضمن دقة مثالية على كل صورة غير مرئية."
+        examTip: "انتبه للفرق بين الشرائح: `Pandas` مذكورة في `Slide 23` و `Slide 27` بينما `Jupyter Notebook` مذكورة في جدول `Slide 24`، ومشروع المادة يُبنى تدريجياً خلال `14 labs` باستخدام بيانات `MNIST` من `Kaggle`."
       }
     }
   ]
