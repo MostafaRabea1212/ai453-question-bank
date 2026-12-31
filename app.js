@@ -1368,6 +1368,10 @@
     lines.push('────────────────────────────');
 
     if (isNotebook) {
+      if (prob.questionEn) {
+        lines.push('السؤال (Question):');
+        lines.push(cleanPlainText(prob.questionEn));
+      }
       if (prob.givenEn) {
         lines.push('المعطيات (Given):');
         lines.push(cleanPlainText(prob.givenEn));
@@ -3085,8 +3089,123 @@
       )
       .join('');
 
+    const compactExam = Boolean(sheet.compactExamLayout);
+    el.sheetContainer.classList.toggle('is-compact-exam-sheet', compactExam);
+
     el.sheetContainer.innerHTML = visibleQuestions
       .map((q, idx) => {
+        if (compactExam) {
+          const isProb = q.kind === 'notebook' || Array.isArray(q.examSteps);
+          const refHtml = q.slideRef ? `<span class="sum-slide-ref" dir="ltr">${escapeHtml(q.slideRef)}</span>` : '';
+          const partBadgeHtml = q.partLabelAr ? `<span class="pr-q-part-badge">${escapeHtml(q.partLabelAr)}</span>` : '';
+          const qTextEn = q.questionEn || q.titleEn || '';
+
+          if (isProb) {
+            const dataBlocksHtml = (Array.isArray(q.dataBlocks) ? q.dataBlocks : []).map(buildDataBlockHtml).join('');
+            const formulasHtml = Array.isArray(q.formulas) && q.formulas.length
+              ? `<div class="pr-compact-formula-box">
+                  <div class="pr-compact-sublabel">القانون · Formula</div>
+                  ${q.formulas.map((f) => renderMathBlock(f.math || f.formula || '', f.latex || '', true)).join('')}
+                </div>`
+              : '';
+            const stepsHtml = (q.examSteps || [])
+              .map(
+                (st) => `
+                  <div class="pr-compact-step">
+                    ${st.titleEn ? `<div class="pr-compact-step-title" dir="ltr">${escapeHtml(st.titleEn)}</div>` : ''}
+                    ${st.textEn ? `<p class="pr-compact-step-text" dir="ltr">${formatRichInlineMath(st.textEn)}</p>` : ''}
+                    ${st.math || st.latex ? renderMathBlock(st.math || '', st.latex || '', true) : ''}
+                    ${st.code ? buildDataBlockHtml({ type: 'code', content: st.code }) : ''}
+                  </div>
+                `
+              )
+              .join('');
+            const finalHtml = q.finalAnswerLatex || q.finalAnswerEn
+              ? `<div class="pr-compact-final">
+                  <span class="pr-compact-final-tag">الناتج النهائي · Final Answer</span>
+                  ${q.finalAnswerLatex ? renderMathBlock(q.finalAnswerEn || '', q.finalAnswerLatex, true) : `<div class="nb-final-text" dir="ltr">${formatRichInlineMath(q.finalAnswerEn)}</div>`}
+                </div>`
+              : '';
+            const exp = q.explanationAr || {};
+            const hasExp = Boolean(exp.overview || (Array.isArray(exp.steps) && exp.steps.length));
+            const probExplainKey = `${subj.id}-sheet-${q.id}`;
+            const isExpOpen = Boolean(state.openProblemExplains[probExplainKey]);
+            const bookSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+            const expHtml = hasExp
+              ? `<div class="nb-explain-wrap pr-compact-explain-wrap">
+                  <button class="nb-explain-toggle-btn ${isExpOpen ? 'open' : ''}" data-prob-explain-key="${escapeHtml(probExplainKey)}" data-prob-label="${escapeHtml(`${q.id} — ${q.titleAr || ''}`)}" type="button" aria-expanded="${isExpOpen}">
+                    ${bookSvg}
+                    <span class="nb-explain-btn-text">${isExpOpen ? 'إخفاء التوضيح بالعربي' : 'توضيح سريع بالعربي'}</span>
+                  </button>
+                  <div class="nb-explain-sheet ${isExpOpen ? '' : 'hidden'}">
+                    ${exp.overview ? `<p class="nb-explain-overview">${formatArabicText(exp.overview)}</p>` : ''}
+                  </div>
+                </div>`
+              : '';
+
+            return `
+              <div class="sheet-nb-wrap" id="sheet-card-${escapeHtml(q.id)}">
+                <article class="pr-sheet-card nb-sheet is-compact-prob" id="problem-${escapeHtml(q.id)}">
+                  <div class="pr-q-zone">
+                    <div class="pr-q-zone-top">
+                      <div class="pr-q-zone-badges">
+                        <span class="pr-q-num-pill">❓ السؤال ${q.num} · Question ${q.num}</span>
+                        ${partBadgeHtml}
+                      </div>
+                      <div class="pr-q-zone-meta">
+                        ${refHtml}
+                        <button class="copy-card-btn" data-copy-prob-id="${escapeHtml(q.id)}" type="button" title="نسخ المسألة والحل">
+                          ${COPY_ICON_SVG}
+                          <span>نسخ</span>
+                        </button>
+                      </div>
+                    </div>
+                    <p class="pr-q-en" dir="ltr">${escapeHtml(qTextEn)}</p>
+                    ${q.titleAr ? `<div class="pr-q-ar">${escapeHtml(q.titleAr)}</div>` : ''}
+                    ${dataBlocksHtml}
+                  </div>
+                  <div class="pr-ans-divider">
+                    <span class="pr-ans-divider-ar">✓ الحل المباشر للامتحان</span>
+                    <span class="pr-ans-divider-en" dir="ltr">Exam Solution</span>
+                  </div>
+                  <div class="pr-ans-zone">
+                    ${formulasHtml}
+                    <div class="pr-compact-steps">${stepsHtml}</div>
+                    ${finalHtml}
+                    ${expHtml}
+                  </div>
+                </article>
+              </div>
+            `;
+          }
+
+          const blocksHtml = (q.blocks || []).map(buildSummaryBlockHtml).join('');
+          const explainHtml = buildTopicExplainHtml(q.id, q.detailExplainAr, `Sheet · Q${q.num}: ${q.titleAr || q.titleEn}`);
+          return `
+            <article class="sum-card sheet-q-card pr-sheet-card" id="sheet-card-${escapeHtml(q.id)}">
+              <div class="pr-q-zone">
+                <div class="pr-q-zone-top">
+                  <div class="pr-q-zone-badges">
+                    <span class="pr-q-num-pill">❓ السؤال ${q.num} · Question ${q.num}</span>
+                    ${partBadgeHtml}
+                  </div>
+                  <div class="pr-q-zone-meta">${refHtml}</div>
+                </div>
+                <p class="pr-q-en" dir="ltr">${escapeHtml(qTextEn)}</p>
+                ${q.titleAr ? `<div class="pr-q-ar">${escapeHtml(q.titleAr)}</div>` : ''}
+              </div>
+              <div class="pr-ans-divider">
+                <span class="pr-ans-divider-ar">✓ الإجابة المختصرة للامتحان</span>
+                <span class="pr-ans-divider-en" dir="ltr">Model Exam Answer</span>
+              </div>
+              <div class="sum-card-body pr-ans-zone">
+                ${blocksHtml}
+                ${explainHtml}
+              </div>
+            </article>
+          `;
+        }
+
         if (q.kind === 'notebook' || Array.isArray(q.examSteps)) {
           return `<div class="sheet-nb-wrap" id="sheet-card-${escapeHtml(q.id)}">${buildNotebookExampleHtml(q, idx, subj.id, 'sheet')}</div>`;
         }

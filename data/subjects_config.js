@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-18';
+  window.APP_VERSION = '20261231-19';
   window.AILAB_SHEET1 = window.AILAB_SHEET1 || null;
   window.LECTURE_PDFS = window.LECTURE_PDFS || {};
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
@@ -509,8 +509,8 @@
             codeEn: 'Review Sheet · 19 Qs',
             pillText: '19 سؤالاً محلولاً',
             titleEn: 'Review Sheet — Solved',
-            titleAr: 'شيت المراجعة الشامل محلول',
-            descAr: 'حل نموذجي من المحاضرات: 7 أسئلة نظرية ومقارنات + 10 مسائل بالكشكول + كشف الوجوه وكود SVM.',
+            titleAr: 'شيت المراجعة المختصر للامتحان',
+            descAr: 'إجابات مختصرة ومباشرة لليلة الامتحان (7 نظري + 10 مسائل مباشرة + كشف الوجوه).',
             metaTags: ['7 نظري', '10 مسائل بالكشكول', '2 كشف وجوه + Python'],
             btnAr: 'ادخل شيت المراجعة ←'
           },
