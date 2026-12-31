@@ -1636,19 +1636,88 @@
     return sched.items.find((it) => it.subjectId === subjectId) || null;
   }
 
+  function isExamSeasonOver() {
+    const sched = getExamSchedule();
+    if (!sched || !Array.isArray(sched.items) || !sched.items.length) return true;
+    let maxEndMs = 0;
+    for (const it of sched.items) {
+      const endMs = Date.parse(it.endIso || it.startIso);
+      if (!Number.isNaN(endMs) && endMs > maxEndMs) maxEndMs = endMs;
+    }
+    return maxEndMs > 0 && Date.now() > maxEndMs;
+  }
+
+  function computeExamHeatLevel(status, diffSec) {
+    if (status === 'live') return 6;
+    if (status !== 'upcoming') return 0;
+    const diffHours = diffSec / 3600;
+    if (diffHours <= 6) return 6;
+    if (diffHours <= 24) return 5;
+    if (diffHours <= 48) return 4;
+    if (diffHours <= 96) return 3;
+    if (diffHours <= 168) return 2;
+    if (diffHours <= 240) return 1;
+    return 0;
+  }
+
   function computeExamCountdown(startIso, endIso) {
     const now = Date.now();
     const startMs = Date.parse(startIso);
     const endMs = Date.parse(endIso || startIso);
-    if (Number.isNaN(startMs)) return { status: 'done', days: 0, hours: 0, mins: 0, secs: 0, isUrgent: false };
-    if (now > endMs) return { status: 'done', days: 0, hours: 0, mins: 0, secs: 0, isUrgent: false };
-    if (now >= startMs) return { status: 'live', days: 0, hours: 0, mins: 0, secs: 0, isUrgent: true };
+    if (Number.isNaN(startMs)) return { status: 'done', days: 0, hours: 0, mins: 0, secs: 0, diffSec: 0, heatLevel: 0, isUrgent: false };
+    if (now > endMs) return { status: 'done', days: 0, hours: 0, mins: 0, secs: 0, diffSec: 0, heatLevel: 0, isUrgent: false };
+    if (now >= startMs) return { status: 'live', days: 0, hours: 0, mins: 0, secs: 0, diffSec: 0, heatLevel: 6, isUrgent: true };
     const diffSec = Math.max(0, Math.floor((startMs - now) / 1000));
     const days = Math.floor(diffSec / 86400);
     const hours = Math.floor((diffSec % 86400) / 3600);
     const mins = Math.floor((diffSec % 3600) / 60);
     const secs = diffSec % 60;
-    return { status: 'upcoming', days, hours, mins, secs, isUrgent: diffSec < 48 * 3600 };
+    const heatLevel = computeExamHeatLevel('upcoming', diffSec);
+    return { status: 'upcoming', days, hours, mins, secs, diffSec, heatLevel, isUrgent: diffSec < 48 * 3600 };
+  }
+
+  function getOrderedSubjectsForHome() {
+    const seasonOver = isExamSeasonOver();
+    return SUBJECT_LIST.slice().sort((a, b) => {
+      const ea = getExamItemForSubject(a.id);
+      const eb = getExamItemForSubject(b.id);
+      const aStart = ea ? Date.parse(ea.startIso) : Number.MAX_SAFE_INTEGER;
+      const bStart = eb ? Date.parse(eb.startIso) : Number.MAX_SAFE_INTEGER;
+      if (!seasonOver) {
+        const aDone = ea ? computeExamCountdown(ea.startIso, ea.endIso).status === 'done' : false;
+        const bDone = eb ? computeExamCountdown(eb.startIso, eb.endIso).status === 'done' : false;
+        if (aDone !== bDone) return aDone ? 1 : -1;
+      }
+      if (aStart !== bStart) return aStart - bStart;
+      return SUBJECT_LIST.indexOf(a) - SUBJECT_LIST.indexOf(b);
+    });
+  }
+
+  function buildExamLayoutStateSig() {
+    const over = isExamSeasonOver();
+    const parts = [over ? 'OVER' : 'ACTIVE'];
+    if (!over) {
+      const sched = getExamSchedule();
+      if (sched && Array.isArray(sched.items)) {
+        sched.items.forEach((it) => {
+          const cd = computeExamCountdown(it.startIso, it.endIso);
+          parts.push(`${it.order}:${cd.status}`);
+        });
+      }
+    }
+    return parts.join('|');
+  }
+
+  let lastRenderedExamLayoutSig = '';
+
+  function applyExamHeatClasses(node, cd) {
+    if (!node) return;
+    for (let i = 0; i <= 6; i++) {
+      node.classList.toggle(`heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
+    }
+    node.classList.toggle('is-urgent', cd.status === 'upcoming' && cd.isUrgent);
+    node.classList.toggle('is-live', cd.status === 'live');
+    node.classList.toggle('is-done', cd.status === 'done');
   }
 
   function pad2(n) {
@@ -1678,17 +1747,29 @@
 
   function updateLiveExamCountdowns() {
     if (document.hidden) return;
-    const homeHidden = !el.homeScreen || el.homeScreen.classList.contains('hidden');
-    const hubHidden = !el.subjectHubScreen || el.subjectHubScreen.classList.contains('hidden');
-    if (homeHidden && hubHidden) return;
+    const homeVisible = Boolean(el.homeScreen && !el.homeScreen.classList.contains('hidden'));
+    const hubVisible = Boolean(el.subjectHubScreen && !el.subjectHubScreen.classList.contains('hidden'));
+    if (!homeVisible && !hubVisible) return;
+
+    const curSig = buildExamLayoutStateSig();
+    if (lastRenderedExamLayoutSig && curSig !== lastRenderedExamLayoutSig) {
+      lastRenderedExamLayoutSig = curSig;
+      if (homeVisible) renderHome();
+      else if (hubVisible) renderSubjectHub();
+      return;
+    }
 
     document.querySelectorAll('[data-exam-cd-inline]').forEach((node) => {
       const cd = computeExamCountdown(node.dataset.examStart, node.dataset.examEnd);
       const nextTxt = formatCountdownInlineAr(cd);
       if (node.textContent !== nextTxt) node.textContent = nextTxt;
-      node.classList.toggle('is-urgent', cd.status === 'upcoming' && cd.isUrgent);
-      node.classList.toggle('is-live', cd.status === 'live');
-      node.classList.toggle('is-done', cd.status === 'done');
+      applyExamHeatClasses(node, cd);
+      const strip = node.closest('.subject-exam-strip');
+      if (strip) {
+        for (let i = 0; i <= 6; i++) {
+          strip.classList.toggle(`strip-heat-${i}`, cd.status !== 'done' && cd.heatLevel === i);
+        }
+      }
     });
     document.querySelectorAll('[data-exam-cd-box]').forEach((box) => {
       const cd = computeExamCountdown(box.dataset.examStart, box.dataset.examEnd);
@@ -1729,8 +1810,9 @@
   function renderExamScheduleSection() {
     if (!el.examScheduleSection) return;
     const sched = getExamSchedule();
-    if (!sched || !Array.isArray(sched.items) || !sched.items.length) {
+    if (!sched || !Array.isArray(sched.items) || !sched.items.length || isExamSeasonOver()) {
       el.examScheduleSection.classList.add('hidden');
+      el.examScheduleSection.innerHTML = '';
       return;
     }
 
@@ -1766,7 +1848,7 @@
             <div class="exam-row-left">
               <div class="exam-row-date">${escapeHtml(item.dayDateAr)}</div>
               <div class="exam-row-time">${escapeHtml(item.timeRangeAr)}</div>
-              <div class="exam-row-cd ${cd.isUrgent ? 'is-urgent' : ''} ${cd.status === 'live' ? 'is-live' : ''} ${cd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(item.startIso)}" data-exam-end="${escapeHtml(item.endIso)}">${escapeHtml(formatCountdownInlineAr(cd))}</div>
+              <div class="exam-row-cd ${cd.status !== 'done' ? `heat-${cd.heatLevel}` : ''} ${cd.isUrgent ? 'is-urgent' : ''} ${cd.status === 'live' ? 'is-live' : ''} ${cd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(item.startIso)}" data-exam-end="${escapeHtml(item.endIso)}">${escapeHtml(formatCountdownInlineAr(cd))}</div>
             </div>
           </${rowTag}>
         `;
@@ -2179,12 +2261,16 @@
     renderExamScheduleSection();
 
     if (!el.subjectGrid) return;
-    el.subjectGrid.innerHTML = SUBJECT_LIST.map((s) => {
+    const seasonOver = isExamSeasonOver();
+    lastRenderedExamLayoutSig = buildExamLayoutStateSig();
+    const orderedSubjects = getOrderedSubjectsForHome();
+
+    el.subjectGrid.innerHTML = orderedSubjects.map((s) => {
       const st = getSubjectStats(s.id);
-      const pdfs = getSubjectPdfs(s.id);
       const recs = getSubjectRecordings(s.id);
-      const examItem = getExamItemForSubject(s.id);
+      const examItem = !seasonOver ? getExamItemForSubject(s.id) : null;
       const examCd = examItem ? computeExamCountdown(examItem.startIso, examItem.endIso) : null;
+      const isExamDone = Boolean(!seasonOver && examCd && examCd.status === 'done');
       const pct = st.total ? Math.round((st.answered / st.total) * 100) : 0;
 
       const metaTags = [];
@@ -2214,17 +2300,22 @@
         });
       }
 
-      const examStripHtml = examItem && examCd
+      const doneBannerHtml = isExamDone
+        ? `<div class="subject-done-stamp">✓ تم الامتحان</div>`
+        : '';
+
+      const examStripHtml = !seasonOver && examItem && examCd
         ? `
-          <div class="subject-exam-strip">
+          <div class="subject-exam-strip ${examCd.status !== 'done' ? `strip-heat-${examCd.heatLevel}` : 'is-done'}">
             <span class="subject-exam-date">📅 ${escapeHtml(examItem.shortDateAr)} · ${escapeHtml(examItem.timeRangeAr)}</span>
-            <span class="subject-exam-cd ${examCd.isUrgent ? 'is-urgent' : ''} ${examCd.status === 'live' ? 'is-live' : ''} ${examCd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(examItem.startIso)}" data-exam-end="${escapeHtml(examItem.endIso)}">${escapeHtml(formatCountdownInlineAr(examCd))}</span>
+            <span class="subject-exam-cd ${examCd.status !== 'done' ? `heat-${examCd.heatLevel}` : ''} ${examCd.isUrgent ? 'is-urgent' : ''} ${examCd.status === 'live' ? 'is-live' : ''} ${examCd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(examItem.startIso)}" data-exam-end="${escapeHtml(examItem.endIso)}">${escapeHtml(formatCountdownInlineAr(examCd))}</span>
           </div>
         `
         : '';
 
       return `
-        <article class="subject-card ${escapeHtml(s.cardClass || '')}" data-subject="${escapeHtml(s.id)}">
+        <article class="subject-card ${escapeHtml(s.cardClass || '')} ${isExamDone ? 'is-exam-done' : ''}" data-subject="${escapeHtml(s.id)}">
+          ${doneBannerHtml}
           <div class="subject-card-top">
             <span class="subject-code ${escapeHtml(s.codeClass || '')}" dir="ltr">${escapeHtml(s.badge)}</span>
             <span class="subject-progress-pill">${st.answered} / ${st.total}</span>
@@ -2278,16 +2369,20 @@
     el.subjectHubDesc.textContent = hub.descAr || '';
     el.subjectHubDesc.classList.toggle('hidden', !hub.descAr);
     if (el.subjectHubExamTimer) {
-      const examItem = getExamItemForSubject(subj.id);
+      const seasonOver = isExamSeasonOver();
+      lastRenderedExamLayoutSig = buildExamLayoutStateSig();
+      const examItem = !seasonOver ? getExamItemForSubject(subj.id) : null;
       if (examItem) {
         const cd = computeExamCountdown(examItem.startIso, examItem.endIso);
         el.subjectHubExamTimer.classList.remove('hidden');
+        el.subjectHubExamTimer.classList.toggle('is-exam-done', cd.status === 'done');
         el.subjectHubExamTimer.innerHTML = `
           <span>📅 موعد الامتحان: <strong>${escapeHtml(examItem.dayDateAr)}</strong> (${escapeHtml(examItem.timeRangeAr)})</span>
-          <span class="subject-exam-cd ${cd.isUrgent ? 'is-urgent' : ''} ${cd.status === 'live' ? 'is-live' : ''} ${cd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(examItem.startIso)}" data-exam-end="${escapeHtml(examItem.endIso)}">${escapeHtml(formatCountdownInlineAr(cd))}</span>
+          <span class="subject-exam-cd ${cd.status !== 'done' ? `heat-${cd.heatLevel}` : ''} ${cd.isUrgent ? 'is-urgent' : ''} ${cd.status === 'live' ? 'is-live' : ''} ${cd.status === 'done' ? 'is-done' : ''}" data-exam-cd-inline="1" data-exam-start="${escapeHtml(examItem.startIso)}" data-exam-end="${escapeHtml(examItem.endIso)}">${escapeHtml(formatCountdownInlineAr(cd))}</span>
         `;
       } else {
         el.subjectHubExamTimer.classList.add('hidden');
+        el.subjectHubExamTimer.classList.remove('is-exam-done');
         el.subjectHubExamTimer.innerHTML = '';
       }
     }
