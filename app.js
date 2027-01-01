@@ -7333,6 +7333,8 @@
       menuOpen = Boolean(nextOpen);
       surahMenu.classList.toggle('hidden', !menuOpen);
       player.classList.toggle('is-menu-open', menuOpen);
+      const topbarEl = player.closest('.topbar');
+      if (topbarEl) topbarEl.classList.toggle('quran-menu-active', menuOpen);
       toggleBtn.setAttribute('aria-expanded', String(menuOpen));
       if (menuOpen) {
         renderSurahMenu();

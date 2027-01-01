@@ -14731,6 +14731,15 @@ body.tab-hidden .owner-pulse-dot {
 }
 
 /* Surah Dropdown Menu (Ruled-Notebook Theme, Sticky Under Player) */
+.topbar {
+  z-index: 60;
+}
+
+.topbar.quran-menu-active,
+.topbar:has(.quran-top-player.is-menu-open) {
+  z-index: 180;
+}
+
 .quran-surah-menu {
   position: absolute;
   top: calc(100% + 8px);
