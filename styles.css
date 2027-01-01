@@ -16085,3 +16085,116 @@ body.rating-gate-locked {
   border-color: rgba(230, 184, 76, 0.45);
   background: rgba(230, 184, 76, 0.10);
 }
+
+/* ============================================================================
+   OWNER VISITOR PROFILE — QURAN LISTENING TELEMETRY PANEL (v20270101-07)
+   ============================================================================ */
+.owner-quran-section {
+  border-right: 3.5px solid var(--primary);
+}
+
+.owner-quran-section.is-live {
+  border-right-color: var(--success);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(11, 92, 230, 0.04));
+}
+
+.owner-quran-subblock {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.owner-quran-sublabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.owner-quran-reciters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.owner-quran-reciter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.owner-quran-reciter-card.is-live {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.owner-quran-reciter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.owner-quran-reciter-top strong {
+  font-size: 0.92rem;
+  color: var(--primary);
+}
+
+[data-theme="dark"] .owner-quran-reciter-top strong {
+  color: #fde68a;
+}
+
+.owner-quran-tracks-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.owner-quran-track-live {
+  border-color: var(--success) !important;
+  background: var(--success-bg) !important;
+}
+
+.owner-quran-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(11, 92, 230, 0.09);
+  color: var(--primary);
+  border: 1px solid rgba(11, 92, 230, 0.22);
+}
+
+.owner-quran-live-pill.is-playing {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.owner-quran-chip-live {
+  border-color: var(--success) !important;
+  background: var(--success-bg) !important;
+}
+
+[data-theme="dark"] .owner-quran-section.is-live {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(121, 174, 242, 0.08));
+}
+
+[data-theme="dark"] .owner-quran-reciter-card {
+  background: #171d29;
+  border-color: rgba(203, 213, 225, 0.16);
+}
+
+[data-theme="dark"] .owner-quran-live-pill {
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.32);
+}

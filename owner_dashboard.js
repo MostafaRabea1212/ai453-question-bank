@@ -678,6 +678,13 @@
           title: 'فتح جدول الامتحانات النهائية',
           detail: ''
         };
+      case 'quran_play':
+        return {
+          icon: '📖',
+          tone: 'info',
+          title: 'شغّل تلاوة قرآنية',
+          detail: item || lec
+        };
       default:
         return {
           icon: '•',
@@ -717,6 +724,11 @@
             if (Number(s.pdf_views || 0) > 0) {
               studyBits.push(`PDF: ${s.pdf_views}`);
             }
+            const quranLiveChip = s.quran_is_playing
+              ? `<span class="owner-quran-live-pill is-playing">📖 يشغّل القرآن الآن · ${escapeHtml([s.quran_reciter, s.quran_surah].filter(Boolean).join(' — '))}</span>`
+              : s.quran_has_listened && Number(s.quran_seconds || 0) > 0
+                ? `<span class="owner-quran-live-pill">📖 القرآن: ${escapeHtml(formatDurationSecAr(s.quran_seconds))}${s.quran_surah ? ` · ${escapeHtml(s.quran_surah)}` : ''}</span>`
+                : '';
             return `
               <div class="owner-row-item owner-live-rich-item">
                 <div class="owner-row-main">
@@ -727,6 +739,7 @@
                     ${s.is_blocked ? '<span class="owner-live-chip chip-danger">محظور</span>' : ''}
                   </div>
                   <strong>${escapeHtml(subj)} ${locParts.length ? `· ${escapeHtml(locParts.join(' · '))}` : ''}</strong>
+                  ${quranLiveChip}
                   <span class="owner-row-meta">${escapeHtml(os)} · ${escapeHtml(br)} · ${escapeHtml(ref)} · ${themeLbl} · ${viewLbl}</span>
                   <span class="owner-row-meta owner-study-meta">${escapeHtml(studyBits.join(' · '))}</span>
                 </div>
@@ -778,6 +791,7 @@
 
     let list = rawList.filter((v) => {
       if (activeVisitorFilter === 'online' && !v.is_online_now) return false;
+      if (activeVisitorFilter === 'quran' && !v.quran_has_listened && !v.quran_is_playing) return false;
       if (activeVisitorFilter === 'returning' && Number(v.total_visits || 0) <= 1) return false;
       if (activeVisitorFilter === 'feedback' && Number(v.feedback_count || 0) <= 0) return false;
       if (activeVisitorFilter === 'blocked' && !v.is_blocked) return false;
@@ -786,6 +800,8 @@
           v.visitor_tag,
           `#${v.visitor_tag}`,
           v.known_name,
+          v.quran_reciter,
+          v.quran_surah,
           OS_LABELS[v.os_family] || v.os_family,
           BROWSER_LABELS[v.browser_family] || v.browser_family,
           REFERRER_LABELS[v.referrer_source] || v.referrer_source,
@@ -802,6 +818,7 @@
 
     list = list.slice().sort((a, b) => {
       if (activeVisitorSort === 'minutes') return Number(b.total_minutes || 0) - Number(a.total_minutes || 0);
+      if (activeVisitorSort === 'quran') return Number(b.quran_seconds || 0) - Number(a.quran_seconds || 0);
       if (activeVisitorSort === 'solved') return Number(b.solved_questions || 0) - Number(a.solved_questions || 0);
       if (activeVisitorSort === 'visits') return Number(b.total_visits || 0) - Number(a.total_visits || 0);
       return Number(a.seconds_ago ?? 99999999) - Number(b.seconds_ago ?? 99999999);
@@ -863,6 +880,13 @@
               <div class="owner-fb-intel-chip"><span>الجهاز والنظام:</span> <strong>${escapeHtml(dev)} · ${escapeHtml(os)} · ${escapeHtml(br)}</strong></div>
               <div class="owner-fb-intel-chip"><span>المصدر والتفضيل:</span> <strong>${escapeHtml(ref)} · ${themeLbl} · ${viewLbl}</strong></div>
               <div class="owner-fb-intel-chip"><span>آخر مكان:</span> <strong>${escapeHtml(lastLoc)}</strong></div>
+              <div class="owner-fb-intel-chip ${v.quran_is_playing ? 'owner-quran-chip-live' : ''}"><span>📖 مشغّل القرآن:</span> <strong>${
+                v.quran_is_playing
+                  ? `▶ يشغّل الآن (${formatDurationSecAr(v.quran_seconds)}) · ${escapeHtml([v.quran_reciter, v.quran_surah].filter(Boolean).join(' — '))}`
+                  : v.quran_has_listened
+                    ? `استمع ${formatDurationSecAr(v.quran_seconds)} · ${escapeHtml([v.quran_reciter, v.quran_surah].filter(Boolean).join(' — '))}`
+                    : 'لم يشغّله بعد'
+              }</strong></div>
             </div>
 
             <div class="owner-visitor-card-foot">
@@ -938,12 +962,25 @@
     }
   }
 
+  function formatDurationSecAr(totalSecs) {
+    const s = Math.max(0, Math.round(Number(totalSecs || 0)));
+    if (s <= 0) return '0 ثانية';
+    if (s < 60) return `${s} ثانية`;
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (hrs > 0) {
+      return mins > 0 ? `${hrs} س و${mins} د` : `${hrs} ساعة`;
+    }
+    return rem > 0 ? `${mins} د و${rem} ث` : `${mins} دقيقة`;
+  }
+
   function matchesDrawerEventFilter(ev, filterKey) {
     const t = ev.event_type || '';
     if (filterKey === 'all') return true;
     if (filterKey === 'answers') return t === 'mcq_answer' || t === 'lecture_complete';
     if (filterKey === 'wrong') return t === 'mcq_answer' && ev.is_correct === false;
-    if (filterKey === 'media') return t === 'pdf_view' || t === 'pdf_download' || t === 'audio_play' || t === 'audio_download';
+    if (filterKey === 'media') return t === 'pdf_view' || t === 'pdf_download' || t === 'audio_play' || t === 'audio_download' || t === 'quran_play';
     if (filterKey === 'study') return t === 'mcq_hint' || t === 'mcq_explain' || t === 'topic_explain' || t === 'problem_explain' || t === 'question_copy';
     if (filterKey === 'nav') return t === 'subject_open' || t === 'lecture_view' || t === 'section_view' || t === 'chat_open' || t === 'schedule_view';
     return true;
@@ -1084,6 +1121,87 @@
     const subjs = Array.isArray(d.subjects) ? d.subjects : [];
     const sessions = Array.isArray(d.recent_sessions) ? d.recent_sessions : [];
     const chats = Array.isArray(d.chat_threads) ? d.chat_threads : [];
+    const qData = d.quran && typeof d.quran === 'object' ? d.quran : {};
+    const qHasListened = Boolean(qData.has_listened);
+    const qIsPlaying = Boolean(qData.is_playing_now);
+    const qTotalSecs = Number(qData.total_seconds || 0);
+    const qTotalPlays = Number(qData.total_plays || 0);
+    const qReciters = Array.isArray(qData.by_reciter) ? qData.by_reciter : [];
+    const qTracks = Array.isArray(qData.tracks) ? qData.tracks : [];
+
+    const quranSectionHtml = !qHasListened
+      ? `
+        <div class="owner-section-box owner-quran-section">
+          <div class="owner-sec-head-row">
+            <h4>📖 مشغّل القرآن الكريم</h4>
+            <span class="owner-live-chip">⚪ لم يشغّل القرآن بعد</span>
+          </div>
+          <div class="owner-empty">هذا الطالب لم يشغّل مشغّل القرآن الكريم حتى الآن.</div>
+        </div>
+      `
+      : `
+        <div class="owner-section-box owner-quran-section ${qIsPlaying ? 'is-live' : ''}">
+          <div class="owner-sec-head-row">
+            <h4>📖 مشغّل القرآن الكريم (حالة التشغيل والتفاصيل)</h4>
+            <span class="owner-live-chip ${qIsPlaying ? 'is-live' : ''}">
+              ${qIsPlaying ? '● يشغّل القرآن الآن' : `🎧 استمع من قبل · آخر تشغيل ${qData.last_played_ago != null ? escapeHtml(formatAgoAr(qData.last_played_ago)) : '—'}`}
+            </span>
+          </div>
+
+          <div class="owner-drawer-env-grid owner-quran-summary-grid">
+            <div class="owner-mini-stat">
+              <span>حالة المشغّل</span>
+              <strong>${qIsPlaying ? '▶ مشغّل الآن' : '⏸ متوقف حالياً'}</strong>
+            </div>
+            <div class="owner-mini-stat">
+              <span>إجمالي مدة الاستماع</span>
+              <strong>${escapeHtml(formatDurationSecAr(qTotalSecs))}</strong>
+            </div>
+            <div class="owner-mini-stat">
+              <span>${qIsPlaying ? 'يستمع الآن للشيخ' : 'آخر شيخ استمع له'}</span>
+              <strong>${escapeHtml(qData.current_reciter || '—')}</strong>
+            </div>
+            <div class="owner-mini-stat">
+              <span>${qIsPlaying ? 'السورة الحالية' : 'آخر سورة شغّلها'}</span>
+              <strong>${escapeHtml(qData.current_surah || '—')}</strong>
+            </div>
+          </div>
+
+          ${qReciters.length ? `
+            <div class="owner-quran-subblock">
+              <div class="owner-quran-sublabel">التوزيع حسب الشيخ (${qReciters.length}) · إجمالي ${qTotalPlays} مرة تشغيل</div>
+              <div class="owner-quran-reciters-grid">
+                ${qReciters.map((r) => `
+                  <div class="owner-quran-reciter-card ${r.is_playing_now ? 'is-live' : ''}">
+                    <div class="owner-quran-reciter-top">
+                      <strong>✦ ${escapeHtml(r.reciter_name || r.reciter_id || 'قارئ')}</strong>
+                      ${r.is_playing_now ? '<span class="owner-live-chip is-live">▶ الآن</span>' : ''}
+                    </div>
+                    <span class="owner-row-meta">المدة: <strong>${escapeHtml(formatDurationSecAr(r.listened_seconds))}</strong> · ${r.surahs_count} سورة · ${r.play_count} تشغيل</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${qTracks.length ? `
+            <div class="owner-quran-subblock">
+              <div class="owner-quran-sublabel">السور التي شغّلها بالتفصيل (${qTracks.length})</div>
+              <div class="owner-list owner-quran-tracks-list">
+                ${qTracks.map((t) => `
+                  <div class="owner-row-item ${t.is_playing_now ? 'owner-quran-track-live' : ''}">
+                    <div class="owner-row-main">
+                      <strong>${t.is_playing_now ? '▶ ' : '🎧 '}${escapeHtml(t.surah_title || t.track_id)}</strong>
+                      <span class="owner-row-meta">${escapeHtml(t.reciter_name || '—')} · استمع ${escapeHtml(formatDurationSecAr(t.listened_seconds))} · ${t.play_count} مرة تشغيل</span>
+                    </div>
+                    <span class="owner-live-chip ${t.is_playing_now ? 'is-live' : ''}">${t.is_playing_now ? '● يشغّلها الآن' : escapeHtml(formatAgoAr(t.seconds_ago))}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
 
     // If active session filter is no longer present in sessions, reset cleanly
     if (activeDrawerSessionFilter !== 'all' && !sessions.some((s) => s.session_id === activeDrawerSessionFilter)) {
@@ -1205,9 +1323,11 @@
         <div class="owner-kpi-card">
           <span class="owner-kpi-label">الملفات والصوتيات</span>
           <strong class="owner-kpi-val">${d.pdf_views} / ${d.pdf_downloads}</strong>
-          <span class="owner-kpi-sub">PDF · 🎧 ${d.audio_plays || 0} صوت · ${d.hints_opened} تلميح · ${d.explains_opened} شرح</span>
+          <span class="owner-kpi-sub">PDF · 🎧 ${d.audio_plays || 0} محاضرة · 📖 ${qHasListened ? formatDurationSecAr(qTotalSecs) : '0 ث'}</span>
         </div>
       </div>
+
+      ${quranSectionHtml}
 
       <div class="owner-section-box">
         <h4>بيانات الجهاز والاتصال والتفضيلات</h4>
@@ -2049,16 +2169,18 @@
               <div id="ownerVisitorsFilterGroup" class="owner-mini-pills">
                 <button class="chip-btn active" data-vfilter="all" type="button">الكل</button>
                 <button class="chip-btn" data-vfilter="online" type="button">متصل الآن</button>
+                <button class="chip-btn" data-vfilter="quran" type="button">📖 مشغّل القرآن</button>
                 <button class="chip-btn" data-vfilter="returning" type="button">عائدون</button>
                 <button class="chip-btn" data-vfilter="feedback" type="button">لديهم شات مشفّر</button>
                 <button class="chip-btn" data-vfilter="blocked" type="button">محظورون</button>
               </div>
             </div>
             <div class="owner-visitors-toolbar">
-              <input id="ownerVisitorsSearchInput" class="owner-visitors-search" type="search" maxlength="60" placeholder="ابحث برمز المستخدم #... أو الاسم أو المتصفح أو المادة..." />
+              <input id="ownerVisitorsSearchInput" class="owner-visitors-search" type="search" maxlength="60" placeholder="ابحث برمز المستخدم #... أو الشيخ أو السورة أو المادة..." />
               <div id="ownerVisitorsSortGroup" class="owner-mini-pills">
                 <button class="chip-btn active" data-vsort="last_seen" type="button">الأحدث نشاطاً</button>
                 <button class="chip-btn" data-vsort="minutes" type="button">الأكثر وقتاً</button>
+                <button class="chip-btn" data-vsort="quran" type="button">📖 الأكثر استماعاً</button>
                 <button class="chip-btn" data-vsort="solved" type="button">الأكثر أسئلة</button>
                 <button class="chip-btn" data-vsort="visits" type="button">الأكثر زيارات</button>
               </div>

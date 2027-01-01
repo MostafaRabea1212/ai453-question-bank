@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20270101-06';
+  window.APP_VERSION = '20270101-07';
 
   // Global Top-Center Quran MP3 Player (Multi-Reciter Scalable Playlist)
   // Reciter 1 (Default): Sheikh Tarek Youssef Arafa (Featured Ghafir Qiyam 1445 FIRST + Surahs 5-13)
@@ -38,55 +38,73 @@
           {
             id: 'quran-005-maidah-tarek-arafa',
             surahNum: 5,
+            badgeAr: 'تراويح 1440',
             titleAr: 'سورة المائدة',
+            fullTitleAr: 'سورة المائدة كاملة — مصحف التراويح 1440',
             file: 'audio/quran_005_maidah_tarek_arafa.mp3'
           },
           {
             id: 'quran-006-anam-tarek-arafa',
             surahNum: 6,
+            badgeAr: 'تراويح 1440',
             titleAr: 'سورة الأنعام',
+            fullTitleAr: 'سورة الأنعام كاملة — مصحف التراويح 1440',
             file: 'audio/quran_006_anam_tarek_arafa.mp3'
           },
           {
             id: 'quran-007-araf-tarek-arafa',
             surahNum: 7,
+            badgeAr: 'تراويح 1434',
             titleAr: 'سورة الأعراف',
+            fullTitleAr: 'أول سورة الأعراف — تراويح رمضان 1434',
             file: 'audio/quran_007_araf_tarek_arafa.mp3'
           },
           {
             id: 'quran-008-anfal-tarek-arafa',
             surahNum: 8,
+            badgeAr: 'تراويح',
             titleAr: 'سورة الأنفال',
+            fullTitleAr: 'سورة الأنفال كاملة — صلاة التراويح',
             file: 'audio/quran_008_anfal_tarek_arafa.mp3'
           },
           {
             id: 'quran-009-tawbah-tarek-arafa',
             surahNum: 9,
+            badgeAr: 'تراويح',
             titleAr: 'سورة التوبة',
+            fullTitleAr: 'سورة التوبة (1–110) — صلاة التراويح',
             file: 'audio/quran_009_tawbah_tarek_arafa.mp3'
           },
           {
             id: 'quran-010-yunus-tarek-arafa',
             surahNum: 10,
+            badgeAr: 'تراويح',
             titleAr: 'سورة يونس',
+            fullTitleAr: 'سورة يونس كاملة — صلاة التراويح',
             file: 'audio/quran_010_yunus_tarek_arafa.mp3'
           },
           {
             id: 'quran-011-hud-tarek-arafa',
             surahNum: 11,
+            badgeAr: 'صلاة القيام',
             titleAr: 'سورة هود',
+            fullTitleAr: 'مقطع خاشع من سورة هود — صلاة القيام',
             file: 'audio/quran_011_hud_tarek_arafa.mp3'
           },
           {
             id: 'quran-012-yusuf-tarek-arafa',
             surahNum: 12,
+            badgeAr: 'قيام 1444',
             titleAr: 'سورة يوسف',
+            fullTitleAr: 'سورة يوسف كاملة — صلاة القيام 1444',
             file: 'audio/quran_012_yusuf_tarek_arafa.mp3'
           },
           {
             id: 'quran-013-rad-tarek-arafa',
             surahNum: 13,
+            badgeAr: 'رمضان 1439',
             titleAr: 'سورة الرعد',
+            fullTitleAr: 'ما تيسر من سورة الرعد — رمضان 1439',
             file: 'audio/quran_013_rad_tarek_arafa.mp3'
           }
         ]

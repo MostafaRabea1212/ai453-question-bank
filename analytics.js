@@ -293,6 +293,34 @@
     ).catch(() => {});
   };
 
+  // Dedicated Quran audio playback tracker (status, exact listening seconds, Sheikh, Surah)
+  window.trackQuranListening = function (opts = {}) {
+    if (!isConfigured()) return;
+    if (isOwnerIgnored()) return;
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+
+    const trackId = String(opts.trackId || '').trim();
+    if (!trackId) return;
+    const curSid = getActiveSessionId();
+    const delta = Math.max(0, Math.min(60, Math.round(Number(opts.secondsDelta || 0))));
+
+    callRpc(
+      'track_quran_listening_v1',
+      {
+        p_visitor_id: visitorId,
+        p_session_id: curSid,
+        p_track_id: trackId,
+        p_reciter_id: String(opts.reciterId || ''),
+        p_reciter_name: String(opts.reciterName || ''),
+        p_surah_title: String(opts.surahTitle || ''),
+        p_seconds_delta: delta,
+        p_is_playing: Boolean(opts.isPlaying),
+        p_is_new_play: Boolean(opts.isNewPlay)
+      },
+      Boolean(opts.keepalive)
+    ).catch(() => {});
+  };
+
   if (isConfigured()) {
     setTimeout(() => sendHeartbeat(false), 1200);
     setInterval(() => {

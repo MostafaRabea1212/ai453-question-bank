@@ -7234,6 +7234,36 @@
       } catch (_) {}
     }
 
+    // One-time cleanup of cached studio durations for the 9 replaced Tarek Arafa Qiyam Surahs
+    // (NEVER touches Surah Ghafir or Sheikh Said Al-Dabbah saved positions!)
+    if (!playlistStore.qiyamStyleV1) {
+      [
+        'quran-005-maidah-tarek-arafa',
+        'quran-006-anam-tarek-arafa',
+        'quran-007-araf-tarek-arafa',
+        'quran-008-anfal-tarek-arafa',
+        'quran-009-tawbah-tarek-arafa',
+        'quran-010-yunus-tarek-arafa',
+        'quran-011-hud-tarek-arafa',
+        'quran-012-yusuf-tarek-arafa',
+        'quran-013-rad-tarek-arafa'
+      ].forEach((tid) => {
+        if (playlistStore.positions && playlistStore.positions[tid]) {
+          delete playlistStore.positions[tid];
+        }
+      });
+      playlistStore.qiyamStyleV1 = true;
+      persistPlaylistStore();
+    }
+
+    function buildQuranSrc(tr) {
+      const f = String(tr && tr.file ? tr.file : '');
+      if (!f) return '';
+      if (tr.id === 'quran-ghafir-tarek-arafa') return f;
+      const ver = window.APP_VERSION ? encodeURIComponent(String(window.APP_VERSION)) : '';
+      return ver ? `${f}${f.includes('?') ? '&' : '?'}v=${ver}` : f;
+    }
+
     const defaultId = cfg.defaultTrackId || tracks[0].id;
     let activeIdx = tracks.findIndex((t) => t.id === playlistStore.activeId);
     if (activeIdx < 0) activeIdx = tracks.findIndex((t) => t.id === defaultId);
@@ -7245,6 +7275,41 @@
     let knownDuration = 0;
     let lastSavedAt = 0;
     let menuOpen = false;
+
+    // Accurate per-student Quran listening telemetry (status, duration, Sheikh, Surah)
+    let quranPendingSec = 0;
+    let quranTrackedTrackId = '';
+    let quranIsActivelyPlaying = false;
+
+    function flushQuranAnalytics({ isPlaying, isNewPlay = false, keepalive = false, trackOverride = null } = {}) {
+      if (typeof window.trackQuranListening !== 'function') return;
+      const tr = trackOverride || activeTrack();
+      if (!tr || !tr.id) return;
+      const delta = Math.max(0, Math.min(60, Math.round(quranPendingSec)));
+      quranPendingSec = 0;
+      if (!isNewPlay && delta === 0 && !isPlaying && !quranIsActivelyPlaying) return;
+      quranIsActivelyPlaying = Boolean(isPlaying);
+      if (isPlaying) quranTrackedTrackId = tr.id;
+      window.trackQuranListening({
+        trackId: tr.id,
+        reciterId: tr.reciterId || '',
+        reciterName: tr.reciterAr || tr.shortReciterAr || '',
+        surahTitle: tr.titleAr || '',
+        secondsDelta: delta,
+        isPlaying: Boolean(isPlaying),
+        isNewPlay: Boolean(isNewPlay),
+        keepalive: Boolean(keepalive)
+      });
+    }
+
+    setInterval(() => {
+      if (!audio.paused && !audio.ended && audio.readyState >= 2) {
+        quranPendingSec += 1;
+        if (quranPendingSec >= 20) {
+          flushQuranAnalytics({ isPlaying: true, isNewPlay: false, keepalive: false });
+        }
+      }
+    }, 1000);
 
     function activeTrack() {
       return tracks[activeIdx] || tracks[0];
@@ -7437,6 +7502,10 @@
     }
 
     function loadTrack(idx, autoPlay) {
+      const prevTrack = activeTrack();
+      if (quranIsActivelyPlaying || quranPendingSec > 0) {
+        flushQuranAnalytics({ isPlaying: false, isNewPlay: false, keepalive: false, trackOverride: prevTrack });
+      }
       const safeIdx = ((idx % tracks.length) + tracks.length) % tracks.length;
       activeIdx = safeIdx;
       const tr = activeTrack();
@@ -7448,9 +7517,10 @@
       knownDuration = saved && Number(saved.duration) > 0 ? Number(saved.duration) : 0;
       pendingRestoreSec = saved && Number(saved.time) > 0.5 ? Number(saved.time) : null;
       lastSavedAt = 0;
+      quranTrackedTrackId = '';
 
       audio.pause();
-      audio.src = tr.file;
+      audio.src = buildQuranSrc(tr);
       audio.load();
       if (seekBar && !knownDuration) seekBar.value = '0';
       syncQuranTime();
@@ -7495,7 +7565,7 @@
       if (Number(initSaved.duration) > 0) knownDuration = Number(initSaved.duration);
       if (Number(initSaved.time) > 0.5) pendingRestoreSec = Number(initSaved.time);
     }
-    audio.src = initTrack.file;
+    audio.src = buildQuranSrc(initTrack);
     player.classList.remove('hidden');
 
     if (toggleBtn) {
@@ -7629,6 +7699,9 @@
       if (pendingRestoreSec !== null) applyPendingRestore();
       updateQuranMediaSession();
       syncQuranUI();
+      const tr = activeTrack();
+      const isNew = !quranIsActivelyPlaying || quranTrackedTrackId !== tr.id;
+      flushQuranAnalytics({ isPlaying: true, isNewPlay: isNew, keepalive: false });
     });
     audio.addEventListener('playing', () => {
       player.classList.remove('is-loading');
@@ -7642,11 +7715,13 @@
       player.classList.remove('is-loading');
       saveQuranPos(true);
       syncQuranUI();
+      flushQuranAnalytics({ isPlaying: false, isNewPlay: false, keepalive: false });
     });
     audio.addEventListener('ended', () => {
       player.classList.remove('is-loading');
       pendingRestoreSec = null;
       writeQuranPos(0, knownDuration, activeTrack().id);
+      flushQuranAnalytics({ isPlaying: false, isNewPlay: false, keepalive: false });
       const sameRec = tracks.filter((t) => t.reciterId === activeTrack().reciterId);
       const pos = sameRec.findIndex((t) => t.globalIdx === activeIdx);
       if (sameRec.length > 1 && pos >= 0 && pos < sameRec.length - 1) {
@@ -7682,11 +7757,21 @@
       if (timeEl) timeEl.textContent = 'خطأ تحميل';
     });
 
-    // Always persist exact second when closing tab, refreshing, or backgrounding the browser
-    window.addEventListener('pagehide', () => saveQuranPos(true));
+    // Always persist exact second & flush listening telemetry when closing tab or refreshing
+    window.addEventListener('pagehide', () => {
+      saveQuranPos(true);
+      if (quranIsActivelyPlaying || quranPendingSec > 0) {
+        flushQuranAnalytics({ isPlaying: false, isNewPlay: false, keepalive: true });
+      }
+    });
     window.addEventListener('beforeunload', () => saveQuranPos(true));
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') saveQuranPos(true);
+      if (document.visibilityState === 'hidden') {
+        saveQuranPos(true);
+        if (quranPendingSec > 0) {
+          flushQuranAnalytics({ isPlaying: !audio.paused && !audio.ended, isNewPlay: false, keepalive: true });
+        }
+      }
     });
 
     syncQuranTime();
