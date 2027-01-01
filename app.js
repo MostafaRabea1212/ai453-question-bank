@@ -7170,22 +7170,55 @@
     const restartBtn = document.getElementById('quranRestartBtn');
     const toggleBtn = document.getElementById('quranSurahToggleBtn');
     const surahMenu = document.getElementById('quranSurahMenu');
+    const reciterTabsEl = document.getElementById('quranReciterTabs');
     const surahListEl = document.getElementById('quranSurahList');
     const menuSubEl = document.getElementById('quranMenuSub');
     if (!cfg || !player || !audio || !playBtn) return;
 
-    const tracks = Array.isArray(cfg.tracks) && cfg.tracks.length
-      ? cfg.tracks.filter((t) => t && t.file)
-      : (cfg.file ? [{ id: cfg.id || cfg.file, surahNum: cfg.surahNum || 9, titleAr: cfg.titleAr || 'قرآن كريم', file: cfg.file }] : []);
+    // Normalize reciters list (supports both multi-reciter `reciters` and flat `tracks`)
+    const reciters = Array.isArray(cfg.reciters) && cfg.reciters.length
+      ? cfg.reciters
+          .filter((r) => r && Array.isArray(r.tracks) && r.tracks.length)
+          .map((r) => ({
+            id: String(r.id || r.shortReciterAr || 'reciter'),
+            reciterAr: r.reciterAr || r.shortReciterAr || 'تلاوة قرآنية',
+            shortReciterAr: r.shortReciterAr || r.reciterAr || '',
+            tracks: r.tracks.filter((t) => t && t.file)
+          }))
+      : [{
+          id: 'default',
+          reciterAr: cfg.reciterAr || cfg.shortReciterAr || 'تلاوة قرآنية',
+          shortReciterAr: cfg.shortReciterAr || cfg.reciterAr || '',
+          tracks: Array.isArray(cfg.tracks) && cfg.tracks.length
+            ? cfg.tracks.filter((t) => t && t.file)
+            : (cfg.file ? [{ id: cfg.id || cfg.file, surahNum: cfg.surahNum || 9, titleAr: cfg.titleAr || 'قرآن كريم', file: cfg.file }] : [])
+        }];
+
+    // Build flat indexed track list with reciter metadata attached
+    const tracks = [];
+    reciters.forEach((rec, rIdx) => {
+      rec.tracks.forEach((t, tIdx) => {
+        tracks.push({
+          ...t,
+          reciterId: rec.id,
+          reciterIdx: rIdx,
+          reciterAr: rec.reciterAr,
+          shortReciterAr: rec.shortReciterAr,
+          trackIdxInReciter: tIdx,
+          globalIdx: tracks.length
+        });
+      });
+    });
     if (!tracks.length) return;
 
-    const QURAN_POS_KEY = 'mnu_quran_pos_v1';
-    const QURAN_PLAYLIST_KEY = 'mnu_quran_playlist_v2';
-    const fullReciter = cfg.reciterAr || cfg.shortReciterAr || '';
-    const shortReciter = cfg.shortReciterAr || fullReciter;
-    if (reciterEl) reciterEl.textContent = shortReciter;
+    const QURAN_POS_KEY_V1 = 'mnu_quran_pos_v1';
+    const QURAN_PLAYLIST_KEY_V2 = 'mnu_quran_playlist_v2';
+    const QURAN_PLAYLIST_KEY = 'mnu_quran_playlist_v3';
+
     if (menuSubEl) {
-      menuSubEl.textContent = `${shortReciter || 'القارئ'} · ${tracks.length} سور`;
+      menuSubEl.textContent = reciters.length > 1
+        ? `${reciters.length} قراء · ${tracks.length} تلاوة`
+        : `${reciters[0].shortReciterAr || 'القارئ'} · ${tracks.length} سور`;
     }
     if (toggleBtn && tracks.length <= 1) {
       toggleBtn.disabled = true;
@@ -7194,16 +7227,25 @@
     function readPlaylistStore() {
       const store = { activeId: '', positions: {} };
       try {
-        const rawV2 = localStorage.getItem(QURAN_PLAYLIST_KEY);
-        if (rawV2) {
-          const parsed = JSON.parse(rawV2);
+        const rawV3 = localStorage.getItem(QURAN_PLAYLIST_KEY);
+        if (rawV3) {
+          const parsed = JSON.parse(rawV3);
           if (parsed && typeof parsed === 'object') {
             if (typeof parsed.activeId === 'string') store.activeId = parsed.activeId;
             if (parsed.positions && typeof parsed.positions === 'object') store.positions = parsed.positions;
           }
         }
-        // Migrate legacy single-track position (v1) smoothly
-        const rawV1 = localStorage.getItem(QURAN_POS_KEY);
+        // Preserve previously saved per-Surah timestamps from v2 & v1 without overriding the new v3 default featured track!
+        const rawV2 = localStorage.getItem(QURAN_PLAYLIST_KEY_V2);
+        if (rawV2) {
+          const p2 = JSON.parse(rawV2);
+          if (p2 && p2.positions && typeof p2.positions === 'object') {
+            Object.keys(p2.positions).forEach((k) => {
+              if (!store.positions[k]) store.positions[k] = p2.positions[k];
+            });
+          }
+        }
+        const rawV1 = localStorage.getItem(QURAN_POS_KEY_V1);
         if (rawV1) {
           const old = JSON.parse(rawV1);
           if (old && old.id && Number.isFinite(Number(old.time)) && !store.positions[old.id]) {
@@ -7212,7 +7254,6 @@
               duration: Number.isFinite(Number(old.duration)) && Number(old.duration) > 0 ? Number(old.duration) : 0,
               updatedAt: Number(old.updatedAt || Date.now())
             };
-            if (!store.activeId) store.activeId = old.id;
           }
         }
       } catch (_) {}
@@ -7231,6 +7272,7 @@
     if (activeIdx < 0) activeIdx = tracks.findIndex((t) => t.id === defaultId);
     if (activeIdx < 0) activeIdx = 0;
 
+    let menuReciterId = tracks[activeIdx].reciterId;
     let isSeeking = false;
     let pendingRestoreSec = null;
     let knownDuration = 0;
@@ -7300,27 +7342,56 @@
     }
 
     function renderSurahMenu() {
-      if (!surahListEl) return;
       const playing = !audio.paused && !audio.ended;
-      const curId = activeTrack().id;
-      surahListEl.innerHTML = tracks.map((t, idx) => {
-        const isCurrent = t.id === curId;
+      const curTrack = activeTrack();
+
+      if (reciterTabsEl) {
+        if (reciters.length > 1) {
+          reciterTabsEl.classList.remove('hidden');
+          reciterTabsEl.innerHTML = reciters.map((rec) => {
+            const isTabSelected = rec.id === menuReciterId;
+            const isReciterPlaying = playing && curTrack.reciterId === rec.id;
+            return `
+              <button
+                class="quran-reciter-tab ${isTabSelected ? 'is-selected' : ''} ${isReciterPlaying ? 'is-live' : ''}"
+                type="button"
+                role="tab"
+                aria-selected="${isTabSelected}"
+                data-quran-reciter="${escapeHtml(rec.id)}"
+              >
+                <span class="quran-reciter-tab-name">${escapeHtml(rec.shortReciterAr)}</span>
+                <span class="quran-reciter-tab-count">${rec.tracks.length}</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          reciterTabsEl.classList.add('hidden');
+          reciterTabsEl.innerHTML = '';
+        }
+      }
+
+      if (!surahListEl) return;
+      const visibleTracks = tracks.filter((t) => t.reciterId === menuReciterId);
+      surahListEl.innerHTML = visibleTracks.map((t) => {
+        const isCurrent = t.id === curTrack.id;
         const savedInfo = playlistStore.positions[t.id];
         const savedTime = savedInfo && Number(savedInfo.time) > 2 ? formatAudioTime(savedInfo.time) : '';
         const statusBadge = isCurrent
           ? (playing
             ? '<span class="quran-item-state is-live">▶ قيد التشغيل</span>'
             : '<span class="quran-item-state is-selected">✓ محددة</span>')
-          : (savedTime ? `<span class="quran-item-saved" dir="ltr">${escapeHtml(savedTime)}</span>` : '');
+          : t.badgeAr
+            ? `<span class="quran-item-featured-tag">${escapeHtml(t.badgeAr)}</span>`
+            : (savedTime ? `<span class="quran-item-saved" dir="ltr">${escapeHtml(savedTime)}</span>` : '');
         return `
           <button
-            class="quran-surah-item ${isCurrent ? 'is-active' : ''} ${isCurrent && playing ? 'is-playing' : ''}"
+            class="quran-surah-item ${isCurrent ? 'is-active' : ''} ${isCurrent && playing ? 'is-playing' : ''} ${t.featured ? 'is-featured' : ''}"
             type="button"
             role="option"
             aria-selected="${isCurrent}"
-            data-quran-idx="${idx}"
+            data-quran-idx="${t.globalIdx}"
           >
-            <span class="quran-surah-num" dir="ltr">${escapeHtml(String(t.surahNum || idx + 1))}</span>
+            <span class="quran-surah-num ${t.featured ? 'is-star' : ''}" dir="ltr">${escapeHtml(String(t.surahNum))}</span>
             <span class="quran-surah-name">${escapeHtml(t.titleAr || '')}</span>
             ${statusBadge}
           </button>
@@ -7337,6 +7408,7 @@
       if (topbarEl) topbarEl.classList.toggle('quran-menu-active', menuOpen);
       toggleBtn.setAttribute('aria-expanded', String(menuOpen));
       if (menuOpen) {
+        menuReciterId = activeTrack().reciterId;
         renderSurahMenu();
         const activeBtn = surahListEl && surahListEl.querySelector('.quran-surah-item.is-active');
         if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
@@ -7352,7 +7424,9 @@
       playBtn.setAttribute('aria-pressed', String(playing));
       playBtn.title = playing ? `إيقاف ${tr.titleAr}` : `تشغيل ${tr.titleAr}`;
       if (titleEl) titleEl.textContent = tr.titleAr || 'قرآن كريم';
-      player.title = fullReciter ? `${tr.titleAr} — ${fullReciter}` : tr.titleAr;
+      if (reciterEl) reciterEl.textContent = tr.shortReciterAr || tr.reciterAr || '';
+      const tipTitle = tr.fullTitleAr || tr.titleAr || 'قرآن كريم';
+      player.title = tr.reciterAr ? `${tipTitle} — ${tr.reciterAr}` : tipTitle;
       if (iconPlay) iconPlay.classList.toggle('hidden', playing);
       if (iconPause) iconPause.classList.toggle('hidden', !playing);
       if (menuOpen) renderSurahMenu();
@@ -7363,8 +7437,8 @@
       const tr = activeTrack();
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: tr.titleAr || 'قرآن كريم',
-          artist: fullReciter || 'تلاوة قرآنية',
+          title: tr.fullTitleAr || tr.titleAr || 'قرآن كريم',
+          artist: tr.reciterAr || 'تلاوة قرآنية',
           album: 'منصة المراجعة والأسئلة · MNU AI'
         });
         navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
@@ -7378,10 +7452,16 @@
           saveQuranPos(true);
         });
         navigator.mediaSession.setActionHandler('nexttrack', () => {
-          selectTrack((activeIdx + 1) % tracks.length, true);
+          const sameRec = tracks.filter((t) => t.reciterId === activeTrack().reciterId);
+          const pos = sameRec.findIndex((t) => t.globalIdx === activeIdx);
+          const next = sameRec[(pos + 1) % sameRec.length];
+          if (next) selectTrack(next.globalIdx, true);
         });
         navigator.mediaSession.setActionHandler('previoustrack', () => {
-          selectTrack((activeIdx - 1 + tracks.length) % tracks.length, true);
+          const sameRec = tracks.filter((t) => t.reciterId === activeTrack().reciterId);
+          const pos = sameRec.findIndex((t) => t.globalIdx === activeIdx);
+          const prev = sameRec[(pos - 1 + sameRec.length) % sameRec.length];
+          if (prev) selectTrack(prev.globalIdx, true);
         });
       } catch (_) {}
     }
@@ -7390,6 +7470,7 @@
       const safeIdx = ((idx % tracks.length) + tracks.length) % tracks.length;
       activeIdx = safeIdx;
       const tr = activeTrack();
+      menuReciterId = tr.reciterId;
       playlistStore.activeId = tr.id;
       persistPlaylistStore();
 
@@ -7459,6 +7540,20 @@
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
         setMenuOpen(!menuOpen);
+      });
+    }
+
+    if (reciterTabsEl) {
+      reciterTabsEl.addEventListener('click', (e) => {
+        const tabBtn = e.target.closest('[data-quran-reciter]');
+        if (!tabBtn) return;
+        e.stopPropagation();
+        const rid = tabBtn.dataset.quranReciter;
+        if (rid && rid !== menuReciterId) {
+          menuReciterId = rid;
+          renderSurahMenu();
+          if (surahListEl) surahListEl.scrollTop = 0;
+        }
       });
     }
 
@@ -7574,8 +7669,10 @@
       player.classList.remove('is-loading');
       pendingRestoreSec = null;
       writeQuranPos(0, knownDuration, activeTrack().id);
-      if (tracks.length > 1 && activeIdx < tracks.length - 1) {
-        loadTrack(activeIdx + 1, true);
+      const sameRec = tracks.filter((t) => t.reciterId === activeTrack().reciterId);
+      const pos = sameRec.findIndex((t) => t.globalIdx === activeIdx);
+      if (sameRec.length > 1 && pos >= 0 && pos < sameRec.length - 1) {
+        loadTrack(sameRec[pos + 1].globalIdx, true);
       } else {
         audio.currentTime = 0;
         if (seekBar) seekBar.value = '0';

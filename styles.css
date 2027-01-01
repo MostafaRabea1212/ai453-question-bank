@@ -14811,6 +14811,113 @@ body.tab-hidden .owner-pulse-dot {
   white-space: nowrap;
 }
 
+.quran-reciter-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 6px 6px 5px;
+  background: var(--surface-alt);
+  border-bottom: 1px dashed var(--border);
+}
+
+[data-theme="dark"] .quran-reciter-tabs {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.quran-reciter-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.quran-reciter-tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.quran-reciter-tab.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.quran-reciter-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quran-reciter-tab-count {
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 24, 56, 0.08);
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.quran-reciter-tab.is-selected .quran-reciter-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.quran-surah-item.is-featured {
+  border-color: rgba(11, 92, 230, 0.24);
+  background: rgba(11, 92, 230, 0.045);
+}
+
+[data-theme="dark"] .quran-surah-item.is-featured {
+  background: rgba(59, 130, 246, 0.09);
+  border-color: rgba(96, 165, 250, 0.28);
+}
+
+.quran-surah-num.is-star {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #b45309;
+  font-size: 0.82rem;
+}
+
+[data-theme="dark"] .quran-surah-num.is-star {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.36);
+  color: #fbbf24;
+}
+
+.quran-surah-item.is-active .quran-surah-num.is-star {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.quran-item-featured-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .quran-item-featured-tag {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
 .quran-surah-list {
   display: flex;
   flex-direction: column;

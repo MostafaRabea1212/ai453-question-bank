@@ -13,68 +13,145 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20270101-03';
+  window.APP_VERSION = '20270101-04';
 
-  // Global Top-Center Quran MP3 Player (9 Surahs by Said Al-Dabbah Al-Jazairi: 4 before & 4 after At-Tawbah)
+  // Global Top-Center Quran MP3 Player (Multi-Reciter Scalable Playlist)
+  // Reciter 1 (Default): Sheikh Tarek Youssef Arafa (Featured Ghafir Qiyam 1445 FIRST + Surahs 5-13)
+  // Reciter 2: Sheikh Said Al-Dabbah Al-Jazairi (Surahs 5-13)
   window.SITE_QURAN_AUDIO = {
-    reciterAr: 'القارئ سعيد الدباح الجزائري',
-    shortReciterAr: 'سعيد الدباح',
-    defaultTrackId: 'quran-tawbah-said-dabbah',
-    tracks: [
+    defaultTrackId: 'quran-ghafir-tarek-arafa',
+    reciters: [
       {
-        id: 'quran-005-maidah-said-dabbah',
-        surahNum: 5,
-        titleAr: 'سورة المائدة',
-        file: 'audio/quran_005_maidah_said_dabbah.mp3'
+        id: 'tarek-arafa',
+        reciterAr: 'القارئ طارق يوسف عرفة',
+        shortReciterAr: 'طارق يوسف عرفة',
+        tracks: [
+          {
+            id: 'quran-ghafir-tarek-arafa',
+            surahNum: '★',
+            featured: true,
+            badgeAr: 'قيام 1445',
+            titleAr: 'يوم هم بارزون · غافر',
+            fullTitleAr: 'سورة غافر (يوم هم بارزون) — صلاة القيام 1445',
+            file: 'audio/quran_ghafir_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-005-maidah-tarek-arafa',
+            surahNum: 5,
+            titleAr: 'سورة المائدة',
+            file: 'audio/quran_005_maidah_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-006-anam-tarek-arafa',
+            surahNum: 6,
+            titleAr: 'سورة الأنعام',
+            file: 'audio/quran_006_anam_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-007-araf-tarek-arafa',
+            surahNum: 7,
+            titleAr: 'سورة الأعراف',
+            file: 'audio/quran_007_araf_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-008-anfal-tarek-arafa',
+            surahNum: 8,
+            titleAr: 'سورة الأنفال',
+            file: 'audio/quran_008_anfal_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-009-tawbah-tarek-arafa',
+            surahNum: 9,
+            titleAr: 'سورة التوبة',
+            file: 'audio/quran_009_tawbah_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-010-yunus-tarek-arafa',
+            surahNum: 10,
+            titleAr: 'سورة يونس',
+            file: 'audio/quran_010_yunus_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-011-hud-tarek-arafa',
+            surahNum: 11,
+            titleAr: 'سورة هود',
+            file: 'audio/quran_011_hud_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-012-yusuf-tarek-arafa',
+            surahNum: 12,
+            titleAr: 'سورة يوسف',
+            file: 'audio/quran_012_yusuf_tarek_arafa.mp3'
+          },
+          {
+            id: 'quran-013-rad-tarek-arafa',
+            surahNum: 13,
+            titleAr: 'سورة الرعد',
+            file: 'audio/quran_013_rad_tarek_arafa.mp3'
+          }
+        ]
       },
       {
-        id: 'quran-006-anam-said-dabbah',
-        surahNum: 6,
-        titleAr: 'سورة الأنعام',
-        file: 'audio/quran_006_anam_said_dabbah.mp3'
-      },
-      {
-        id: 'quran-007-araf-said-dabbah',
-        surahNum: 7,
-        titleAr: 'سورة الأعراف',
-        file: 'audio/quran_007_araf_said_dabbah.mp3'
-      },
-      {
-        id: 'quran-008-anfal-said-dabbah',
-        surahNum: 8,
-        titleAr: 'سورة الأنفال',
-        file: 'audio/quran_008_anfal_said_dabbah.mp3'
-      },
-      {
-        id: 'quran-tawbah-said-dabbah',
-        surahNum: 9,
-        titleAr: 'سورة التوبة',
-        file: 'audio/quran_tawbah_said_dabbah.mp3',
-        sourceStartSec: 13.5
-      },
-      {
-        id: 'quran-010-yunus-said-dabbah',
-        surahNum: 10,
-        titleAr: 'سورة يونس',
-        file: 'audio/quran_010_yunus_said_dabbah.mp3'
-      },
-      {
-        id: 'quran-011-hud-said-dabbah',
-        surahNum: 11,
-        titleAr: 'سورة هود',
-        file: 'audio/quran_011_hud_said_dabbah.mp3'
-      },
-      {
-        id: 'quran-012-yusuf-said-dabbah',
-        surahNum: 12,
-        titleAr: 'سورة يوسف',
-        file: 'audio/quran_012_yusuf_said_dabbah.mp3'
-      },
-      {
-        id: 'quran-013-rad-said-dabbah',
-        surahNum: 13,
-        titleAr: 'سورة الرعد',
-        file: 'audio/quran_013_rad_said_dabbah.mp3'
+        id: 'said-dabbah',
+        reciterAr: 'القارئ سعيد الدباح الجزائري',
+        shortReciterAr: 'سعيد الدباح',
+        tracks: [
+          {
+            id: 'quran-005-maidah-said-dabbah',
+            surahNum: 5,
+            titleAr: 'سورة المائدة',
+            file: 'audio/quran_005_maidah_said_dabbah.mp3'
+          },
+          {
+            id: 'quran-006-anam-said-dabbah',
+            surahNum: 6,
+            titleAr: 'سورة الأنعام',
+            file: 'audio/quran_006_anam_said_dabbah.mp3'
+          },
+          {
+            id: 'quran-007-araf-said-dabbah',
+            surahNum: 7,
+            titleAr: 'سورة الأعراف',
+            file: 'audio/quran_007_araf_said_dabbah.mp3'
+          },
+          {
+            id: 'quran-008-anfal-said-dabbah',
+            surahNum: 8,
+            titleAr: 'سورة الأنفال',
+            file: 'audio/quran_008_anfal_said_dabbah.mp3'
+          },
+          {
+            id: 'quran-tawbah-said-dabbah',
+            surahNum: 9,
+            titleAr: 'سورة التوبة',
+            file: 'audio/quran_tawbah_said_dabbah.mp3',
+            sourceStartSec: 13.5
+          },
+          {
+            id: 'quran-010-yunus-said-dabbah',
+            surahNum: 10,
+            titleAr: 'سورة يونس',
+            file: 'audio/quran_010_yunus_said_dabbah.mp3'
+          },
+          {
+            id: 'quran-011-hud-said-dabbah',
+            surahNum: 11,
+            titleAr: 'سورة هود',
+            file: 'audio/quran_011_hud_said_dabbah.mp3'
+          },
+          {
+            id: 'quran-012-yusuf-said-dabbah',
+            surahNum: 12,
+            titleAr: 'سورة يوسف',
+            file: 'audio/quran_012_yusuf_said_dabbah.mp3'
+          },
+          {
+            id: 'quran-013-rad-said-dabbah',
+            surahNum: 13,
+            titleAr: 'سورة الرعد',
+            file: 'audio/quran_013_rad_said_dabbah.mp3'
+          }
+        ]
       }
     ]
   };
