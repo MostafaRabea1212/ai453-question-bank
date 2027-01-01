@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20270101-02" />
+  <link rel="stylesheet" href="styles.css?v=20270101-03" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -43,10 +43,7 @@
           <div class="quran-meta">
             <div class="quran-title-row">
               <span class="quran-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-              <button id="quranSurahToggleBtn" class="quran-surah-toggle-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="quranSurahMenu" title="اختر السورة من القائمة">
-                <strong id="quranTitleAr" class="quran-title-ar">سورة التوبة</strong>
-                <svg class="quran-chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
+              <strong id="quranTitleAr" class="quran-title-ar">سورة التوبة</strong>
               <span class="quran-sep" aria-hidden="true">·</span>
               <span id="quranReciterAr" class="quran-reciter-ar">سعيد الدباح</span>
               <span id="quranTimeLabel" class="quran-time-label" dir="ltr">00:00</span>
@@ -55,6 +52,10 @@
           </div>
           <button id="quranRestartBtn" class="quran-restart-btn" type="button" aria-label="إعادة التلاوة من البداية" title="إعادة من البداية">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <button id="quranSurahToggleBtn" class="quran-surah-toggle-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="quranSurahMenu" aria-label="اختيار سورة من قائمة السور" title="اختر السورة من القائمة">
+            <span class="quran-surah-toggle-label">السور</span>
+            <svg class="quran-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div id="quranSurahMenu" class="quran-surah-menu hidden" role="listbox" aria-label="قائمة السور القرآنية">
             <div class="quran-menu-head">
@@ -937,12 +938,12 @@
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20270101-02"></script>
-  <script defer src="data/exam_schedule.js?v=20270101-02"></script>
-  <script defer src="data/lecture_pdfs.js?v=20270101-02"></script>
-  <script defer src="data/lecture_recordings.js?v=20270101-02"></script>
-  <script defer src="app.js?v=20270101-02"></script>
-  <script defer src="chat_crypto.js?v=20270101-02"></script>
-  <script defer src="analytics.js?v=20270101-02"></script>
+  <script defer src="data/subjects_config.js?v=20270101-03"></script>
+  <script defer src="data/exam_schedule.js?v=20270101-03"></script>
+  <script defer src="data/lecture_pdfs.js?v=20270101-03"></script>
+  <script defer src="data/lecture_recordings.js?v=20270101-03"></script>
+  <script defer src="app.js?v=20270101-03"></script>
+  <script defer src="chat_crypto.js?v=20270101-03"></script>
+  <script defer src="analytics.js?v=20270101-03"></script>
 </body>
 </html>

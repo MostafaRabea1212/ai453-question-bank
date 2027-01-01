@@ -7454,6 +7454,14 @@
       });
     }
 
+    if (titleEl && tracks.length > 1) {
+      titleEl.style.cursor = 'pointer';
+      titleEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(!menuOpen);
+      });
+    }
+
     if (surahListEl) {
       surahListEl.addEventListener('click', (e) => {
         const itemBtn = e.target.closest('[data-quran-idx]');

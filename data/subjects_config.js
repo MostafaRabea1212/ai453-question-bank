@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20270101-02';
+  window.APP_VERSION = '20270101-03';
 
   // Global Top-Center Quran MP3 Player (9 Surahs by Said Al-Dabbah Al-Jazairi: 4 before & 4 after At-Tawbah)
   window.SITE_QURAN_AUDIO = {
