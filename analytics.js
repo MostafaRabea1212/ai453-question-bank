@@ -65,16 +65,43 @@
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
   }
 
+  function readCookieVal(name) {
+    try {
+      const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function writePersistentCookie(name, value, days = 365) {
+    try {
+      const maxAge = Math.max(86400, Math.round(days * 86400));
+      const sec = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${name}=${encodeURIComponent(String(value))}; path=/; max-age=${maxAge}; SameSite=Lax${sec}`;
+    } catch (_) {}
+  }
+
   function getOrCreateVisitorId() {
     try {
       let vid = localStorage.getItem(VISITOR_ID_KEY);
       if (!vid || vid.length < 10) {
-        vid = randomId('v');
-        localStorage.setItem(VISITOR_ID_KEY, vid);
+        const cookieVid = readCookieVal(VISITOR_ID_KEY);
+        if (cookieVid && cookieVid.length >= 10 && /^[A-Za-z0-9_-]+$/.test(cookieVid)) {
+          vid = cookieVid;
+        } else {
+          vid = randomId('v');
+        }
+        try { localStorage.setItem(VISITOR_ID_KEY, vid); } catch (_) {}
       }
+      writePersistentCookie(VISITOR_ID_KEY, vid, 400);
       return vid;
     } catch (_) {
-      return randomId('v');
+      const cookieVid = readCookieVal(VISITOR_ID_KEY);
+      if (cookieVid && cookieVid.length >= 10 && /^[A-Za-z0-9_-]+$/.test(cookieVid)) return cookieVid;
+      const vid = randomId('v');
+      writePersistentCookie(VISITOR_ID_KEY, vid, 400);
+      return vid;
     }
   }
 
@@ -2204,6 +2231,8 @@
   // Never blocks Owner Dashboard (#owner-stats / Desktop App) or offline users!
   // =========================================================================
   const PLATFORM_RATING_KEY = 'mnu_platform_rating_v1';
+  const PLATFORM_RATING_COOKIE = 'mnu_rated_v1';
+  const PLATFORM_RATING_IDB_NAME = 'mnu_rating_vault_db';
   const RATING_LABELS = {
     1: '⭐ نجمة واحدة (1 / 5) — ضعيف جداً، قولنا إيه اللي مضايقك نصلّحه',
     2: '⭐⭐ نجمتان (2 / 5) — يحتاج تحسينات، رأيك يساعدنا نطوّره',
@@ -2231,24 +2260,99 @@
     return document.querySelector('.app-shell');
   }
 
+  function idbRatingRead() {
+    return new Promise((resolve) => {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(PLATFORM_RATING_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('flags')) db.createObjectStore('flags');
+        };
+        req.onerror = () => resolve(null);
+        req.onsuccess = () => {
+          try {
+            const db = req.result;
+            const tx = db.transaction('flags', 'readonly');
+            const g = tx.objectStore('flags').get('rated');
+            g.onsuccess = () => { try { db.close(); } catch (_) {} resolve(g.result || null); };
+            g.onerror = () => { try { db.close(); } catch (_) {} resolve(null); };
+          } catch (_) {
+            resolve(null);
+          }
+        };
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function idbRatingWrite(record) {
+    try {
+      if (!window.indexedDB) return;
+      const req = indexedDB.open(PLATFORM_RATING_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('flags')) db.createObjectStore('flags');
+      };
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          const tx = db.transaction('flags', 'readwrite');
+          tx.objectStore('flags').put(record, 'rated');
+          tx.oncomplete = () => { try { db.close(); } catch (_) {} };
+        } catch (_) {}
+      };
+    } catch (_) {}
+  }
+
   function loadSavedPlatformRating() {
     try {
       const raw = localStorage.getItem(PLATFORM_RATING_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && Number(parsed.rating) >= 1 && Number(parsed.rating) <= 5) {
-        return parsed;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Number(parsed.rating) >= 1 && Number(parsed.rating) <= 5) {
+          return parsed;
+        }
       }
     } catch (_) {}
+    try {
+      const sraw = sessionStorage.getItem(PLATFORM_RATING_KEY);
+      if (sraw) {
+        const parsed = JSON.parse(sraw);
+        if (parsed && Number(parsed.rating) >= 1 && Number(parsed.rating) <= 5) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    const ck = readCookieVal(PLATFORM_RATING_COOKIE);
+    if (ck && /^[1-5]$/.test(ck)) {
+      return { rating: Number(ck), synced: true, fromCookie: true };
+    }
     return null;
   }
 
   function savePlatformRatingLocal(record) {
     ratingCompletedInMemory = true;
+    const safeRec = record && typeof record === 'object' ? record : { rating: 5, synced: true };
+    const ratingDigit = Math.min(5, Math.max(1, Math.round(Number(safeRec.rating || 5))));
     try {
-      localStorage.setItem(PLATFORM_RATING_KEY, JSON.stringify(record));
+      localStorage.setItem(PLATFORM_RATING_KEY, JSON.stringify(safeRec));
     } catch (_) {}
+    try {
+      sessionStorage.setItem(PLATFORM_RATING_KEY, JSON.stringify(safeRec));
+    } catch (_) {}
+    writePersistentCookie(PLATFORM_RATING_COOKIE, String(ratingDigit), 400);
+    idbRatingWrite({ rating: ratingDigit, submittedAt: safeRec.submittedAt || new Date().toISOString(), synced: safeRec.synced !== false });
   }
+
+  // Instant cross-tab sync: if the student submits a rating in Tab A, Tab B unlocks immediately!
+  window.addEventListener('storage', (e) => {
+    if (e && e.key === PLATFORM_RATING_KEY && e.newValue) {
+      ratingCompletedInMemory = true;
+      unlockRatingGateSafe();
+    }
+  });
 
   function isRatingGateOpen() {
     return Boolean(ratingEl.backdrop && !ratingEl.backdrop.classList.contains('hidden'));
@@ -2339,11 +2443,11 @@
     } catch (_) {}
   }
 
-  function initPlatformRatingGate() {
+  async function initPlatformRatingGate() {
     try {
       if (!ratingEl.backdrop || !ratingEl.form || !ratingEl.starsRow) return;
       if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-      if (ratingGateSuspendedForOwner || window.location.hash === '#owner-stats' || isOwnerIgnored()) {
+      if (ratingGateSuspendedForOwner || window.location.hash === '#owner-stats' || isOwnerIgnored() || isAutomatedOrPreviewBot()) {
         unlockRatingGateSafe();
         return;
       }
@@ -2355,9 +2459,37 @@
       const saved = loadSavedPlatformRating();
       if (saved || ratingCompletedInMemory) {
         unlockRatingGateSafe();
+        // Mirror existing localStorage flag into cookie + IndexedDB + sessionStorage so it NEVER repeats!
+        if (saved) savePlatformRatingLocal(saved);
         if (saved && saved.synced === false) {
           setTimeout(() => retryUnsyncedRatingInBackground(saved), 2500);
         }
+        return;
+      }
+
+      // Check IndexedDB backup BEFORE showing the modal
+      const idbSaved = await idbRatingRead();
+      if (idbSaved && Number(idbSaved.rating) >= 1 && Number(idbSaved.rating) <= 5) {
+        savePlatformRatingLocal(idbSaved);
+        unlockRatingGateSafe();
+        return;
+      }
+
+      // Check Supabase server for this visitor_id BEFORE showing the modal (strict 1.8s timeout)
+      if (isConfigured() && visitorId) {
+        try {
+          const chk = await callRpcWithTimeout('check_visitor_rated_v1', { p_visitor_id: visitorId }, 1800);
+          if (chk && chk.ok && chk.rated === true) {
+            savePlatformRatingLocal({ rating: 5, submittedAt: new Date().toISOString(), synced: true, fromServer: true });
+            unlockRatingGateSafe();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Re-check owner suspension or cross-tab completion that might have occurred during async checks
+      if (ratingCompletedInMemory || ratingGateSuspendedForOwner || window.location.hash === '#owner-stats' || isOwnerIgnored()) {
+        unlockRatingGateSafe();
         return;
       }
 
@@ -2478,8 +2610,19 @@
 
           const commentText = ratingEl.comment ? ratingEl.comment.value.trim().slice(0, 1500) : '';
           const payload = buildRatingPayload(selectedRating, commentText);
-          let synced = false;
+          const submittedAt = new Date().toISOString();
 
+          // Save IMMEDIATELY across all 4 local layers BEFORE awaiting network so closing/refreshing
+          // mid-submit can NEVER cause the rating prompt to appear again!
+          savePlatformRatingLocal({
+            rating: selectedRating,
+            comment: commentText,
+            submittedAt,
+            synced: false,
+            payload
+          });
+
+          let synced = false;
           if (isConfigured()) {
             try {
               const res = await callRpcWithTimeout('submit_platform_rating_v1', payload, 6000);
@@ -2489,14 +2632,14 @@
             }
           }
 
-          // ALWAYS persist & unlock so a network hiccup NEVER traps any student!
-          savePlatformRatingLocal({
-            rating: selectedRating,
-            comment: commentText,
-            submittedAt: new Date().toISOString(),
-            synced,
-            payload: synced ? undefined : payload
-          });
+          if (synced) {
+            savePlatformRatingLocal({
+              rating: selectedRating,
+              comment: commentText,
+              submittedAt,
+              synced: true
+            });
+          }
 
           showRatingStatus('✓ شكراً لتقييمك! بالتوفيق في الامتحانات 🤍', false);
           if (ratingEl.submitBtn) {
