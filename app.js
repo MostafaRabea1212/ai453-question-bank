@@ -4859,7 +4859,7 @@
       });
     }
 
-    if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'midterm', 'pdfs', 'practice', 'mock'].includes(ctx.section)) {
+    if (ctx.section && ['summary', 'mcq', 'problems', 'formulas', 'sheet', 'midterm', 'finalExam', 'pdfs', 'practice', 'mock'].includes(ctx.section)) {
       const secSig = `${ctx.subject}|${ctx.section}|${ctx.lectureNum}`;
       if (secSig !== lastTrackedSectionSig) {
         lastTrackedSectionSig = secSig;
@@ -4924,7 +4924,7 @@
       if (!sid || !SUBJECTS[sid]) return null;
       const subj = SUBJECTS[sid];
       const rawMode = params.get('m') || (subj.hasHub ? 'hub' : 'curriculum');
-      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet', 'midterm', 'practice', 'mock'];
+      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet', 'midterm', 'finalExam', 'practice', 'mock'];
       const mode = allowedModes.includes(rawMode) ? rawMode : (subj.hasHub ? 'hub' : 'curriculum');
       const lNum = parseInt(params.get('l') || '0', 10);
       const lectureIndex = Number.isInteger(lNum) && lNum >= 0 ? lNum : 0;
@@ -5019,7 +5019,7 @@
     const sid = snap.subjectId || '';
     if (!sid) return 'home';
     const mode = snap.mode || '';
-    if (mode === 'hub' || mode === 'sheet' || mode === 'midterm' || mode === 'practice' || mode === 'mock') return `${sid}|${mode}`;
+    if (mode === 'hub' || mode === 'sheet' || mode === 'midterm' || mode === 'finalExam' || mode === 'practice' || mode === 'mock') return `${sid}|${mode}`;
     if (mode === 'pdfs') {
       return `${sid}|pdfs|${snap.pdfIndex === null || snap.pdfIndex === undefined ? 'grid' : snap.pdfIndex}`;
     }
@@ -5108,6 +5108,8 @@
           ensureSheetLoaded(sid).catch(() => {});
         } else if (mode === 'midterm') {
           ensureMidtermLoaded(sid).catch(() => {});
+        } else if (mode === 'finalExam') {
+          ensureFinalExamLoaded(sid).catch(() => {});
         } else if (mode === 'practice' || mode === 'mock') {
           ensureDlStudioLoaded(sid).catch(() => {});
         } else if (mode === 'hub') {
@@ -5460,7 +5462,7 @@
       const target = e.target.closest('[data-enter-hub-mode]') || e.target.closest('[data-hub-mode]');
       if (!target || !state.subjectId) return;
       const mode = target.dataset.enterHubMode || target.dataset.hubMode;
-      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet' || mode === 'midterm' || mode === 'practice' || mode === 'mock') {
+      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet' || mode === 'midterm' || mode === 'finalExam' || mode === 'practice' || mode === 'mock') {
         setSubjectMode(state.subjectId, mode);
       }
     });
