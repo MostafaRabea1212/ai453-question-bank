@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20270101-12';
+  window.APP_VERSION = '20270101-13';
 
   // Global Top-Center Quran MP3 Player (Multi-Reciter Scalable Playlist)
   // Reciter 1 (Default): Sheikh Said Al-Dabbah Al-Jazairi (Default: Surah At-Tawbah + Surahs 5-13)
@@ -693,8 +693,8 @@
             pillClass: 'final-exam-pill',
             titleEn: 'Comprehensive Final Mock Exam',
             titleAr: 'الامتحان الشامل التجريبي (60 درجة)',
-            descAr: '40 اختر بنمط الميدتيرم (20) + 12 مسألة بإدخال الناتج (20) + 20 كود أكمل بالاختيار (20). الشرح والتصحيح بعد التسليم فقط.',
-            metaTags: ['⏱ 90 دقيقة', '40 اختر (20)', '12 مسألة (20)', '20 كود أكمل (20)'],
+            descAr: '40 اختر بنمط الميدتيرم (20) + 20 مسألة تغطي كل المنهج برقم المحاضرة والسلايد (20) + 20 كود أكمل بالاختيار (20). الشرح والتصحيح بعد التسليم فقط.',
+            metaTags: ['⏱ 90 دقيقة', '40 اختر (20)', '20 مسألة (20)', '20 كود أكمل (20)'],
             btnAr: 'ادخل الامتحان الشامل ←'
           },
           {

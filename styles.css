@@ -17418,3 +17418,16 @@ body.fe-exam-locked,
     grid-template-columns: 120px 1fr 64px;
   }
 }
+
+.fe-prob-source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}

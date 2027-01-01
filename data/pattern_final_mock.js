@@ -14,7 +14,7 @@ window.registerFinalExam('pattern', {
   courseAr: 'التعرف على الأنماط · د. مينا س. يونان',
   titleEn: 'Comprehensive Final Mock Exam — Pattern Recognition',
   titleAr: 'الامتحان الشامل التجريبي (60 درجة · ساعة ونصف)',
-  subtitleAr: '40 سؤال اختيار من متعدد بنمط الميدتيرم (20 درجة) + جميع مسائل المنهج بإدخال الناتج النهائي (20 درجة) + كود المحاضرة الأخيرة أكمل بالاختيار (20 درجة)',
+  subtitleAr: '40 سؤال اختيار من متعدد بنمط الميدتيرم (20 درجة) + جميع مسائل المنهج الـ 20 بإدخال الناتج النهائي مع رقم المحاضرة والسلايد (20 درجة) + كود المحاضرة الأخيرة أكمل بالاختيار (20 درجة)',
   durationMinutes: 90,
   durationSeconds: 5400,
   totalMarks: 60,
@@ -23,8 +23,8 @@ window.registerFinalExam('pattern', {
   codeMarks: 20,
   rulesAr: [
     'مدة الامتحان ساعة ونصف كاملة (90 دقيقة) تبدأ فور الضغط على «ابدأ الامتحان الآن».',
-    'توزيع الدرجات (60 درجة): 40 سؤال اختر بنمط الميدتيرم (20 درجة) + 12 مسألة شاملة للمنهج كله (20 درجة) + 20 سؤال أكمل على كود المحاضرة الأخيرة بالكامل (20 درجة).',
-    'في قسم المسائل: احسب الحل في كشكولك واكتب النتيجة النهائية فقط في الخانة المخصصة أسفل كل مسألة (يقبل الكسور أو الأرقام العشرية أو النسبة المئوية).',
+    'توزيع الدرجات (60 درجة): 40 سؤال اختر بنمط الميدتيرم (20 درجة) + 20 مسألة تغطي كل مسائل المنهج بالكامل (20 درجة · درجة لكل مسألة) + 20 فقرة أكمل على كود المحاضرة الأخيرة بالكامل (20 درجة).',
+    'في قسم المسائل: يظهر رقم المحاضرة والسلايد أعلى كل مسألة، احسب الحل في كشكولك واكتب النتيجة النهائية فقط في الخانة المخصصة (يقبل الكسور أو الأرقام العشرية أو النسبة المئوية).',
     'في قسم الكود: اضغط على الاختيار الصحيح لوضعه مباشرة داخل الفراغ في الكود.',
     'النسخ والتحديد ولقطات الشاشة معطّلة طوال مدة الامتحان، ولا يظهر التصحيح أو الشرح التفصيلي إلا بعد الضغط على «إنهاء وتسليم الامتحان» أو انتهاء الوقت تلقائياً.'
   ],
@@ -768,16 +768,17 @@ window.registerFinalExam('pattern', {
   ],
 
   /* ==========================================================================
-     SECTION 2: 12 CURRICULUM MATH PROBLEMS (20 Marks Total)
-     4 × 2.0 Marks + 8 × 1.5 Marks = 20.0 Marks Exact
-     Covers ALL mathematical topics across Lectures 1–9
+     SECTION 2: ALL 20 CURRICULUM MATH PROBLEMS (20 Marks · 1 Mark Each)
+     Covers 100% of every mathematical problem type across Lectures 1–9 + Sheet
+     Each problem displays its exact Lecture & Slide number in Section 2 ONLY
      ========================================================================== */
   problems: [
     {
       id: 'P1',
       num: 1,
-      marks: 2,
+      marks: 1,
       sourceRef: 'Lec 01 · Slides 16–18',
+      sourceRefAr: 'المحاضرة 1 · سلايد 16–18',
       shortLabelAr: 'حجم العينة (مجتمع محدود)',
       titleEn: 'Problem 1: Finite-Population-Adjusted Sample Size',
       titleAr: 'المسألة 1: حساب حجم العينة المعدَّل لمجتمع محدود',
@@ -797,7 +798,7 @@ window.registerFinalExam('pattern', {
         formulaLatex: 'n_0 = \\frac{(1.96)^2 \\times 0.5(0.5)}{(0.05)^2} = 384.16, \\quad n = \\frac{1000 \\times 384.16}{1000 + 384.16 - 1} = \\frac{384160}{1383.16} \\approx 277.74 \\Rightarrow 278',
         stepsEn: [
           '1) Given: N = 1000, Z = 1.96, p = 0.5, 1 − p = 0.5, e = 0.05.',
-          '2) Initial sample size: n₀ = (1.96² × 0.5 × 0.5) / 0.05² = (3.8416 × 0.25) / 0.0025 = 0.9604 / 0.0025 = 384.16.',
+          '2) Initial sample size: n₀ = (1.96² × 0.5 × 0.5) / 0.05² = 0.9604 / 0.0025 = 384.16.',
           '3) Finite population adjustment: n = (1000 × 384.16) / (1000 + 384.16 − 1) = 384,160 / 1383.16 ≈ 277.74.',
           '4) Round UP to whole students: n = ⌈277.74⌉ = 278 students.'
         ],
@@ -807,11 +808,73 @@ window.registerFinalExam('pattern', {
     {
       id: 'P2',
       num: 2,
-      marks: 1.5,
+      marks: 1,
+      sourceRef: 'Lec 02 · Slides 4–5',
+      sourceRefAr: 'المحاضرة 2 · سلايد 4–5',
+      shortLabelAr: 'التجميع التقسيمي WCSS',
+      titleEn: 'Problem 2: Partitional Clustering Centroid & WCSS',
+      titleAr: 'المسألة 2: حساب مركز المجموعة ومجموع المربعات الداخلي WCSS',
+      promptEn: 'A cluster contains three 2D points: A = (1, 2), B = (3, 2), and C = (2, 5). Compute the cluster centroid μ and calculate the Within-Cluster Sum of Squares (WCSS = Σ ||xᵢ − μ||²).',
+      formulaHintLatex: '\\mu = \\frac{1}{m}\\sum_{i=1}^{m} x_i, \\qquad \\text{WCSS} = \\sum_{i=1}^{m} \\|x_i - \\mu\\|^2',
+      inputLabelAr: 'اكتب قيمة WCSS النهائية:',
+      placeholderEn: 'e.g. 8',
+      grader: {
+        type: 'number',
+        exact: 8,
+        tolerance: 0.01,
+        acceptedTexts: ['8', '8.0']
+      },
+      correctDisplayEn: '8  (centroid μ = (2, 3), WCSS = 2 + 2 + 4 = 8)',
+      notebookSolution: {
+        formulaLatex: '\\mu = \\left(\\frac{1+3+2}{3}, \\frac{2+2+5}{3}\\right) = (2, 3), \\quad \\text{WCSS} = 2 + 2 + 4 = 8',
+        stepsEn: [
+          '1) Centroid μ = ((1 + 3 + 2)/3, (2 + 2 + 5)/3) = (2, 3).',
+          '2) ||A − μ||² = (1 − 2)² + (2 − 3)² = 1 + 1 = 2.',
+          '3) ||B − μ||² = (3 − 2)² + (2 − 3)² = 1 + 1 = 2.',
+          '4) ||C − μ||² = (2 − 2)² + (5 − 3)² = 0 + 4 = 4.',
+          '5) WCSS = 2 + 2 + 4 = 8.'
+        ],
+        explainAr: 'في التجميع التقسيمي نحسب أولاً مركز المجموعة `μ = (2, 3)` بمتوسط الإحداثيات، ثم نجمع مربعات المسافات الإقليدية من كل نقطة إلى المركز: `2 + 2 + 4 = 8`.'
+      }
+    },
+    {
+      id: 'P3',
+      num: 3,
+      marks: 1,
+      sourceRef: 'Lec 03 · Slide 9',
+      sourceRefAr: 'المحاضرة 3 · سلايد 9',
+      shortLabelAr: 'قاعدة الجمع للاحتمالات',
+      titleEn: 'Problem 3: Addition Rule for Overlapping Events',
+      titleAr: 'المسألة 3: قاعدة الجمع للأحداث المتداخلة (AI و IoT)',
+      promptEn: 'In a class of 100 students, 60 study AI, 50 study IoT, and 20 study both AI and IoT. Using the Addition Rule, calculate the probability P(AI ∪ IoT) that a randomly selected student studies AI or IoT.',
+      inputLabelAr: 'اكتب قيمة P(AI ∪ IoT) (رقم عشري أو كسر أو نسبة مئوية):',
+      placeholderEn: 'e.g. 0.9 or 90%',
+      grader: {
+        type: 'number',
+        exact: 0.9,
+        tolerance: 0.01,
+        acceptPercent: true,
+        acceptedTexts: ['0.9', '0.90', '9/10', '90/100', '90%']
+      },
+      correctDisplayEn: '0.90  (90/100 = 90%)',
+      notebookSolution: {
+        formulaLatex: 'P(A \\cup B) = P(A) + P(B) - P(A \\cap B) = 0.60 + 0.50 - 0.20 = 0.90',
+        stepsEn: [
+          '1) P(AI) = 60/100 = 0.60,  P(IoT) = 50/100 = 0.50,  P(AI ∩ IoT) = 20/100 = 0.20.',
+          '2) P(AI ∪ IoT) = 0.60 + 0.50 − 0.20 = 0.90 (90%).'
+        ],
+        explainAr: 'لأن الحدثين متداخلان نطبق قاعدة الجمع ونطرح التقاطع مرة واحدة لمنع التكرار: `0.60 + 0.50 − 0.20 = 0.90`.'
+      }
+    },
+    {
+      id: 'P4',
+      num: 4,
+      marks: 1,
       sourceRef: 'Lec 03 · Slides 12–15',
+      sourceRefAr: 'المحاضرة 3 · سلايد 12–15',
       shortLabelAr: 'الاحتمال الشرطي من الجدول',
-      titleEn: 'Problem 2: Conditional Probability from a 100-Patient Table',
-      titleAr: 'المسألة 2: الاحتمال الشرطي من جدول 100 مريض',
+      titleEn: 'Problem 4: Conditional Probability from a 100-Patient Table',
+      titleAr: 'المسألة 4: الاحتمال الشرطي من جدول 100 مريض',
       promptEn: 'In a hospital study of 100 patients: 30 have both Disease and Fever, 10 have Disease without Fever, 20 have Fever without Disease, and 40 have neither. Calculate the conditional probability P(Fever | Disease).',
       table: {
         headers: ['', 'Fever', 'No Fever', 'Total'],
@@ -838,17 +901,18 @@ window.registerFinalExam('pattern', {
           '2) Patients with both Disease and Fever = 30 → P(Disease ∩ Fever) = 30/100 = 0.30.',
           '3) P(Fever | Disease) = 0.30 / 0.40 = 30 / 40 = 0.75 (75%).'
         ],
-        explainAr: 'المطلوب هو احتمال وجود الحمّى **بشرط** وجود المرض، لذلك نقسم عدد المرضى الذين لديهم الاثنين معاً (`30`) على إجمالي صف المرضى (`40`) وليس عمود الحمّى (`50`)! فينتج `30/40 = 0.75`.'
+        explainAr: 'المطلوب هو احتمال وجود الحمّى **بشرط** وجود المرض، لذلك نقسم عدد المرضى الذين لديهم الاثنين معاً (`30`) على إجمالي صف المرضى (`40`) وليس عمود الحمّى (`50`) فينتج `30/40 = 0.75`.'
       }
     },
     {
-      id: 'P3',
-      num: 3,
-      marks: 2,
-      sourceRef: 'Lec 03 · Slides 18–21',
+      id: 'P5',
+      num: 5,
+      marks: 1,
+      sourceRef: 'Lec 03 · Slides 17–18',
+      sourceRefAr: 'المحاضرة 3 · سلايد 17–18',
       shortLabelAr: 'نظرية بايز والاحتمال الكلي',
-      titleEn: 'Problem 3: Bayes’ Theorem & Total Probability (Cat vs. Dog)',
-      titleAr: 'المسألة 3: نظرية بايز والاحتمال الكلي (تصنيف قط أم كلب)',
+      titleEn: 'Problem 5: Bayes’ Theorem & Total Probability (Cat vs. Dog)',
+      titleAr: 'المسألة 5: نظرية بايز والاحتمال الكلي (تصنيف قط أم كلب)',
       promptEn: 'An image belongs to Cat (C₁) or Dog (C₂) with priors P(Cat) = 0.4 and P(Dog) = 0.6. For feature X = "pointed ears", the likelihoods are P(X | Cat) = 0.8 and P(X | Dog) = 0.3. Using Bayes’ theorem, calculate the posterior probability P(Cat | X).',
       inputLabelAr: 'اكتب قيمة الاحتمال البعدي P(Cat | X):',
       placeholderEn: 'e.g. 0.64',
@@ -871,13 +935,43 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P4',
-      num: 4,
-      marks: 1.5,
-      sourceRef: 'Lec 04 · Slides 22–24',
+      id: 'P6',
+      num: 6,
+      marks: 1,
+      sourceRef: 'Lec 04 · Slides 8–13 & 20–21',
+      sourceRefAr: 'المحاضرة 4 · سلايد 8–13 و 20–21',
+      shortLabelAr: 'بايز الساذج متعدد الخصائص',
+      titleEn: 'Problem 6: Naive Bayes Multi-Feature Class Score',
+      titleAr: 'المسألة 6: حساب نتيجة تصنيف بايز الساذج لعينة متعددة الخصائص',
+      promptEn: 'In a Play Tennis Naive Bayes model for class Play = Yes, the class prior is P(Yes) = 0.6, and the conditional likelihoods for query X = (Sunny, Cool) are P(Sunny | Yes) = 0.5 and P(Cool | Yes) = 0.4. Calculate the unnormalized Naive Bayes score P(Yes) × P(Sunny | Yes) × P(Cool | Yes).',
+      inputLabelAr: 'اكتب النتيجة غير المطبَّعة Score(Yes):',
+      placeholderEn: 'e.g. 0.12',
+      grader: {
+        type: 'number',
+        exact: 0.12,
+        tolerance: 0.005,
+        acceptPercent: true,
+        acceptedTexts: ['0.12', '12%', '3/25']
+      },
+      correctDisplayEn: '0.12  (0.6 × 0.5 × 0.4 = 0.12)',
+      notebookSolution: {
+        formulaLatex: '\\text{Score}(\\text{Yes}) = P(\\text{Yes}) \\cdot P(\\text{Sunny} \\mid \\text{Yes}) \\cdot P(\\text{Cool} \\mid \\text{Yes}) = 0.6 \\times 0.5 \\times 0.4 = 0.12',
+        stepsEn: [
+          '1) Under conditional independence: P(X | Yes) = P(Sunny | Yes) × P(Cool | Yes) = 0.5 × 0.4 = 0.20.',
+          '2) Multiply by class prior: Score(Yes) = 0.6 × 0.20 = 0.12.'
+        ],
+        explainAr: 'في مصنّف `Naive Bayes` نفترض استقلال الخصائص شرطياً فنضرب الاحتمال القبلي في احتمالات جميع الخصائص مباشرة: `0.6 × 0.5 × 0.4 = 0.12`.'
+      }
+    },
+    {
+      id: 'P7',
+      num: 7,
+      marks: 1,
+      sourceRef: 'Lec 04 · Slides 14 & 22–24',
+      sourceRefAr: 'المحاضرة 4 · سلايد 14 و 22–24',
       shortLabelAr: 'تصحيح لابلاس في Naive Bayes',
-      titleEn: 'Problem 4: Naive Bayes with Laplace Correction',
-      titleAr: 'المسألة 4: مصنّف بايز الساذج مع تصحيح لابلاس',
+      titleEn: 'Problem 7: Naive Bayes with Laplace Correction',
+      titleAr: 'المسألة 7: مصنّف بايز الساذج مع تصحيح لابلاس',
       promptEn: 'In a 10-day dataset (6 Play = Yes, 4 Play = No), the categorical feature Outlook has K = 3 possible values (Sunny, Overcast, Rainy). In class Play = No, Outlook = Overcast occurs 0 times. Calculate the Laplace-corrected conditional probability P(Overcast | No).',
       inputLabelAr: 'اكتب قيمة P(Overcast | No) بعد تطبيق لابلاس (كسر أو عشري لـ 3 أرقام):',
       placeholderEn: 'e.g. 1/7 or 0.143',
@@ -899,13 +993,14 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P5',
-      num: 5,
-      marks: 2,
+      id: 'P8',
+      num: 8,
+      marks: 1,
       sourceRef: 'Lec 04 · Slides 25–27',
+      sourceRefAr: 'المحاضرة 4 · سلايد 25–27',
       shortLabelAr: 'كثافة التوزيع الغاوسي Gaussian PDF',
-      titleEn: 'Problem 5: Gaussian Naive Bayes Probability Density',
-      titleAr: 'المسألة 5: حساب دالة الكثافة الغاوسية لخاصية عددية',
+      titleEn: 'Problem 8: Gaussian Naive Bayes Probability Density',
+      titleAr: 'المسألة 8: حساب دالة الكثافة الغاوسية لخاصية عددية',
       promptEn: 'In Gaussian Naive Bayes for height classification, Class A has mean μ = 175 cm and standard deviation σ = 5 cm. Calculate the Gaussian probability density f(x = 180 | Class A). (Note: √(2π) ≈ 2.5066 and e⁻⁰·⁵ ≈ 0.6065).',
       formulaHintLatex: 'f(x \\mid C) = \\frac{1}{\\sigma\\sqrt{2\\pi}} \\exp\\!\\left(-\\frac{(x - \\mu)^2}{2\\sigma^2}\\right)',
       inputLabelAr: 'اكتب قيمة f(180 | Class A) (مقربة لـ 3 أو 4 أرقام عشرية):',
@@ -928,13 +1023,14 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P6',
-      num: 6,
-      marks: 1.5,
+      id: 'P9',
+      num: 9,
+      marks: 1,
       sourceRef: 'Lec 05 · Slides 16–19',
+      sourceRefAr: 'المحاضرة 5 · سلايد 16–19',
       shortLabelAr: 'تصنيف KNN بالمسافة الإقليدية',
-      titleEn: 'Problem 6: KNN Classification Using Euclidean Distance (k = 3)',
-      titleAr: 'المسألة 6: تصنيف نقطة جديدة بخوارزمية KNN عند k = 3',
+      titleEn: 'Problem 9: KNN Classification Using Euclidean Distance (k = 3)',
+      titleAr: 'المسألة 9: تصنيف نقطة جديدة بخوارزمية KNN عند k = 3',
       promptEn: 'Using Euclidean distance with k = 3 and majority voting, classify the query point Q = (2, 2) from the 5 labeled samples below. Write the predicted class label (Blue or Red).',
       table: {
         headers: ['Sample', 'X', 'Y', 'Class'],
@@ -967,13 +1063,14 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P7',
-      num: 7,
-      marks: 1.5,
+      id: 'P10',
+      num: 10,
+      marks: 1,
       sourceRef: 'Lec 05 · Slide 8',
+      sourceRefAr: 'المحاضرة 5 · سلايد 8',
       shortLabelAr: 'مسافة مانهاتن Manhattan L1',
-      titleEn: 'Problem 7: Manhattan Distance Calculation',
-      titleAr: 'المسألة 7: حساب مسافة مانهاتن بين متجهين',
+      titleEn: 'Problem 10: Manhattan Distance Calculation',
+      titleAr: 'المسألة 10: حساب مسافة مانهاتن بين متجهين',
       promptEn: 'Given two 3D feature vectors P = (2, 7, 1) and Q = (6, 4, 5), calculate the Manhattan distance d₁(P, Q).',
       inputLabelAr: 'اكتب قيمة مسافة مانهاتن d₁(P, Q):',
       placeholderEn: 'e.g. 11',
@@ -996,13 +1093,43 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P8',
-      num: 8,
-      marks: 1.5,
-      sourceRef: 'Lec 05 · Slide 22',
+      id: 'P11',
+      num: 11,
+      marks: 1,
+      sourceRef: 'Lec 05 · Slide 20',
+      sourceRefAr: 'المحاضرة 5 · سلايد 20',
+      shortLabelAr: 'توحيد المقياس Z-Score',
+      titleEn: 'Problem 11: Feature Scaling (Z-Score Standardization)',
+      titleAr: 'المسألة 11: توحيد مقياس الخصائص بطريقة Z-Score قبل KNN',
+      promptEn: 'Before applying KNN, the Age feature has mean μ = 40 and standard deviation σ = 10. Calculate the Z-score standardized value z = (x − μ) / σ for a person with Age x = 55.',
+      formulaHintLatex: 'z = \\frac{x - \\mu}{\\sigma}',
+      inputLabelAr: 'اكتب قيمة Z-Score للخاصية:',
+      placeholderEn: 'e.g. 1.5',
+      grader: {
+        type: 'number',
+        exact: 1.5,
+        tolerance: 0.01,
+        acceptedTexts: ['1.5', '+1.5', '3/2']
+      },
+      correctDisplayEn: '1.5  ((55 − 40) / 10 = 1.5)',
+      notebookSolution: {
+        formulaLatex: 'z = \\frac{55 - 40}{10} = \\frac{15}{10} = 1.5',
+        stepsEn: [
+          '1) Subtract mean: x − μ = 55 − 40 = 15.',
+          '2) Divide by standard deviation: z = 15 / 10 = 1.5.'
+        ],
+        explainAr: 'في تقييس `Z-Score` نطرح المتوسط ثم نقسم على الانحراف المعياري `(55 − 40) / 10 = 1.5` لمنع هيمنة الخصائص ذات القيم الكبيرة (مثل الدخل) على المسافات في `KNN`.'
+      }
+    },
+    {
+      id: 'P12',
+      num: 12,
+      marks: 1,
+      sourceRef: 'Lec 05 · Slides 22–23',
+      sourceRefAr: 'المحاضرة 5 · سلايد 22–23',
       shortLabelAr: 'مصفوفة الالتباس و F1-Score',
-      titleEn: 'Problem 8: Confusion Matrix & F1-Score Evaluation',
-      titleAr: 'المسألة 8: حساب مقياس F1-Score من مصفوفة الالتباس',
+      titleEn: 'Problem 12: Confusion Matrix & F1-Score Evaluation',
+      titleAr: 'المسألة 12: حساب مقياس F1-Score من مصفوفة الالتباس',
       promptEn: 'A binary classifier produces TP = 30, FP = 10, FN = 30, and TN = 30. Calculate Precision, Recall, and write the final F1-Score.',
       inputLabelAr: 'اكتب قيمة F1-Score النهائية:',
       placeholderEn: 'e.g. 0.6',
@@ -1021,17 +1148,47 @@ window.registerFinalExam('pattern', {
           '2) Recall = TP / (TP + FN) = 30 / (30 + 30) = 30 / 60 = 0.50.',
           '3) F1-Score = 2 × (0.75 × 0.50) / (0.75 + 0.50) = 0.75 / 1.25 = 0.60.'
         ],
-        explainAr: 'نحسب أولاً `Precision = 30/40 = 0.75` و `Recall = 30/60 = 0.50` ثم نعوض في المتوسط التوافقي `F1 = 2(0.75×0.50)/(0.75+0.50) = 0.75/1.25 = 0.60`.'
+        explainAr: 'نحسب أولاً `Precision = 30/40 = 0.75` و `Recall = 30/60 = 0.50` ثم نعوّض في المتوسط التوافقي `F1 = 2(0.75×0.50)/(0.75+0.50) = 0.75/1.25 = 0.60`.'
       }
     },
     {
-      id: 'P9',
-      num: 9,
-      marks: 2,
-      sourceRef: 'Lec 06–07 · Slides 22–24',
+      id: 'P13',
+      num: 13,
+      marks: 1,
+      sourceRef: 'Lec 06–07 · Slides 8–14',
+      sourceRefAr: 'المحاضرة 6–7 · سلايد 8–14',
+      shortLabelAr: 'الدالة التمييزية الخطية g(x)',
+      titleEn: 'Problem 13: Linear Discriminant Function Evaluation',
+      titleAr: 'المسألة 13: حساب قيمة الدالة التمييزية الخطية وتصنيف نقطة',
+      promptEn: 'A binary linear classifier uses the discriminant function g(x) = 2x₁ + x₂ − 5. Calculate the discriminant score g(x) for the point x = (3, 2).',
+      inputLabelAr: 'اكتب قيمة g(3, 2):',
+      placeholderEn: 'e.g. 3',
+      grader: {
+        type: 'number',
+        exact: 3,
+        tolerance: 0.01,
+        acceptedTexts: ['3', '+3', '3.0']
+      },
+      correctDisplayEn: '3  (g(3, 2) = 3 > 0 → Class +1)',
+      notebookSolution: {
+        formulaLatex: 'g(3, 2) = 2(3) + 2 - 5 = 6 + 2 - 5 = 3 > 0 \\implies \\text{Class } +1',
+        stepsEn: [
+          '1) Substitute x₁ = 3 and x₂ = 2 into g(x) = 2x₁ + x₂ − 5.',
+          '2) g(3, 2) = 6 + 2 − 5 = 3.',
+          '3) Since g(x) > 0, the point belongs to Class +1.'
+        ],
+        explainAr: 'نعوّض مباشرة بالإحداثيين `x₁ = 3` و `x₂ = 2` داخل `g(x) = 2x₁ + x₂ − 5` فيكون الناتج `3` (موجب ← تنتمي النقطة للفئة `+1`).'
+      }
+    },
+    {
+      id: 'P14',
+      num: 14,
+      marks: 1,
+      sourceRef: 'Lec 06–07 · Slides 17–20',
+      sourceRefAr: 'المحاضرة 6–7 · سلايد 17–20',
       shortLabelAr: 'تحديث أوزان Perceptron',
-      titleEn: 'Problem 9: Perceptron Weight/Bias Update & Verification',
-      titleAr: 'المسألة 9: تحديث أوزان وانحياز Perceptron والتحقق من النتيجة',
+      titleEn: 'Problem 14: Perceptron Weight/Bias Update & Verification',
+      titleAr: 'المسألة 14: تحديث أوزان وانحياز Perceptron والتحقق من النتيجة',
       promptEn: 'A Perceptron starts with w = [1, −1], b = 0, and learning rate η = 1. For a training sample x = (2, 3) with true label y = +1: evaluate g(x), perform one Perceptron update to find w_new and b_new, and calculate the updated discriminant score g_new(x).',
       inputLabelAr: 'اكتب قيمة النتيجة المحدَّثة g_new(x) بعد التحديث:',
       placeholderEn: 'e.g. 13',
@@ -1054,13 +1211,14 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P10',
-      num: 10,
-      marks: 1.5,
-      sourceRef: 'Lec 06–07 · Slide 33',
+      id: 'P15',
+      num: 15,
+      marks: 1,
+      sourceRef: 'Lec 06–07 · Slides 31 & 33',
+      sourceRefAr: 'المحاضرة 6–7 · سلايد 31 و 33',
       shortLabelAr: 'عرض هامش SVM',
-      titleEn: 'Problem 10: Linear SVM Margin Width Calculation',
-      titleAr: 'المسألة 10: حساب عرض الهامش M لمصنّف SVM خطي',
+      titleEn: 'Problem 15: Linear SVM Margin Width Calculation',
+      titleAr: 'المسألة 15: حساب عرض الهامش M لمصنّف SVM خطي',
       promptEn: 'A canonical linear SVM has decision boundary 3x₁ + 4x₂ − 10 = 0 (so w = [3, 4]). Calculate the geometric margin width M = 2 / ||w||.',
       inputLabelAr: 'اكتب قيمة عرض الهامش M:',
       placeholderEn: 'e.g. 0.4 or 2/5',
@@ -1082,13 +1240,45 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P11',
-      num: 11,
-      marks: 1.5,
-      sourceRef: 'Lec 06–07 · Slide 48',
+      id: 'P16',
+      num: 16,
+      marks: 1,
+      sourceRef: 'Lec 06–07 · Slides 34–36 & 62',
+      sourceRefAr: 'المحاضرة 6–7 · سلايد 34–36 و 62',
+      shortLabelAr: 'تحديد متجهات الدعم Support Vectors',
+      titleEn: 'Problem 16: Identifying SVM Support Vectors',
+      titleAr: 'المسألة 16: تحديد عدد متجهات الدعم Support Vectors في SVM',
+      promptEn: 'A canonical linear SVM has g(x) = x₁ + x₂ − 3. Given three positive training points (y = +1): P₁ = (2, 2), P₂ = (3, 1), and P₃ = (4, 3). Evaluate yᵢ(wᵀxᵢ + b) for each point and write HOW MANY of these 3 points are Support Vectors (satisfy yᵢ(wᵀxᵢ + b) = 1).',
+      inputLabelAr: 'اكتب عدد متجهات الدعم من بين النقاط الثلاث:',
+      placeholderEn: 'e.g. 2',
+      unitHintAr: 'نقطة',
+      grader: {
+        type: 'number',
+        exact: 2,
+        tolerance: 0.01,
+        acceptedTexts: ['2', '2 points', 'p1 and p2', 'p1, p2']
+      },
+      correctDisplayEn: '2  (P₁ = (2, 2) and P₂ = (3, 1) give 1; P₃ gives 4 > 1)',
+      notebookSolution: {
+        formulaLatex: 'P_1: (+1)(2+2-3)=1\\;(\\text{SV}), \\quad P_2: (+1)(3+1-3)=1\\;(\\text{SV}), \\quad P_3: (+1)(4+3-3)=4>1\\;(\\text{Not SV})',
+        stepsEn: [
+          '1) P₁ = (2, 2): y₁·g(P₁) = (+1)(2 + 2 − 3) = 1  → Support Vector.',
+          '2) P₂ = (3, 1): y₂·g(P₂) = (+1)(3 + 1 − 3) = 1  → Support Vector.',
+          '3) P₃ = (4, 3): y₃·g(P₃) = (+1)(4 + 3 − 3) = 4 > 1 → Not a Support Vector.',
+          '4) Total Support Vectors = 2.'
+        ],
+        explainAr: 'متجهات الدعم في `SVM` هي النقاط التي تحقق المساواة `yᵢ(wᵀxᵢ + b) = 1` بالضبط. بتعويض النقاط الثلاث نجد أن `P₁` و `P₂` يعطيان `1` بينما `P₃` يعطي `4`، إذن العدد يساوي `2`.'
+      }
+    },
+    {
+      id: 'P17',
+      num: 17,
+      marks: 1,
+      sourceRef: 'Lec 06–07 · Slides 48 & 63',
+      sourceRefAr: 'المحاضرة 6–7 · سلايد 48 و 63',
       shortLabelAr: 'حساب قيمة نواة RBF',
-      titleEn: 'Problem 11: Computing the SVM RBF (Gaussian) Kernel Value',
-      titleAr: 'المسألة 11: حساب قيمة دالة النواة الغاوسية RBF',
+      titleEn: 'Problem 17: Computing the SVM RBF (Gaussian) Kernel Value',
+      titleAr: 'المسألة 17: حساب قيمة دالة النواة الغاوسية RBF',
       promptEn: 'Calculate the RBF kernel similarity K(x₁, x₂) = exp(−γ ||x₁ − x₂||²) for x₁ = (1, 2), x₂ = (3, 2), and γ = 0.5. (Note: e⁻² ≈ 0.1353).',
       inputLabelAr: 'اكتب قيمة النواة K(x₁, x₂) (مقربة لـ 3 أرقام عشرية):',
       placeholderEn: 'e.g. 0.135',
@@ -1110,13 +1300,44 @@ window.registerFinalExam('pattern', {
       }
     },
     {
-      id: 'P12',
-      num: 12,
-      marks: 1.5,
-      sourceRef: 'Lec 08–09 · Slides 47–48',
+      id: 'P18',
+      num: 18,
+      marks: 1,
+      sourceRef: 'Lec 08–09 · Slides 23 & 31–32',
+      sourceRefAr: 'المحاضرة 8–9 · سلايد 23 و 31–32',
+      shortLabelAr: 'ذاكرة الصورة الرقمية KB',
+      titleEn: 'Problem 18: Digital Image Raw Memory Calculation (ORL 112×92)',
+      titleAr: 'المسألة 18: حساب حجم ذاكرة صورة وجه رمادية بالكيلوبايت',
+      promptEn: 'One ORL grayscale face image has dimensions 112 × 92 pixels with 8 bits (1 byte) per pixel. Calculate the raw memory size of one image in Kilobytes (KB), where 1 KB = 1024 bytes (round to 2 decimal places).',
+      inputLabelAr: 'اكتب حجم الصورة بالكيلوبايت (KB):',
+      placeholderEn: 'e.g. 10.06',
+      unitHintAr: 'KB',
+      grader: {
+        type: 'number',
+        exact: 10.0625,
+        tolerance: 0.05,
+        acceptedTexts: ['10.06', '10.0625', '10.06 kb', '10.1']
+      },
+      correctDisplayEn: '10.06 KB  (112 × 92 = 10,304 bytes ÷ 1024 = 10.0625 KB)',
+      notebookSolution: {
+        formulaLatex: '\\text{Pixels} = 112 \\times 92 = 10{,}304 \\text{ bytes}, \\qquad \\text{Size} = \\frac{10{,}304}{1024} = 10.0625 \\approx 10.06\\text{ KB}',
+        stepsEn: [
+          '1) Total pixels = 112 × 92 = 10,304 pixels.',
+          '2) Memory in bits = 10,304 × 8 = 82,432 bits → Memory in bytes = 10,304 bytes.',
+          '3) Convert to KB: 10,304 / 1024 = 10.0625 KB ≈ 10.06 KB.'
+        ],
+        explainAr: 'عدد البكسلات هو `112 × 92 = 10,304` بكسل، وكل بكسل يشغل `8` بت أي `1` بايت، وبقسمة `10,304` بايت على `1024` نحصل على `10.06` كيلوبايت.'
+      }
+    },
+    {
+      id: 'P19',
+      num: 19,
+      marks: 1,
+      sourceRef: 'Lec 08–09 · Slides 37 & 42',
+      sourceRefAr: 'المحاضرة 8–9 · سلايد 37 و 42',
       shortLabelAr: 'التباين التراكمي للـ PCA',
-      titleEn: 'Problem 12: PCA Cumulative Explained Variance Ratio',
-      titleAr: 'المسألة 12: حساب التباين التراكمي المفسَّر في PCA',
+      titleEn: 'Problem 19: PCA Cumulative Explained Variance Ratio',
+      titleAr: 'المسألة 19: حساب التباين التراكمي المفسَّر في PCA',
       promptEn: 'A PCA model produces explained variance ratios [0.42, 0.28, 0.18, 0.08, 0.04] across its 5 components. Calculate the cumulative explained variance retained by the first k = 3 principal components (as a decimal or percentage).',
       inputLabelAr: 'اكتب قيمة التباين التراكمي لأول 3 مكوّنات:',
       placeholderEn: 'e.g. 0.88 or 88%',
@@ -1134,7 +1355,38 @@ window.registerFinalExam('pattern', {
           '1) Sum the first 3 ratios: 0.42 + 0.28 + 0.18 = 0.88.',
           '2) In percentage: 0.88 × 100% = 88% of total variance retained.'
         ],
-        explainAr: 'التباين التراكمي لأول `k = 3` مكونات رئيسية هو مجموع أول `3` نسب تباين: `0.42 + 0.28 + 0.18 = 0.88` (أي `88%`) — وهو بالضبط ما تحسبه دالة `np.cumsum(pca.explained_variance_ratio_)`.'
+        explainAr: 'التباين التراكمي لأول `k = 3` مكوّنات رئيسية هو مجموع أول `3` نسب تباين: `0.42 + 0.28 + 0.18 = 0.88` (أي `88%`) — وهو ما تحسبه `np.cumsum(pca.explained_variance_ratio_)`.'
+      }
+    },
+    {
+      id: 'P20',
+      num: 20,
+      marks: 1,
+      sourceRef: 'Lec 08–09 · Slide 62',
+      sourceRefAr: 'المحاضرة 8–9 · سلايد 62',
+      shortLabelAr: 'قص الوجه وإحداثيات Haar ROI',
+      titleEn: 'Problem 20: Haar Cascade Bounding Box & Cropped ROI Pixel Area',
+      titleAr: 'المسألة 20: إحداثيات قص الوجه ومساحة منطقة الاهتمام Haar ROI',
+      promptEn: 'Haar Cascade detects a student face with bounding box (x, y, w, h) = (100, 80, 120, 150). Using gray[y:y+h, x:x+w], calculate the total number of pixels (cropped ROI area = w × h) in the extracted face image.',
+      inputLabelAr: 'اكتب إجمالي عدد البكسلات في الوجه المقصوص (w × h):',
+      placeholderEn: 'e.g. 18000',
+      unitHintAr: 'بكسل',
+      grader: {
+        type: 'number',
+        exact: 18000,
+        tolerance: 1,
+        acceptedTexts: ['18000', '18,000', '18000 pixels']
+      },
+      correctDisplayEn: '18,000 pixels  (Slice: gray[80:230, 100:220], Bottom-Right: (220, 230))',
+      notebookSolution: {
+        formulaLatex: '\\text{Slice: } \\texttt{gray[80:230, 100:220]}, \\quad \\text{Bottom-Right} = (220, 230), \\quad \\text{Area} = 120 \\times 150 = 18{,}000\\text{ px}',
+        stepsEn: [
+          '1) Row range (vertical): y to y + h = 80 to 80 + 150 = 230 → 80:230.',
+          '2) Column range (horizontal): x to x + w = 100 to 100 + 120 = 220 → 100:220.',
+          '3) Bottom-right corner: (x + w, y + h) = (220, 230); NumPy slice: gray[80:230, 100:220].',
+          '4) Extracted face shape = (150, 120) → Cropped ROI pixel area = 120 × 150 = 18,000 pixels.'
+        ],
+        explainAr: 'من الإحداثيات `(100, 80, 120, 150)` يكون تقطيع `NumPy` هو `gray[80:230, 100:220]` وأبعاد الصورة المقصوصة `(150 × 120)`، وبالتالي إجمالي عدد البكسلات هو `120 × 150 = 18,000` بكسل.'
       }
     }
   ],

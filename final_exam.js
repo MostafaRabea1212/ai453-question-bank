@@ -600,11 +600,18 @@
       <div class="fe-prob-formula" dir="ltr">${renderKatexSafe(p.formulaHintLatex, true)}</div>
     ` : '';
 
+    const refLabel = p.sourceRefAr && p.sourceRef
+      ? `${p.sourceRefAr} · ${p.sourceRef}`
+      : (p.sourceRefAr || p.sourceRef || '');
+
     return `
       <article class="fe-q-card fe-prob-card" id="fe-prob-card-${escapeHtml(p.id)}">
         <div class="fe-q-head">
-          <span class="fe-q-num">مسألة ${p.num} · ${escapeHtml(p.shortLabelAr || '')}</span>
-          <span class="fe-q-marks">${fmtMark(p.marks || 1.5)} درجة</span>
+          <div class="fe-q-head-right">
+            <span class="fe-q-num">مسألة ${p.num} · ${escapeHtml(p.shortLabelAr || '')}</span>
+            ${refLabel ? `<span class="fe-prob-source-pill">📍 ${escapeHtml(refLabel)}</span>` : ''}
+          </div>
+          <span class="fe-q-marks">${fmtMark(p.marks || 1)} درجة</span>
         </div>
         <h4 class="fe-prob-title-en" dir="ltr">${escapeHtml(p.titleEn)}</h4>
         <p class="fe-prob-prompt" dir="ltr">${escapeHtml(p.promptEn)}</p>
@@ -740,13 +747,13 @@
           <div class="fe-section-tabs" role="tablist" aria-label="أقسام الامتحان">
             <button class="chip-btn${sec === 'all' ? ' active' : ''}" data-fe-sec="all" type="button">الكل (60 درجة)</button>
             <button class="chip-btn${sec === 'mcq' ? ' active' : ''}" data-fe-sec="mcq" type="button">
-              القسم 1: 40 اختر (20) <span id="feTabCntMcq" class="fe-tab-cnt" dir="ltr">0/40</span>
+              القسم 1: ${(exam.mcqs || []).length} اختر (${fmtMark(exam.mcqMarks || 20)}) <span id="feTabCntMcq" class="fe-tab-cnt" dir="ltr">0/${(exam.mcqs || []).length}</span>
             </button>
             <button class="chip-btn${sec === 'problems' ? ' active' : ''}" data-fe-sec="problems" type="button">
-              القسم 2: المسائل (20) <span id="feTabCntProb" class="fe-tab-cnt" dir="ltr">0/12</span>
+              القسم 2: ${(exam.problems || []).length} مسألة (${fmtMark(exam.problemsMarks || 20)}) <span id="feTabCntProb" class="fe-tab-cnt" dir="ltr">0/${(exam.problems || []).length}</span>
             </button>
             <button class="chip-btn${sec === 'code' ? ' active' : ''}" data-fe-sec="code" type="button">
-              القسم 3: الكود أكمل (20) <span id="feTabCntCode" class="fe-tab-cnt" dir="ltr">0/20</span>
+              القسم 3: الكود أكمل (${fmtMark(exam.codeMarks || 20)}) <span id="feTabCntCode" class="fe-tab-cnt" dir="ltr">0/${(exam.codeQuestions || []).length}</span>
             </button>
           </div>
         </div>
@@ -764,12 +771,12 @@
           </div>
         </section>
 
-        <!-- Section 2: 12 Curriculum Math Problems -->
+        <!-- Section 2: All Curriculum Math Problems -->
         <section id="feSecProblems" class="fe-section-block${sec === 'all' || sec === 'problems' ? '' : ' hidden'}">
           <div class="fe-sec-banner">
             <div>
-              <h3 dir="ltr">Section 2: Curriculum Math Problems (12 Problems = 20 Marks)</h3>
-              <p>احسب الحل في ورقتك واكتب النتيجة النهائية فقط في الخانة أسفل كل مسألة (يقبل الكسور مثل 3/4 أو العشري 0.75 أو النسبة 75%).</p>
+              <h3 dir="ltr">Section 2: All Curriculum Math Problems (${(exam.problems || []).length} Problems = ${fmtMark(exam.problemsMarks || 20)} Marks)</h3>
+              <p>يظهر رقم المحاضرة والسلايد أعلى كل مسألة — احسب الحل في ورقتك واكتب النتيجة النهائية فقط في الخانة أسفل كل مسألة (يقبل الكسور مثل 3/4 أو العشري 0.75 أو النسبة 75%).</p>
             </div>
           </div>
           <div class="fe-cards-stack">
@@ -965,12 +972,16 @@
       </div>
     ` : '';
 
+    const refLabel = p.sourceRefAr && p.sourceRef
+      ? `${p.sourceRefAr} · ${p.sourceRef}`
+      : (p.sourceRefAr || p.sourceRef || '');
+
     return `
       <article class="fe-q-card fe-prob-card fe-review-card ${isCorrect ? 'is-card-ok' : 'is-card-bad'}" data-fe-is-wrong="${isCorrect ? '0' : '1'}">
         <div class="fe-q-head">
           <div class="fe-q-head-right">
             <span class="fe-q-num">مسألة ${p.num} · ${escapeHtml(p.shortLabelAr || '')}</span>
-            <span class="fe-q-ref" dir="ltr">${escapeHtml(p.sourceRef || '')}</span>
+            ${refLabel ? `<span class="fe-prob-source-pill">📍 ${escapeHtml(refLabel)}</span>` : ''}
           </div>
           <span class="fe-status-badge ${isCorrect ? 'is-ok' : 'is-bad'}">
             ${isCorrect ? `✓ صحيح (+${fmtMark(p.marks)} / ${fmtMark(p.marks)})` : (userRaw && userRaw.trim()) ? `✕ خطأ (0 / ${fmtMark(p.marks)})` : `⚪ بدون إجابة (0 / ${fmtMark(p.marks)})`}
