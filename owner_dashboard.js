@@ -151,6 +151,11 @@
   let activeRatingFilter = 'all'; // 'all' | '5' | '4' | '3' | '2' | '1' | 'commented'
   let activeRatingSort = 'newest'; // 'newest' | 'lowest' | 'highest'
   let ratingSearchQuery = '';
+  let latestExamsData = null;
+  let activeExamFilter = 'all'; // 'all' | 'pass' | 'fail' | 'excellent' | 'timed_out'
+  let activeExamSort = 'newest'; // 'newest' | 'highest' | 'lowest' | 'fastest'
+  let activeExamIdFilter = 'all';
+  let examSearchQuery = '';
   let latestSecurityData = null;
   let refreshTimer = null;
   let adminChatPollTimer = null;
@@ -196,12 +201,14 @@
     modalEl.tabLivePill = null;
     modalEl.tabVisitorsPill = null;
     modalEl.tabRatingsPill = null;
+    modalEl.tabExamsPill = null;
     modalEl.tabUnreadPill = null;
     modalEl.tabSecurityBtn = null;
     modalEl.panelOverview = null;
     modalEl.panelLive = null;
     modalEl.panelVisitors = null;
     modalEl.panelRatings = null;
+    modalEl.panelExams = null;
     modalEl.visitorsFilterGroup = null;
     modalEl.visitorsSortGroup = null;
     modalEl.visitorsSearchInput = null;
@@ -282,6 +289,7 @@
     lastRenderedAdminChatSig = '';
     latestData = null;
     latestRatingsData = null;
+    latestExamsData = null;
     latestSecurityData = null;
     clearPendingAdminImage();
     revokeAdminImageUrls();
@@ -338,6 +346,7 @@
       overview: modalEl.panelOverview,
       live: modalEl.panelLive,
       visitors: modalEl.panelVisitors,
+      exams: modalEl.panelExams,
       ratings: modalEl.panelRatings,
       content: modalEl.panelContent,
       quiz: modalEl.panelQuiz,
@@ -350,6 +359,9 @@
     });
     if (tab === 'ratings' && activeOwnerToken) {
       fetchOwnerRatings(false);
+    }
+    if (tab === 'exams' && activeOwnerToken) {
+      fetchOwnerExams(false);
     }
     if (tab === 'inbox' && activeOwnerToken) {
       renderChatVaultSection();
@@ -1359,6 +1371,40 @@
 
       ${quranSectionHtml}
 
+      ${(() => {
+        const exList = Array.isArray(d.exam_attempts) ? d.exam_attempts : [];
+        if (!exList.length) return '';
+        return `
+          <div class="owner-section-box owner-exams-drawer-section">
+            <div class="owner-sec-head-row">
+              <h4>📝 سجل الامتحانات الشاملة (${exList.length})</h4>
+              <span class="owner-live-chip">أعلى درجة: ${Math.max(...exList.map((x) => Number(x.total_score || 0)))} / ${exList[0].max_score || 60}</span>
+            </div>
+            <div class="owner-list">
+              ${exList.map((ex) => {
+                const pct = Number(ex.pct || 0);
+                const passed = pct >= 50;
+                return `
+                  <div class="owner-row-item">
+                    <div class="owner-row-main">
+                      <strong>${escapeHtml(ex.exam_title || ex.exam_id)} · <span dir="ltr">${ex.total_score} / ${ex.max_score} (${pct}%)</span></strong>
+                      <span class="owner-row-meta">
+                        اختر: ${ex.mcq_score}/${ex.mcq_max} ·
+                        مسائل: ${ex.problems_score}/${ex.problems_max} ·
+                        كود: ${ex.code_score}/${ex.code_max} ·
+                        ⏱ ${escapeHtml(formatDurationSecAr(ex.duration_seconds))}
+                        ${ex.timed_out ? ' · انتهى الوقت' : ''}
+                      </span>
+                    </div>
+                    <span class="owner-live-chip ${passed ? 'is-live' : 'chip-danger'}">${escapeHtml(formatAgoAr(ex.seconds_ago))}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      })()}
+
       <div class="owner-section-box">
         <h4>بيانات الجهاز والاتصال والتفضيلات</h4>
         <div class="owner-drawer-env-grid">
@@ -2167,6 +2213,10 @@
           <span>المستخدمون والملفات</span>
           <span id="ownerTabVisitorsPill" class="owner-tab-pill">0</span>
         </button>
+        <button class="owner-tab-btn" data-owner-tab="exams" role="tab" aria-selected="false" type="button">
+          <span>📝 الامتحانات</span>
+          <span id="ownerTabExamsPill" class="owner-tab-pill">0</span>
+        </button>
         <button class="owner-tab-btn" data-owner-tab="ratings" role="tab" aria-selected="false" type="button">
           <span>⭐ التقييمات</span>
           <span id="ownerTabRatingsPill" class="owner-tab-pill">0</span>
@@ -2219,6 +2269,7 @@
             <div id="ownerVisitorsList" class="owner-list"></div>
           </div>
         </div>
+        <div id="ownerPanelExams" class="owner-tab-panel hidden" data-panel="exams"></div>
         <div id="ownerPanelRatings" class="owner-tab-panel hidden" data-panel="ratings"></div>
         <div id="ownerPanelContent" class="owner-tab-panel hidden" data-panel="content"></div>
         <div id="ownerPanelQuiz" class="owner-tab-panel hidden" data-panel="quiz"></div>
@@ -2365,11 +2416,13 @@
     modalEl.tabLivePill = document.getElementById('ownerTabLivePill');
     modalEl.tabVisitorsPill = document.getElementById('ownerTabVisitorsPill');
     modalEl.tabRatingsPill = document.getElementById('ownerTabRatingsPill');
+    modalEl.tabExamsPill = document.getElementById('ownerTabExamsPill');
     modalEl.tabUnreadPill = document.getElementById('ownerTabUnreadPill');
     modalEl.tabSecurityBtn = document.getElementById('ownerTabSecurityBtn');
     modalEl.panelOverview = document.getElementById('ownerPanelOverview');
     modalEl.panelLive = document.getElementById('ownerPanelLive');
     modalEl.panelVisitors = document.getElementById('ownerPanelVisitors');
+    modalEl.panelExams = document.getElementById('ownerPanelExams');
     modalEl.panelRatings = document.getElementById('ownerPanelRatings');
     modalEl.visitorsFilterGroup = document.getElementById('ownerVisitorsFilterGroup');
     modalEl.visitorsSortGroup = document.getElementById('ownerVisitorsSortGroup');
@@ -3922,6 +3975,338 @@
     }
   }
 
+  // =========================================================================
+  // DEDICATED EXAMS & GRADES TAB (/60 = 20 MCQ + 20 Problems + 20 Code)
+  // =========================================================================
+  function exportExamsCsv() {
+    if (!latestExamsData || !Array.isArray(latestExamsData.items)) return;
+    const rows = [];
+    const add = (...cols) => rows.push(cols.map(csvCell).join(','));
+    add(
+      'تقرير نتائج الامتحانات الشاملة',
+      `الفترة: ${latestExamsData.range || 'all'}`,
+      `إجمالي المحاولات: ${latestExamsData.total_attempts || 0}`,
+      `متوسط الدرجة: ${latestExamsData.avg_total || 0} / 60 (${latestExamsData.avg_pct || 0}%)`
+    );
+    rows.push('');
+    add(
+      'التاريخ', 'رمز الطالب', 'رقم المحاولة', 'المادة', 'الامتحان',
+      'الدرجة الكلية', 'النهاية العظمى', 'النسبة %',
+      'اختر (20)', 'مسائل (20)', 'كود أكمل (20)',
+      'عدد المُجاب', 'إجمالي الفقرات', 'الوقت بالثواني', 'انتهى الوقت',
+      'الجهاز', 'النظام', 'المتصفح', 'الإصدار'
+    );
+    latestExamsData.items.forEach((it) => {
+      add(
+        it.created_at,
+        `#${it.visitor_tag || ''}`,
+        it.attempt_no || 1,
+        SUBJECT_LABELS[it.subject] || it.subject,
+        it.exam_title || it.exam_id,
+        it.total_score,
+        it.max_score,
+        it.pct,
+        it.mcq_score,
+        it.problems_score,
+        it.code_score,
+        it.answered_count,
+        it.total_questions,
+        it.duration_seconds,
+        it.timed_out ? 'نعم' : 'لا',
+        DEVICE_LABELS[it.device_type] || it.device_type,
+        OS_LABELS[it.os_family] || it.os_family,
+        BROWSER_LABELS[it.browser_family] || it.browser_family,
+        it.app_version || ''
+      );
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadFile(`mnu-exams-${latestExamsData.range || 'all'}-${stamp}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
+  }
+
+  function renderExamsTab(edata) {
+    if (!modalEl.panelExams) return;
+    if (!edata || edata.ok !== true) {
+      modalEl.panelExams.innerHTML = '<div class="owner-section-box"><div class="owner-empty">جاري تحميل نتائج الامتحانات الشاملة...</div></div>';
+      return;
+    }
+
+    const allItems = Array.isArray(edata.items) ? edata.items : [];
+    const buckets = Array.isArray(edata.buckets) ? edata.buckets : [];
+    const catalog = Array.isArray(edata.catalog) ? edata.catalog : [];
+    const isOwnerRole = Boolean(activeAdminProfile && activeAdminProfile.role === 'owner');
+    const q = examSearchQuery.trim().toLowerCase();
+
+    const filtered = allItems
+      .filter((it) => {
+        const pct = Number(it.pct || 0);
+        if (activeExamFilter === 'excellent' && pct < 85) return false;
+        if (activeExamFilter === 'pass' && pct < 50) return false;
+        if (activeExamFilter === 'fail' && pct >= 50) return false;
+        if (activeExamFilter === 'timed_out' && !it.timed_out) return false;
+        if (q) {
+          const hay = [
+            `#${it.visitor_tag || ''}`,
+            it.visitor_id || '',
+            it.exam_title || '',
+            it.exam_id || '',
+            SUBJECT_LABELS[it.subject] || it.subject || '',
+            DEVICE_LABELS[it.device_type] || '',
+            OS_LABELS[it.os_family] || '',
+            BROWSER_LABELS[it.browser_family] || ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (activeExamSort === 'highest') return (Number(b.total_score) - Number(a.total_score)) || (Number(b.id) - Number(a.id));
+        if (activeExamSort === 'lowest') return (Number(a.total_score) - Number(b.total_score)) || (Number(b.id) - Number(a.id));
+        if (activeExamSort === 'fastest') return (Number(a.duration_seconds) - Number(b.duration_seconds)) || (Number(b.total_score) - Number(a.total_score));
+        return Number(b.id) - Number(a.id);
+      });
+
+    const totalAtt = Number(edata.total_attempts || 0);
+    const bucketsHtml = buckets.map((b) => {
+      const cnt = Number(b.count || 0);
+      const pct = totalAtt > 0 ? Math.round((1000 * cnt) / totalAtt) / 10 : 0;
+      return `
+        <div class="owner-exam-bucket-row">
+          <span class="owner-exam-bucket-lbl">${escapeHtml(b.label)}</span>
+          <span class="owner-rating-dist-track"><span class="owner-exam-bucket-fill b-${escapeHtml(b.key)}" style="width:${cnt > 0 ? Math.max(4, pct) : 0}%"></span></span>
+          <span class="owner-rating-dist-meta">${cnt} (${pct}%)</span>
+        </div>
+      `;
+    }).join('');
+
+    const secBars = [
+      { label: 'القسم 1: 40 اختر (من 20)', val: Number(edata.avg_mcq || 0), max: 20 },
+      { label: 'القسم 2: المسائل (من 20)', val: Number(edata.avg_problems || 0), max: 20 },
+      { label: 'القسم 3: الكود أكمل (من 20)', val: Number(edata.avg_code || 0), max: 20 }
+    ].map((sb) => {
+      const p = sb.max > 0 ? Math.min(100, Math.round((1000 * sb.val) / sb.max) / 10) : 0;
+      return `
+        <div class="owner-exam-sec-bar">
+          <div class="owner-exam-sec-bar-head">
+            <span>${escapeHtml(sb.label)}</span>
+            <strong dir="ltr">${sb.val.toFixed(1)} / ${sb.max} (${p}%)</strong>
+          </div>
+          <div class="owner-rating-dist-track"><span class="owner-exam-sec-fill" style="width:${p}%"></span></div>
+        </div>
+      `;
+    }).join('');
+
+    const cardsHtml = !filtered.length
+      ? '<div class="owner-empty">لا توجد محاولات امتحانات مطابقة للفلتر الحالي بعد.</div>'
+      : filtered.map((it) => {
+          const pct = Number(it.pct || 0);
+          const gradeCls = pct >= 85 ? 'is-exc' : pct >= 50 ? 'is-pass' : 'is-fail';
+          const det = it.details && typeof it.details === 'object' ? it.details : {};
+          const dev = DEVICE_LABELS[it.device_type] || it.device_type || '—';
+          const os = OS_LABELS[it.os_family] || it.os_family || '—';
+          const br = BROWSER_LABELS[it.browser_family] || it.browser_family || '—';
+          const mcqSub = det.mcq_total ? ` (${det.mcq_correct || 0}/${det.mcq_total})` : '';
+          const probSub = det.prob_total ? ` (${det.prob_correct || 0}/${det.prob_total})` : '';
+          const codeSub = det.code_total ? ` (${det.code_correct || 0}/${det.code_total})` : '';
+
+          return `
+            <article class="owner-exam-attempt-card ${gradeCls}">
+              <div class="owner-exam-card-head">
+                <div class="owner-exam-card-who">
+                  <button class="owner-visitor-link-btn" type="button" data-open-visitor="${escapeHtml(it.visitor_id)}">
+                    👤 طالب #${escapeHtml(it.visitor_tag || '')}
+                  </button>
+                  <span class="owner-mini-tag">محاولة #${it.attempt_no || 1}</span>
+                  <span class="owner-mini-tag">${escapeHtml(SUBJECT_SHORT[it.subject] || it.subject)}</span>
+                  ${it.is_online_now ? '<span class="owner-live-chip is-live">● متصل الآن</span>' : ''}
+                  ${it.timed_out ? '<span class="owner-live-chip chip-danger">⏱ انتهى الوقت</span>' : ''}
+                </div>
+                <div class="owner-exam-card-score">
+                  <strong class="owner-exam-total-badge ${gradeCls}" dir="ltr">${it.total_score} / ${it.max_score} (${pct}%)</strong>
+                  <span class="owner-row-meta">${escapeHtml(formatAgoAr(it.seconds_ago))}</span>
+                </div>
+              </div>
+
+              <div class="owner-exam-breakdown-row">
+                <span class="owner-exam-sec-chip">اختر: <strong dir="ltr">${it.mcq_score}/${it.mcq_max}</strong>${escapeHtml(mcqSub)}</span>
+                <span class="owner-exam-sec-chip">مسائل: <strong dir="ltr">${it.problems_score}/${it.problems_max}</strong>${escapeHtml(probSub)}</span>
+                <span class="owner-exam-sec-chip">كود أكمل: <strong dir="ltr">${it.code_score}/${it.code_max}</strong>${escapeHtml(codeSub)}</span>
+                <span class="owner-exam-sec-chip">⏱ المدة: <strong>${escapeHtml(formatDurationSecAr(it.duration_seconds))}</strong></span>
+                <span class="owner-exam-sec-chip">المُجاب: <strong dir="ltr">${it.answered_count}/${it.total_questions}</strong></span>
+              </div>
+
+              <div class="owner-exam-card-foot">
+                <span class="owner-row-meta">${escapeHtml(dev)} · ${escapeHtml(os)} · ${escapeHtml(br)} · ${escapeHtml(formatDateTimeAr(it.created_at))}</span>
+                <div class="owner-exam-card-actions">
+                  <button class="btn-sm btn-outline" type="button" data-open-visitor="${escapeHtml(it.visitor_id)}">👤 ملف الطالب</button>
+                  ${isOwnerRole ? `<button class="btn-sm btn-outline owner-fb-del" type="button" data-delete-exam-attempt="${it.id}">🗑 حذف</button>` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+    modalEl.panelExams.innerHTML = `
+      <div class="owner-kpi-grid owner-kpi-grid-4">
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">إجمالي محاولات الامتحان</span>
+          <strong class="owner-kpi-val">${totalAtt}</strong>
+          <span class="owner-kpi-sub">${edata.unique_students || 0} طالب مختلف · الكلي ${edata.all_time_count || 0}</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">متوسط الدرجة (من 60)</span>
+          <strong class="owner-kpi-val" dir="ltr">${Number(edata.avg_total || 0).toFixed(1)} / 60</strong>
+          <span class="owner-kpi-sub">متوسط النسبة ${Number(edata.avg_pct || 0).toFixed(1)}%</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">أعلى وأقل درجة</span>
+          <strong class="owner-kpi-val" dir="ltr">${Number(edata.max_total || 0)} / ${Number(edata.min_total || 0)}</strong>
+          <span class="owner-kpi-sub">امتياز (≥85%): ${edata.excellent_count || 0} محاولة</span>
+        </div>
+        <div class="owner-kpi-card">
+          <span class="owner-kpi-label">نسبة النجاح ومتوسط الوقت</span>
+          <strong class="owner-kpi-val">${Number(edata.pass_rate_pct || 0).toFixed(0)}%</strong>
+          <span class="owner-kpi-sub">${edata.pass_count || 0} ناجح · ⏱ ${escapeHtml(formatDurationSecAr(edata.avg_duration_seconds || 0))}</span>
+        </div>
+      </div>
+
+      <div class="owner-two-col">
+        <div class="owner-section-box">
+          <h4>متوسط درجات الأقسام الثلاثة (20 + 20 + 20)</h4>
+          <div class="owner-exam-sec-bars">${secBars}</div>
+        </div>
+        <div class="owner-section-box">
+          <h4>توزيع التقديرات</h4>
+          <div class="owner-exam-buckets">${bucketsHtml}</div>
+        </div>
+      </div>
+
+      <div class="owner-section-box">
+        <div class="owner-sec-head-row">
+          <h4>سجل درجات الطلاب التفصيلي (${filtered.length} من ${allItems.length})</h4>
+          <div class="owner-mini-pills">
+            ${catalog.length > 1 ? `
+              <select id="ownerExamCatalogSelect" class="owner-exam-select" aria-label="اختر الامتحان">
+                <option value="all">كل الامتحانات</option>
+                ${catalog.map((c) => `<option value="${escapeHtml(c.exam_id)}"${activeExamIdFilter === c.exam_id ? ' selected' : ''}>${escapeHtml(c.exam_title || c.exam_id)} (${c.attempts})</option>`).join('')}
+              </select>
+            ` : ''}
+            <button id="ownerExportExamsCsvBtn" class="btn-sm btn-outline" type="button">⬇ تصدير الدرجات CSV</button>
+          </div>
+        </div>
+
+        <div class="owner-visitors-toolbar">
+          <input id="ownerExamsSearchInput" class="owner-visitors-search" type="search" maxlength="60" placeholder="ابحث برمز الطالب #... أو المادة أو الجهاز..." value="${escapeHtml(examSearchQuery)}" />
+          <div id="ownerExamsFilterGroup" class="owner-mini-pills">
+            <button class="chip-btn${activeExamFilter === 'all' ? ' active' : ''}" data-efilter="all" type="button">الكل</button>
+            <button class="chip-btn${activeExamFilter === 'excellent' ? ' active' : ''}" data-efilter="excellent" type="button">امتياز ≥85%</button>
+            <button class="chip-btn${activeExamFilter === 'pass' ? ' active' : ''}" data-efilter="pass" type="button">ناجح ≥50%</button>
+            <button class="chip-btn${activeExamFilter === 'fail' ? ' active' : ''}" data-efilter="fail" type="button">أقل من 50%</button>
+            <button class="chip-btn${activeExamFilter === 'timed_out' ? ' active' : ''}" data-efilter="timed_out" type="button">انتهى الوقت</button>
+          </div>
+          <div id="ownerExamsSortGroup" class="owner-mini-pills">
+            <button class="chip-btn${activeExamSort === 'newest' ? ' active' : ''}" data-esort="newest" type="button">الأحدث</button>
+            <button class="chip-btn${activeExamSort === 'highest' ? ' active' : ''}" data-esort="highest" type="button">الأعلى درجة</button>
+            <button class="chip-btn${activeExamSort === 'lowest' ? ' active' : ''}" data-esort="lowest" type="button">الأقل درجة</button>
+            <button class="chip-btn${activeExamSort === 'fastest' ? ' active' : ''}" data-esort="fastest" type="button">الأسرع</button>
+          </div>
+        </div>
+
+        <div class="owner-exams-list">${cardsHtml}</div>
+      </div>
+    `;
+
+    const exportBtn = document.getElementById('ownerExportExamsCsvBtn');
+    if (exportBtn) exportBtn.addEventListener('click', exportExamsCsv);
+
+    const catSel = document.getElementById('ownerExamCatalogSelect');
+    if (catSel) {
+      catSel.addEventListener('change', () => {
+        activeExamIdFilter = catSel.value || 'all';
+        fetchOwnerExams(false);
+      });
+    }
+
+    const searchInp = document.getElementById('ownerExamsSearchInput');
+    if (searchInp) {
+      searchInp.addEventListener('input', () => {
+        examSearchQuery = searchInp.value || '';
+        renderExamsTab(latestExamsData);
+        const refocus = document.getElementById('ownerExamsSearchInput');
+        if (refocus) {
+          refocus.focus();
+          refocus.setSelectionRange(refocus.value.length, refocus.value.length);
+        }
+      });
+    }
+
+    modalEl.panelExams.querySelectorAll('[data-efilter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeExamFilter = btn.dataset.efilter || 'all';
+        renderExamsTab(latestExamsData);
+      });
+    });
+
+    modalEl.panelExams.querySelectorAll('[data-esort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeExamSort = btn.dataset.esort || 'newest';
+        renderExamsTab(latestExamsData);
+      });
+    });
+
+    modalEl.panelExams.querySelectorAll('[data-open-visitor]').forEach((btn) => {
+      btn.addEventListener('click', () => openVisitorProfile(btn.dataset.openVisitor));
+    });
+
+    modalEl.panelExams.querySelectorAll('[data-delete-exam-attempt]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.deleteExamAttempt);
+        if (!id || !activeOwnerToken) return;
+        if (!window.confirm('هل تريد حذف هذه المحاولة من سجل الامتحانات نهائياً؟')) return;
+        btn.disabled = true;
+        try {
+          const res = await callRpc('owner_delete_exam_attempt_v1', { p_token: activeOwnerToken, p_id: id }, false);
+          if (res && res.ok) {
+            fetchOwnerExams(false);
+          } else if (res && res.error === 'SESSION_EXPIRED') {
+            handleSessionExpired();
+          } else {
+            btn.disabled = false;
+          }
+        } catch (_) {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function fetchOwnerExams(silent) {
+    if (!activeOwnerToken) return;
+    const tokenSnap = activeOwnerToken;
+    try {
+      const res = await callRpc('get_owner_exams_v1', {
+        p_token: tokenSnap,
+        p_range: activeRange,
+        p_exam_id: activeExamIdFilter || 'all'
+      }, false);
+      if (activeOwnerToken !== tokenSnap) return;
+      if (!res || res.authorized === false) {
+        if (!silent) handleSessionExpired();
+        return;
+      }
+      latestExamsData = res;
+      if (modalEl.tabExamsPill) {
+        modalEl.tabExamsPill.textContent = String(res.all_time_count ?? res.total_attempts ?? 0);
+      }
+      if (activeTab === 'exams' || !silent) {
+        renderExamsTab(res);
+      }
+    } catch (_) {
+      if (!silent && modalEl.panelExams && !latestExamsData) {
+        modalEl.panelExams.innerHTML = '<div class="owner-section-box"><div class="owner-empty">تعذر تحميل نتائج الامتحانات الآن. اضغط تحديث للمحاولة مرة أخرى.</div></div>';
+      }
+    }
+  }
+
   async function fetchAnalyticsWithToken(token, silent = false, fromAutoRefresh = false) {
     const seq = ++fetchSeq;
     try {
@@ -3942,6 +4327,7 @@
       const alertEl = document.getElementById('ownerMustChangePwAlert');
       if (alertEl) alertEl.classList.toggle('hidden', !(activeAdminProfile && activeAdminProfile.must_change_password));
       renderDashboardData(data, fromAutoRefresh);
+      fetchOwnerExams(fromAutoRefresh);
       fetchOwnerRatings(fromAutoRefresh);
       fetchOwnerAnnouncements();
       fetchAdminChats();

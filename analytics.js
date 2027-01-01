@@ -390,6 +390,50 @@
     ).catch(() => {});
   };
 
+  // Dedicated Timed Final Mock Exam result submission (recorded for Owner Dashboard Exams tab & Student Profile)
+  window.submitMockExamResult = async function (opts = {}) {
+    if (!isConfigured()) return { ok: false, error: 'NOT_CONFIGURED' };
+    if (isAutomatedOrPreviewBot()) return { ok: false, error: 'BOT_SKIPPED' };
+    if (isOwnerIgnored()) return { ok: true, skippedOwner: true };
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+      return { ok: false, error: 'OFFLINE_PROTOCOL' };
+    }
+    const curSid = getActiveSessionId();
+    const vp = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
+    try {
+      const res = await callRpc(
+        'submit_mock_exam_v1',
+        {
+          p_visitor_id: visitorId,
+          p_session_id: curSid,
+          p_subject: String(opts.subject || ''),
+          p_exam_id: String(opts.examId || ''),
+          p_exam_title: String(opts.examTitle || ''),
+          p_mcq_score: Number(opts.mcqScore || 0),
+          p_mcq_max: Number(opts.mcqMax || 20),
+          p_problems_score: Number(opts.problemsScore || 0),
+          p_problems_max: Number(opts.problemsMax || 20),
+          p_code_score: Number(opts.codeScore || 0),
+          p_code_max: Number(opts.codeMax || 20),
+          p_answered_count: Math.max(0, Math.round(Number(opts.answeredCount || 0))),
+          p_total_questions: Math.max(0, Math.round(Number(opts.totalQuestions || 0))),
+          p_duration_seconds: Math.max(0, Math.round(Number(opts.durationSeconds || 0))),
+          p_timed_out: Boolean(opts.timedOut),
+          p_details: opts.details && typeof opts.details === 'object' ? opts.details : {},
+          p_device_type: detectDeviceType(),
+          p_os_family: detectOsFamily(),
+          p_browser_family: detectBrowserFamily(),
+          p_viewport: vp,
+          p_app_version: String(window.APP_VERSION || '')
+        },
+        false
+      );
+      return res || { ok: false };
+    } catch (_) {
+      return { ok: false, error: 'NETWORK_ERROR' };
+    }
+  };
+
   if (isConfigured()) {
     // Wait 3.5s visible stay before recording first heartbeat (eliminates 0-second redirect/bounce ghosts)
     setTimeout(() => {
@@ -449,6 +493,7 @@
     formulas: 'ملخص القوانين',
     sheet: 'الشيت المحلول',
     midterm: 'امتحان الميدتيرم',
+    finalExam: 'الامتحان الشامل (60 درجة)',
     practice: 'بنك التدريب Practice',
     mock: 'الامتحان التجريبي Mock Exam',
     pdfs: 'ملفات المحاضرات PDF'

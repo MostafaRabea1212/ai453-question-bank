@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20270101-10';
+  window.APP_VERSION = '20270101-11';
 
   // Global Top-Center Quran MP3 Player (Multi-Reciter Scalable Playlist)
   // Reciter 1 (Default): Sheikh Said Al-Dabbah Al-Jazairi (Default: Surah At-Tawbah + Surahs 5-13)
@@ -186,6 +186,7 @@
   window.SUBJECT_FORMULAS = window.SUBJECT_FORMULAS || {};
   window.SUBJECT_MIDTERMS = window.SUBJECT_MIDTERMS || {};
   window.SUBJECT_SHEETS = window.SUBJECT_SHEETS || {};
+  window.SUBJECT_FINAL_EXAMS = window.SUBJECT_FINAL_EXAMS || {};
 
   window.registerMidterm = function (subjectId, midtermObj) {
     if (!subjectId || !midtermObj) return;
@@ -195,6 +196,11 @@
   window.registerSheet = function (subjectId, sheetObj) {
     if (!subjectId || !sheetObj) return;
     window.SUBJECT_SHEETS[subjectId] = sheetObj;
+  };
+
+  window.registerFinalExam = function (subjectId, examObj) {
+    if (!subjectId || !examObj) return;
+    window.SUBJECT_FINAL_EXAMS[subjectId] = examObj;
   };
 
   // Unified lecture store (backward-compatible with legacy subject arrays)
@@ -599,7 +605,7 @@
       cardSubtitleAr: 'التعرف على الأنماط · د. مينا س. يونان',
       shortLabelAr: 'التعرف على الأنماط (Pattern Recognition)',
       shortCode: 'Pattern',
-      subtitleAr: '7 محاضرات · 292 سؤال + 61 مسألة + الميدتيرم + الشيت + PDF وريكوردات',
+      subtitleAr: '7 محاضرات · 292 سؤال + 61 مسألة + الامتحان الشامل (60 درجة) + الميدتيرم + الشيت + PDF',
       descAr: '',
       enterBtnAr: 'ادخل التعرف على الأنماط ←',
       sidebarTitle: 'المحاضرات (7 ملفات)',
@@ -617,11 +623,12 @@
       sheetShortLabelAr: 'شيت المراجعة (19 سؤالاً)',
       hasMidterm: true,
       midtermTotalMcqs: 10,
+      hasFinalExam: true,
       hasHub: true,
       defaultTab: 'mcq',
       curriculumBtnAr: '📝 الأسئلة والمسائل',
       problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
-      extraMetaTags: ['امتحان الميدتيرم', 'شيت المراجعة'],
+      extraMetaTags: ['امتحان شامل 60 درجة', 'امتحان الميدتيرم', 'شيت المراجعة'],
       needsKatex: true,
       stats: { lectureCount: 7, mcqCount: 292, tfCount: 0, totalQuestions: 292, problemCount: 61 },
       scripts: [
@@ -635,6 +642,7 @@
       ],
       midtermScripts: ['data/pattern_midterm.js'],
       sheetScripts: ['data/pattern_review_sheet.js'],
+      finalExamScripts: ['final_exam.js', 'data/pattern_final_mock.js'],
       pdfsHeader: {
         kickerAr: 'Pattern Recognition · المحاضرات الأصلية PDF',
         titleEn: 'Pattern Recognition — Lecture Slides, Labs & Sheet (11 PDFs)',
@@ -674,6 +682,20 @@
             descAr: '10 أسئلة MCQ بتلميح وشرح تفصيلي بعد الحل + مسألة حجم العينة بالكشكول.',
             metaTags: ['10 أسئلة MCQ (5 درجات)', 'مسألة بالكشكول (5 درجات)', '31/10/2026'],
             btnAr: 'ادخل امتحان الميدتيرم ←'
+          },
+          {
+            mode: 'finalExam',
+            cardClass: 'subject-card-final-exam',
+            codeClass: 'subject-code-final-exam',
+            btnClass: 'btn-final-exam',
+            codeEn: 'Final Mock · 60 Marks',
+            pillText: '⏱ ساعة ونصف · 60 درجة',
+            pillClass: 'final-exam-pill',
+            titleEn: 'Comprehensive Final Mock Exam',
+            titleAr: 'الامتحان الشامل التجريبي (60 درجة)',
+            descAr: '40 اختر بنمط الميدتيرم (20) + 12 مسألة بإدخال الناتج (20) + 20 كود أكمل بالاختيار (20). الشرح والتصحيح بعد التسليم فقط.',
+            metaTags: ['⏱ 90 دقيقة', '40 اختر (20)', '12 مسألة (20)', '20 كود أكمل (20)'],
+            btnAr: 'ادخل الامتحان الشامل ←'
           },
           {
             mode: 'sheet',

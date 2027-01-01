@@ -35,6 +35,7 @@
   const subjectLoadPromises = {};
   const sheetLoadPromises = {};
   const midtermLoadPromises = {};
+  const finalExamLoadPromises = {};
   let katexLoadPromise = null;
   let navSeq = 0;
 
@@ -227,6 +228,40 @@
     return p;
   }
 
+  function ensureFinalExamLoaded(subjectId) {
+    const subj = SUBJECTS[subjectId];
+    if (!subj || !subj.hasFinalExam) return Promise.resolve(null);
+    const existing = window.SUBJECT_FINAL_EXAMS && window.SUBJECT_FINAL_EXAMS[subjectId];
+    const engineReady = typeof window.mountFinalExamScreen === 'function';
+    if (existing && engineReady && (!subj.needsKatex || typeof window.katex !== 'undefined')) {
+      subj.finalExamLoaded = true;
+      return Promise.resolve(existing);
+    }
+    if (finalExamLoadPromises[subjectId]) return finalExamLoadPromises[subjectId];
+
+    const tasks = [];
+    if (Array.isArray(subj.finalExamScripts)) {
+      subj.finalExamScripts.forEach((src) => tasks.push(loadScriptOnce(src)));
+    }
+    if (subj.needsKatex) {
+      tasks.push(ensureKatex());
+    }
+
+    const p = Promise.all(tasks)
+      .then(() => {
+        const data = window.SUBJECT_FINAL_EXAMS && window.SUBJECT_FINAL_EXAMS[subjectId];
+        subj.finalExamLoaded = Boolean(data && typeof window.mountFinalExamScreen === 'function');
+        return data || null;
+      })
+      .catch((err) => {
+        delete finalExamLoadPromises[subjectId];
+        throw err;
+      });
+
+    finalExamLoadPromises[subjectId] = p;
+    return p;
+  }
+
   function prefetchSubject(subjectId) {
     const subj = SUBJECTS[subjectId];
     if (!subj) return;
@@ -238,6 +273,9 @@
     }
     if (subj.hasMidterm && !subj.midtermLoaded) {
       ensureMidtermLoaded(subjectId).catch(() => {});
+    }
+    if (subj.hasFinalExam && !subj.finalExamLoaded) {
+      ensureFinalExamLoaded(subjectId).catch(() => {});
     }
     if ((subj.hasPractice || subj.hasMock) && !subj.practiceLoaded) {
       ensureDlStudioLoaded(subjectId).catch(() => {});
@@ -769,6 +807,14 @@
     midtermQ2TitleEn: document.getElementById('midtermQ2TitleEn'),
     midtermQ2TitleAr: document.getElementById('midtermQ2TitleAr'),
     midtermProblemsContainer: document.getElementById('midtermProblemsContainer'),
+
+    finalExamScreen: document.getElementById('finalExamScreen'),
+    finalExamKicker: document.getElementById('finalExamKicker'),
+    finalExamTitleEn: document.getElementById('finalExamTitleEn'),
+    finalExamTitleAr: document.getElementById('finalExamTitleAr'),
+    finalExamGoCurriculumBtn: document.getElementById('finalExamGoCurriculumBtn'),
+    finalExamBackHubBtn: document.getElementById('finalExamBackHubBtn'),
+    finalExamContainer: document.getElementById('finalExamContainer'),
 
     workspaceLayout: document.getElementById('workspaceLayout'),
     sidebar: document.getElementById('sidebar'),
@@ -1587,6 +1633,9 @@
     } else if (mode === 'midterm') {
       sectionLabel = 'امتحان الميدتيرم المحلول';
       lectureLabel = 'Midterm Exam (10 درجات)';
+    } else if (mode === 'finalExam') {
+      sectionLabel = 'الامتحان الشامل (60 درجة)';
+      lectureLabel = 'Final Mock Exam · ساعة ونصف';
     } else if (mode === 'practice') {
       sectionLabel = 'Practice · بنك التدريب';
       lectureLabel = '234 سؤال (Weeks 1–6)';
@@ -1718,6 +1767,8 @@
       ensureSheetLoaded(sid).catch(() => {});
     } else if (state.subjectMode[sid] === 'midterm') {
       ensureMidtermLoaded(sid).catch(() => {});
+    } else if (state.subjectMode[sid] === 'finalExam') {
+      ensureFinalExamLoaded(sid).catch(() => {});
     } else if (state.subjectMode[sid] === 'practice' || state.subjectMode[sid] === 'mock') {
       ensureDlStudioLoaded(sid).catch(() => {});
     }
@@ -2219,12 +2270,14 @@
     document.body.classList.remove('in-subject');
     unloadPdfIframe();
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    if (typeof window.unmountFinalExamScreen === 'function') window.unmountFinalExamScreen();
     el.homeScreen.classList.remove('hidden');
     if (el.subjectHubScreen) el.subjectHubScreen.classList.add('hidden');
     if (el.pdfsScreen) el.pdfsScreen.classList.add('hidden');
     if (el.ailabSheetScreen) el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
+    if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
@@ -2320,6 +2373,7 @@
   function renderSubjectHub() {
     unloadPdfIframe();
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    if (typeof window.unmountFinalExamScreen === 'function') window.unmountFinalExamScreen();
     const subj = currentSubject();
     if (!subj || !subj.hub) {
       setSubjectMode(subj ? subj.id : null, 'curriculum');
@@ -2332,6 +2386,7 @@
     el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
+    if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
     el.pdfsModeToggleBtn.classList.add('hidden');
@@ -2539,11 +2594,13 @@
     const hdr = subj.pdfsHeader || {};
 
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    if (typeof window.unmountFinalExamScreen === 'function') window.unmountFinalExamScreen();
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
+    if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.pdfsScreen.classList.remove('hidden');
 
@@ -2746,11 +2803,13 @@
     if (!subj || !el.dlStudioScreen) return;
     const isMock = studioMode === 'mock';
 
+    if (typeof window.unmountFinalExamScreen === 'function') window.unmountFinalExamScreen();
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
+    if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.dlStudioScreen.classList.remove('hidden');
     el.dlStudioScreen.classList.toggle('is-drbelal-practice', !isMock);
@@ -2838,11 +2897,13 @@
     const sheet = getSubjectSheet(subj.id);
     const katexReady = !subj.needsKatex || typeof window.katex !== 'undefined';
 
+    if (typeof window.unmountFinalExamScreen === 'function') window.unmountFinalExamScreen();
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
+    if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.remove('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
@@ -3568,6 +3629,7 @@
   function renderMidtermScreen() {
     unloadPdfIframe();
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    if (typeof window.unmountFinalExamScreen === 'function') window.unmountFinalExamScreen();
     const subj = currentSubject();
     if (!subj || !el.midtermScreen) return;
 
@@ -3576,6 +3638,7 @@
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.midtermScreen.classList.remove('hidden');
 
@@ -3675,6 +3738,80 @@
         .map((prob, idx) => buildNotebookExampleHtml(prob, idx, subj.id, 'midterm'))
         .join('');
     }
+  }
+
+  // =========================================================================
+  // Dedicated Timed Comprehensive Final Mock Exam Screen (60 Marks · 90 Min)
+  // =========================================================================
+  function renderFinalExamScreen() {
+    unloadPdfIframe();
+    if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    const subj = currentSubject();
+    if (!subj || !el.finalExamScreen) return;
+
+    el.homeScreen.classList.add('hidden');
+    el.subjectHubScreen.classList.add('hidden');
+    el.pdfsScreen.classList.add('hidden');
+    el.ailabSheetScreen.classList.add('hidden');
+    if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
+    if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
+    el.workspaceLayout.classList.add('hidden');
+    el.finalExamScreen.classList.remove('hidden');
+
+    el.menuToggle.classList.add('hidden');
+    el.switchSubjectBtn.classList.remove('hidden');
+    el.globalStatsWrap.classList.add('hidden');
+    if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
+    if (el.ailabModeToggleBtn) el.ailabModeToggleBtn.classList.add('hidden');
+
+    setBrandBadge(subj.badge);
+    el.brandTitle.textContent = subj.titleAr;
+    el.brandSubtitle.textContent = 'الامتحان الشامل التجريبي (60 درجة · ساعة ونصف)';
+
+    if (el.finalExamGoCurriculumBtn) {
+      el.finalExamGoCurriculumBtn.textContent = `${subj.curriculumBtnAr || '📝 بنك الأسئلة والمسائل'}`;
+    }
+    if (el.finalExamBackHubBtn) {
+      el.finalExamBackHubBtn.textContent = `⇄ شاشة اختيار ${subj.shortCode || subj.titleEn}`;
+      el.finalExamBackHubBtn.classList.toggle('hidden', !subj.hasHub);
+    }
+
+    const examObj = window.SUBJECT_FINAL_EXAMS && window.SUBJECT_FINAL_EXAMS[subj.id];
+    const engineReady = typeof window.mountFinalExamScreen === 'function';
+    const katexReady = !subj.needsKatex || typeof window.katex !== 'undefined';
+
+    if (!examObj || !engineReady || !katexReady) {
+      if (el.finalExamContainer) {
+        el.finalExamContainer.innerHTML = `
+          <div class="subject-loading-card">
+            <div class="subject-loading-spinner" aria-hidden="true"></div>
+            <p class="subject-loading-title">جاري تجهيز الامتحان الشامل التجريبي...</p>
+            <p class="subject-loading-sub">تحميل سريع لمرة واحدة فقط</p>
+          </div>
+        `;
+      }
+      const seq = ++navSeq;
+      ensureFinalExamLoaded(subj.id)
+        .then(() => {
+          if (seq === navSeq && state.subjectId === subj.id && getSubjectMode(subj.id) === 'finalExam') {
+            renderFinalExamScreen();
+          }
+        })
+        .catch(() => {
+          if (seq === navSeq && el.finalExamContainer) {
+            el.finalExamContainer.innerHTML = '<div class="empty-state">تعذر تحميل بيانات الامتحان الشامل. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.</div>';
+          }
+        });
+      return;
+    }
+
+    if (el.finalExamKicker) el.finalExamKicker.textContent = `${examObj.courseAr || subj.titleAr} · ${examObj.badgeEn || 'Final Mock'}`;
+    if (el.finalExamTitleEn) el.finalExamTitleEn.textContent = examObj.titleEn || 'Comprehensive Final Mock Exam';
+    if (el.finalExamTitleAr) el.finalExamTitleAr.textContent = examObj.titleAr || '';
+
+    window.mountFinalExamScreen(el.finalExamContainer, examObj, {
+      onBackHub: () => setSubjectMode(subj.id, 'hub')
+    });
   }
 
   // Render single MCQ or True/False card HTML
@@ -4590,6 +4727,10 @@
       renderMidtermScreen();
       return;
     }
+    if (subj.hasFinalExam && mode === 'finalExam') {
+      renderFinalExamScreen();
+      return;
+    }
     if ((subj.hasPractice && mode === 'practice') || (subj.hasMock && mode === 'mock')) {
       renderDlStudioScreen(mode);
       return;
@@ -4597,12 +4738,14 @@
 
     unloadPdfIframe();
     if (typeof window.unmountDlStudioScreen === 'function') window.unmountDlStudioScreen();
+    if (typeof window.unmountFinalExamScreen === 'function') window.unmountFinalExamScreen();
     el.homeScreen.classList.add('hidden');
     el.subjectHubScreen.classList.add('hidden');
     el.pdfsScreen.classList.add('hidden');
     el.ailabSheetScreen.classList.add('hidden');
     if (el.dlStudioScreen) el.dlStudioScreen.classList.add('hidden');
     if (el.midtermScreen) el.midtermScreen.classList.add('hidden');
+    if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.remove('hidden');
     el.menuToggle.classList.remove('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
@@ -5091,6 +5234,10 @@
   function setSubjectMode(subjectId, mode) {
     const subj = SUBJECTS[subjectId];
     if (!subj) return;
+    if (mode !== 'finalExam' && typeof window.isFinalExamInProgress === 'function' && window.isFinalExamInProgress()) {
+      const okLeave = window.confirm('الامتحان الشامل قيد التقدم حالياً. مغادرة الصفحة ستلغي المحاولة الجارية، هل تريد المتابعة؟');
+      if (!okLeave) return;
+    }
     navSeq++;
     state.subjectId = subjectId;
     state.subjectMode[subjectId] = mode;
@@ -5110,6 +5257,8 @@
       ensureSheetLoaded(subjectId).catch(() => {});
     } else if (mode === 'midterm') {
       ensureMidtermLoaded(subjectId).catch(() => {});
+    } else if (mode === 'finalExam') {
+      ensureFinalExamLoaded(subjectId).catch(() => {});
     } else if (mode === 'practice' || mode === 'mock') {
       ensureDlStudioLoaded(subjectId).catch(() => {});
     }
@@ -5125,6 +5274,10 @@
   }
 
   function goHome() {
+    if (typeof window.isFinalExamInProgress === 'function' && window.isFinalExamInProgress()) {
+      const okLeave = window.confirm('الامتحان الشامل قيد التقدم حالياً. مغادرة الصفحة ستلغي المحاولة الجارية، هل تريد المتابعة؟');
+      if (!okLeave) return;
+    }
     navSeq++;
     state.subjectId = null;
     lastTrackedLectureSig = '';
@@ -5399,6 +5552,18 @@
 
   if (el.midtermBackHubBtn) {
     el.midtermBackHubBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
+    });
+  }
+
+  if (el.finalExamGoCurriculumBtn) {
+    el.finalExamGoCurriculumBtn.addEventListener('click', () => {
+      if (state.subjectId) setSubjectMode(state.subjectId, 'curriculum');
+    });
+  }
+
+  if (el.finalExamBackHubBtn) {
+    el.finalExamBackHubBtn.addEventListener('click', () => {
       if (state.subjectId) setSubjectMode(state.subjectId, 'hub');
     });
   }
@@ -6556,6 +6721,18 @@
         lectureLabel: (mid && mid.titleAr) || 'امتحان الميدتيرم المحلول',
         section: 'midterm',
         item: (mid && mid.badgeEn) || 'Midterm Exam',
+        theme,
+        viewMode
+      };
+    }
+    if (mode === 'finalExam') {
+      const fe = window.SUBJECT_FINAL_EXAMS && window.SUBJECT_FINAL_EXAMS[subject];
+      return {
+        subject,
+        lectureNum: (fe && fe.id) || 'finalExam',
+        lectureLabel: (fe && fe.titleAr) || 'الامتحان الشامل (60 درجة)',
+        section: 'finalExam',
+        item: (fe && fe.badgeEn) || 'Final Mock Exam',
         theme,
         viewMode
       };

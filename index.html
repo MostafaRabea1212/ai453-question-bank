@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20270101-10" />
+  <link rel="stylesheet" href="styles.css?v=20270101-11" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -391,6 +391,28 @@
           <div id="midtermProblemsContainer" class="problems-container is-notebook-stack"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Dedicated Timed Comprehensive Final Mock Exam Screen (Scalable via window.SUBJECT_FINAL_EXAMS) -->
+    <section id="finalExamScreen" class="sheet-screen hidden">
+      <div class="sheet-hero final-exam-hero">
+        <div class="sheet-hero-top">
+          <div>
+            <div class="lecture-kicker" id="finalExamKicker">الامتحان الشامل التجريبي</div>
+            <h2 class="lecture-title-en" id="finalExamTitleEn" dir="ltr">Comprehensive Final Mock Exam</h2>
+            <p class="lecture-title-ar" id="finalExamTitleAr">امتحان تجريبي بوقت محدد وتصحيح فوري بعد التسليم</p>
+          </div>
+          <div class="sheet-hero-actions">
+            <button id="finalExamGoCurriculumBtn" class="btn-outline" type="button">
+              📝 بنك الأسئلة والمسائل
+            </button>
+            <button id="finalExamBackHubBtn" class="btn-secondary" type="button">
+              ⇄ شاشة اختيار المادة
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="finalExamContainer" class="final-exam-container"></div>
     </section>
 
     <!-- Subject Study Workspace (shared shell for CP & DL) -->
@@ -932,12 +954,12 @@
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20270101-10"></script>
-  <script defer src="data/exam_schedule.js?v=20270101-10"></script>
-  <script defer src="data/lecture_pdfs.js?v=20270101-10"></script>
-  <script defer src="data/lecture_recordings.js?v=20270101-10"></script>
-  <script defer src="app.js?v=20270101-10"></script>
-  <script defer src="chat_crypto.js?v=20270101-10"></script>
-  <script defer src="analytics.js?v=20270101-10"></script>
+  <script defer src="data/subjects_config.js?v=20270101-11"></script>
+  <script defer src="data/exam_schedule.js?v=20270101-11"></script>
+  <script defer src="data/lecture_pdfs.js?v=20270101-11"></script>
+  <script defer src="data/lecture_recordings.js?v=20270101-11"></script>
+  <script defer src="app.js?v=20270101-11"></script>
+  <script defer src="chat_crypto.js?v=20270101-11"></script>
+  <script defer src="analytics.js?v=20270101-11"></script>
 </body>
 </html>
