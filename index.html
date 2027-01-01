@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20270101-05" />
+  <link rel="stylesheet" href="styles.css?v=20270101-06" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -41,11 +41,13 @@
             <svg id="quranIconPause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
           </button>
           <div class="quran-meta">
+            <div class="quran-reciter-row" id="quranReciterRow" title="اضغط لاختيار القارئ والسورة">
+              <span class="quran-reciter-badge" aria-hidden="true">✦</span>
+              <span id="quranReciterAr" class="quran-reciter-ar">الشيخ طارق يوسف عرفة</span>
+            </div>
             <div class="quran-title-row">
               <span class="quran-eq" aria-hidden="true"><i></i><i></i><i></i></span>
               <strong id="quranTitleAr" class="quran-title-ar">يوم هم بارزون · غافر</strong>
-              <span class="quran-sep" aria-hidden="true">·</span>
-              <span id="quranReciterAr" class="quran-reciter-ar">طارق يوسف عرفة</span>
               <span id="quranTimeLabel" class="quran-time-label" dir="ltr">00:00</span>
             </div>
             <input id="quranSeekBar" class="quran-seek-bar" type="range" min="0" max="100" step="0.05" value="0" aria-label="تقديم أو تأخير التلاوة" />
@@ -930,12 +932,12 @@
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20270101-05"></script>
-  <script defer src="data/exam_schedule.js?v=20270101-05"></script>
-  <script defer src="data/lecture_pdfs.js?v=20270101-05"></script>
-  <script defer src="data/lecture_recordings.js?v=20270101-05"></script>
-  <script defer src="app.js?v=20270101-05"></script>
-  <script defer src="chat_crypto.js?v=20270101-05"></script>
-  <script defer src="analytics.js?v=20270101-05"></script>
+  <script defer src="data/subjects_config.js?v=20270101-06"></script>
+  <script defer src="data/exam_schedule.js?v=20270101-06"></script>
+  <script defer src="data/lecture_pdfs.js?v=20270101-06"></script>
+  <script defer src="data/lecture_recordings.js?v=20270101-06"></script>
+  <script defer src="app.js?v=20270101-06"></script>
+  <script defer src="chat_crypto.js?v=20270101-06"></script>
+  <script defer src="analytics.js?v=20270101-06"></script>
 </body>
 </html>

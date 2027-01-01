@@ -7318,6 +7318,8 @@
           reciterTabsEl.innerHTML = reciters.map((rec) => {
             const isTabSelected = rec.id === menuReciterId;
             const isReciterPlaying = playing && curTrack.reciterId === rec.id;
+            const hasFeatured = rec.tracks.some((t) => t.featured);
+            const countLabel = hasFeatured ? `${rec.tracks.length} تلاوات` : `${rec.tracks.length} سور`;
             return `
               <button
                 class="quran-reciter-tab ${isTabSelected ? 'is-selected' : ''} ${isReciterPlaying ? 'is-live' : ''}"
@@ -7326,8 +7328,9 @@
                 aria-selected="${isTabSelected}"
                 data-quran-reciter="${escapeHtml(rec.id)}"
               >
-                <span class="quran-reciter-tab-name">${escapeHtml(rec.shortReciterAr)}</span>
-                <span class="quran-reciter-tab-count">${rec.tracks.length}</span>
+                <span class="quran-reciter-emblem" aria-hidden="true">${isReciterPlaying ? '▶' : '✦'}</span>
+                <span class="quran-reciter-tab-name">${escapeHtml(rec.reciterAr || rec.shortReciterAr)}</span>
+                <span class="quran-reciter-tab-count">${escapeHtml(countLabel)}</span>
               </button>
             `;
           }).join('');
@@ -7505,6 +7508,14 @@
     if (titleEl && tracks.length > 1) {
       titleEl.style.cursor = 'pointer';
       titleEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(!menuOpen);
+      });
+    }
+
+    const reciterRowEl = document.getElementById('quranReciterRow');
+    if (reciterRowEl && tracks.length > 1) {
+      reciterRowEl.addEventListener('click', (e) => {
         e.stopPropagation();
         setMenuOpen(!menuOpen);
       });
