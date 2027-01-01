@@ -137,6 +137,7 @@
   let activeVisitorFilter = 'all';
   let activeVisitorSort = 'last_seen';
   let visitorSearchQuery = '';
+  let visitorsVisibleLimit = 60;
   let activeInspectVisitorId = null;
   let activeDrawerData = null;
   let activeDrawerSessionFilter = 'all';
@@ -466,13 +467,27 @@
 
     const peakTodayTime = data.peak_concurrent_today_at ? formatDateTimeAr(data.peak_concurrent_today_at) : '—';
     const peakAllTime = data.peak_concurrent_all_at ? formatDateTimeAr(data.peak_concurrent_all_at) : '—';
+    const rangeBannerLabels = {
+      today: 'اليوم فقط (توقيت القاهرة)',
+      '7d': 'آخر 7 أيام تقويمية فقط',
+      '30d': 'آخر 30 يوماً تقويمياً فقط'
+    };
+    const rangeNoticeHtml = activeRange !== 'all'
+      ? `
+        <div class="owner-fb-intel-chip" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span>📅 الفلتر النشط حالياً: <strong>${escapeHtml(rangeBannerLabels[activeRange] || activeRange)}</strong> — الإجمالي التراكمي لكل الوقت محفوظ بالكامل: <strong>${data.all_time_unique_visitors ?? data.unique_visitors ?? 0}</strong> طالب و <strong>${data.all_time_visits ?? data.total_visits ?? 0}</strong> زيارة</span>
+          <button type="button" class="btn-sm btn-primary" data-jump-range-all="1">عرض كل الوقت (التراكمي) ←</button>
+        </div>
+      `
+      : '';
 
     modalEl.panelOverview.innerHTML = `
+      ${rangeNoticeHtml}
       <div class="owner-kpi-grid owner-kpi-grid-6">
         <div class="owner-kpi-card kpi-live">
           <span class="owner-kpi-label"><span class="live-pulse-dot"></span> متصلون الآن</span>
           <strong class="owner-kpi-val">${data.live_online_now ?? 0}</strong>
-          <span class="owner-kpi-sub">أجهزة فريدة: ${data.live_unique_now ?? 0}</span>
+          <span class="owner-kpi-sub">طلاب فريدون · تبويبات: ${data.live_tabs_now ?? data.live_online_now ?? 0}</span>
         </div>
         <div class="owner-kpi-card">
           <span class="owner-kpi-label">أعلى ذروة متزامنة</span>
@@ -482,12 +497,12 @@
         <div class="owner-kpi-card">
           <span class="owner-kpi-label">إجمالي الزيارات</span>
           <strong class="owner-kpi-val">${data.total_visits ?? 0}</strong>
-          <span class="owner-kpi-sub">اليوم: ${data.today_visits ?? 0} زيارة</span>
+          <span class="owner-kpi-sub">اليوم: ${data.today_visits ?? 0}${activeRange !== 'all' ? ` · الكلي: ${data.all_time_visits ?? 0}` : ' زيارة'}</span>
         </div>
         <div class="owner-kpi-card">
           <span class="owner-kpi-label">الزوار الفريدين</span>
           <strong class="owner-kpi-val">${data.unique_visitors ?? 0}</strong>
-          <span class="owner-kpi-sub">اليوم: ${data.today_unique ?? 0} طالب</span>
+          <span class="owner-kpi-sub">اليوم: ${data.today_unique ?? 0} · متفاعلون فعلياً: ${data.all_time_engaged_visitors ?? data.unique_visitors ?? 0}</span>
         </div>
         <div class="owner-kpi-card">
           <span class="owner-kpi-label">إجمالي وقت المذاكرة</span>
@@ -516,7 +531,7 @@
 
         <div class="owner-section-box">
           <h4>الزوار الجدد مقابل العائدين ومعدل الرجوع</h4>
-          ${renderSplitBar('زوار جدد (أول مرة)', data.new_visitors ?? 0, 'زوار عائدون', data.returning_visitors ?? 0)}
+          ${renderSplitBar('دخلوا لأول مرة في الفترة', data.new_visitors ?? 0, 'زوار عائدون (أكثر من يوم)', data.returning_visitors ?? 0)}
           <div class="owner-stat-strip">
             <div class="owner-mini-stat">
               <span>نسبة الرجوع تاني يوم (D+1)</span>
@@ -824,8 +839,12 @@
       return Number(a.seconds_ago ?? 99999999) - Number(b.seconds_ago ?? 99999999);
     });
 
+    const shownList = list.slice(0, visitorsVisibleLimit);
+    const remainingCount = Math.max(0, list.length - shownList.length);
+
     if (modalEl.visitorsCountNote) {
-      modalEl.visitorsCountNote.textContent = `عرض ${list.length} من أصل ${rawList.length} مستخدم (أحدث 60 مستخدماً في الفترة المحددة) — اضغط على أي مستخدم لفتح ملفه الكامل وسجل نشاطه.`;
+      const allTimeTotal = Number(data.all_time_unique_visitors || rawList.length);
+      modalEl.visitorsCountNote.textContent = `عرض ${shownList.length} من ${list.length} مستخدم مطابق (إجمالي المسجلين بالمنصة: ${allTimeTotal} طالب بالكامل — لا يتم حذف أي طالب) — اضغط على أي مستخدم لفتح ملفه الكامل.`;
     }
 
     if (!list.length) {
@@ -835,7 +854,7 @@
       return;
     }
 
-    modalEl.visitorsList.innerHTML = list
+    const cardsHtml = shownList
       .map((v) => {
         const tag = v.visitor_tag || '—';
         const os = OS_LABELS[v.os_family] || v.os_family || '—';
@@ -903,6 +922,17 @@
         `;
       })
       .join('');
+
+    const loadMoreHtml = remainingCount > 0
+      ? `
+        <div class="owner-fb-actions" style="justify-content:center; padding:12px 0 4px;">
+          <button class="btn-sm btn-primary" type="button" data-visitors-more="60">عرض المزيد (+${Math.min(60, remainingCount)} من أصل ${remainingCount} متبقٍ)</button>
+          <button class="btn-sm btn-outline" type="button" data-visitors-more="all">عرض كل الـ ${list.length} طالب</button>
+        </div>
+      `
+      : '';
+
+    modalEl.visitorsList.innerHTML = cardsHtml + loadMoreHtml;
   }
 
   function stopVisitorDrawerPoll() {
@@ -1912,7 +1942,7 @@
     const legacyUnread = (data.feedback && data.feedback.unread_count) || 0;
     const chatUnread = activeChatThreads.reduce((a, t) => a + Number(t.unread_for_admin || 0), 0);
     const unreadNum = chatUnread + legacyUnread;
-    const visitorsNum = Array.isArray(data.visitors_profiles) ? data.visitors_profiles.length : 0;
+    const visitorsNum = Number(data.unique_visitors ?? (Array.isArray(data.visitors_profiles) ? data.visitors_profiles.length : 0));
 
     if (modalEl.headLiveNum) modalEl.headLiveNum.textContent = String(liveNum);
     if (modalEl.tabLivePill) {
@@ -2416,6 +2446,7 @@
         const btn = e.target.closest('[data-vfilter]');
         if (!btn || !latestData) return;
         activeVisitorFilter = btn.dataset.vfilter;
+        visitorsVisibleLimit = 60;
         modalEl.visitorsFilterGroup.querySelectorAll('[data-vfilter]').forEach((b) => {
           b.classList.toggle('active', b.dataset.vfilter === activeVisitorFilter);
         });
@@ -2427,6 +2458,7 @@
         const btn = e.target.closest('[data-vsort]');
         if (!btn || !latestData) return;
         activeVisitorSort = btn.dataset.vsort;
+        visitorsVisibleLimit = 60;
         modalEl.visitorsSortGroup.querySelectorAll('[data-vsort]').forEach((b) => {
           b.classList.toggle('active', b.dataset.vsort === activeVisitorSort);
         });
@@ -2437,7 +2469,30 @@
       modalEl.visitorsSearchInput.value = visitorSearchQuery;
       modalEl.visitorsSearchInput.addEventListener('input', () => {
         visitorSearchQuery = modalEl.visitorsSearchInput.value || '';
+        visitorsVisibleLimit = 60;
         if (latestData) renderVisitorsTab(latestData);
+      });
+    }
+    if (modalEl.visitorsList) {
+      modalEl.visitorsList.addEventListener('click', (e) => {
+        const moreBtn = e.target.closest('[data-visitors-more]');
+        if (!moreBtn || !latestData) return;
+        const val = moreBtn.dataset.visitorsMore;
+        visitorsVisibleLimit = val === 'all' ? 5000 : visitorsVisibleLimit + Number(val || 60);
+        renderVisitorsTab(latestData);
+      });
+    }
+    if (modalEl.panelOverview) {
+      modalEl.panelOverview.addEventListener('click', (e) => {
+        if (e.target.closest('[data-jump-range-all]') && activeOwnerToken) {
+          activeRange = 'all';
+          if (modalEl.rangeGroup) {
+            modalEl.rangeGroup.querySelectorAll('[data-owner-range]').forEach((b) => {
+              b.classList.toggle('active', b.dataset.ownerRange === 'all');
+            });
+          }
+          fetchAnalyticsWithToken(activeOwnerToken, false);
+        }
       });
     }
     if (modalEl.visitorDrawerCloseBtn) {

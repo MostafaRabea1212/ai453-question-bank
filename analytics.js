@@ -11,10 +11,23 @@
   };
 
   const VISITOR_ID_KEY = 'mnu_vid_v1';
-  const SESSION_ID_KEY = 'mnu_sid_v1';
-  const SESSION_LAST_AT_KEY = 'mnu_sid_last_at_v1';
+  const SESSION_ID_KEY = 'mnu_sid_v2';
+  const SESSION_LAST_AT_KEY = 'mnu_sid_last_at_v2';
+  const HB_LAST_SENT_AT_KEY = 'mnu_hb_sent_at_v1';
   const SESSION_SPLIT_GAP_MS = 20 * 60 * 1000; // Rotate into a fresh session after 20+ min away!
   const IGNORE_OWNER_KEY = 'mnu_owner_ignore_v1';
+
+  // Block automated QA browsers, crawlers & link-preview bots from inflating real student metrics
+  function isAutomatedOrPreviewBot() {
+    try {
+      if (navigator && navigator.webdriver === true) return true;
+      const ua = String((navigator && navigator.userAgent) || '');
+      if (/HeadlessChrome|Playwright|Puppeteer|PhantomJS|Selenium|Googlebot|bingbot|YandexBot|Baiduspider|facebookexternalhit|WhatsApp\/|TelegramBot|Slackbot|Discordbot|Twitterbot|LinkedInBot|Applebot|curl\/|Wget\//i.test(ua)) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
 
   // Immediately purge any legacy plaintext PIN left in sessionStorage from older versions
   try {
@@ -67,22 +80,36 @@
 
   let activeSessionId = '';
 
+  // Share the active session across tabs via localStorage so opening 3 tabs = 1 real visit (not 3!)
   function getOrCreateSessionId() {
     const now = Date.now();
     try {
-      let sid = sessionStorage.getItem(SESSION_ID_KEY);
-      const lastAt = Number(sessionStorage.getItem(SESSION_LAST_AT_KEY) || 0);
+      let sid = localStorage.getItem(SESSION_ID_KEY);
+      const lastAt = Number(localStorage.getItem(SESSION_LAST_AT_KEY) || 0);
       const expired = lastAt > 0 && now - lastAt > SESSION_SPLIT_GAP_MS;
       if (!sid || sid.length < 10 || expired) {
         sid = randomId('s');
-        sessionStorage.setItem(SESSION_ID_KEY, sid);
+        localStorage.setItem(SESSION_ID_KEY, sid);
       }
-      sessionStorage.setItem(SESSION_LAST_AT_KEY, String(now));
+      localStorage.setItem(SESSION_LAST_AT_KEY, String(now));
       activeSessionId = sid;
       return sid;
     } catch (_) {
-      if (!activeSessionId) activeSessionId = randomId('s');
-      return activeSessionId;
+      try {
+        let sid = sessionStorage.getItem(SESSION_ID_KEY);
+        const lastAt = Number(sessionStorage.getItem(SESSION_LAST_AT_KEY) || 0);
+        const expired = lastAt > 0 && now - lastAt > SESSION_SPLIT_GAP_MS;
+        if (!sid || sid.length < 10 || expired) {
+          sid = randomId('s');
+          sessionStorage.setItem(SESSION_ID_KEY, sid);
+        }
+        sessionStorage.setItem(SESSION_LAST_AT_KEY, String(now));
+        activeSessionId = sid;
+        return sid;
+      } catch (__) {
+        if (!activeSessionId) activeSessionId = randomId('s');
+        return activeSessionId;
+      }
     }
   }
 
@@ -231,12 +258,27 @@
 
   function sendHeartbeat(forceKeepalive = false) {
     if (!isConfigured()) return;
-    if (isOwnerIgnored()) return;
+    if (isOwnerIgnored() || isAutomatedOrPreviewBot()) return;
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
 
-    const delta = pendingSeconds;
+    // Never spawn an empty 0-second phantom session if the tab was never visible or stayed < 3s without interaction
+    if (!hasSentInitialBeat && document.visibilityState !== 'visible' && pendingSeconds === 0) return;
+
+    let delta = pendingSeconds;
     if (hasSentInitialBeat && delta === 0 && document.visibilityState !== 'visible') return;
     pendingSeconds = 0;
+
+    // Cross-tab active-seconds dedup so multiple open tabs never double-count study time
+    const nowMs = Date.now();
+    try {
+      const lastGlobalMs = Number(localStorage.getItem(HB_LAST_SENT_AT_KEY) || 0);
+      if (lastGlobalMs > 0 && delta > 0) {
+        const maxElapsedSec = Math.max(0, Math.ceil((nowMs - lastGlobalMs) / 1000) + 1);
+        delta = Math.min(delta, maxElapsedSec);
+      }
+      localStorage.setItem(HB_LAST_SENT_AT_KEY, String(nowMs));
+    } catch (_) {}
+
     hasSentInitialBeat = true;
 
     const ctx = getContext();
@@ -267,7 +309,7 @@
   // Public granular event API called by app.js
   window.trackAnalyticsEvent = function (eventType, opts = {}) {
     if (!isConfigured()) return;
-    if (isOwnerIgnored()) return;
+    if (isOwnerIgnored() || isAutomatedOrPreviewBot()) return;
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
     markInteraction();
 
@@ -296,7 +338,7 @@
   // Dedicated Quran audio playback tracker (status, exact listening seconds, Sheikh, Surah)
   window.trackQuranListening = function (opts = {}) {
     if (!isConfigured()) return;
-    if (isOwnerIgnored()) return;
+    if (isOwnerIgnored() || isAutomatedOrPreviewBot()) return;
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
 
     const trackId = String(opts.trackId || '').trim();
@@ -322,27 +364,32 @@
   };
 
   if (isConfigured()) {
-    setTimeout(() => sendHeartbeat(false), 1200);
+    // Wait 3.5s visible stay before recording first heartbeat (eliminates 0-second redirect/bounce ghosts)
+    setTimeout(() => {
+      if (document.visibilityState === 'visible') sendHeartbeat(false);
+    }, 3500);
     setInterval(() => {
       if (document.visibilityState === 'visible') sendHeartbeat(false);
     }, HEARTBEAT_INTERVAL_MS);
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        sendHeartbeat(true);
+        if (hasSentInitialBeat || pendingSeconds >= 2) sendHeartbeat(true);
       } else {
         markInteraction();
-        sendHeartbeat(false);
+        if (hasSentInitialBeat) sendHeartbeat(false);
       }
     });
 
-    window.addEventListener('pagehide', () => sendHeartbeat(true));
+    window.addEventListener('pagehide', () => {
+      if (hasSentInitialBeat || pendingSeconds >= 2) sendHeartbeat(true);
+    });
   }
 
   let notifyDebounce = null;
   window.notifyAnalyticsSubjectChange = function () {
     markInteraction();
-    if (!isConfigured() || isOwnerIgnored()) return;
+    if (!isConfigured() || isOwnerIgnored() || isAutomatedOrPreviewBot()) return;
     if (notifyDebounce) clearTimeout(notifyDebounce);
     notifyDebounce = setTimeout(() => sendHeartbeat(false), 260);
   };
