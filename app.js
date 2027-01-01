@@ -7153,8 +7153,8 @@
   // =========================================================================
   // GLOBAL TOP-CENTER QURAN MP3 PLAYER (Persistent Sticky Across All Pages)
   // Driven declaratively by window.SITE_QURAN_AUDIO in data/subjects_config.js
-  // Audio file is frame-accurately trimmed from sourceStartSec (13.5s)
-  // Remembers exact playback position in localStorage across reload & close!
+  // Supports multi-Surah dropdown picker, per-Surah position persistence,
+  // auto-advance to next Surah, and mobile lock-screen MediaSession controls!
   // =========================================================================
   function initQuranTopPlayer() {
     const cfg = window.SITE_QURAN_AUDIO;
@@ -7168,51 +7168,92 @@
     const timeEl = document.getElementById('quranTimeLabel');
     const seekBar = document.getElementById('quranSeekBar');
     const restartBtn = document.getElementById('quranRestartBtn');
-    if (!cfg || !cfg.file || !player || !audio || !playBtn) return;
+    const toggleBtn = document.getElementById('quranSurahToggleBtn');
+    const surahMenu = document.getElementById('quranSurahMenu');
+    const surahListEl = document.getElementById('quranSurahList');
+    const menuSubEl = document.getElementById('quranMenuSub');
+    if (!cfg || !player || !audio || !playBtn) return;
+
+    const tracks = Array.isArray(cfg.tracks) && cfg.tracks.length
+      ? cfg.tracks.filter((t) => t && t.file)
+      : (cfg.file ? [{ id: cfg.id || cfg.file, surahNum: cfg.surahNum || 9, titleAr: cfg.titleAr || 'قرآن كريم', file: cfg.file }] : []);
+    if (!tracks.length) return;
 
     const QURAN_POS_KEY = 'mnu_quran_pos_v1';
-    const trackId = String(cfg.id || cfg.file);
-    const fullTitle = cfg.titleAr || 'قرآن كريم';
+    const QURAN_PLAYLIST_KEY = 'mnu_quran_playlist_v2';
     const fullReciter = cfg.reciterAr || cfg.shortReciterAr || '';
-    if (titleEl) titleEl.textContent = fullTitle;
-    if (reciterEl) reciterEl.textContent = cfg.shortReciterAr || fullReciter;
-    player.title = fullReciter ? `${fullTitle} — ${fullReciter}` : fullTitle;
-    audio.src = cfg.file;
-    player.classList.remove('hidden');
+    const shortReciter = cfg.shortReciterAr || fullReciter;
+    if (reciterEl) reciterEl.textContent = shortReciter;
+    if (menuSubEl) {
+      menuSubEl.textContent = `${shortReciter || 'القارئ'} · ${tracks.length} سور`;
+    }
+    if (toggleBtn && tracks.length <= 1) {
+      toggleBtn.disabled = true;
+    }
+
+    function readPlaylistStore() {
+      const store = { activeId: '', positions: {} };
+      try {
+        const rawV2 = localStorage.getItem(QURAN_PLAYLIST_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && typeof parsed === 'object') {
+            if (typeof parsed.activeId === 'string') store.activeId = parsed.activeId;
+            if (parsed.positions && typeof parsed.positions === 'object') store.positions = parsed.positions;
+          }
+        }
+        // Migrate legacy single-track position (v1) smoothly
+        const rawV1 = localStorage.getItem(QURAN_POS_KEY);
+        if (rawV1) {
+          const old = JSON.parse(rawV1);
+          if (old && old.id && Number.isFinite(Number(old.time)) && !store.positions[old.id]) {
+            store.positions[old.id] = {
+              time: Math.max(0, Number(old.time)),
+              duration: Number.isFinite(Number(old.duration)) && Number(old.duration) > 0 ? Number(old.duration) : 0,
+              updatedAt: Number(old.updatedAt || Date.now())
+            };
+            if (!store.activeId) store.activeId = old.id;
+          }
+        }
+      } catch (_) {}
+      return store;
+    }
+
+    let playlistStore = readPlaylistStore();
+    function persistPlaylistStore() {
+      try {
+        localStorage.setItem(QURAN_PLAYLIST_KEY, JSON.stringify(playlistStore));
+      } catch (_) {}
+    }
+
+    const defaultId = cfg.defaultTrackId || tracks[0].id;
+    let activeIdx = tracks.findIndex((t) => t.id === playlistStore.activeId);
+    if (activeIdx < 0) activeIdx = tracks.findIndex((t) => t.id === defaultId);
+    if (activeIdx < 0) activeIdx = 0;
 
     let isSeeking = false;
     let pendingRestoreSec = null;
     let knownDuration = 0;
     let lastSavedAt = 0;
+    let menuOpen = false;
 
-    function loadSavedQuranState() {
-      try {
-        const raw = localStorage.getItem(QURAN_POS_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.id === trackId && Number.isFinite(Number(parsed.time))) {
-          return {
-            time: Math.max(0, Number(parsed.time)),
-            duration: Number.isFinite(Number(parsed.duration)) && Number(parsed.duration) > 0 ? Number(parsed.duration) : 0
-          };
-        }
-      } catch (_) {}
-      return null;
+    function activeTrack() {
+      return tracks[activeIdx] || tracks[0];
     }
 
-    function writeQuranPos(sec, dur) {
-      try {
-        const safeSec = Math.max(0, Math.round(Number(sec || 0) * 10) / 10);
-        const safeDur = Number.isFinite(Number(dur)) && Number(dur) > 0 ? Math.round(Number(dur) * 10) / 10 : knownDuration;
-        localStorage.setItem(
-          QURAN_POS_KEY,
-          JSON.stringify({ id: trackId, time: safeSec, duration: safeDur, updatedAt: Date.now() })
-        );
-      } catch (_) {}
+    function writeQuranPos(sec, dur, forTrackId) {
+      const tid = String(forTrackId || activeTrack().id);
+      const safeSec = Math.max(0, Math.round(Number(sec || 0) * 10) / 10);
+      const prev = playlistStore.positions[tid] || {};
+      const safeDur = Number.isFinite(Number(dur)) && Number(dur) > 0
+        ? Math.round(Number(dur) * 10) / 10
+        : (Number(prev.duration) || knownDuration || 0);
+      playlistStore.activeId = activeTrack().id;
+      playlistStore.positions[tid] = { time: safeSec, duration: safeDur, updatedAt: Date.now() };
+      persistPlaylistStore();
     }
 
     function saveQuranPos(force) {
-      // Never clobber an unapplied saved resume timestamp with 0 before metadata loads!
       if (pendingRestoreSec !== null) return;
       const now = Date.now();
       if (!force && now - lastSavedAt < 2000) return;
@@ -7222,7 +7263,7 @@
       if (cur <= 0 && !force) return;
       lastSavedAt = now;
       const posToSave = dur > 0 && cur >= dur - 2 ? 0 : cur;
-      writeQuranPos(posToSave, dur);
+      writeQuranPos(posToSave, dur, activeTrack().id);
     }
 
     window.__saveQuranPositionNow = () => saveQuranPos(true);
@@ -7242,15 +7283,6 @@
       }
     }
 
-    // Restore last saved timestamp immediately in UI (zero network bytes until user hits Play!)
-    const saved = loadSavedQuranState();
-    if (saved) {
-      if (saved.duration > 0) knownDuration = saved.duration;
-      if (saved.time > 0.5) {
-        pendingRestoreSec = saved.time;
-      }
-    }
-
     function syncQuranTime() {
       const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : knownDuration;
       if (Number.isFinite(audio.duration) && audio.duration > 0) knownDuration = audio.duration;
@@ -7267,20 +7299,69 @@
       }
     }
 
+    function renderSurahMenu() {
+      if (!surahListEl) return;
+      const playing = !audio.paused && !audio.ended;
+      const curId = activeTrack().id;
+      surahListEl.innerHTML = tracks.map((t, idx) => {
+        const isCurrent = t.id === curId;
+        const savedInfo = playlistStore.positions[t.id];
+        const savedTime = savedInfo && Number(savedInfo.time) > 2 ? formatAudioTime(savedInfo.time) : '';
+        const statusBadge = isCurrent
+          ? (playing
+            ? '<span class="quran-item-state is-live">▶ قيد التشغيل</span>'
+            : '<span class="quran-item-state is-selected">✓ محددة</span>')
+          : (savedTime ? `<span class="quran-item-saved" dir="ltr">${escapeHtml(savedTime)}</span>` : '');
+        return `
+          <button
+            class="quran-surah-item ${isCurrent ? 'is-active' : ''} ${isCurrent && playing ? 'is-playing' : ''}"
+            type="button"
+            role="option"
+            aria-selected="${isCurrent}"
+            data-quran-idx="${idx}"
+          >
+            <span class="quran-surah-num" dir="ltr">${escapeHtml(String(t.surahNum || idx + 1))}</span>
+            <span class="quran-surah-name">${escapeHtml(t.titleAr || '')}</span>
+            ${statusBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setMenuOpen(nextOpen) {
+      if (!surahMenu || !toggleBtn) return;
+      menuOpen = Boolean(nextOpen);
+      surahMenu.classList.toggle('hidden', !menuOpen);
+      player.classList.toggle('is-menu-open', menuOpen);
+      toggleBtn.setAttribute('aria-expanded', String(menuOpen));
+      if (menuOpen) {
+        renderSurahMenu();
+        const activeBtn = surahListEl && surahListEl.querySelector('.quran-surah-item.is-active');
+        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+          activeBtn.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+
     function syncQuranUI() {
+      const tr = activeTrack();
       const playing = !audio.paused && !audio.ended;
       player.classList.toggle('is-playing', playing);
       playBtn.setAttribute('aria-pressed', String(playing));
-      playBtn.title = playing ? `إيقاف ${fullTitle}` : `تشغيل ${fullTitle}`;
+      playBtn.title = playing ? `إيقاف ${tr.titleAr}` : `تشغيل ${tr.titleAr}`;
+      if (titleEl) titleEl.textContent = tr.titleAr || 'قرآن كريم';
+      player.title = fullReciter ? `${tr.titleAr} — ${fullReciter}` : tr.titleAr;
       if (iconPlay) iconPlay.classList.toggle('hidden', playing);
       if (iconPause) iconPause.classList.toggle('hidden', !playing);
+      if (menuOpen) renderSurahMenu();
     }
 
     function updateQuranMediaSession() {
       if (!('mediaSession' in navigator)) return;
+      const tr = activeTrack();
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: fullTitle,
+          title: tr.titleAr || 'قرآن كريم',
           artist: fullReciter || 'تلاوة قرآنية',
           album: 'منصة المراجعة والأسئلة · MNU AI'
         });
@@ -7294,8 +7375,107 @@
           audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + 15);
           saveQuranPos(true);
         });
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+          selectTrack((activeIdx + 1) % tracks.length, true);
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+          selectTrack((activeIdx - 1 + tracks.length) % tracks.length, true);
+        });
       } catch (_) {}
     }
+
+    function loadTrack(idx, autoPlay) {
+      const safeIdx = ((idx % tracks.length) + tracks.length) % tracks.length;
+      activeIdx = safeIdx;
+      const tr = activeTrack();
+      playlistStore.activeId = tr.id;
+      persistPlaylistStore();
+
+      const saved = playlistStore.positions[tr.id] || null;
+      knownDuration = saved && Number(saved.duration) > 0 ? Number(saved.duration) : 0;
+      pendingRestoreSec = saved && Number(saved.time) > 0.5 ? Number(saved.time) : null;
+      lastSavedAt = 0;
+
+      audio.pause();
+      audio.src = tr.file;
+      audio.load();
+      if (seekBar && !knownDuration) seekBar.value = '0';
+      syncQuranTime();
+      syncQuranUI();
+
+      if (autoPlay) {
+        if (el.globalAudioEl && !el.globalAudioEl.paused) {
+          try { el.globalAudioEl.pause(); } catch (_) {}
+        }
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (pendingRestoreSec !== null) applyPendingRestore();
+            syncQuranUI();
+          }).catch(() => {
+            if (timeEl) timeEl.textContent = 'تعذر التشغيل';
+          });
+        }
+      }
+    }
+
+    function selectTrack(idx, autoPlay) {
+      if (idx === activeIdx) {
+        setMenuOpen(false);
+        if (autoPlay && (audio.paused || audio.ended)) {
+          if (el.globalAudioEl && !el.globalAudioEl.paused) {
+            try { el.globalAudioEl.pause(); } catch (_) {}
+          }
+          audio.play().catch(() => {});
+        }
+        return;
+      }
+      saveQuranPos(true);
+      loadTrack(idx, autoPlay);
+      setMenuOpen(false);
+    }
+
+    // Initialize selected Surah (zero audio bytes fetched until user hits Play!)
+    const initTrack = activeTrack();
+    const initSaved = playlistStore.positions[initTrack.id] || null;
+    if (initSaved) {
+      if (Number(initSaved.duration) > 0) knownDuration = Number(initSaved.duration);
+      if (Number(initSaved.time) > 0.5) pendingRestoreSec = Number(initSaved.time);
+    }
+    audio.src = initTrack.file;
+    player.classList.remove('hidden');
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(!menuOpen);
+      });
+    }
+
+    if (surahListEl) {
+      surahListEl.addEventListener('click', (e) => {
+        const itemBtn = e.target.closest('[data-quran-idx]');
+        if (!itemBtn) return;
+        const idx = Number(itemBtn.dataset.quranIdx);
+        if (Number.isInteger(idx) && idx >= 0 && idx < tracks.length) {
+          selectTrack(idx, true);
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!menuOpen) return;
+      if (!player.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuOpen) {
+        setMenuOpen(false);
+        if (toggleBtn) toggleBtn.focus();
+      }
+    });
 
     playBtn.addEventListener('click', () => {
       if (audio.paused || audio.ended) {
@@ -7329,7 +7509,7 @@
         }
         pendingRestoreSec = null;
         audio.currentTime = 0;
-        writeQuranPos(0, knownDuration);
+        writeQuranPos(0, knownDuration, activeTrack().id);
         if (seekBar) seekBar.value = '0';
         syncQuranTime();
         audio.play().catch(() => {});
@@ -7349,7 +7529,7 @@
           saveQuranPos(true);
         } else if (knownDuration > 0) {
           pendingRestoreSec = pct * knownDuration;
-          writeQuranPos(pendingRestoreSec, knownDuration);
+          writeQuranPos(pendingRestoreSec, knownDuration, activeTrack().id);
           syncQuranTime();
         }
       });
@@ -7383,11 +7563,15 @@
     audio.addEventListener('ended', () => {
       player.classList.remove('is-loading');
       pendingRestoreSec = null;
-      audio.currentTime = 0;
-      writeQuranPos(0, knownDuration);
-      if (seekBar) seekBar.value = '0';
-      syncQuranTime();
-      syncQuranUI();
+      writeQuranPos(0, knownDuration, activeTrack().id);
+      if (tracks.length > 1 && activeIdx < tracks.length - 1) {
+        loadTrack(activeIdx + 1, true);
+      } else {
+        audio.currentTime = 0;
+        if (seekBar) seekBar.value = '0';
+        syncQuranTime();
+        syncQuranUI();
+      }
     });
     audio.addEventListener('loadedmetadata', () => {
       if (Number.isFinite(audio.duration) && audio.duration > 0) knownDuration = audio.duration;

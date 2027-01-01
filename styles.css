@@ -14506,6 +14506,7 @@ body.tab-hidden .owner-pulse-dot {
 }
 
 .quran-top-player {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -14687,6 +14688,189 @@ body.tab-hidden .owner-pulse-dot {
   color: var(--primary);
   border-color: var(--primary);
   background: var(--surface);
+}
+
+/* Surah Dropdown Trigger Button (Down-Arrow inside Quran Player) */
+.quran-surah-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 4px;
+  margin: -1px -3px -1px 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.quran-surah-toggle-btn:hover,
+.quran-top-player.is-menu-open .quran-surah-toggle-btn {
+  background: rgba(11, 92, 230, 0.09);
+  border-color: rgba(11, 92, 230, 0.25);
+}
+
+[data-theme="dark"] .quran-surah-toggle-btn:hover,
+[data-theme="dark"] .quran-top-player.is-menu-open .quran-surah-toggle-btn {
+  background: rgba(96, 165, 250, 0.16);
+  border-color: rgba(96, 165, 250, 0.34);
+}
+
+.quran-chevron-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.quran-top-player.is-menu-open .quran-chevron-icon {
+  transform: rotate(180deg);
+}
+
+/* Surah Dropdown Menu (Ruled-Notebook Theme, Sticky Under Player) */
+.quran-surah-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(310px, calc(100vw - 24px));
+  z-index: 2600;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-top: 3.5px solid var(--primary);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(15, 24, 56, 0.18), -3px 3px 0 rgba(15, 24, 56, 0.08);
+  overflow: hidden;
+  text-align: right;
+}
+
+[data-theme="dark"] .quran-surah-menu {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+  border-top-color: var(--primary);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+}
+
+.quran-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 13px;
+  background: var(--surface-alt);
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.82rem;
+}
+
+[data-theme="dark"] .quran-menu-head {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.quran-menu-head strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.quran-menu-sub {
+  font-size: 0.72rem;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.quran-surah-list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(340px, 55vh);
+  overflow-y: auto;
+  padding: 5px;
+  gap: 3px;
+}
+
+.quran-surah-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  text-align: right;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.quran-surah-item:hover {
+  background: var(--primary-soft);
+  border-color: rgba(11, 92, 230, 0.22);
+}
+
+.quran-surah-item.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+[data-theme="dark"] .quran-surah-item:hover,
+[data-theme="dark"] .quran-surah-item.is-active {
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.quran-surah-num {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quran-surah-item.is-active .quran-surah-num {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.quran-surah-name {
+  flex: 1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quran-item-state {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.quran-item-state.is-live {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.quran-item-state.is-selected {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid rgba(11, 92, 230, 0.35);
+}
+
+.quran-item-saved {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 /* Wide Desktop: exact mathematical dead-center in topbar (zero button collision!) */

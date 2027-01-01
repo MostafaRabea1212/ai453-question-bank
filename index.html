@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://zroganewqpxtxqcbwzxf.supabase.co" />
   <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231-30" />
+  <link rel="stylesheet" href="styles.css?v=20270101-01" />
 </head>
 <body>
   <div class="notebook-margin-line" aria-hidden="true"></div>
@@ -36,14 +36,17 @@
 
       <div class="topbar-center">
         <div id="quranTopPlayer" class="quran-top-player hidden" role="region" aria-label="مشغل القرآن الكريم">
-          <button id="quranPlayBtn" class="quran-play-btn" type="button" aria-label="تشغيل أو إيقاف التلاوة" aria-pressed="false" title="تشغيل / إيقاف سورة التوبة">
+          <button id="quranPlayBtn" class="quran-play-btn" type="button" aria-label="تشغيل أو إيقاف التلاوة" aria-pressed="false" title="تشغيل / إيقاف التلاوة">
             <svg id="quranIconPlay" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             <svg id="quranIconPause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
           </button>
           <div class="quran-meta">
             <div class="quran-title-row">
               <span class="quran-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-              <strong id="quranTitleAr" class="quran-title-ar">سورة التوبة</strong>
+              <button id="quranSurahToggleBtn" class="quran-surah-toggle-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="quranSurahMenu" title="اختر السورة من القائمة">
+                <strong id="quranTitleAr" class="quran-title-ar">سورة التوبة</strong>
+                <svg class="quran-chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
               <span class="quran-sep" aria-hidden="true">·</span>
               <span id="quranReciterAr" class="quran-reciter-ar">سعيد الدباح</span>
               <span id="quranTimeLabel" class="quran-time-label" dir="ltr">00:00</span>
@@ -53,6 +56,13 @@
           <button id="quranRestartBtn" class="quran-restart-btn" type="button" aria-label="إعادة التلاوة من البداية" title="إعادة من البداية">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
           </button>
+          <div id="quranSurahMenu" class="quran-surah-menu hidden" role="listbox" aria-label="قائمة السور القرآنية">
+            <div class="quran-menu-head">
+              <strong>📖 اختر السورة</strong>
+              <span id="quranMenuSub" class="quran-menu-sub">سعيد الدباح الجزائري · 9 سور</span>
+            </div>
+            <div id="quranSurahList" class="quran-surah-list"></div>
+          </div>
           <audio id="quranAudioEl" preload="none" playsinline></audio>
         </div>
       </div>
@@ -927,12 +937,12 @@
   </div>
 
   <!-- Lightweight Startup Shell ONLY (deferred scripts; subject data, KaTeX & Owner Dashboard lazy-loaded on demand!) -->
-  <script defer src="data/subjects_config.js?v=20261231-30"></script>
-  <script defer src="data/exam_schedule.js?v=20261231-30"></script>
-  <script defer src="data/lecture_pdfs.js?v=20261231-30"></script>
-  <script defer src="data/lecture_recordings.js?v=20261231-30"></script>
-  <script defer src="app.js?v=20261231-30"></script>
-  <script defer src="chat_crypto.js?v=20261231-30"></script>
-  <script defer src="analytics.js?v=20261231-30"></script>
+  <script defer src="data/subjects_config.js?v=20270101-01"></script>
+  <script defer src="data/exam_schedule.js?v=20270101-01"></script>
+  <script defer src="data/lecture_pdfs.js?v=20270101-01"></script>
+  <script defer src="data/lecture_recordings.js?v=20270101-01"></script>
+  <script defer src="app.js?v=20270101-01"></script>
+  <script defer src="chat_crypto.js?v=20270101-01"></script>
+  <script defer src="analytics.js?v=20270101-01"></script>
 </body>
 </html>

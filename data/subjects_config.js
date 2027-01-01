@@ -13,16 +13,70 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20261231-30';
+  window.APP_VERSION = '20270101-01';
 
-  // Global Top-Center Quran MP3 Player (trimmed accurately from 13.5s — edit/replace/null here!)
+  // Global Top-Center Quran MP3 Player (9 Surahs by Said Al-Dabbah Al-Jazairi: 4 before & 4 after At-Tawbah)
   window.SITE_QURAN_AUDIO = {
-    id: 'quran-tawbah-said-dabbah',
-    titleAr: 'سورة التوبة',
     reciterAr: 'القارئ سعيد الدباح الجزائري',
     shortReciterAr: 'سعيد الدباح',
-    file: 'audio/quran_tawbah_said_dabbah.mp3',
-    sourceStartSec: 13.5
+    defaultTrackId: 'quran-tawbah-said-dabbah',
+    tracks: [
+      {
+        id: 'quran-005-maidah-said-dabbah',
+        surahNum: 5,
+        titleAr: 'سورة المائدة',
+        file: 'audio/quran_005_maidah_said_dabbah.mp3'
+      },
+      {
+        id: 'quran-006-anam-said-dabbah',
+        surahNum: 6,
+        titleAr: 'سورة الأنعام',
+        file: 'audio/quran_006_anam_said_dabbah.mp3'
+      },
+      {
+        id: 'quran-007-araf-said-dabbah',
+        surahNum: 7,
+        titleAr: 'سورة الأعراف',
+        file: 'audio/quran_007_araf_said_dabbah.mp3'
+      },
+      {
+        id: 'quran-008-anfal-said-dabbah',
+        surahNum: 8,
+        titleAr: 'سورة الأنفال',
+        file: 'audio/quran_008_anfal_said_dabbah.mp3'
+      },
+      {
+        id: 'quran-tawbah-said-dabbah',
+        surahNum: 9,
+        titleAr: 'سورة التوبة',
+        file: 'audio/quran_tawbah_said_dabbah.mp3',
+        sourceStartSec: 13.5
+      },
+      {
+        id: 'quran-010-yunus-said-dabbah',
+        surahNum: 10,
+        titleAr: 'سورة يونس',
+        file: 'audio/quran_010_yunus_said_dabbah.mp3'
+      },
+      {
+        id: 'quran-011-hud-said-dabbah',
+        surahNum: 11,
+        titleAr: 'سورة هود',
+        file: 'audio/quran_011_hud_said_dabbah.mp3'
+      },
+      {
+        id: 'quran-012-yusuf-said-dabbah',
+        surahNum: 12,
+        titleAr: 'سورة يوسف',
+        file: 'audio/quran_012_yusuf_said_dabbah.mp3'
+      },
+      {
+        id: 'quran-013-rad-said-dabbah',
+        surahNum: 13,
+        titleAr: 'سورة الرعد',
+        file: 'audio/quran_013_rad_said_dabbah.mp3'
+      }
+    ]
   };
 
   // Global Salawat Top Notice Schedule (10 times per rolling 24 hours, every 2h 24m, 3s each)
