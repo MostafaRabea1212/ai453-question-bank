@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20270101-04';
+  window.APP_VERSION = '20270101-05';
 
   // Global Top-Center Quran MP3 Player (Multi-Reciter Scalable Playlist)
   // Reciter 1 (Default): Sheikh Tarek Youssef Arafa (Featured Ghafir Qiyam 1445 FIRST + Surahs 5-13)

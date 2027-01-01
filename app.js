@@ -6446,9 +6446,7 @@
     }
   });
 
-  // Live Auto-Update Checker (detects new deployments even on already-open tabs)
-  let lastUpdateCheckAt = 0;
-
+  // Lightweight status toast (used for copy confirmation, fullscreen, etc.)
   function showUpdateToast(msg) {
     const existing = document.getElementById('updateToast');
     if (existing) existing.remove();
@@ -6467,90 +6465,59 @@
   function cleanCacheBustParam() {
     try {
       const url = new URL(window.location.href);
-      const hadAutoRefresh = url.searchParams.has('r');
       if (url.searchParams.has('r') || url.searchParams.has('v')) {
         url.searchParams.delete('r');
         url.searchParams.delete('v');
         const qs = url.searchParams.toString();
         const clean = url.pathname + (qs ? `?${qs}` : '') + url.hash;
         window.history.replaceState(window.history.state, '', clean);
-        if (hadAutoRefresh) {
-          showUpdateToast('✓ تم تحديث المنصة تلقائياً لأحدث نسخة');
-        }
       }
     } catch (_) {}
   }
 
-  let latestDetectedVersion = '';
-
-  function forceFreshReload(verTag) {
+  // Silent entry/refresh cache guard:
+  // - NEVER shows any update banner, toast, or popup.
+  // - NEVER polls or interrupts an active user session.
+  // - Runs ONLY once on fresh page entry / manual refresh / bfcache restore so
+  //   browsers that served a stale cached index.html transparently receive the latest version.
+  async function syncLatestVersionSilently() {
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
     try {
+      const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const latest = data && data.version ? String(data.version).trim() : '';
+      const current = window.APP_VERSION ? String(window.APP_VERSION).trim() : '';
+      if (!latest || !current || latest === current) return;
+
+      const SILENT_VER_KEY = 'mnu_silent_ver_v1';
+      let alreadyTried = '';
+      try {
+        alreadyTried = sessionStorage.getItem(SILENT_VER_KEY) || '';
+      } catch (_) {}
+      if (alreadyTried === latest) return;
+
+      try {
+        sessionStorage.setItem(SILENT_VER_KEY, latest);
+      } catch (_) {}
+
       saveState();
       if (typeof window.__saveQuranPositionNow === 'function') {
         window.__saveQuranPositionNow();
       }
       const url = new URL(window.location.href);
-      url.searchParams.set('r', verTag || String(Date.now()));
+      url.searchParams.set('v', latest);
       window.location.replace(url.toString());
-    } catch (_) {
-      window.location.reload();
-    }
-  }
-
-  // Non-intrusive update check: NEVER forces an automatic page reload while a student is studying!
-  // Students automatically receive the newest version on their next visit/manual refresh,
-  // or whenever they explicitly click «تحديث الآن».
-  async function checkForUpdates(forceNow) {
-    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-    const now = Date.now();
-    if (!forceNow && now - lastUpdateCheckAt < 60000) return;
-    lastUpdateCheckAt = now;
-
-    try {
-      const res = await fetch(`./version.json?t=${now}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const latest = data && data.version ? String(data.version) : '';
-      const current = window.APP_VERSION ? String(window.APP_VERSION) : '';
-      if (!latest || !current || latest === current) return;
-
-      latestDetectedVersion = latest;
-      let dismissedVer = '';
-      try {
-        dismissedVer = sessionStorage.getItem('ai453_dismissed_update_ver') || '';
-      } catch (_) {}
-      if (dismissedVer === latest) return;
-
-      const banner = document.getElementById('updateBanner');
-      if (banner) banner.classList.remove('hidden');
     } catch (_) {}
   }
 
-  const updateNowBtn = document.getElementById('updateNowBtn');
-  if (updateNowBtn) {
-    updateNowBtn.addEventListener('click', () => forceFreshReload(latestDetectedVersion || String(Date.now())));
-  }
-  const updateDismissBtn = document.getElementById('updateDismissBtn');
-  if (updateDismissBtn) {
-    updateDismissBtn.addEventListener('click', () => {
-      try {
-        if (latestDetectedVersion) {
-          sessionStorage.setItem('ai453_dismissed_update_ver', latestDetectedVersion);
-        }
-      } catch (_) {}
-      const banner = document.getElementById('updateBanner');
-      if (banner) banner.classList.add('hidden');
-    });
-  }
-
   window.addEventListener('pageshow', (e) => {
-    if (e.persisted) checkForUpdates(true);
+    if (e.persisted) syncLatestVersionSilently();
   });
 
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('tab-hidden', document.hidden);
     if (document.visibilityState === 'visible') {
-      checkForUpdates(false);
       updateMinyaPrayerUI();
       updateLiveExamCountdowns();
     }
@@ -7718,8 +7685,8 @@
   updateMinyaPrayerUI();
   setInterval(updateMinyaPrayerUI, 1000);
   setInterval(updateLiveExamCountdowns, 1000);
-  setTimeout(() => checkForUpdates(true), 2500);
-  setInterval(() => checkForUpdates(false), 300000);
   initSalawatTopNotice();
   initQuranTopPlayer();
+  // Silent entry/refresh cache check (zero UI prompts, never interrupts active sessions)
+  syncLatestVersionSilently();
 })();
