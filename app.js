@@ -7180,7 +7180,8 @@
 
     const QURAN_POS_KEY_V1 = 'mnu_quran_pos_v1';
     const QURAN_PLAYLIST_KEY_V2 = 'mnu_quran_playlist_v2';
-    const QURAN_PLAYLIST_KEY = 'mnu_quran_playlist_v3';
+    const QURAN_PLAYLIST_KEY_V3 = 'mnu_quran_playlist_v3';
+    const QURAN_PLAYLIST_KEY = 'mnu_quran_playlist_v4';
 
     if (menuSubEl) {
       menuSubEl.textContent = reciters.length > 1
@@ -7194,24 +7195,27 @@
     function readPlaylistStore() {
       const store = { activeId: '', positions: {} };
       try {
-        const rawV3 = localStorage.getItem(QURAN_PLAYLIST_KEY);
-        if (rawV3) {
-          const parsed = JSON.parse(rawV3);
+        const rawV4 = localStorage.getItem(QURAN_PLAYLIST_KEY);
+        if (rawV4) {
+          const parsed = JSON.parse(rawV4);
           if (parsed && typeof parsed === 'object') {
             if (typeof parsed.activeId === 'string') store.activeId = parsed.activeId;
             if (parsed.positions && typeof parsed.positions === 'object') store.positions = parsed.positions;
+            if (parsed.qiyamStyleV1) store.qiyamStyleV1 = true;
           }
         }
-        // Preserve previously saved per-Surah timestamps from v2 & v1 without overriding the new v3 default featured track!
-        const rawV2 = localStorage.getItem(QURAN_PLAYLIST_KEY_V2);
-        if (rawV2) {
-          const p2 = JSON.parse(rawV2);
-          if (p2 && p2.positions && typeof p2.positions === 'object') {
-            Object.keys(p2.positions).forEach((k) => {
-              if (!store.positions[k]) store.positions[k] = p2.positions[k];
-            });
+        // Preserve previously saved per-Surah timestamps from v3, v2 & v1 while letting v4 default to Sheikh Said + Surah At-Tawbah!
+        [QURAN_PLAYLIST_KEY_V3, QURAN_PLAYLIST_KEY_V2].forEach((legacyKey) => {
+          const rawLegacy = localStorage.getItem(legacyKey);
+          if (rawLegacy) {
+            const p = JSON.parse(rawLegacy);
+            if (p && p.positions && typeof p.positions === 'object') {
+              Object.keys(p.positions).forEach((k) => {
+                if (!store.positions[k]) store.positions[k] = p.positions[k];
+              });
+            }
           }
-        }
+        });
         const rawV1 = localStorage.getItem(QURAN_POS_KEY_V1);
         if (rawV1) {
           const old = JSON.parse(rawV1);
