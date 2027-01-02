@@ -8234,10 +8234,11 @@
       if (!isPinned && !isPointerAtEdge) scheduleClosePeek();
     });
 
-    // Global mousemove backup so pressing the cursor flush to the exact rightmost screen pixel always triggers cleanly
+    // Global mousemove backup so pressing the cursor flush to the exact rightmost viewport/scrollbar edge always triggers cleanly
     document.addEventListener('mousemove', (e) => {
       if (!isDesktopWorkspaceActive() || isPinned) return;
-      const distFromRight = window.innerWidth - e.clientX;
+      const rightEdge = document.documentElement.clientWidth || window.innerWidth;
+      const distFromRight = rightEdge - e.clientX;
       if (distFromRight <= EDGE_PX) {
         isPointerAtEdge = true;
         scheduleOpenPeek();

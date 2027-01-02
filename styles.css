@@ -17794,9 +17794,10 @@ body.topbar-hidden .fe-sticky-bar {
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    column-gap: 7px !important;
-    row-gap: 2px !important;
-    min-width: 210px;
+    column-gap: 8px !important;
+    row-gap: 5px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
   }
 
   .quran-reciter-row {
@@ -17804,11 +17805,13 @@ body.topbar-hidden .fe-sticky-bar {
     padding: 0 6px !important;
     margin: 0 !important;
     line-height: 1.25 !important;
-    flex: 0 1 auto !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
   }
 
   .quran-reciter-ar {
-    font-size: 0.8rem !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
   }
 
   .quran-title-row {
@@ -17816,21 +17819,30 @@ body.topbar-hidden .fe-sticky-bar {
     gap: 5px !important;
     line-height: 1.2 !important;
     flex: 1 1 auto !important;
+    min-width: 0 !important;
+    justify-content: flex-start !important;
+    white-space: nowrap !important;
+  }
+
+  .quran-eq {
+    display: none !important;
   }
 
   .quran-title-ar {
-    font-size: 0.76rem !important;
+    font-size: 0.74rem !important;
+    white-space: nowrap !important;
   }
 
   .quran-time-label {
-    font-size: 0.66rem !important;
+    font-size: 0.64rem !important;
+    white-space: nowrap !important;
   }
 
   .quran-seek-bar {
     flex: 1 0 100% !important;
     width: 100% !important;
     height: 3px !important;
-    margin: 1px 0 0 !important;
+    margin: 2px 0 1px !important;
   }
 
   .quran-seek-bar::-webkit-slider-thumb {
@@ -17879,20 +17891,20 @@ body.topbar-hidden .fe-sticky-bar {
   }
 }
 
-/* Wide Desktop (>= 1441px): ONE single ultra-slim row (~48–52px total) */
+/* Wide Desktop (>= 1441px): ONE single ultra-slim row (~44–50px total) */
 @media (min-width: 1441px) {
   .topbar {
     flex-wrap: nowrap !important;
   }
 
   .topbar-right {
-    order: 1;
+    order: 1 !important;
     flex: 0 1 auto !important;
     min-width: 0 !important;
   }
 
   .topbar-center {
-    order: 2;
+    order: 2 !important;
     flex: 0 1 auto !important;
     margin-inline: auto !important;
     width: auto !important;
@@ -17901,7 +17913,7 @@ body.topbar-hidden .fe-sticky-bar {
   }
 
   .topbar-left {
-    order: 3;
+    order: 3 !important;
     flex: 0 0 auto !important;
     flex-wrap: nowrap !important;
     justify-content: flex-end !important;
@@ -17914,7 +17926,9 @@ body.topbar-hidden .fe-sticky-bar {
   }
 
   .quran-top-player {
-    width: min(390px, 30vw) !important;
+    width: auto !important;
+    min-width: 360px !important;
+    max-width: 440px !important;
   }
 }
 
