@@ -17600,17 +17600,18 @@ body.topbar-hidden .fe-sticky-bar {
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    column-gap: 5px !important;
-    row-gap: 1px !important;
-    min-width: 0;
+    column-gap: 6px !important;
+    row-gap: 3px !important;
+    min-width: 0 !important;
   }
 
   .quran-reciter-row {
+    width: auto !important;
     padding: 0 5px !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
     margin: 0 !important;
     flex: 0 1 auto !important;
-    max-width: 56%;
+    max-width: 60% !important;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -17625,10 +17626,11 @@ body.topbar-hidden .fe-sticky-bar {
   }
 
   .quran-title-row {
+    width: auto !important;
     gap: 3px !important;
-    line-height: 1.15 !important;
-    flex: 1 1 auto !important;
-    min-width: 0;
+    line-height: 1.2 !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
     justify-content: flex-start !important;
   }
 
@@ -17637,28 +17639,27 @@ body.topbar-hidden .fe-sticky-bar {
   }
 
   .quran-title-ar {
-    font-size: 0.64rem !important;
+    font-size: 0.66rem !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .quran-time-label {
-    font-size: 0.56rem !important;
-    margin-inline-start: auto !important;
+    display: none !important;
   }
 
   .quran-seek-bar {
     flex: 1 0 100% !important;
     width: 100% !important;
     min-width: 0 !important;
-    height: 2px !important;
-    margin: 1px 0 0 !important;
+    height: 3px !important;
+    margin: 2px 0 1px !important;
   }
 
   .quran-seek-bar::-webkit-slider-thumb {
-    width: 8px !important;
-    height: 8px !important;
+    width: 9px !important;
+    height: 9px !important;
   }
 
   .quran-restart-btn {
