@@ -542,10 +542,10 @@ window.AILAB_LECTURES.push({
       num: 1,
       questionEn: "In the 6-step Genetic Algorithm workflow from Lecture 4, at which step do we choose a solution representation (encoding)?",
       options: {
-        A: "Step 1 — before defining the problem and its decision variables",
-        B: "Step 2 — right after defining the problem and its decision variables, and before initializing the population",
-        C: "Step 4 — only after decoding and evaluating candidates with a fitness function",
-        D: "Step 6 — right before checking the stopping condition"
+        A: "Step 1 — prior to defining decision variables and goals",
+        B: "Step 2 — after problem definition, before initialization",
+        C: "Step 4 — only after decoding and fitness evaluation",
+        D: "Step 6 — immediately before testing termination rules"
       },
       answer: "B",
       hintAr: {
@@ -569,10 +569,10 @@ window.AILAB_LECTURES.push({
       num: 2,
       questionEn: "In Genetic Algorithm terminology applied to the 0/1 Knapsack Problem, what is the difference between a Gene and an Allele?",
       options: {
-        A: "A gene is the entire population, while an allele is a single individual",
-        B: "A gene is the fitness value, while an allele is the knapsack capacity",
-        C: "A gene is one component of a chromosome (e.g., bit x₃), while an allele is a value that a gene can take (0 or 1)",
-        D: "A gene is the decoded phenotype, while an allele is the crossover operator"
+        A: "Gene = whole population; allele = single candidate solution",
+        B: "Gene = fitness score; allele = knapsack weight capacity C",
+        C: "Gene = chromosome slot (x₃); allele = its value (0 or 1)",
+        D: "Gene = decoded phenotype; allele = crossover cut operator"
       },
       answer: "C",
       hintAr: {
@@ -596,10 +596,10 @@ window.AILAB_LECTURES.push({
       num: 3,
       questionEn: "For a 5-item 0/1 Knapsack problem, the genotype (chromosome) is [1 0 1 1 0]. What is the corresponding phenotype?",
       options: {
-        A: "Select items 2 and 5; reject items 1, 3, and 4",
-        B: "A tour visiting cities 1 → 3 → 4 → 2 → 5 → 1",
-        C: "Select all 5 items with partial weights",
-        D: "Select items 1, 3, and 4; reject items 2 and 5"
+        A: "Select items 2 and 5; leave out items 1, 3, and 4",
+        B: "A closed TSP tour visiting cities 1→3→4→2→5→1",
+        C: "Select all 5 items using fractional partial weights",
+        D: "Select items 1, 3, 4; reject items 2, 5"
       },
       answer: "D",
       hintAr: {
@@ -704,10 +704,10 @@ window.AILAB_LECTURES.push({
       num: 7,
       questionEn: "What is the key constraint that distinguishes the 0/1 Knapsack Problem as formulated in Lecture 4?",
       options: {
-        A: "Each item can be divided into arbitrary fractions to fill remaining weight exactly",
-        B: "Each item can be selected unlimited times as long as value increases",
-        C: "The total weight must always be strictly greater than capacity C",
-        D: "Each item can be either completely selected (1) or rejected (0) at most once, with no fractions allowed"
+        A: "Items may be split into arbitrary fractions to fill capacity",
+        B: "Each item may be picked unlimited times to raise value",
+        C: "Total selected weight must strictly exceed capacity C",
+        D: "Each item is taken (1) or skipped (0) once; no fractions"
       },
       answer: "D",
       hintAr: {
@@ -731,10 +731,10 @@ window.AILAB_LECTURES.push({
       num: 8,
       questionEn: "In a 0/1 Knapsack problem with n = 5 items using standard binary encoding, what are the chromosome length and the total number of possible chromosomes (including the empty selection)?",
       options: {
-        A: "Chromosome length = 5, total possible chromosomes = 2⁵ = 32",
-        B: "Chromosome length = 10, total possible chromosomes = 5! = 120",
-        C: "Chromosome length = 5, total possible chromosomes = (5 − 1)! = 24",
-        D: "Chromosome length = 4, total possible chromosomes = 2⁴ = 16"
+        A: "Length = 5; 2⁵ = 32 chromosomes",
+        B: "Length = 10; 5! = 120 chromosomes",
+        C: "Length = 5; (5 − 1)! = 24 chromosomes",
+        D: "Length = 4; 2⁴ = 16 chromosomes"
       },
       answer: "A",
       hintAr: {
@@ -866,10 +866,10 @@ window.AILAB_LECTURES.push({
       num: 13,
       questionEn: "Which of the following is a recognized LIMITATION of Binary Encoding according to Lecture 4?",
       options: {
-        A: "It cannot represent Boolean or yes/no inclusion decisions",
-        B: "Bit-level crossover and mutation are impossible to implement",
-        C: "Real variables require an encoding/decoding scheme and precision depends on chromosome length",
-        D: "It requires a distance matrix with ∞ entries for every problem"
+        A: "Cannot encode yes/no inclusion decisions cleanly",
+        B: "Bit-level crossover and mutation are hard to code",
+        C: "Real values need decoding; precision depends on length",
+        D: "Needs an explicit ∞ distance matrix for every problem"
       },
       answer: "C",
       hintAr: {
@@ -893,10 +893,10 @@ window.AILAB_LECTURES.push({
       num: 14,
       questionEn: "Which set of variation operators is commonly used with Real-Valued Encoding?",
       options: {
-        A: "Order Crossover (OX), PMX, and Inversion mutation",
-        B: "Arithmetic crossover, blend crossover, and Gaussian mutation",
+        A: "Order Crossover (OX), PMX, and inversion mutation",
+        B: "Arithmetic, blend crossover, and Gaussian mutation",
         C: "Bit-flip mutation and binary one-point crossover only",
-        D: "Subtree swapping on operator-operand trees only"
+        D: "Subtree swapping over hierarchical operator trees only"
       },
       answer: "B",
       hintAr: {
@@ -948,10 +948,10 @@ window.AILAB_LECTURES.push({
       num: 16,
       questionEn: "In Real-Valued Encoding, how can variable bounds (allowed min/max ranges) be enforced during evolution according to Lecture 4?",
       options: {
-        A: "By converting every chromosome into a TSP permutation",
-        B: "By clipping, repair, or bounded variation operators",
-        C: "By ignoring all variable bounds until the final generation",
-        D: "By applying one-point binary crossover on ASCII characters"
+        A: "Converting every real vector into a TSP permutation",
+        B: "Clipping, repair, or bounded operators",
+        C: "Ignoring min/max bounds until the final generation",
+        D: "Running binary 1-point crossover on ASCII characters"
       },
       answer: "B",
       hintAr: {
@@ -1002,10 +1002,10 @@ window.AILAB_LECTURES.push({
       num: 18,
       questionEn: "For a Travelling Salesperson Problem with n cities when the starting city is fixed, how many possible tours exist, and when is a tour considered invalid on an incomplete graph?",
       options: {
-        A: "(n − 1)! possible tours; invalid if the tour contains a missing edge (distance = ∞)",
-        B: "2ⁿ possible tours; invalid if any edge weight is greater than 1",
-        C: "n² possible tours; invalid if the tour returns to the starting city",
-        D: "n! possible tours; every permutation is always valid even with missing edges"
+        A: "(n − 1)! tours; invalid if an edge has ∞ cost",
+        B: "2ⁿ tours; invalid whenever any edge exceeds 1",
+        C: "n² tours; invalid if the path returns to start",
+        D: "n! tours; every permutation is always feasible"
       },
       answer: "A",
       hintAr: {
@@ -1029,10 +1029,10 @@ window.AILAB_LECTURES.push({
       num: 19,
       questionEn: "When applying naïve one-point crossover to Parent 1 = [A B C | D E] and Parent 2 = [A C E | B D], why is the resulting child [A B C B D] invalid for TSP?",
       options: {
-        A: "Because the chromosome length changed from 5 to 6",
-        B: "Because city B appears twice while city E is missing, violating the permutation rule",
-        C: "Because it starts with city A instead of city E",
-        D: "Because real numbers were not clipped within bounds"
+        A: "The chromosome length increased from 5 to 6 cities",
+        B: "City B is duplicated and city E is missing",
+        C: "The tour begins at city A instead of city E",
+        D: "Continuous values were not clipped inside bounds"
       },
       answer: "B",
       hintAr: {
@@ -1056,9 +1056,9 @@ window.AILAB_LECTURES.push({
       num: 20,
       questionEn: "Which permutation-specific genetic operator works by 'exchanging a segment between parents and using a mapping to resolve duplicates'?",
       options: {
-        A: "Swap mutation",
-        B: "Inversion mutation",
-        C: "Order Crossover (OX)",
+        A: "Swap mutation (exchanging two positions)",
+        B: "Inversion mutation (reversing a sub-segment)",
+        C: "Order Crossover (OX, preserving relative order)",
         D: "Partially Matched Crossover (PMX)"
       },
       answer: "D",
@@ -1077,6 +1077,272 @@ window.AILAB_LECTURES.push({
           "وبالنسبة للطفرات: `Swap mutation` بتبدّل عنصرين في موضعين دون تكرار أو فقدان، بينما `Inversion mutation` بتعكس ترتيب مقطع فرعي (`Reverse a selected subsequence`) لخلق مسار مختلف مع حفظ جميع المدن."
         ],
         whyOthersWrong: "• الاختيار (A): `Swap mutation` عملية طفرة على فرد واحد بتبديل عنصرين في موضعين، مش تزاوج بين أبوين بخريطة مطابقة.\n• الاختيار (B): `Inversion mutation` عملية طفرة على فرد واحد بعكس مقطع فرعي، مش تزاوج.\n• الاختيار (C): `Order Crossover (OX)` ينسخ مقطعاً ويكمل الباقي بترتيب الأب الآخر بدون استخدام خريطة مطابقة (`Mapping`) لحل التكرارات."
+      }
+    }
+  ]],
+  problems: [
+    {
+      "id": "ail4-p1",
+      "kind": "notebook",
+      "slideRef": "Lecture 04 · Slides 9–14",
+      "shortLabelAr": "حقيبة الظهر 0/1 ودالة العقوبة",
+      "titleEn": "Problem 1: 0/1 Knapsack Binary Decoding, Optimal Feasible Solution & Penalty Fitness",
+      "titleAr": "المسألة 1: فك تشفير حقيبة الظهر الثنائية (0/1 Knapsack) وحساب دالة العقوبة",
+      "givenEn": "Part A (C = 50): 3 items with (weight, value) = Item 1: (10, 60), Item 2: (20, 100), Item 3: (30, 120). Penalty formula: Fitness = Total Value − λ · max(0, Total Weight − C) with λ = 10.\nPart B (Slide 9, C = 8): 4 items with weights [2, 3, 4, 5] and values [10, 20, 50, 60]. Evaluate chromosome [0 1 0 1].",
+      "requiredEn": "(1) Decode all non-empty chromosomes for C = 50 and identify the optimal feasible solution. (2) Compute the penalized fitness of infeasible chromosome [1 1 1] at λ = 10. (3) Check feasibility and value of [0 1 0 1] for C = 8.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Chromosome",
+            "Selected Items",
+            "Total Weight",
+            "Total Value",
+            "Feasible (W ≤ 50)?"
+          ],
+          "rows": [
+            [
+              "100",
+              "Item 1",
+              "10",
+              "60",
+              "Yes"
+            ],
+            [
+              "010",
+              "Item 2",
+              "20",
+              "100",
+              "Yes"
+            ],
+            [
+              "001",
+              "Item 3",
+              "30",
+              "120",
+              "Yes"
+            ],
+            [
+              "110",
+              "Items 1, 2",
+              "30",
+              "160",
+              "Yes"
+            ],
+            [
+              "101",
+              "Items 1, 3",
+              "40",
+              "180",
+              "Yes"
+            ],
+            [
+              "011 ★",
+              "Items 2, 3",
+              "50",
+              "220",
+              "Yes (Optimal!)"
+            ],
+            [
+              "111",
+              "Items 1, 2, 3",
+              "60",
+              "280",
+              "No (Exceeds by 10)"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "0/1 Knapsack Objective & Penalty Fitness Function",
+          "math": "Max Σ vᵢxᵢ   s.t.   Σ wᵢxᵢ ≤ C,  xᵢ ∈ {0, 1};      Fitness_pen = TotalValue − λ · max(0, TotalWeight − C)",
+          "latex": "\\max \\sum_{i=1}^{n} v_i x_i \\quad \\text{s.t.} \\quad \\sum_{i=1}^{n} w_i x_i \\le C,\\;\\; \\text{Fitness} = V - \\lambda \\max(0, W - C)",
+          "noteAr": "كل بت يساوي `1` يعني أخذ العنصر بالكامل، و `0` يعني تركه بدون تجزئة؛ والكروموسوم المتجاوز للسعة إما يُعاقَب بـ `λ` أو يُصلَح بحذف عناصر."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Find Optimal Feasible Solution (C = 50)",
+          "textEn": "From the decoded table, [1 1 1] has weight 60 > 50 (infeasible). The highest feasible value is [0 1 1] (Items 2 & 3):",
+          "math": "Best = [0 1 1] → Weight = 20 + 30 = 50 ≤ 50,  Value = 100 + 120 = 220",
+          "latex": "[0\\,1\\,1] \\implies W = 20+30 = 50 \\le 50,\\quad V = 100+120 = 220"
+        },
+        {
+          "titleEn": "Step 2: Apply Penalty Fitness to Infeasible [1 1 1] (λ = 10)",
+          "textEn": "Excess weight is 60 − 50 = 10:",
+          "math": "Fitness([1 1 1]) = 280 − 10 × max(0, 60 − 50) = 280 − 100 = 180",
+          "latex": "\\text{Fitness}([1\\,1\\,1]) = 280 - 10(60 - 50) = 280 - 100 = 180 < 220"
+        },
+        {
+          "titleEn": "Step 3: Evaluate Slide 9 Chromosome [0 1 0 1] (C = 8)",
+          "textEn": "Bit 2 = 1 (Item 2: w=3, v=20) and Bit 4 = 1 (Item 4: w=5, v=60):",
+          "math": "Weight = 3 + 5 = 8 ≤ 8 (Feasible),  Value = 20 + 60 = 80",
+          "latex": "[0\\,1\\,0\\,1] \\implies W = 3+5 = 8 \\le 8\\;(\\text{Feasible}),\\quad V = 20+60 = 80"
+        }
+      ],
+      "finalAnswerEn": "C=50 optimal: [0 1 1] (W=50, V=220); Penalized [1 1 1] = 180; Slide 9 [0 1 0 1] is Feasible with W=8, V=80.",
+      "finalAnswerAr": "الحل الأمثل لسعة `50` هو `[0 1 1]` بقيمة `220`، وصلاحية `[1 1 1]` بعد العقوبة تنخفض إلى `180`، وفي مثال السعة `8` الكروموسوم `[0 1 0 1]` مقبول (`W = 8, V = 80`).",
+      "explanationAr": {
+        "overview": "دي أهم مسألة على التشفير الثنائي (`Binary Encoding`): بنترجم كل كروموسوم (`Genotype`) لمجموعة العناصر المختارة (`Phenotype`) ونفحص شرط السعة `W ≤ C`.",
+        "steps": [
+          "اجمع أوزان وقيم العناصر التي يقابلها الرقم `1` فقط.",
+          "إذا تجاوز الوزن السعة `C` فالحل غير مقبول (`Infeasible`)؛ بطرح العقوبة `λ × (W − C)` تنزل صلاحية `[1 1 1]` من `280` إلى `180` فتصبح أقل من الحل المقبول `220`.",
+          "تذكّر: عدد كل الكروموسومات الممكنة لـ `n` عنصر هو `2ⁿ` (ولـ 3 عناصر = `8` شاملة `[0 0 0]`)."
+        ],
+        "examTip": "تأكد إن قيمة العقوبة `λ` كبيرة بما يكفي لتجعل أي حل غير مقبول أقل صلاحية من الحلول المقبولة!"
+      }
+    },
+    {
+      "id": "ail4-p2",
+      "kind": "notebook",
+      "slideRef": "Lecture 04 · Slide 17",
+      "shortLabelAr": "التشفير الحقيقي والتحسين المستمر",
+      "titleEn": "Problem 2: Real-Valued Encoding — Continuous Function Minimization",
+      "titleAr": "المسألة 2: التشفير الحقيقي وتقييم دالة هدف متصلة",
+      "givenEn": "Minimize the continuous objective function f(x, y) = (x − 3)² + (y + 2)² using Real-Valued Encoding (direct mapping, no binary decoding). Candidate chromosome is c = [4.2, −1.5].",
+      "requiredEn": "Decode the phenotype directly, evaluate f(x, y) for [4.2, −1.5], and compare against the global minimum.",
+      "formulas": [
+        {
+          "labelEn": "Continuous Objective Function (Slide 17)",
+          "math": "f(x, y) = (x − 3)² + (y + 2)²",
+          "latex": "f(x, y) = (x - 3)^2 + (y + 2)^2",
+          "noteAr": "في التشفير الحقيقي `Genotype = Phenotype` مباشرة بدون الحاجة لفك تشفير ثنائي."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Direct Phenotype Mapping",
+          "textEn": "Read decision variables directly from the real-valued vector:",
+          "math": "x = 4.2,   y = −1.5",
+          "latex": "x = 4.2, \\qquad y = -1.5"
+        },
+        {
+          "titleEn": "Step 2: Evaluate Objective Value f(4.2, −1.5)",
+          "textEn": "Substitute x = 4.2 and y = −1.5 into f(x, y):",
+          "math": "f(4.2, −1.5) = (4.2 − 3)² + (−1.5 + 2)² = (1.2)² + (0.5)² = 1.44 + 0.25 = 1.69",
+          "latex": "f(4.2, -1.5) = (1.2)^2 + (0.5)^2 = 1.44 + 0.25 = 1.69"
+        },
+        {
+          "titleEn": "Step 3: Compare with Global Minimum",
+          "textEn": "Because squares are ≥ 0, f(x, y) = 0 at (x*, y*) = (3, −2):",
+          "math": "Global minimum = [3.0, −2.0] with f* = 0  (candidate error = 1.69)",
+          "latex": "(x^*, y^*) = (3, -2) \\implies f^* = 0"
+        }
+      ],
+      "finalAnswerEn": "f(4.2, −1.5) = 1.69; global minimum is (3, −2) with f* = 0.",
+      "finalAnswerAr": "قيمة دالة الهدف للكروموسوم `[4.2, −1.5]` تساوي `1.69`، بينما القيمة الصغرى العالمية تتحقق عند `[3, −2]` بقيمة `0`.",
+      "explanationAr": {
+        "overview": "مثال مباشر على التشفير بالأرقام الحقيقية (`Real-Valued Encoding`): ميزته الدقة العالية وعدم الحاجة لتحويل ثنائي، ومعاملاته المناسبة هي `Arithmetic / Blend Crossover` و `Gaussian Mutation`.",
+        "steps": [
+          "خذ `x = 4.2` و `y = −1.5` مباشرة من الكروموسوم.",
+          "احسب `(4.2 − 3)² = 1.44` و `(−1.5 + 2)² = 0.25` ثم اجمع `1.44 + 0.25 = 1.69`."
+        ],
+        "examTip": "انتبه للإشارة في `(y + 2)`! عند `y = −1.5` يكون `−1.5 + 2 = +0.5` وليس `−3.5`."
+      }
+    },
+    {
+      "id": "ail4-p3",
+      "kind": "notebook",
+      "slideRef": "Lecture 04 · Slides 20–24",
+      "shortLabelAr": "مسألة البائع المتجول TSP",
+      "titleEn": "Problem 3: 5-City TSP Tour Cost, Search Space Size & Naïve Crossover Failure",
+      "titleAr": "المسألة 3: حساب تكلفة رحلة البائع المتجول (TSP) وفشل التزاوج العادي",
+      "givenEn": "Given 5 cities {A, B, C, D, E} with distance matrix (∞ = no direct edge): A→B=2, B→E=5, E→C=1, C→D=3, D→A=6. Candidate permutation chromosome is [A B E C D]. Also test naïve 1-point crossover after position 3 on Parent 1 = [A B C | D E] and Parent 2 = [A C E | B D].",
+      "requiredEn": "(1) Compute the closed tour cost of [A B E C D]. (2) State the search space size with fixed start city. (3) Show why naïve 1-point crossover produces an invalid child.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "From \\ To",
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "rows": [
+            [
+              "A",
+              "0",
+              "2",
+              "∞",
+              "6",
+              "4"
+            ],
+            [
+              "B",
+              "2",
+              "0",
+              "7",
+              "∞",
+              "5"
+            ],
+            [
+              "C",
+              "∞",
+              "7",
+              "0",
+              "3",
+              "1"
+            ],
+            [
+              "D",
+              "6",
+              "∞",
+              "3",
+              "0",
+              "∞"
+            ],
+            [
+              "E",
+              "4",
+              "5",
+              "1",
+              "∞",
+              "0"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Closed TSP Tour Cost & Search Space Size",
+          "math": "Cost = Σ d(cᵢ, cᵢ₊₁) + d(cₙ, c₁),    Number of tours (fixed start) = (n − 1)!",
+          "latex": "\\text{Cost} = \\sum_{i=1}^{n-1} d(c_i, c_{i+1}) + d(c_n, c_1), \\qquad \\text{Tours} = (n - 1)!",
+          "noteAr": "لا تنسَ أبداً إضافة مسافة العودة من آخر مدينة `D` إلى مدينة البداية `A`!"
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Sum All 5 Directed Legs (Including Return to A)",
+          "textEn": "Trace A → B → E → C → D → A from the matrix:",
+          "math": "Cost = d(A,B) + d(B,E) + d(E,C) + d(C,D) + d(D,A) = 2 + 5 + 1 + 3 + 6 = 17",
+          "latex": "\\text{Cost} = 2 + 5 + 1 + 3 + 6 = 17"
+        },
+        {
+          "titleEn": "Step 2: Compute Search Space Size (n = 5, Fixed Start)",
+          "textEn": "Fix city A at position 1 and permute the remaining 4 cities:",
+          "math": "(n − 1)! = (5 − 1)! = 4! = 24 possible tours",
+          "latex": "(5 - 1)! = 4! = 24\\text{ tours}"
+        },
+        {
+          "titleEn": "Step 3: Demonstrate Naïve One-Point Crossover Failure",
+          "textEn": "Cross [A B C | D E] and [A C E | B D] after slot 3:",
+          "math": "Child 1 = [A B C B D] (Invalid: B repeated twice, E missing!);   Child 2 = [A C E D E] (Invalid: E repeated, B missing!)",
+          "latex": "\\text{Child}_1 = [A\\,B\\,C\\,\\mathbf{B}\\,D]\\;(\\text{Invalid: duplicate } B,\\text{ missing } E)"
+        }
+      ],
+      "finalAnswerEn": "Closed tour cost = 17; (5−1)! = 24 tours; Naïve 1-point crossover yields invalid [A B C B D] (use OX or PMX instead).",
+      "finalAnswerAr": "التكلفة الإجمالية للرحلة المغلقة = `17`، وعدد الرحلات الممكنة = `(5−1)! = 24`، والتزاوج العادي يفشل لأنه يكرر `B` ويسقط `E` (لذلك نستخدم `OX` أو `PMX`).",
+      "explanationAr": {
+        "overview": "مسألة البائع المتجول (`TSP`) هي التطبيق الأهم على التشفير الترتيبي (`Permutation Encoding`): كل مدينة لازم تتزار مرة واحدة بالضبط بدون تكرار ولا نقصان.",
+        "steps": [
+          "اجمع الأضلاع الأربعة بالترتيب (`2 + 5 + 1 + 3 = 11`) ثم أضف ضلع العودة `D → A = 6` ليصبح المجموع `17`.",
+          "لو الرحلة احتوت على ضلع قيمته `∞` فتعتبر رحلة غير صالحة (`Invalid`).",
+          "لتجنب التكرار في الأبناء نستخدم مشغلات التباديل المخصصة مثل `Order Crossover (OX)` و `PMX` و `Swap / Inversion Mutation`."
+        ],
+        "examTip": "أشهر غلطة في الامتحان: نسيان ضلع العودة لمدينة البداية `D → A` فينتج `11` بدل `17`!"
       }
     }
   ]

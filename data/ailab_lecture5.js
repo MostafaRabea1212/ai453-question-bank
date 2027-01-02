@@ -607,10 +607,10 @@ window.AILAB_LECTURES.push({
       num: 1,
       questionEn: "Which list contains the seven Important GA Operations presented at the beginning of Lecture 5?",
       options: {
-        A: "Encoding, Fitness Evaluation and Selection, Mating pool, Crossover, Mutation, Inversion, Convergence test",
-        B: "Normalization, Backpropagation, Dropout, Batch Norm, Pooling, Softmax, Gradient Clipping",
-        C: "Sorting, Hashing, Binary Search, Recursion, Dynamic Programming, Greedy Choice, Memoization",
-        D: "Tokenization, Stemming, Lemmatization, TF-IDF, Parsing, Translation, Summarization"
+        A: "Encoding, Fitness/Selection, Pool, Crossover, Mutation, Inversion, Stop",
+        B: "Norm, Backprop, Dropout, BatchNorm, Pooling, Softmax, Gradient Clip",
+        C: "Sorting, Hashing, Binary Search, Recursion, DP, Greedy, Memoization",
+        D: "Tokenizing, Stemming, Lemmatizing, TF-IDF, Parsing, MT, Summarizing"
       },
       answer: "A",
       hintAr: {
@@ -634,10 +634,10 @@ window.AILAB_LECTURES.push({
       num: 2,
       questionEn: "According to Lecture 5 (Slide 5), what are the three steps of Breeding in GA to generate a new population?",
       options: {
-        A: "Sort the population → Delete all individuals → Re-initialize randomly",
-        B: "Create a mating pool → Select a pair → Reproduce",
-        C: "Apply mutation → Invert the fitness → Discard the fittest",
-        D: "Compute gradient → Update weights → Compute loss"
+        A: "Sort population → Delete individuals → Re-initialize randomly",
+        B: "Create mating pool → Select pair → Reproduce",
+        C: "Mutate genes → Invert fitness → Drop the fittest candidate",
+        D: "Compute gradient → Update weights → Evaluate training loss"
       },
       answer: "B",
       hintAr: {
@@ -661,10 +661,10 @@ window.AILAB_LECTURES.push({
       num: 3,
       questionEn: "Which two biological principles form the foundation of Selection in Genetic Algorithms according to Slide 6?",
       options: {
-        A: "Random drift and uniform elimination",
-        B: "Equal probability for all individuals and zero competition",
-        C: "Gradient descent and linear separability",
-        D: "Survival of the fittest and Struggle for the existence"
+        A: "Random drift and uniform elimination of candidates",
+        B: "Equal selection chance and zero population competition",
+        C: "Stochastic gradient descent and linear separability",
+        D: "Survival of the fittest & Struggle for existence"
       },
       answer: "D",
       hintAr: {
@@ -688,10 +688,10 @@ window.AILAB_LECTURES.push({
       num: 4,
       questionEn: "Why does fitness evaluation require different treatment when there are two or more objective functions compared to a single objective function?",
       options: {
-        A: "Because GAs can never optimize more than one variable at a time",
-        B: "Because multiple objective functions may be in different scales and may not have the same significance level",
-        C: "Because binary encoding cannot be used with multiple objectives",
-        D: "Because tournament selection only works when all objectives equal zero"
+        A: "Genetic algorithms cannot optimize over one variable",
+        B: "Objectives differ in scale and relative importance",
+        C: "Binary strings cannot encode multi-objective vectors",
+        D: "Tournament selection fails unless all objectives equal 0"
       },
       answer: "B",
       hintAr: {
@@ -796,10 +796,10 @@ window.AILAB_LECTURES.push({
       num: 8,
       questionEn: "Which two operational notes about the Roulette-Wheel selection mechanism are highlighted in Slide 16?",
       options: {
-        A: "Each individual can be selected at most once, and convergence rate is extremely slow",
-        B: "An individual may be selected more than once, and convergence rate is fast",
-        C: "Only the worst individual can be selected twice, and the wheel is spun only once total",
-        D: "Selection ignores fitness values and picks individuals strictly in reverse index order"
+        A: "Each candidate is picked at most once; convergence is slow",
+        B: "Duplicates are allowed; convergence rate is fast",
+        C: "Only the weakest repeats; the wheel spins once in total",
+        D: "Ignores fitness scores and picks strictly in reverse order"
       },
       answer: "B",
       hintAr: {
@@ -823,10 +823,10 @@ window.AILAB_LECTURES.push({
       num: 9,
       questionEn: "In the algorithmic implementation of Roulette-Wheel selection (Slide 18), after generating a random number r ∈ [0, 1], which individual j is selected?",
       options: {
-        A: "The j-th individual satisfying P_{j−1} < r ≤ P_j",
-        B: "The j-th individual whose individual probability equals r exactly (p_j = r)",
-        C: "The j-th individual with cumulative probability P_j < r",
-        D: "Always the last individual N regardless of the value of r"
+        A: "Individual j where P_{j−1} < r ≤ P_j",
+        B: "Individual j whose exact probability satisfies p_j = r",
+        C: "Every individual whose cumulative score satisfies P_j < r",
+        D: "Always the last individual N regardless of random draw r"
       },
       answer: "A",
       hintAr: {
@@ -877,10 +877,10 @@ window.AILAB_LECTURES.push({
       num: 11,
       questionEn: "Which statement about cumulative probabilities Pᵢ in Roulette-Wheel selection (Slide 20) is ALWAYS true?",
       options: {
-        A: "The bottom-most individual always has P_N = 1, and the top-most individual spans 0 to p₁",
-        B: "The top-most individual always has P₁ = 1, and P_N = 0",
-        C: "Cumulative probabilities can exceed 1 whenever fitness values exceed 1",
-        D: "All individuals must have identical interval widths regardless of fitness"
+        A: "P_N = 1 always, and first slot spans (0, p₁]",
+        B: "Top individual always has P₁ = 1 while P_N equals 0",
+        C: "Cumulative scores exceed 1 whenever fitness exceeds 1",
+        D: "Every candidate receives an identical interval width"
       },
       answer: "A",
       hintAr: {
@@ -931,10 +931,10 @@ window.AILAB_LECTURES.push({
       num: 13,
       questionEn: "Slide 20 asks: 'Is Roulette-Wheel selection sensitive to the ordering of individuals (for example, sorting them in ascending order of fitness)?' What is the correct answer and reason?",
       options: {
-        A: "Yes — individuals placed at the top of the table always receive higher probability than those at the bottom",
-        B: "Yes — sorting in ascending order reverses every individual's fitness value",
-        C: "No — each individual retains the exact same interval width pᵢ regardless of position, so selection probability under uniform r is unchanged",
-        D: "No — because Roulette-Wheel selection always picks individuals in alphabetical order"
+        A: "Yes — top-row candidates always get higher selection odds",
+        B: "Yes — ascending sorting reverses each candidate’s fitness",
+        C: "No — each keeps the exact same width pᵢ",
+        D: "No — Roulette-Wheel selects candidates alphabetically"
       },
       answer: "C",
       hintAr: {
@@ -958,10 +958,10 @@ window.AILAB_LECTURES.push({
       num: 14,
       questionEn: "What major drawback of Roulette-Wheel selection is demonstrated when one individual occupies 80% of the wheel area while the others occupy 10%, 6%, and 4% (Slide 22)?",
       options: {
-        A: "Guaranteed discovery of the global optimum in one generation",
-        B: "Excessive diversity that prevents the algorithm from ever improving",
-        C: "Lesser diversity and premature (early) convergence to a local optimal solution",
-        D: "Inability to compute cumulative probabilities that sum to 1"
+        A: "Guaranteed discovery of the global optimum in one step",
+        B: "Excessive diversity preventing any fitness improvement",
+        C: "Low diversity and premature local convergence",
+        D: "Inability to make cumulative probabilities sum to 1"
       },
       answer: "C",
       hintAr: {
@@ -985,10 +985,10 @@ window.AILAB_LECTURES.push({
       num: 15,
       questionEn: "How does Tournament Selection compare computationally to Roulette-Wheel and Rank-based selection according to Slide 30?",
       options: {
-        A: "It is computationally slower than both Roulette-Wheel and Rank-based selection",
-        B: "It cannot be implemented on populations larger than 8 individuals",
-        C: "It requires sorting the entire population before every single tournament",
-        D: "It is computationally faster than both Roulette-Wheel and Rank-based selection"
+        A: "Slower than both Roulette-Wheel and Rank-based selection",
+        B: "Limited strictly to populations of 8 or fewer individuals",
+        C: "Requires fully sorting the population before each bracket",
+        D: "Faster than Roulette-Wheel and Rank-based selection"
       },
       answer: "D",
       hintAr: {
@@ -1012,10 +1012,10 @@ window.AILAB_LECTURES.push({
       num: 16,
       questionEn: "In basic Tournament Selection (Slides 30–31), how many individuals are selected per tournament, and how many tournaments must be played to build a mating pool of size N_p?",
       options: {
-        A: "N_U individuals per tournament; 1 tournament total",
-        B: "2 individuals per tournament; N_p / 2 tournaments total",
-        C: "1 individual per tournament; N_p tournaments total",
-        D: "All N individuals per tournament; N! tournaments total"
+        A: "N_U winners per round; 1 tournament total",
+        B: "2 winners per round; N_p / 2 tournaments total",
+        C: "1 winner per round; N_p tournaments total",
+        D: "All N candidates win; N! tournaments total"
       },
       answer: "C",
       hintAr: {
@@ -1067,10 +1067,10 @@ window.AILAB_LECTURES.push({
       num: 18,
       questionEn: "Which of the following is one of the three variations ('twists') to basic Tournament Selection listed in Slide 33?",
       options: {
-        A: "Once an individual is selected for the mating pool, discard it from the current population to prevent repetition",
-        B: "Always set tournament size N_U = 0 so no fitness comparisons are made",
-        C: "Multiply every fitness value by 80% before spinning a roulette wheel",
-        D: "Remove the highest-fitness individual from the population before any trial begins"
+        A: "Remove each winner from the population after picking",
+        B: "Set tournament size N_U = 0 to avoid comparing fitness",
+        C: "Scale every fitness score by 80% before roulette spins",
+        D: "Discard the highest-fitness candidate prior to round 1"
       },
       answer: "A",
       hintAr: {
@@ -1094,10 +1094,10 @@ window.AILAB_LECTURES.push({
       num: 19,
       questionEn: "In the Steady-State Selection algorithm (Slide 35) with sample size N and parameter N_U < N, what happens during each iteration?",
       options: {
-        A: "N_U random individuals are mutated and all others are copied directly",
-        B: "A roulette wheel is spun N_U times and cumulative probabilities are reset to 0",
-        C: "N_U individuals with lowest fitness are added to the mating pool while the best N_U are deleted",
-        D: "N_U individuals with highest fitness are selected and added to the mating pool, and N_U individuals with worst fitness are removed from the sample"
+        A: "Mutate N_U random candidates and clone all remaining ones",
+        B: "Spin a roulette wheel N_U times and reset cumulative sums",
+        C: "Pick N_U weakest into pool and delete the N_U fittest",
+        D: "Add top N_U to mating pool and drop worst N_U"
       },
       answer: "D",
       hintAr: {
@@ -1122,10 +1122,10 @@ window.AILAB_LECTURES.push({
       num: 20,
       questionEn: "What is the main mechanism and purpose of Elitism in Genetic Algorithms (Slide 37)?",
       options: {
-        A: "Identifying an elite class by highest fitness and copying it directly into the next generation to ensure its presence, while selecting the rest via another scheme",
-        B: "Replacing the entire population every generation with random binary strings",
-        C: "Forcing every individual to have the exact same fitness score before crossover",
-        D: "Preventing the fittest individual from ever entering the next generation to maximize randomness"
+        A: "Copy top elite class directly into the next generation",
+        B: "Replace the entire population with fresh random strings",
+        C: "Force every candidate to share an identical fitness score",
+        D: "Block the fittest candidate from entering next generation"
       },
       answer: "A",
       hintAr: {
@@ -1143,6 +1143,344 @@ window.AILAB_LECTURES.push({
           "لذلك تضمن النخبوية أن أفضل صلاحية في الجيل التالي لا تقل أبداً عن أفضل صلاحية في الجيل الحالي (تحسّن رتيب أو ثابت لأفضل حل)."
         ],
         whyOthersWrong: "• الاختيار (B): استبدال المجتمع بالكامل بسلاسل عشوائية يمسح كل التقدم المحرز وهو عكس فكرة النخبوية تماماً.\n• الاختيار (C): توحيد قيم الصلاحية للجميع يلغي التمييز بين النخبة والضعفاء.\n• الاختيار (D): منع الفرد الأصلح من دخول الجيل القادم يعاكس تعريف وهدف `Elitism` بنسبة `100%`."
+      }
+    }
+  ]],
+  problems: [
+    {
+      "id": "ail5-p1",
+      "kind": "notebook",
+      "slideRef": "Lecture 05 · Slides 17–19",
+      "shortLabelAr": "عجلة الروليت (8 أفراد)",
+      "titleEn": "Problem 1: Roulette-Wheel Selection — Probabilities, Cumulative Intervals & Tally",
+      "titleAr": "المسألة 1: تطبيق عجلة الروليت كاملةً على 8 أفراد وحساب التراكمي والتكرارات",
+      "givenEn": "Population of N = 8 individuals with fitness values f = [1.01, 2.11, 3.11, 4.01, 4.66, 1.91, 1.93, 4.51] (Σfᵢ = 23.25). Eight uniform random numbers generated in [0, 1] are: r = [0.26, 0.04, 0.48, 0.43, 0.09, 0.30, 0.61, 0.89].",
+      "requiredEn": "Compute pᵢ = fᵢ / Σf, cumulative probabilities Pᵢ, selection intervals (Pᵢ₋₁, Pᵢ], and map all 8 random numbers to determine each individual's Tally.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Ind",
+            "fᵢ",
+            "pᵢ (≈)",
+            "Pᵢ (Cum.)",
+            "Interval (Pᵢ₋₁, Pᵢ]",
+            "Random r (Row)",
+            "Tally (Hits)"
+          ],
+          "rows": [
+            [
+              "1",
+              "1.01",
+              "0.05",
+              "0.05",
+              "(0.00, 0.05]",
+              "0.26 → Ind 3",
+              "I  (r=0.04)"
+            ],
+            [
+              "2",
+              "2.11",
+              "0.09",
+              "0.14",
+              "(0.05, 0.14]",
+              "0.04 → Ind 1",
+              "I  (r=0.09)"
+            ],
+            [
+              "3",
+              "3.11",
+              "0.13",
+              "0.27",
+              "(0.14, 0.27]",
+              "0.48 → Ind 5",
+              "I  (r=0.26)"
+            ],
+            [
+              "4",
+              "4.01",
+              "0.17",
+              "0.44",
+              "(0.27, 0.44]",
+              "0.43 → Ind 4",
+              "II (r=0.30, 0.43)"
+            ],
+            [
+              "5",
+              "4.66",
+              "0.20",
+              "0.64",
+              "(0.44, 0.64]",
+              "0.09 → Ind 2",
+              "II (r=0.48, 0.61)"
+            ],
+            [
+              "6",
+              "1.91",
+              "0.08",
+              "0.72",
+              "(0.64, 0.72]",
+              "0.30 → Ind 4",
+              "— (0)"
+            ],
+            [
+              "7",
+              "1.93",
+              "0.08",
+              "0.80",
+              "(0.72, 0.80]",
+              "0.61 → Ind 5",
+              "— (0)"
+            ],
+            [
+              "8",
+              "4.51",
+              "0.20",
+              "1.00",
+              "(0.80, 1.00]",
+              "0.89 → Ind 8",
+              "I  (r=0.89)"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Roulette-Wheel Probability & Cumulative Selection Rule",
+          "math": "pᵢ = fᵢ / Σfₖ,    Pⱼ = Σ_{k=1}^{j} pₖ,    Select j such that P_{j−1} < r ≤ Pⱼ",
+          "latex": "p_i = \\frac{f_i}{\\sum_{k=1}^{N} f_k}, \\qquad P_j = \\sum_{k=1}^{j} p_k, \\qquad P_{j-1} < r \\le P_j",
+          "noteAr": "دائماً آخر احتمال تراكمي `P_N = 1.00`، وأول فرد يغطي الفترة `(0, p₁]`."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Compute Total Fitness Σfᵢ and Individual Probabilities pᵢ",
+          "textEn": "Sum all 8 fitness values: 1.01 + 2.11 + 3.11 + 4.01 + 4.66 + 1.91 + 1.93 + 4.51 = 23.25. Divide each fᵢ by 23.25:",
+          "math": "p = [0.05, 0.09, 0.13, 0.17, 0.20, 0.08, 0.08, 0.20]   (sum = 1.00)",
+          "latex": "\\sum f_i = 23.25 \\implies p_5 = \\frac{4.66}{23.25} \\approx 0.20,\\; p_8 = \\frac{4.51}{23.25} \\approx 0.20"
+        },
+        {
+          "titleEn": "Step 2: Build Cumulative Probabilities Pᵢ",
+          "textEn": "Add probabilities successively from top to bottom:",
+          "math": "P = [0.05, 0.14, 0.27, 0.44, 0.64, 0.72, 0.80, 1.00]",
+          "latex": "P_1=0.05,\\; P_2=0.14,\\; P_3=0.27,\\; P_4=0.44,\\; P_5=0.64,\\; P_6=0.72,\\; P_7=0.80,\\; P_8=1.00"
+        },
+        {
+          "titleEn": "Step 3: Map Each Random r Using P_{j−1} < r ≤ Pⱼ",
+          "textEn": "Match each of the 8 draws to its interval:",
+          "math": "0.26→3, 0.04→1, 0.48→5, 0.43→4, 0.09→2, 0.30→4, 0.61→5, 0.89→8  ⇒  Pool = {1, 2, 3, 4, 4, 5, 5, 8}",
+          "latex": "\\text{Selected Mating Pool} = \\{1,\\; 2,\\; 3,\\; 4,\\; 4,\\; 5,\\; 5,\\; 8\\}"
+        }
+      ],
+      "finalAnswerEn": "Mating Pool = {1, 2, 3, 4, 4, 5, 5, 8} (Ind 4 & 5 selected twice; Ind 6 & 7 not selected).",
+      "finalAnswerAr": "تجمع التزاوج الناتج هو `{1, 2, 3, 4, 4, 5, 5, 8}` (الفردان `4` و `5` تكررا مرتين لارتفاع صلاحيتهما، والفردان `6` و `7` لم يُختارا).",
+      "explanationAr": {
+        "overview": "دي أهم مسألة عملية في المحاضرة الخامسة: تحويل الصلاحيات إلى نسب `pᵢ`، ثم جمع تراكمي `Pᵢ`، ثم تسقيط كل رقم عشوائي `r` داخل الفترة المناسبة `P_{j−1} < r ≤ Pⱼ`.",
+        "steps": [
+          "اجمع كل الصلاحيات (`23.25`) واقسم كل فرد عليها للحصول على `pᵢ` (تأكد أن مجموعها يساوي `1.00`).",
+          "كوّن العمود التراكمي `Pᵢ` بجمع كل `pᵢ` على ما قبله.",
+          "لكل رقم عشوائي `r`، ابحث عن أول `Pⱼ` أكبر من أو يساوي `r`: مثلاً `r = 0.48` أكبر من `P₄ = 0.44` وأصغر من `P₅ = 0.64` إذن يختار الفرد `5`."
+        ],
+        "examTip": "تذكّر سؤال Slide 20: هل عجلة الروليت حساسة لترتيب الأفراد في الجدول؟ الإجابة **لا**، لأن عرض فترة كل فرد `pᵢ` يظل ثابتاً مهما غيّرت ترتيبه!"
+      }
+    },
+    {
+      "id": "ail5-p2",
+      "kind": "notebook",
+      "slideRef": "Lecture 05 · Slides 21–22",
+      "shortLabelAr": "مشكلة الهيمنة في الروليت",
+      "titleEn": "Problem 2: Super-Fit Dominance & Expected Selection Counts in Roulette-Wheel",
+      "titleAr": "المسألة 2: حساب عدد مرات الاختيار المتوقعة وإثبات مشكلة هيمنة الفرد الفائق",
+      "givenEn": "A population of N = 4 individuals has fitness values f₁ = 0.40, f₂ = 0.05, f₃ = 0.03, f₄ = 0.02.",
+      "requiredEn": "Compute selection probabilities pᵢ, percentage wheel areas, and expected selection counts Eᵢ = N · pᵢ, then explain the drawback.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Individual",
+            "Fitness fᵢ",
+            "Probability pᵢ",
+            "Wheel Share %",
+            "Expected Count Eᵢ = 4 × pᵢ"
+          ],
+          "rows": [
+            [
+              "1 (Super-fit)",
+              "0.40",
+              "0.80",
+              "80%",
+              "3.20"
+            ],
+            [
+              "2",
+              "0.05",
+              "0.10",
+              "10%",
+              "0.40"
+            ],
+            [
+              "3",
+              "0.03",
+              "0.06",
+              "6%",
+              "0.24"
+            ],
+            [
+              "4",
+              "0.02",
+              "0.04",
+              "4%",
+              "0.16"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Selection Share & Expected Count Formula",
+          "math": "pᵢ = fᵢ / Σf,      Eᵢ = N × pᵢ",
+          "latex": "p_i = \\frac{f_i}{\\sum f_k}, \\qquad E_i = N \\cdot p_i",
+          "noteAr": "حاصل جمع القيم المتوقعة `ΣEᵢ` يساوي دائماً حجم المجتمع `N = 4`."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Sum Fitness & Compute Shares",
+          "textEn": "Σf = 0.40 + 0.05 + 0.03 + 0.02 = 0.50:",
+          "math": "p₁ = 0.40/0.50 = 0.80 (80%),  p₂ = 0.10 (10%),  p₃ = 0.06 (6%),  p₄ = 0.04 (4%)",
+          "latex": "p_1 = 0.80,\\; p_2 = 0.10,\\; p_3 = 0.06,\\; p_4 = 0.04"
+        },
+        {
+          "titleEn": "Step 2: Calculate Expected Counts Eᵢ = N · pᵢ (N = 4)",
+          "textEn": "Multiply each probability by N = 4:",
+          "math": "E₁ = 4(0.80) = 3.20,  E₂ = 4(0.10) = 0.40,  E₃ = 4(0.06) = 0.24,  E₄ = 4(0.04) = 0.16",
+          "latex": "E_1 = 3.20,\\; E_2 = 0.40,\\; E_3 = 0.24,\\; E_4 = 0.16"
+        },
+        {
+          "titleEn": "Step 3: State the Algorithmic Drawback",
+          "textEn": "Individual 1 captures 80% of the mating pool (~3.2 out of 4 slots), crowding out Individuals 2–4.",
+          "math": "Result: Loss of diversity → Premature convergence to a local optimum.",
+          "latex": "\\text{80\\% dominance} \\implies \\text{Loss of diversity \\& Premature convergence}"
+        }
+      ],
+      "finalAnswerEn": "E = [3.20, 0.40, 0.24, 0.16]; Individual 1 dominates 80% of the wheel → lesser diversity and premature convergence.",
+      "finalAnswerAr": "عدد الاختيارات المتوقعة `[3.20, 0.40, 0.24, 0.16]`؛ سيطرة الفرد الأول على `80%` من العجلة تقتل التنوع وتسبب تقارباً مبكراً لحل محلي (`Local Optimum`).",
+      "explanationAr": {
+        "overview": "المثال ده بيشرح بالضبط ليه العلماء ابتكروا `Rank-based` و `Tournament Selection` كبدائل لعجلة الروليت لما يكون في فرد واحد صلاحيته أعلى بكثير من الباقي.",
+        "steps": [
+          "احسب المجموع `0.50` ثم اقسم كل صلاحية عليه لتحصل على النسب `80%, 10%, 6%, 4%`.",
+          "اضرب كل نسبة في `N = 4` فتحصل على `E₁ = 3.20` مقابل `E₄ = 0.16` فقط."
+        ],
+        "examTip": "تأكد من حفظ المصطلحين بالإنجليزي لأنهم يتكرران في الأسئلة: `Loss of diversity` و `Premature convergence to a local optimum`."
+      }
+    },
+    {
+      "id": "ail5-p3",
+      "kind": "notebook",
+      "slideRef": "Lecture 05 · Slide 32",
+      "shortLabelAr": "اختيار البطولة الثنائية Tournament",
+      "titleEn": "Problem 3: Binary Tournament Selection Worked Trace (N = 8, N_U = 2, N_p = 8)",
+      "titleAr": "المسألة 3: تتبّع 8 مباريات في اختيار البطولة الثنائية (Tournament Selection)",
+      "givenEn": "Population size N = 8 with fitness values: Ind 1 = 1.0, Ind 2 = 2.1, Ind 3 = 3.1, Ind 4 = 4.0, Ind 5 = 4.6, Ind 6 = 1.9, Ind 7 = 1.8, Ind 8 = 4.5. Tournament size N_U = 2, Mating pool size N_p = 8. The 8 randomly paired trials are: (2,4), (3,8), (1,3), (4,5), (1,6), (1,2), (4,2), (8,3).",
+      "requiredEn": "Determine the winner of each of the 8 binary tournaments and construct the resulting Mating Pool.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Trial",
+            "Random Pair",
+            "Fitness Comparison",
+            "Winner"
+          ],
+          "rows": [
+            [
+              "1",
+              "(2, 4)",
+              "2.1 vs. 4.0",
+              "Ind 4"
+            ],
+            [
+              "2",
+              "(3, 8)",
+              "3.1 vs. 4.5",
+              "Ind 8"
+            ],
+            [
+              "3",
+              "(1, 3)",
+              "1.0 vs. 3.1",
+              "Ind 3"
+            ],
+            [
+              "4",
+              "(4, 5)",
+              "4.0 vs. 4.6",
+              "Ind 5"
+            ],
+            [
+              "5",
+              "(1, 6)",
+              "1.0 vs. 1.9",
+              "Ind 6"
+            ],
+            [
+              "6",
+              "(1, 2)",
+              "1.0 vs. 2.1",
+              "Ind 2"
+            ],
+            [
+              "7",
+              "(4, 2)",
+              "4.0 vs. 2.1",
+              "Ind 4"
+            ],
+            [
+              "8",
+              "(8, 3)",
+              "4.5 vs. 3.1",
+              "Ind 8"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Binary Tournament Selection Rule (Slide 31)",
+          "math": "Winner = arg max { f(a), f(b) }   repeated N_p = 8 times (1 winner per tournament)",
+          "latex": "\\text{Winner}_t = \\arg\\max_{i \\in S_t} f(i), \\qquad |S_t| = N_U = 2, \\quad t = 1,\\dots,N_p",
+          "noteAr": "في كل بطولة نقارن بين `N_U` أفراد عشوائيين ويفوز صاحب الصلاحية الأعلى (وعند التساوي نختار عشوائياً)."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Resolve Trials 1–4",
+          "textEn": "Pick the higher fitness in each pair:",
+          "math": "(2,4): 4.0>2.1→4;   (3,8): 4.5>3.1→8;   (1,3): 3.1>1.0→3;   (4,5): 4.6>4.0→5",
+          "latex": "\\text{Trials 1–4 Winners} = \\{4,\\; 8,\\; 3,\\; 5\\}"
+        },
+        {
+          "titleEn": "Step 2: Resolve Trials 5–8",
+          "textEn": "Pick the higher fitness in the remaining 4 pairs:",
+          "math": "(1,6): 1.9>1.0→6;   (1,2): 2.1>1.0→2;   (4,2): 4.0>2.1→4;   (8,3): 4.5>3.1→8",
+          "latex": "\\text{Trials 5–8 Winners} = \\{6,\\; 2,\\; 4,\\; 8\\}"
+        },
+        {
+          "titleEn": "Step 3: Assemble Final Mating Pool",
+          "textEn": "Combine all 8 winners (notice Ind 1 with lowest fitness 1.0 never won, while Ind 4 & 8 won twice):",
+          "math": "Mating Pool = {4, 8, 3, 5, 6, 2, 4, 8}",
+          "latex": "\\text{Mating Pool} = \\{4,\\; 8,\\; 3,\\; 5,\\; 6,\\; 2,\\; 4,\\; 8\\}"
+        }
+      ],
+      "finalAnswerEn": "Mating Pool = {4, 8, 3, 5, 6, 2, 4, 8} (8 tournaments total, 1 winner each).",
+      "finalAnswerAr": "تجمع التزاوج الناتج = `{4, 8, 3, 5, 6, 2, 4, 8}` بعد إجراء `N_p = 8` بطولات (فائز واحد من كل بطولة).",
+      "explanationAr": {
+        "overview": "اختيار البطولة (`Tournament Selection`) أسرع حسابياً من عجلة الروليت ومن الاختيار بالرتبة لأنه لا يحتاج لحساب مجموع تراكمي ولا ترتيب المجتمع كله.",
+        "steps": [
+          "في كل محاولة، قارن صلاحية الفردين المختارين عشوائياً وأضف الفائز لتجمع التزاوج.",
+          "لاحظ أن الفرد الأضعف (`Ind 1 = 1.0`) لم يفز بأي مباراة رغم دخوله 3 مرات، بينما الأقوياء (`Ind 4, 8`) فازوا مرتين."
+        ],
+        "examTip": "تذكّر القاعدة: كل بطولة تُخرج فائزاً واحداً فقط، لذلك نحتاج بالضبط `N_p` بطولة لتكوين حوض تزاوج حجمه `N_p`!"
       }
     }
   ]

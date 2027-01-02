@@ -515,10 +515,10 @@ def mutation(population):
       num: 1,
       questionEn: "In the Lecture 3 linear ML model y = w₁x₁ + w₂x₂ + w₃x₃ + w₄x₄ + w₅x₅ + w₆x₆ with data (4, −2, 7, 5, 11, 1) → y = 44.1, what is the goal of the Genetic Algorithm?",
       options: {
-        A: "To find the 6 input values (x₁ : x₆) that maximize the error",
-        B: "To find the 6 weight parameters (w₁ : w₆) that map the input to y = 44.1",
-        C: "To reduce the number of inputs from 6 to 3",
-        D: "To sort the input vector (4, −2, 7, 5, 11, 1) in ascending order"
+        A: "Find the 6 inputs (x₁ : x₆) that maximize prediction error",
+        B: "Find the 6 weights (w₁ : w₆) giving y = 44.1",
+        C: "Compress the 6 input variables down to 3 features",
+        D: "Sort the input vector (4, −2, 7, 5, 11, 1) in order"
       },
       answer: "B",
       hintAr: {
@@ -596,10 +596,10 @@ def mutation(population):
       num: 4,
       questionEn: "According to Slide 36 ('What are the Genes?'), how is a Gene defined in a GA optimization problem, and which gene index represents weight w₅?",
       options: {
-        A: "A fixed input constant; w₅ is represented by Gene 5",
-        B: "A row in the population matrix; w₅ is represented by Gene 3",
-        C: "The absolute error between y and y'; w₅ is represented by Gene 5",
-        D: "Anything that is able to enhance the results when changed; w₅ is represented by Gene 4"
+        A: "A fixed constant input; w₅ is indexed as Gene 5",
+        B: "A full population row; w₅ is indexed as Gene 3",
+        C: "The absolute error |y − y'|; w₅ is indexed as Gene 5",
+        D: "Any tunable parameter; w₅ is Gene 4 (0-indexed)"
       },
       answer: "D",
       hintAr: {
@@ -623,10 +623,10 @@ def mutation(population):
       num: 5,
       questionEn: "In the Initial Population table of Generation 0 (Slides 37–38), which statement accurately describes the structure?",
       options: {
-        A: "Population Size = 3; each column is a Chromosome and each row is a Gene",
-        B: "Population Size = 6; each row is a Gene and each cell is a Chromosome",
-        C: "Population Size = 6; each row is a Chromosome and each single cell is a Gene",
-        D: "Population Size = 36; each cell represents an independent Chromosome"
+        A: "Pop size = 3; columns are chromosomes, rows are genes",
+        B: "Pop size = 6; rows are genes, cells are chromosomes",
+        C: "Pop size = 6; rows are chromosomes, cells are genes",
+        D: "Pop size = 36; every single cell is a full chromosome"
       },
       answer: "C",
       hintAr: {
@@ -650,10 +650,10 @@ def mutation(population):
       num: 6,
       questionEn: "Why is the fitness function in Lecture 3 defined as F(c) = 1 / |y − y'| rather than F(c) = |y − y'|?",
       options: {
-        A: "Because GA requires negative fitness values for selection",
-        B: "Because taking the reciprocal converts a smaller error into a higher fitness value ('the higher, the better')",
-        C: "Because 1 / |y − y'| guarantees the error is always zero in Generation 0",
-        D: "Because NumPy cannot compute absolute values without division"
+        A: "Selection requires negative fitness scores to rank parents",
+        B: "Reciprocal makes smaller error give higher fitness",
+        C: "Reciprocal guarantees zero prediction error in Gen 0",
+        D: "NumPy cannot evaluate absolute differences without division"
       },
       answer: "B",
       hintAr: {
@@ -677,10 +677,10 @@ def mutation(population):
       num: 7,
       questionEn: "In Generation 0 (Slides 47–49), which individual has the highest fitness value, and what are its y' and F(c)?",
       options: {
-        A: "Solution 3: y' = 13.9, F(c) = 0.033",
-        B: "Solution 6: y' = 3, F(c) = 0.024",
-        C: "Solution 1: y' = 110.3, F(c) = 0.015",
-        D: "Solution 5: y' = 69.2, F(c) = 0.0398 (rounded to 0.04)"
+        A: "Solution 3: y' = 13.9, F(c) = 0.033 (error 30.2)",
+        B: "Solution 6: y' = 3.0, F(c) = 0.024 (error 41.1)",
+        C: "Solution 1: y' = 110.3, F(c) = 0.015 (error 66.2)",
+        D: "Solution 5: y' = 69.2, F(c) = 0.04"
       },
       answer: "D",
       hintAr: {
@@ -758,10 +758,10 @@ def mutation(population):
       num: 10,
       questionEn: "In the visual walkthrough slides (Slides 56–63 & 74–78), how is Mutation performed on each newly created offspring?",
       options: {
-        A: "By swapping Gene 0 and Gene 5",
-        B: "By multiplying Gene 2 by 2",
-        C: "By dividing the 5th gene (Gene 4, index 4) by 2",
-        D: "By replacing the entire chromosome with random zeros"
+        A: "By swapping Gene 0 and Gene 5 in every child",
+        B: "By multiplying Gene 2 by a constant factor of 2",
+        C: "By dividing Gene 4 (5th gene) by 2",
+        D: "By resetting the whole offspring vector to zeros"
       },
       answer: "C",
       hintAr: {
@@ -785,10 +785,10 @@ def mutation(population):
       num: 11,
       questionEn: "Why does Slide 66 emphasize keeping (reusing) the best old individuals alongside the new individuals in the next generation?",
       options: {
-        A: "Because GA is random-based with no guarantee that new individuals will be better, so keeping old ones saves results from getting worse",
-        B: "Because crossover cannot generate more than 1 individual per generation",
-        C: "Because old individuals always have error equal to zero",
-        D: "Because fitness functions only work when population size doubles every generation"
+        A: "Random offspring may worsen, so keeping elites protects quality",
+        B: "Single-point crossover can only ever output one offspring",
+        C: "All old parents automatically achieve zero prediction error",
+        D: "Fitness scoring requires doubling population size each round"
       },
       answer: "A",
       hintAr: {
@@ -974,10 +974,10 @@ def mutation(population):
       num: 18,
       questionEn: "In GARI.select_mating_pool (Slide 88, line 20), what is the purpose of the line 'qualities[max_qual_idx] = -1'?",
       options: {
-        A: "To prevent the same highest-fitness chromosome from being selected again in the next loop iteration",
-        B: "To delete the chromosome permanently from the population matrix",
-        C: "To mutate the best parent's fitness into a negative error",
-        D: "To stop the for loop immediately after selecting 1 parent"
+        A: "Prevent picking the same top parent twice",
+        B: "Delete that chromosome permanently from the population",
+        C: "Mutate the best parent’s fitness into a negative error",
+        D: "Terminate the selection loop after picking one parent"
       },
       answer: "A",
       hintAr: {
@@ -1001,10 +1001,10 @@ def mutation(population):
       num: 19,
       questionEn: "In GARI.crossover (Slide 88, lines 26–32), what do the lines 'new_population[0:parents.shape[0], :] = parents' and 'new_population[3, 0:3] = parents[0, 0:3]; new_population[3, 3:] = parents[1, 3:]' do?",
       options: {
-        A: "They discard all old parents and fill all 6 rows with random numbers",
-        B: "They preserve the 3 best parents in rows 0–2 (elitism) and build row 3 by combining the first 3 genes of parent 0 with the last 3 genes of parent 1",
-        C: "They average the genes of parent 0 and parent 1 across all 6 columns",
-        D: "They copy only Gene 3 from parent 0 into row 3"
+        A: "Discard all 3 parents and fill all 6 rows randomly",
+        B: "Keep 3 parents in rows 0–2; cross P0 & P1 into row 3",
+        C: "Average every gene of parent 0 and parent 1 across columns",
+        D: "Copy only Gene 3 from parent 0 into output row 3"
       },
       answer: "B",
       hintAr: {
@@ -1028,10 +1028,10 @@ def mutation(population):
       num: 20,
       questionEn: "What subtle difference exists in Slide 88's GARI.mutation(population) code ('population[idx, 4] = population[idx, 4]/3') compared to the visual walkthrough slides (Slides 58–78)?",
       options: {
-        A: "The Python code mutates Gene 0 instead of Gene 4",
-        B: "The Python code skips mutation completely and returns zeros",
-        C: "The Python code multiplies index 4 by 3 instead of dividing",
-        D: "The Python code divides the 5th gene (index 4) by 3 (across all rows of population), whereas the visual slides divided it by 2 (on the 3 new offspring)"
+        A: "Python mutates index 0 (first gene) instead of index 4",
+        B: "Python skips mutation entirely and fills rows with zeros",
+        C: "Python multiplies index 4 by 3 instead of dividing it",
+        D: "Python divides index 4 by 3 (slides divided offspring by 2)"
       },
       answer: "D",
       hintAr: {
@@ -1049,6 +1049,378 @@ def mutation(population):
           "الفرق الأول: القسمة في الكود على `3` بينما في السلايدز البصرية على `2`. الفرق الثاني: الحلقة في الكود تمر على كل الصفوف الـ `6` (`0..5`) بينما في السلايدز البصرية طُبقت الطفرة على الأبناء الجدد الثلاثة فقط مع إبقاء الآباء القدامى دون تغيير."
         ],
         whyOthersWrong: "• الاختيار (A): غلط لأن الكود يعدّل الفهرس `4` (`Gene 4`) نفسه وليس `Gene 0`.\n• الاختيار (B): غلط لأن الدالة تنفّذ التعديل بالفعل وتُرجع `population` المعدَّلة وليس أصفاراً.\n• الاختيار (C): غلط لأن العملية في الكود هي القسمة `/3` وليست الضرب `*3`."
+      }
+    }
+  ]],
+  problems: [
+    {
+      "id": "ail3-p1",
+      "kind": "notebook",
+      "slideRef": "Lecture 03 · Slides 37–51",
+      "shortLabelAr": "الجيل 0 وتجمع التزاوج",
+      "titleEn": "Problem 1: Generation 0 — Fitness Evaluation & Top-3 Mating Pool",
+      "titleAr": "المسألة 1: تقييم الجيل المبدئي (Generation 0) واختيار أفضل 3 آباء لتجمع التزاوج",
+      "givenEn": "Linear ML model y' = w₁x₁ + w₂x₂ + w₃x₃ + w₄x₄ + w₅x₅ + w₆x₆ with input sample X = (4, −2, 7, 5, 11, 1) and target output y = 44.1. Initial population has 6 chromosomes (6 weights each). Fitness function is F(c) = 1 / |y − y'| and number of mating parents = 3.",
+      "requiredEn": "Compute y', absolute error |y − y'|, and fitness F(c) for all 6 solutions, then select the top 3 parents for the Mating Pool.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Solution",
+            "w₁",
+            "w₂",
+            "w₃",
+            "w₄",
+            "w₅",
+            "w₆",
+            "y'",
+            "|y − y'|",
+            "F(c)",
+            "Mating Pool"
+          ],
+          "rows": [
+            [
+              "Sol 1",
+              "2.4",
+              "0.7",
+              "8",
+              "-2",
+              "5",
+              "1.1",
+              "110.3",
+              "66.2",
+              "0.015",
+              "No"
+            ],
+            [
+              "Sol 2",
+              "-0.4",
+              "2.7",
+              "5",
+              "-1",
+              "7",
+              "0.1",
+              "100.1",
+              "56.0",
+              "0.018",
+              "No"
+            ],
+            [
+              "Sol 3 ★",
+              "-1",
+              "2",
+              "2",
+              "-3",
+              "2",
+              "0.9",
+              "13.9",
+              "30.2",
+              "0.033",
+              "Yes (P1)"
+            ],
+            [
+              "Sol 4",
+              "4",
+              "7",
+              "12",
+              "6.1",
+              "1.4",
+              "-4",
+              "127.9",
+              "83.8",
+              "0.012",
+              "No"
+            ],
+            [
+              "Sol 5 ★",
+              "3.1",
+              "4",
+              "0",
+              "2.4",
+              "4.8",
+              "0",
+              "69.2",
+              "25.1",
+              "0.040",
+              "Yes (P2)"
+            ],
+            [
+              "Sol 6 ★",
+              "-2",
+              "3",
+              "-7",
+              "6",
+              "3",
+              "3",
+              "3.0",
+              "41.1",
+              "0.024",
+              "Yes (P3)"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Predicted Output & Fitness Function (Slides 27 & 40)",
+          "math": "y' = 4w₁ − 2w₂ + 7w₃ + 5w₄ + 11w₅ + w₆,    F(c) = 1 / |44.1 − y'|",
+          "latex": "y' = 4w_1 - 2w_2 + 7w_3 + 5w_4 + 11w_5 + w_6, \\qquad F(c) = \\frac{1}{|44.1 - y'|}",
+          "noteAr": "أخذ المقلوب يحوّل الخطأ الأصغر إلى صلاحية أكبر (كلما زادت F(c) كان الحل أفضل)."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Evaluate Sol 1 (Detailed Sample Calculation)",
+          "textEn": "Substitute weights [2.4, 0.7, 8, −2, 5, 1.1] into y' and F(c):",
+          "math": "y' = 4(2.4) − 2(0.7) + 7(8) + 5(−2) + 11(5) + 1(1.1) = 9.6 − 1.4 + 56 − 10 + 55 + 1.1 = 110.3",
+          "latex": "y'_1 = 110.3, \\quad |44.1 - 110.3| = 66.2 \\implies F_1 = \\frac{1}{66.2} = 0.015"
+        },
+        {
+          "titleEn": "Step 2: Evaluate Remaining Solutions (Sol 2 to Sol 6)",
+          "textEn": "Apply the exact same dot product to Solutions 2–6:",
+          "math": "F₂ = 1/56.0 = 0.018,  F₃ = 1/30.2 = 0.033,  F₄ = 1/83.8 = 0.012,  F₅ = 1/25.1 = 0.0398 ≈ 0.04,  F₆ = 1/41.1 = 0.024",
+          "latex": "F_2 = 0.018,\\; F_3 = 0.033,\\; F_4 = 0.012,\\; F_5 = 0.0398 \\approx 0.04,\\; F_6 = 0.024"
+        },
+        {
+          "titleEn": "Step 3: Rank and Select Top 3 Parents for Mating Pool",
+          "textEn": "Sort fitness values descending: 0.04 (Sol 5) > 0.033 (Sol 3) > 0.024 (Sol 6) > 0.018 > 0.015 > 0.012.",
+          "math": "Mating Pool = {Sol 3, Sol 5, Sol 6}",
+          "latex": "\\text{Mating Pool} = \\{\\text{Sol 3}\\;(0.033),\\; \\text{Sol 5}\\;(0.040),\\; \\text{Sol 6}\\;(0.024)\\}"
+        }
+      ],
+      "finalAnswerEn": "Best in Gen 0: Sol 5 (y' = 69.2, F = 0.04). Selected Mating Pool: Sol 3 (P1), Sol 5 (P2), Sol 6 (P3).",
+      "finalAnswerAr": "أفضل حل في الجيل المبدئي هو `Sol 5` بصلاحية `0.04`، وأفضل 3 آباء لتجمع التزاوج هم `Sol 3` و `Sol 5` و `Sol 6`.",
+      "explanationAr": {
+        "overview": "المسألة دي هي أساس المحاضرة الثالثة: بنعوّض بأوزان كل كروموسوم في المعادلة الخطية، نحسب الفرق المطلق عن `44.1`، نقلبه عشان نجيب الصلاحية، وبعدين نختار أعلى `3` أفراد.",
+        "steps": [
+          "اضرب كل صف أوزان في متجه المدخلات `(4, −2, 7, 5, 11, 1)` واجمع النواتج لتحصل على `y'`.",
+          "احسب الخطأ المطلق `|44.1 − y'|` واقسم `1` عليه للحصول على الصلاحية `F(c)`.",
+          "رتّب الصلاحيات تنازلياً واختار أعلى `3` حلول (`Sol 5`, `Sol 3`, `Sol 6`) لتكوين تجمع التزاوج (`Mating Pool`)."
+        ],
+        "examTip": "خلي بالك من الإشارات السالبة عند الضرب في `x₂ = −2`! أي غلطة إشارة واحدة تغيّر `y'` وترتيب الـ `Mating Pool` بالكامل."
+      }
+    },
+    {
+      "id": "ail3-p2",
+      "kind": "notebook",
+      "slideRef": "Lecture 03 · Slides 52–72",
+      "shortLabelAr": "الجيل 1 (تزاوج + طفرة)",
+      "titleEn": "Problem 2: Generation 1 — Midpoint Crossover, Mutation (Gene 4 ÷ 2) & New Fitness",
+      "titleAr": "المسألة 2: إنتاج الجيل الأول (التزاوج المنتصفي + طفرة الجين الخامس + التقييم)",
+      "givenEn": "Using the Generation 0 Mating Pool: P1 = [−1, 2, 2, −3, 2, 0.9], P2 = [3.1, 4, 0, 2.4, 4.8, 0], P3 = [−2, 3, −7, 6, 3, 3]. Apply single-point midpoint crossover (first 3 genes + last 3 genes) on pairs (P1×P2), (P2×P3), (P3×P1), mutate each new offspring by dividing Gene 4 (index 4, 5th gene) by 2, and keep the 3 old parents (elitism).",
+      "requiredEn": "Produce the 3 mutated offspring, evaluate all 6 Generation 1 chromosomes, and pick the Generation 2 Mating Pool.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Individual",
+            "Chromosome (w₁..w₆)",
+            "y'",
+            "|44.1 − y'|",
+            "F(c)",
+            "Gen 2 Pool"
+          ],
+          "rows": [
+            [
+              "Old 1 (P1)",
+              "[-1, 2, 2, -3, 2, 0.9]",
+              "13.9",
+              "30.2",
+              "0.033",
+              "No"
+            ],
+            [
+              "Old 2 (P2) ★",
+              "[3.1, 4, 0, 2.4, 4.8, 0]",
+              "69.2",
+              "25.1",
+              "0.040",
+              "Yes"
+            ],
+            [
+              "Old 3 (P3)",
+              "[-2, 3, -7, 6, 3, 3]",
+              "3.0",
+              "41.1",
+              "0.024",
+              "No"
+            ],
+            [
+              "New 1 ★",
+              "[-1, 2, 2, 2.4, 2.4, 0]",
+              "44.4",
+              "0.3",
+              "3.333",
+              "Yes (Best!)"
+            ],
+            [
+              "New 2 ★",
+              "[3.1, 4, 0, 6, 1.5, 3]",
+              "53.9",
+              "9.8",
+              "0.102",
+              "Yes"
+            ],
+            [
+              "New 3",
+              "[-2, 3, -7, -3, 1, 0.9]",
+              "-66.1",
+              "110.2",
+              "0.009",
+              "No (Worse)"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Midpoint Crossover (3+3) & Gene-4 Mutation",
+          "math": "Offspring = [ParentA[0:3], ParentB[3:6]],    Mutant[4] = Offspring[4] / 2",
+          "latex": "\\text{Offspring} = [P_A(0:3),\\; P_B(3:6)], \\qquad \\text{Mutant}[4] = \\frac{\\text{Offspring}[4]}{2}",
+          "noteAr": "في السلايدز بنقسّم الجين رقم 5 (فهرس 4) على 2 لكل ابن جديد، وبنحتفظ بالآباء الـ 3 القدامى عشان نمنع تدهور الحل."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Midpoint Crossover on All 3 Pairs",
+          "textEn": "Combine first 3 genes of first parent with last 3 genes of second parent:",
+          "math": "C1 (P1×P2) = [−1, 2, 2 | 2.4, 4.8, 0];   C2 (P2×P3) = [3.1, 4, 0 | 6, 3, 3];   C3 (P3×P1) = [−2, 3, −7 | −3, 2, 0.9]",
+          "latex": "C_1 = [-1, 2, 2, 2.4, 4.8, 0],\\; C_2 = [3.1, 4, 0, 6, 3, 3],\\; C_3 = [-2, 3, -7, -3, 2, 0.9]"
+        },
+        {
+          "titleEn": "Step 2: Apply Mutation (Divide Gene 4 / 5th Gene by 2)",
+          "textEn": "Mutate index 4 on each offspring:",
+          "math": "New 1: 4.8/2 = 2.4 → [−1, 2, 2, 2.4, 2.4, 0];   New 2: 3/2 = 1.5 → [3.1, 4, 0, 6, 1.5, 3];   New 3: 2/2 = 1 → [−2, 3, −7, −3, 1, 0.9]",
+          "latex": "\\text{New 1}: w_5=2.4,\\quad \\text{New 2}: w_5=1.5,\\quad \\text{New 3}: w_5=1.0"
+        },
+        {
+          "titleEn": "Step 3: Evaluate New Offspring & Select Next Mating Pool",
+          "textEn": "Compute y' and F(c) for New 1, New 2, and New 3:",
+          "math": "New 1: y' = −4−4+14+12+26.4+0 = 44.4 → F = 1/0.3 = 3.333;   New 2: y' = 53.9 → F = 0.102;   New 3: y' = −66.1 → F = 0.009",
+          "latex": "F(\\text{New 1}) = \\frac{1}{0.3} = 3.333,\\quad F(\\text{New 2}) = \\frac{1}{9.8} = 0.102,\\quad F(\\text{New 3}) = \\frac{1}{110.2} = 0.009"
+        }
+      ],
+      "finalAnswerEn": "Best jumps from F = 0.04 to F = 3.333 (New 1, y' = 44.4). Gen 2 Mating Pool = {Old 2 (0.04), New 1 (3.333), New 2 (0.102)}.",
+      "finalAnswerAr": "قفزت أعلى صلاحية من `0.04` إلى `3.333` عند `New 1` (`y' = 44.4` بخطأ `0.3` فقط)، بينما `New 3` ساءت نتيجته (`F = 0.009`) مما يثبت أهمية الاحتفاظ بالآباء القدامى.",
+      "explanationAr": {
+        "overview": "هنا بنشوف قوة التزاوج والطفرة عملياً: في جيل واحد فقط نزل الخطأ من `25.1` إلى `0.3`! لكن لاحظ كمان إن `New 3` طلع أسوأ بكثير (`−66.1`)، وعشان كده بنسيب الآباء الـ 3 القدامى جوه المجتمع.",
+        "steps": [
+          "اعمل التزاوج الدائري: `P1×P2` و `P2×P3` و `P3×P1` بأخذ أول `3` جينات من الأب الأول وآخر `3` من الأب الثاني.",
+          "طبّق الطفرة بقسمة الجين الخامس (الفهرس `4`) على `2` في الأبناء الجدد فقط.",
+          "قيّم الـ 6 أفراد (3 قدامى + 3 جدد) واختار أعلى `3` صلاحيات (`3.333` و `0.102` و `0.040`)."
+        ],
+        "examTip": "انتبه: في الشرح البصري الطفرة بتقسم الجين الخامس على `2`، بينما في كود البايثون `GARI.mutation` بتقسمه على `3` — احفظ الفرق ده عشان بييجي في الاختياري!"
+      }
+    },
+    {
+      "id": "ail3-p3",
+      "kind": "notebook",
+      "slideRef": "Lecture 03 · Slides 73–83",
+      "shortLabelAr": "الجيل 2 وتتبع التحسّن",
+      "titleEn": "Problem 3: Generation 2 — Second Cycle Evolution & Convergence Analysis",
+      "titleAr": "المسألة 3: حساب الجيل الثاني (Generation 2) وتتبع تقارب الحلول",
+      "givenEn": "Generation 2 Mating Pool: P1 = [3.1, 4, 0, 2.4, 4.8, 0] (F=0.04), P2 = [−1, 2, 2, 2.4, 2.4, 0] (F=3.333), P3 = [3.1, 4, 0, 6, 1.5, 3] (F=0.102). Repeat 3+3 midpoint crossover on (P1×P2), (P2×P3), (P3×P1) and divide Gene 4 by 2.",
+      "requiredEn": "Calculate the 3 new mutated individuals of Generation 2, evaluate their fitness, and identify the top 3 individuals for Generation 3.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Individual",
+            "Chromosome (w₁..w₆)",
+            "y'",
+            "|44.1 − y'|",
+            "F(c)",
+            "Selected"
+          ],
+          "rows": [
+            [
+              "Old 1 (P1)",
+              "[3.1, 4, 0, 2.4, 4.8, 0]",
+              "69.2",
+              "25.1",
+              "0.040",
+              "No"
+            ],
+            [
+              "Old 2 (P2) ★",
+              "[-1, 2, 2, 2.4, 2.4, 0]",
+              "44.4",
+              "0.3",
+              "3.333",
+              "Yes (#1)"
+            ],
+            [
+              "Old 3 (P3)",
+              "[3.1, 4, 0, 6, 1.5, 3]",
+              "53.9",
+              "9.8",
+              "0.102",
+              "No"
+            ],
+            [
+              "New 1",
+              "[3.1, 4, 0, 2.4, 1.2, 0]",
+              "29.6",
+              "14.5",
+              "0.069",
+              "No"
+            ],
+            [
+              "New 2 ★",
+              "[-1, 2, 2, 6, 0.75, 3]",
+              "47.25",
+              "3.15",
+              "0.317",
+              "Yes (#3)"
+            ],
+            [
+              "New 3 ★",
+              "[3.1, 4, 0, 2.4, 2.4, 0]",
+              "42.8",
+              "1.3",
+              "0.770",
+              "Yes (#2)"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Generation 2 New Offspring Evaluation",
+          "math": "New 3 = [3.1, 4, 0, 2.4, 4.8/2, 0] → y' = 42.8,  F = 1 / |44.1 − 42.8| = 1 / 1.3 ≈ 0.77",
+          "latex": "y'_{\\text{New3}} = 12.4 - 8 + 0 + 12 + 26.4 + 0 = 42.8 \\implies F = \\frac{1}{1.3} \\approx 0.77",
+          "noteAr": "لاحظ ارتفاع متوسط جودة المجتمع كله في الجيل الثاني وظهور حلّين قويين جداً (`0.77` و `0.317`) بجوار الأفضل (`3.333`)."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Midpoint Crossover + Gene-4 Mutation (÷2)",
+          "textEn": "Form the 3 pairs and divide index 4 by 2:",
+          "math": "New 1 (P1×P2): [3.1, 4, 0, 2.4, 2.4/2=1.2, 0];   New 2 (P2×P3): [−1, 2, 2, 6, 1.5/2=0.75, 3];   New 3 (P3×P1): [3.1, 4, 0, 2.4, 4.8/2=2.4, 0]",
+          "latex": "\\text{New 1}: w_5=1.2,\\quad \\text{New 2}: w_5=0.75,\\quad \\text{New 3}: w_5=2.4"
+        },
+        {
+          "titleEn": "Step 2: Compute y' and Fitness F(c)",
+          "textEn": "Evaluate each mutated child against target y = 44.1:",
+          "math": "New 1: y' = 29.6 (F = 0.069);   New 2: y' = 47.25 (F = 1/3.15 = 0.317 ≈ 0.318);   New 3: y' = 42.8 (F = 1/1.3 = 0.77)",
+          "latex": "F_1 = 0.069,\\quad F_2 = 0.317\\;(0.318),\\quad F_3 = 0.77"
+        },
+        {
+          "titleEn": "Step 3: Select Next Mating Pool",
+          "textEn": "Top 3 fitness values in Generation 2 are 3.333 (Old 2), 0.77 (New 3), and 0.317 (New 2).",
+          "math": "Gen 3 Mating Pool = {Old 2 (3.333), New 3 (0.77), New 2 (0.317)}",
+          "latex": "\\text{Top 3} = \\{3.333,\\; 0.770,\\; 0.317\\}"
+        }
+      ],
+      "finalAnswerEn": "Gen 2 top 3 fitness scores rise to 3.333, 0.77, and 0.317 (0.318 in slide), showing clear convergence toward y = 44.1.",
+      "finalAnswerAr": "أفضل 3 أفراد للجيل الثالث هم `Old 2 (3.333)` و `New 3 (0.77)` و `New 2 (0.317)` — مما يوضح تقارب المجتمع كله تدريجياً نحو الهدف `44.1`.",
+      "explanationAr": {
+        "overview": "الجيل الثاني يوضح فكرة التقارب (`Convergence`): في الجيل الأول كان عندنا حل واحد بس ممتاز (`3.333`) والباقي ضعيف (`0.102, 0.04`)، أما في الجيل الثاني فأصبح الثلاثة الكبار كلهم ممتازين (`3.333, 0.77, 0.317`).",
+        "steps": [
+          "لاحظ إن `P3` و `P1` يشتركان في نفس الـ 3 جينات الأولى `[3.1, 4, 0]`، فلما زوجنا `P3×P1` وقسمنا `4.8/2 = 2.4` طلع `New 3` بقيمة قريبة جداً من الهدف (`42.8`).",
+          "احسب `New 2` بدقة: `4(−1) − 2(2) + 7(2) + 5(6) + 11(0.75) + 1(3) = −4 − 4 + 14 + 30 + 8.25 + 3 = 47.25`."
+        ],
+        "examTip": "تأكد دائماً إن أعلى فرد من الجيل السابق (`3.333`) لا يزال محفوظاً ضمن الـ `3` الكبار في الجيل التالي بفضل الـ `Elitism`."
       }
     }
   ]

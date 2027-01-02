@@ -317,10 +317,10 @@ window.AILAB_LECTURES.push({
       num: 1,
       questionEn: "According to Slide 13, Genetic Algorithms are part of which branch of AI, and what core biological theory inspires them?",
       options: {
-        A: "Hard Computing; inspired by Newton's laws of motion",
-        B: "Evolutionary computing; inspired by Darwin's theory about evolution (the solution is evolved)",
-        C: "Computational Geometry; inspired by Euclidean axioms",
-        D: "Statistical regression; inspired by Bayes' theorem"
+        A: "Hard Computing; grounded in Newton’s laws of motion",
+        B: "Evolutionary computing; inspired by Darwin’s evolution",
+        C: "Computational geometry; grounded in Euclidean axioms",
+        D: "Statistical regression; grounded in Bayesian inference"
       },
       answer: "B",
       hintAr: {
@@ -344,10 +344,10 @@ window.AILAB_LECTURES.push({
       num: 2,
       questionEn: "In the Biological Background (Slide 14), what are chromosomes and what are genes?",
       options: {
-        A: "Chromosomes are strings of DNA serving as a model for the whole organism, and genes are blocks of DNA each encoding a particular protein / trait",
-        B: "Chromosomes are mental characteristics after birth, and genes are errors in copying",
-        C: "Chromosomes are possible settings like blue or brown, and genes are physical cells",
-        D: "Chromosomes are termination criteria, and genes are fitness functions"
+        A: "Chromosomes = DNA strings; genes = blocks encoding traits",
+        B: "Chromosomes = learned mental habits; genes = copying errors",
+        C: "Chromosomes = trait values like blue; genes = body cells",
+        D: "Chromosomes = stopping rules; genes = objective functions"
       },
       answer: "A",
       hintAr: {
@@ -371,10 +371,10 @@ window.AILAB_LECTURES.push({
       num: 3,
       questionEn: "In biological terminology (Slide 14), what is the exact difference between 'Alleles' and 'Locus'?",
       options: {
-        A: "Alleles are all chromosomes in a cell, while Locus is the organism's intelligence",
-        B: "Alleles are copying errors in DNA, while Locus is the process of recombination",
-        C: "Alleles are the possible settings for a trait (e.g., blue, brown), while Locus is a gene's specific position in the chromosome",
-        D: "Alleles are the gene's position in the chromosome, while Locus is the color of eyes"
+        A: "Alleles = full chromosome set; Locus = organism intelligence",
+        B: "Alleles = DNA copying errors; Locus = crossover exchange",
+        C: "Alleles = trait values; Locus = gene position",
+        D: "Alleles = gene position in DNA; Locus = physical eye color"
       },
       answer: "C",
       hintAr: {
@@ -398,10 +398,10 @@ window.AILAB_LECTURES.push({
       num: 4,
       questionEn: "Which statement accurately distinguishes Genome, Genotype, and Phenotype according to Slide 14?",
       options: {
-        A: "Genome = a single allele; Genotype = physical traits; Phenotype = all chromosomes",
-        B: "Genome = copying errors; Genotype = fitness score; Phenotype = crossover point",
-        C: "Genome = eye color; Genotype = intelligence; Phenotype = complete DNA strings",
-        D: "Genome = complete set of genetic material (all chromosomes); Genotype = particular set of genes in the genome; Phenotype = physical and mental characteristics (e.g., eye color, intelligence)"
+        A: "Genome = single allele; Genotype = traits; Phenotype = DNA",
+        B: "Genome = copy error; Genotype = fitness; Phenotype = cut point",
+        C: "Genome = eye color; Genotype = IQ; Phenotype = DNA strings",
+        D: "Genome = all DNA; Genotype = genes; Phenotype = traits"
       },
       answer: "D",
       hintAr: {
@@ -425,10 +425,10 @@ window.AILAB_LECTURES.push({
       num: 5,
       questionEn: "During biological reproduction (Slide 15), which process occurs FIRST, and what mainly causes Mutation?",
       options: {
-        A: "Recombination (or crossover) occurs first; mutation then slightly changes DNA elements, mainly caused by errors in copying genes from parents",
-        B: "Mutation always occurs before cells exist; recombination is caused by fitness evaluation",
-        C: "Elitism occurs first; mutation completely erases all chromosomes from both parents",
-        D: "Selection occurs after termination; mutation is caused by mathematical integration"
+        A: "Crossover occurs first; mutation stems from copying errors",
+        B: "Mutation precedes cell formation; crossover evaluates fitness",
+        C: "Elitism runs first; mutation erases both parents’ chromosomes",
+        D: "Selection follows termination; mutation solves exact integrals"
       },
       answer: "A",
       hintAr: {
@@ -452,10 +452,10 @@ window.AILAB_LECTURES.push({
       num: 6,
       questionEn: "According to Slide 15, how is the biological fitness of an organism measured?",
       options: {
-        A: "By the total number of cells in its genome",
-        B: "By the number of copying errors during mutation",
-        C: "By the success of the organism in its life",
-        D: "By the length of its DNA string in millimeters"
+        A: "Total count of living cells stored in the genome",
+        B: "Frequency of copying errors during DNA mutation",
+        C: "Success of the organism in its life",
+        D: "Physical length of the DNA strand in millimeters"
       },
       answer: "C",
       hintAr: {
@@ -479,10 +479,10 @@ window.AILAB_LECTURES.push({
       num: 7,
       questionEn: "In Slide 16, what is the 'Search Space' (also called 'State Space'), and what does each point in it represent?",
       options: {
-        A: "The set of infeasible solutions that violate constraints; each point is an error message",
-        B: "The space of all feasible solutions; each point represents one feasible solution marked by its value or fitness",
-        C: "Only the single global optimum; each point represents one generation of the algorithm",
-        D: "The computer memory allocated to store crossover points"
+        A: "Infeasible solutions violating constraints; each point = error",
+        B: "All feasible solutions; each point carries a fitness value",
+        C: "Only the single global optimum; each point = one generation",
+        D: "RAM buffers reserved to store candidate crossover cut points"
       },
       answer: "B",
       hintAr: {
@@ -506,10 +506,10 @@ window.AILAB_LECTURES.push({
       num: 8,
       questionEn: "According to Slide 16, looking for a solution in the search space is equivalent to looking for what, and how are points explored over time?",
       options: {
-        A: "Looking for an average point; all points in the search space must be enumerated before starting",
-        B: "Looking for a random mutation; points are deleted until the search space is empty",
-        C: "Looking for a fixed constant; no new points are ever generated after initialization",
-        D: "Looking for some extreme (minimum or maximum); at the beginning we have a few points and generate other points as the search continues"
+        A: "Finding an average value after enumerating every feasible point",
+        B: "Finding a random mutation while deleting points until empty",
+        C: "Finding a constant without creating points after initialization",
+        D: "Finding an extreme (min/max) by generating points iteratively"
       },
       answer: "D",
       hintAr: {
@@ -533,10 +533,10 @@ window.AILAB_LECTURES.push({
       num: 9,
       questionEn: "Why are methods like Genetic Algorithms used when the search space is very complicated (Slide 16)?",
       options: {
-        A: "To find a suitable solution (i.e., not necessarily the absolute best solution) when one does not know where to look or where to start",
-        B: "To guarantee finding the single mathematically proven exact solution in one step",
-        C: "To replace the need for any fitness evaluation of candidate points",
-        D: "To convert complicated problems into simple sorting algorithms"
+        A: "To find a good solution without knowing where to start",
+        B: "To guarantee the exact mathematically proven optimum in 1 step",
+        C: "To eliminate the need for evaluating candidate fitness scores",
+        D: "To reduce complex optimization into deterministic array sorting"
       },
       answer: "A",
       hintAr: {
@@ -560,10 +560,10 @@ window.AILAB_LECTURES.push({
       num: 10,
       questionEn: "In the basic description of a Genetic Algorithm (Slide 17), what is a 'population' and how are solutions chosen to produce offspring?",
       options: {
-        A: "A population is a single chromosome, and offspring are created only from the weakest solutions",
-        B: "A population is the termination criterion, and parents are always picked purely alphabetically",
-        C: "A population is a set of solutions (represented by chromosomes), and solutions are selected according to their fitness — the more suitable they are, the more chances they have to reproduce",
-        D: "A population is the set of mutation rates, and every solution has zero chance to reproduce"
+        A: "A single chromosome; only the weakest individuals reproduce",
+        B: "The stopping rule; parents are chosen strictly alphabetically",
+        C: "A set of solutions; fitter ones have higher mating chances",
+        D: "A list of mutation rates; no candidate is allowed to reproduce"
       },
       answer: "C",
       hintAr: {
@@ -587,10 +587,10 @@ window.AILAB_LECTURES.push({
       num: 11,
       questionEn: "Which two examples of termination conditions are explicitly mentioned in Slide 17?",
       options: {
-        A: "Memory overflow or syntax error",
-        B: "Zero crossover rate or infinite mutation rate",
-        C: "Sorting completion or matrix inversion",
-        D: "Number of populations (generations) or improvement of the best solution"
+        A: "System memory overflow or runtime syntax exceptions",
+        B: "Zero crossover probability or infinite mutation rate",
+        C: "Exact sorting completion or full matrix inversion",
+        D: "Generation count or best-solution improvement"
       },
       answer: "D",
       hintAr: {
@@ -614,10 +614,10 @@ window.AILAB_LECTURES.push({
       num: 12,
       questionEn: "What is the exact sequence of stages shown in the Genetic Algorithm Flowchart on Slide 18 (from start to output)?",
       options: {
-        A: "Initialize Population → Mutation → Crossover → Selection → Evaluation → Solution Set",
-        B: "Initialize Population → Evaluation → Selection → Crossover → Mutation → Termination Criterion? → Solution Set",
-        C: "Evaluation → Initialize Population → Crossover → Selection → Termination Criterion? → Mutation",
-        D: "Selection → Evaluation → Initialize Population → Mutation → Crossover → Solution Set"
+        A: "Init → Mutation → Crossover → Selection → Evaluation → Output",
+        B: "Init → Evaluation → Selection → Crossover → Mutation → Stop?",
+        C: "Evaluation → Init → Crossover → Selection → Stop? → Mutation",
+        D: "Selection → Evaluation → Init → Mutation → Crossover → Output"
       },
       answer: "B",
       hintAr: {
@@ -669,10 +669,10 @@ window.AILAB_LECTURES.push({
       num: 14,
       questionEn: "What are the exact actions performed in Step 1 (Initialize Population, Slide 19) and Step 2 (Evaluation, Slide 20) of the basic GA?",
       options: {
-        A: "Step 1: Apply mutation at each locus; Step 2: Copy the best chromosome unchanged",
-        B: "Step 1: Select parents by roulette wheel; Step 2: Perform two-point crossover",
-        C: "Step 1: Generate a random population of n chromosomes (suitable solutions); Step 2: Evaluate the fitness f(x) of each chromosome x in the population",
-        D: "Step 1: Output the final Solution Set; Step 2: Check whether the population size equals zero"
+        A: "Step 1: Mutate every locus; Step 2: Copy best unchanged",
+        B: "Step 1: Spin roulette wheel; Step 2: Run 2-point crossover",
+        C: "Step 1: Init n random solutions; Step 2: Evaluate f(x)",
+        D: "Step 1: Return Solution Set; Step 2: Check empty population"
       },
       answer: "C",
       hintAr: {
@@ -696,10 +696,10 @@ window.AILAB_LECTURES.push({
       num: 15,
       questionEn: "Which FOUR selection methods are explicitly listed as examples in Slide 21 (Selection step)?",
       options: {
-        A: "Single-point, two-point, uniform, and arithmetic selection",
-        B: "Fuzzy logic, neural networks, ant colony, and particle swarm",
+        A: "Single-point, two-point, uniform, and arithmetic operators",
+        B: "Fuzzy logic, neural nets, ant colony, and particle swarm",
         C: "Binary search, quick sort, merge sort, and heap sort",
-        D: "Roulette wheel function, tournament, rank selection, and steady state selection"
+        D: "Roulette wheel, tournament, rank, and steady-state"
       },
       answer: "D",
       hintAr: {
@@ -723,10 +723,10 @@ window.AILAB_LECTURES.push({
       num: 16,
       questionEn: "According to Slide 22 (Crossover step), what happens if NO crossover is performed on the selected parents?",
       options: {
-        A: "The parents are permanently deleted from the population",
-        B: "The offspring is an exact copy of the parents",
-        C: "The algorithm immediately terminates and outputs an empty Solution Set",
-        D: "The fitness of both parents is automatically set to zero"
+        A: "Both selected parents are removed from the population",
+        B: "Offspring is an exact copy of the parents",
+        C: "The algorithm halts immediately with an empty solution",
+        D: "Both parents receive a penalty fitness equal to zero"
       },
       answer: "B",
       hintAr: {
@@ -750,10 +750,10 @@ window.AILAB_LECTURES.push({
       num: 17,
       questionEn: "As illustrated in the Crossover diagram on Slide 22, how does Two-Point Crossover differ from Single-Point Crossover?",
       options: {
-        A: "Single-point crossover swaps chromosome tails after one cut point, whereas two-point crossover swaps the middle segment between two cut points",
-        B: "Single-point crossover uses one parent only, whereas two-point crossover uses four parents",
-        C: "Single-point crossover changes only one random bit, whereas two-point crossover deletes two genes",
-        D: "Single-point crossover requires elitism, whereas two-point crossover skips evaluation"
+        A: "1-point swaps tails; 2-point swaps the middle segment",
+        B: "1-point uses a single parent; 2-point combines four parents",
+        C: "1-point flips one random bit; 2-point deletes two genes",
+        D: "1-point requires elitism; 2-point skips fitness evaluation"
       },
       answer: "A",
       hintAr: {
@@ -777,10 +777,10 @@ window.AILAB_LECTURES.push({
       num: 18,
       questionEn: "How is the Mutation step (Slide 23) defined in the basic Genetic Algorithm?",
       options: {
-        A: "Always flip every gene in every chromosome with 100% certainty",
-        B: "Copy the parents directly without modifying any position",
-        C: "With a mutation probability, mutate new offspring at each locus (position in chromosome)",
-        D: "Combine two populations together to double the number of chromosomes"
+        A: "Deterministically flip every gene in every child at 100%",
+        B: "Clone parents directly without altering any chromosome site",
+        C: "Randomly alter offspring genes at each locus with prob p_m",
+        D: "Merge two populations to permanently double chromosome count"
       },
       answer: "C",
       hintAr: {
@@ -831,10 +831,10 @@ window.AILAB_LECTURES.push({
       num: 20,
       questionEn: "Why is 'Elitism' often used in Genetic Algorithms, and how does it work according to Slide 24?",
       options: {
-        A: "It mutates the best chromosome aggressively so it explores completely random regions",
-        B: "Because forming a new population solely from new offspring can lose the best chromosome from the last population, elitism copies at least one best solution without changes to the new population so it can survive to the end of the run",
-        C: "It deletes the top-performing chromosomes after every generation to keep all solutions weak",
-        D: "It forces all chromosomes in the initial population to be identical copies of one solution"
+        A: "Mutates the best chromosome heavily to force random jumps",
+        B: "Copies top chromosome(s) unchanged into the next generation",
+        C: "Deletes the fittest individuals each round to weaken selection",
+        D: "Initializes every chromosome as an exact duplicate of one seed"
       },
       answer: "B",
       hintAr: {

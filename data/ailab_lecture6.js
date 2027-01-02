@@ -661,10 +661,10 @@ window.AILAB_LECTURES.push({
       "num": 1,
       "questionEn": "Which three genetic operators belong to Reproduction in Genetic Algorithms, and what determines how they are implemented?",
       "options": {
-        "A": "Encoding, Selection, and Convergence test; they are identical for every encoding scheme",
-        "B": "Crossover, Mutation, and Inversion; they vary from one encoding scheme to another",
-        "C": "Fitness evaluation, Mating pool, and Elitism; they apply only to binary strings",
-        "D": "Crossover, Scaling, and Ranking; they depend only on population size N"
+        "A": "Encoding, Selection, Stop test; identical across encodings",
+        "B": "Crossover, Mutation, Inversion; depend on encoding",
+        "C": "Fitness, Mating pool, Elitism; limited to binary strings",
+        "D": "Crossover, Scaling, Ranking; depend only on pop size N"
       },
       "answer": "B",
       "whyEn": "Slide 4 explicitly lists Reproduction as Crossover, Mutation, and Inversion, and notes that these genetic operators vary from one encoding scheme to another (Binary-coded, Real-coded, Tree-coded, Order-coded GAs).",
@@ -717,10 +717,10 @@ window.AILAB_LECTURES.push({
       "num": 3,
       "questionEn": "During the Monte Carlo Simulation step prior to crossover, what happens to a mating pair if the coin toss with probability p_c does NOT come up head?",
       "options": {
-        "A": "Both parents are immediately deleted from the population",
-        "B": "Both parents undergo mandatory mutation instead of crossover",
-        "C": "Both parents do not participate in reproduction and remain intact in the population",
-        "D": "One parent is discarded and the other is duplicated twice"
+        "A": "Both parents are immediately deleted from the pool",
+        "B": "Both parents undergo mandatory mutation instead",
+        "C": "They skip crossover and stay intact",
+        "D": "One parent is dropped while the other is cloned twice"
       },
       "answer": "C",
       "whyEn": "Slide 5 (Monte Carlo Simulation): If p_c is head, the parents participate in reproduction; otherwise, they remain intact in the population.",
@@ -745,10 +745,10 @@ window.AILAB_LECTURES.push({
       "num": 4,
       "questionEn": "According to the lecture notes, what value is generally chosen for the crossover probability p_c, and for what reason?",
       "options": {
-        "A": "p_c = 0.01, so that crossover happens only rarely like mutation",
-        "B": "p_c = 0.25, so that three-quarters of the population stays unchanged",
-        "C": "p_c = 0.50, so that exactly half the pairs are always discarded",
-        "D": "p_c = 1.0, so that almost all parents can participate in reproduction"
+        "A": "p_c = 0.01 so crossover occurs rarely like mutation",
+        "B": "p_c = 0.25 so three-quarters remain completely intact",
+        "C": "p_c = 0.50 so exactly half of all pairs are skipped",
+        "D": "p_c = 1.0 so nearly all pairs reproduce"
       },
       "answer": "D",
       "whyEn": "Slide 5 Note: 'Generally, p_c = 1.0, so that almost all the parents can participate in (re)production.'",
@@ -772,10 +772,10 @@ window.AILAB_LECTURES.push({
       "num": 5,
       "questionEn": "In the general crossover operation on chromosomes of length L, how are crossover point(s) determined and how many offspring are produced from a mating pair?",
       "options": {
-        "A": "Fixed at position L/2 only; 1 offspring is produced",
-        "B": "Decided by a random number generator producing integer(s) between 1 and L; 2 offspring are produced",
-        "C": "Chosen deterministically by highest fitness gene; 4 offspring are produced",
-        "D": "Generated as floating-point numbers between 0 and 1; 1 offspring is produced"
+        "A": "Fixed strictly at midpoint L/2; yields 1 offspring",
+        "B": "Random integer(s) in [1, L]; yields 2 offspring",
+        "C": "Picked deterministically by top gene; yields 4 offspring",
+        "D": "Random float in [0, 1]; yields 1 single offspring"
       },
       "answer": "B",
       "whyEn": "Slide 6: Crossover exchanges properties between two parents to produce TWO offspring solutions, and k-point(s) are decided using a random number generator generating integer(s) between 1 and L.",
@@ -856,10 +856,10 @@ window.AILAB_LECTURES.push({
       "num": 8,
       "questionEn": "In Two-Point Binary Crossover, what condition must hold for the two randomly selected points k₁ and k₂ (between 1 and L), and which parts can be swapped?",
       "options": {
-        "A": "k₁ = k₂; only the single bit at k₁ is inverted",
-        "B": "k₁ + k₂ = L; only the right half is swapped",
-        "C": "k₁ must be 1 and k₂ must be L; the entire chromosomes are swapped",
-        "D": "k₁ ≠ k₂; the middle parts are swapped, or alternatively the left and right parts can be swapped"
+        "A": "k₁ = k₂; only the single bit at k₁ gets flipped",
+        "B": "k₁ + k₂ = L; only the trailing half gets swapped",
+        "C": "k₁ = 1 and k₂ = L; full strings are swapped whole",
+        "D": "k₁ ≠ k₂; swap middle (or swap left & right)"
       },
       "answer": "D",
       "whyEn": "Slide 11: Select two different crossover points k₁ and k₂ lying between 1 and L at random such that k₁ ≠ k₂; swap the middle parts (or alternatively, swap the left and right parts).",
@@ -911,10 +911,10 @@ window.AILAB_LECTURES.push({
       "num": 10,
       "questionEn": "In Multi-Point (n-point) Crossover with three random crossover points k₁ < k₂ < k₃ dividing each parent into 4 segments (S1 | S2 | S3 | S4), how are segments exchanged?",
       "options": {
-        "A": "Bits lying between alternate pairs of sites are swapped (S2 and S4 swapped; S1 and S3 unchanged)",
-        "B": "All four segments S1, S2, S3, and S4 are swapped simultaneously",
-        "C": "Only the first segment S1 is swapped while S2, S3, and S4 remain unchanged",
-        "D": "Segments are randomly shuffled into any permutation within each parent"
+        "A": "Alternate segments swap (S2 & S4 swap; S1 & S3 stay)",
+        "B": "All four segments S1, S2, S3, and S4 swap simultaneously",
+        "C": "Only segment S1 swaps while S2, S3, and S4 stay fixed",
+        "D": "Segments are randomly shuffled inside each single parent"
       },
       "answer": "A",
       "whyEn": "Slide 13: In multi-point crossover, bits lying between alternate pairs of sites are swapped (Swap 1 between k₁–k₂, i.e., S2; and Swap 2 after k₃, i.e., S4).",
@@ -939,10 +939,10 @@ window.AILAB_LECTURES.push({
       "num": 11,
       "questionEn": "Which statement accurately describes Uniform Crossover (UX) in binary-coded Genetic Algorithms?",
       "options": {
-        "A": "It fixes crossover points at uniform intervals of every 2 bits",
-        "B": "It swaps only the first and last bits of every chromosome",
-        "C": "It is a more general version of multi-point crossover where a coin with probability p_s is tossed at each bit position to decide whether to swap",
-        "D": "It averages the decimal equivalents of both binary parents to generate one child"
+        "A": "Fixes crossover sites uniformly at every second bit slot",
+        "B": "Swaps strictly the first and last bits of both parents",
+        "C": "Tosses a coin (prob p_s) at each bit to decide swapping",
+        "D": "Averages the decimal values of both binary parents"
       },
       "answer": "C",
       "whyEn": "Slide 14: Uniform crossover is a more general version of multi-point crossover; at each bit position, a coin is tossed with probability p_s to decide whether the two bits are swapped or remain unaltered.",
@@ -995,10 +995,10 @@ window.AILAB_LECTURES.push({
       "num": 13,
       "questionEn": "In Uniform Crossover with a randomly generated binary Crossover Mask of length L, how are Offspring 1 (O1) and Offspring 2 (O2) formed?",
       "options": {
-        "A": "O1 performs bitwise AND with the mask, and O2 performs bitwise OR with the mask",
-        "B": "For O1, mask bit 1 copies from P1 and 0 copies from P2; for O2, the reverse is followed (1 from P2, 0 from P1)",
-        "C": "For both O1 and O2, mask bit 1 copies from P1 and mask bit 0 forces the bit to 0",
-        "D": "Mask bits determine how many times each parent bit is rotated to the right"
+        "A": "O1 applies bitwise AND with mask; O2 applies bitwise OR",
+        "B": "O1: 1→P1, 0→P2; O2 reverses (1→P2, 0→P1)",
+        "C": "Both O1 and O2 take P1 on 1 and force zero on 0",
+        "D": "Mask bits specify how far each parent shifts rightward"
       },
       "answer": "B",
       "whyEn": "Slides 16–17: For Offspring 1, a 1 in the mask copies from Parent 1 and a 0 copies from Parent 2; the reverse is followed to create Offspring 2 (1 → Parent 2, 0 → Parent 1).",
@@ -1079,10 +1079,10 @@ window.AILAB_LECTURES.push({
       "num": 16,
       "questionEn": "When standard single-point binary crossover is applied after the 5th gene to TSP order-coded parents ABCDEFGH and HGFEDCBA, it yields ABCDECBA and HGFEDFGH. Why are these offspring rejected?",
       "options": {
-        "A": "Their chromosome length changed from 8 to 10 genes",
-        "B": "They are identical to the original parent chromosomes",
-        "C": "Alphabetical ordering is strictly required for all TSP solutions",
-        "D": "They are invalid permutations containing duplicate cities and missing other cities"
+        "A": "Their chromosome length expanded from 8 to 10 cities",
+        "B": "They are exact clones of the original parent tours",
+        "C": "Alphabetical city order is mandatory in every TSP tour",
+        "D": "Invalid tours with duplicate and missing cities"
       },
       "answer": "D",
       "whyEn": "Slide 43: Binary crossover is not applicable to Order-coded GAs because ABCDECBA repeats A, B, C (missing F, G, H) and HGFEDFGH repeats F, G, H (missing A, B, C), making them invalid chromosomes.",
@@ -1107,10 +1107,10 @@ window.AILAB_LECTURES.push({
       "num": 17,
       "questionEn": "According to Slide 43, why are Real-coded crossover techniques ALSO not applicable to Order-coded GAs?",
       "options": {
-        "A": "Because Order-coded chromosomes can only contain 0s and 1s",
-        "B": "Because in Order-coded GAs the sequence of gene values is important, whereas Real-coded crossover produces real numbers from two real numbers",
-        "C": "Because Real-coded crossover requires a chromosome length L greater than 100",
-        "D": "Because Real-coded crossover can never produce two offspring"
+        "A": "Order-coded chromosomes only allow binary 0/1 symbols",
+        "B": "Order matters; real crossover outputs continuous numbers",
+        "C": "Real-coded crossover requires chromosome length L > 100",
+        "D": "Real-coded crossover cannot generate two child vectors"
       },
       "answer": "B",
       "whyEn": "Slide 43: 'Since sequence of gene values are important, Real-coded crossover techniques, which are to produce real number from two given real numbers are also not applicable to Order-coded GAs.'",
@@ -1212,6 +1212,305 @@ window.AILAB_LECTURES.push({
           "فحص الصلاحية: يحتوي `C1` على المدن الست `{A, B, C, D, E, F}` مرة واحدة لكل مدينة بدون أي تكرار أو نقصان (وللمعلومية يكون `C2 = D C B F A E`)."
         ],
         "whyOthersWrong": "• الاختيار (A): غلط فادح! هذا ناتج التزاوج الثنائي الساذج (نسخ آخر `3` حروف من `P2`) فنتج كروموسوم غير صالح يكرر `F` مرتين ويفتقد المدينة `C`.\n• الاختيار (B): غلط لأنه أعاد `P1` نفسه (أو رتب الحروف المتبقية أبجدياً `A C E` بدل اتباع ترتيب ظهورها في `P2`).\n• الاختيار (C): غلط لأن ترتيب `A E C` عكس ترتيب ظهور `C, E, A` في `P2` (`D C B E F A`)."
+      }
+    }
+  ]],
+  "problems": [
+    {
+      "id": "ail6-p1",
+      "kind": "notebook",
+      "slideRef": "Lecture 06 · Slides 9–10",
+      "shortLabelAr": "التزاوج أحادي النقطة الثنائي",
+      "titleEn": "Problem 1: Single-Point Binary Crossover (L = 8, k = 2)",
+      "titleAr": "المسألة 1: التزاوج الثنائي أحادي النقطة (Single-Point Crossover)",
+      "givenEn": "Binary parents of length L = 8: P1 = 01100010 and P2 = 10101100. Randomly selected crossover point is k = 2 (after the 2nd bit).",
+      "requiredEn": "Apply Single-Point Binary Crossover at k = 2 to generate Offspring 1 (O1) and Offspring 2 (O2).",
+      "formulas": [
+        {
+          "labelEn": "Single-Point Split & Tail Swap (k = 2)",
+          "math": "O1 = P1[1..k] + P2[k+1..L],      O2 = P2[1..k] + P1[k+1..L]",
+          "latex": "O_1 = P_1[1..k] \\parallel P_2[k+1..L], \\qquad O_2 = P_2[1..k] \\parallel P_1[k+1..L]",
+          "noteAr": "نُبقي الجزء الأيسر (أول `k` بت) كما هو ونبدّل كل البتات بعد الموضع `k`."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Split Both Parents After Bit k = 2",
+          "textEn": "Draw the cut line after the 2nd bit:",
+          "math": "P1 = 01 | 100010       P2 = 10 | 101100",
+          "latex": "P_1 = 01 \\mid 100010, \\qquad P_2 = 10 \\mid 101100"
+        },
+        {
+          "titleEn": "Step 2: Swap All Bits Beyond k = 2",
+          "textEn": "Attach P2's tail to P1's head for O1, and P1's tail to P2's head for O2:",
+          "math": "O1 = 01 + 101100 = 01101100       O2 = 10 + 100010 = 10100010",
+          "latex": "O_1 = 01101100, \\qquad O_2 = 10100010"
+        }
+      ],
+      "finalAnswerEn": "O1 = 01101100,  O2 = 10100010",
+      "finalAnswerAr": "الابن الأول `O1 = 01101100` والابن الثاني `O2 = 10100010`.",
+      "explanationAr": {
+        "overview": "أبسط أنواع التزاوج الثنائي: نختار نقطة قطع واحدة `k` بين `1` و `L` ونبدّل الذيلين بالكامل بعد `k`.",
+        "steps": [
+          "قسّم `P1 = 01 | 100010` و `P2 = 10 | 101100` بعد البت الثاني.",
+          "بدّل الذيلين فينتج `O1 = 01101100` و `O2 = 10100010`."
+        ],
+        "examTip": "تأكد دائماً إن طول كل ابن يظل مساوياً لطول الأب (`L = 8`) ومجموع الآحاد في الابنين يساوي مجموع الآحاد في الأبوين!"
+      }
+    },
+    {
+      "id": "ail6-p2",
+      "kind": "notebook",
+      "slideRef": "Lecture 06 · Slides 11–12",
+      "shortLabelAr": "التزاوج ثنائي النقطة الثنائي",
+      "titleEn": "Problem 2: Two-Point Binary Crossover (L = 8, k₁ = 2, k₂ = 5)",
+      "titleAr": "المسألة 2: التزاوج الثنائي ذو النقطتين (Two-Point Crossover)",
+      "givenEn": "Binary parents P1 = 01100010 and P2 = 10101100 (L = 8) with two distinct cut points k₁ = 2 (after bit 2) and k₂ = 5 (after bit 5).",
+      "requiredEn": "Partition both parents into Left | Middle | Right segments and swap the middle segments to obtain O1 and O2.",
+      "formulas": [
+        {
+          "labelEn": "Two-Point Middle Segment Swap (k₁ ≠ k₂)",
+          "math": "O1 = P1_Left | P2_Mid | P1_Right,      O2 = P2_Left | P1_Mid | P2_Right",
+          "latex": "O_1 = P_{1,L} \\parallel P_{2,M} \\parallel P_{1,R}, \\qquad O_2 = P_{2,L} \\parallel P_{1,M} \\parallel P_{2,R}",
+          "noteAr": "تبديل الجزء الأوسط بين `k₁` و `k₂` يكافئ رياضياً تبديل الطرفين الأيسر والأيمن (ينتج نفس الابنين مع تبديل ترتيبهما)."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Partition at k₁ = 2 and k₂ = 5",
+          "textEn": "Split into bits (1–2) | (3–5) | (6–8):",
+          "math": "P1 = 01 | 100 | 010       P2 = 10 | 101 | 100",
+          "latex": "P_1 = 01 \\mid 100 \\mid 010, \\qquad P_2 = 10 \\mid 101 \\mid 100"
+        },
+        {
+          "titleEn": "Step 2: Swap the Middle Segments (Positions 3, 4, 5)",
+          "textEn": "Exchange '100' and '101' between P1 and P2:",
+          "math": "O1 = 01 | 101 | 010 = 01101010       O2 = 10 | 100 | 100 = 10100100",
+          "latex": "O_1 = 01101010, \\qquad O_2 = 10100100"
+        }
+      ],
+      "finalAnswerEn": "O1 = 01101010,  O2 = 10100100",
+      "finalAnswerAr": "الابن الأول `O1 = 01101010` والابن الثاني `O2 = 10100100`.",
+      "explanationAr": {
+        "overview": "في التزاوج ثنائي النقطة بنختار نقطتين مختلفتين `k₁ ≠ k₂` ونبدّل المقطع الأوسط المحصور بينهما (هنا البتات 3 و 4 و 5).",
+        "steps": [
+          "الجزء الأوسط في `P1` هو `100` وفي `P2` هو `101`.",
+          "بعد التبديل: `O1` يأخذ `101` في الوسط ليصبح `01101010`، و `O2` يأخذ `100` ليصبح `10100100`."
+        ],
+        "examTip": "في Multi-Point Crossover (`k₁ < k₂ < k₃`) نبدّل المقاطع المتناوبة فقط (`S2` و `S4`) ونترك `S1` و `S3` ثابتة."
+      }
+    },
+    {
+      "id": "ail6-p3",
+      "kind": "notebook",
+      "slideRef": "Lecture 06 · Slides 14–17",
+      "shortLabelAr": "التزاوج المنتظم (العملة والقناع)",
+      "titleEn": "Problem 3: Uniform Crossover (UX) — Coin-Tossing (L = 12) & Binary Mask (L = 8)",
+      "titleAr": "المسألة 3: التزاوج المنتظم (UX) بطريقة رمي العملة وبطريقة القناع الثنائي",
+      "givenEn": "Part A (Coin Toss, Slide 15 — rule: Coin = 0 ⇒ swap, Coin = 1 ⇒ keep):\nP1 = 110001011001, P2 = 011001110101, Coin = 100111011001.\nPart B (Binary Mask, Slide 17 — rule: O1 takes 1→P1, 0→P2; O2 takes 1→P2, 0→P1):\nP1 = 11000101, P2 = 01100111, Mask = 10011101.",
+      "requiredEn": "Compute Offspring 1 (O1) and Offspring 2 (O2) for both Part A and Part B.",
+      "dataBlocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Part B Bit Pos",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "rows": [
+            [
+              "P1",
+              "1",
+              "1",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "P2",
+              "0",
+              "1",
+              "1",
+              "0",
+              "0",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "Mask",
+              "1",
+              "0",
+              "0",
+              "1",
+              "1",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "O1 (1→P1, 0→P2)",
+              "1",
+              "1",
+              "1",
+              "0",
+              "0",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "O2 (1→P2, 0→P1)",
+              "0",
+              "1",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "1"
+            ]
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "labelEn": "Uniform Crossover Rules (Slides 15 & 17)",
+          "math": "Coin = 0 ⇒ Swap;  Coin = 1 ⇒ Keep    |    Mask: O1(1→P1, 0→P2),  O2(1→P2, 0→P1)",
+          "latex": "\\text{Mask Rule: } O_1[i]=\\begin{cases}P_1[i]&M_i=1\\\\P_2[i]&M_i=0\\end{cases},\\quad O_2[i]=\\begin{cases}P_2[i]&M_i=1\\\\P_1[i]&M_i=0\\end{cases}",
+          "noteAr": "القواعد متكافئة تماماً: كل موضع فيه `0` يتم فيه التبديل بين الأبوين، وكل موضع فيه `1` يبقى كما هو!"
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Solve Part A (Coin Toss, L = 12)",
+          "textEn": "Coin = 0 occurs at positions {2, 3, 7, 10, 11} → swap those 5 positions between P1 and P2; keep positions {1, 4, 5, 6, 8, 9, 12}:",
+          "math": "O1 = 111001111101,      O2 = 010001010001",
+          "latex": "O_1 = 111001111101, \\qquad O_2 = 010001010001"
+        },
+        {
+          "titleEn": "Step 2: Solve Part B (Binary Crossover Mask, L = 8)",
+          "textEn": "Mask = 0 occurs at positions {2, 3, 7} → swap those 3 bits between P1 and P2 (notice bit 2 is 1 in both, bit 3 swaps 0↔1, bit 7 swaps 0↔1):",
+          "math": "O1 = 11100111,      O2 = 01000101",
+          "latex": "O_1 = 11100111, \\qquad O_2 = 01000101"
+        }
+      ],
+      "finalAnswerEn": "Part A: O1 = 111001111101, O2 = 010001010001.  Part B: O1 = 11100111, O2 = 01000101.",
+      "finalAnswerAr": "الجزء أ (رمي العملة): `O1 = 111001111101` و `O2 = 010001010001`؛ الجزء ب (القناع): `O1 = 11100111` و `O2 = 01000101`.",
+      "explanationAr": {
+        "overview": "التزاوج المنتظم (`UX`) أعم من متعدد النقاط لأنه يتخذ قرار التبديل بشكل مستقل عند **كل بت على حدة**.",
+        "steps": [
+          "اكتب `P1` و `P2` و `Coin/Mask` في ثلاثة صفوف متراصة عمودياً في كشكولك عشان مستحيل تتلخبط في أي خانة!",
+          "عند كل عمود فيه `0`: بدّل البت بين `P1` و `P2`. وعند كل عمود فيه `1`: نزّل كل بت زي ما هو."
+        ],
+        "examTip": "رصّ الصفوف التلاتة تحت بعض بمسافات متساوية يضمن لك الدرجة النهائية في أقل من 30 ثانية!"
+      }
+    },
+    {
+      "id": "ail6-p4",
+      "kind": "notebook",
+      "slideRef": "Lecture 06 · Slides 45–46",
+      "shortLabelAr": "التزاوج الترتيبي أحادي النقطة",
+      "titleEn": "Problem 4: Single-Point Order Crossover (L = 10, K = 4)",
+      "titleAr": "المسألة 4: التزاوج الترتيبي أحادي النقطة (Single-Point Order Crossover)",
+      "givenEn": "Order-coded parents (L = 10): P1 = A C D E B F G H J I and P2 = E D C J I H B A F G. Cut point is K = 4 (after the 4th gene).",
+      "requiredEn": "Construct valid permutation children C1 and C2 without any duplicate or missing symbols.",
+      "formulas": [
+        {
+          "labelEn": "Single-Point Order Crossover Rule (Slide 45)",
+          "math": "1) Copy Left[1..K] directly;   2) Fill remaining slots by scanning OTHER parent left-to-right, skipping already copied genes.",
+          "latex": "C_1[1..K] = P_1[1..K], \\quad C_1[K+1..L] = [g \\in P_2 \\mid g \\notin P_1[1..K]]",
+          "noteAr": "القاعدة الذهبية: احفظ الترتيب النسبي لظهور العناصر المتبقية في الأب الآخر من اليسار لليمين!"
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Copy Left Prefix (First K = 4 Elements)",
+          "textEn": "Copy first 4 elements of P1 into C1, and first 4 of P2 into C2:",
+          "math": "C1 starts with: A C D E _ _ _ _ _ _     (Copied set = {A, C, D, E})\nC2 starts with: E D C J _ _ _ _ _ _     (Copied set = {E, D, C, J})",
+          "latex": "C_1 = [A\\,C\\,D\\,E\\;\\_\\;\\_\\;\\_\\;\\_\\;\\_\\;\\_], \\qquad C_2 = [E\\,D\\,C\\,J\\;\\_\\;\\_\\;\\_\\;\\_\\;\\_\\;_]"
+        },
+        {
+          "titleEn": "Step 2: Complete C1 by Scanning P2 Left-to-Right (Skip {A, C, D, E})",
+          "textEn": "Scan P2 = E D C J I H B A F G → skip E, D, C → take J, I, H, B → skip A → take F, G:",
+          "math": "Remaining from P2 in order: J I H B F G  ⇒  C1 = A C D E J I H B F G",
+          "latex": "C_1 = A\\,C\\,D\\,E\\,J\\,I\\,H\\,B\\,F\\,G"
+        },
+        {
+          "titleEn": "Step 3: Complete C2 by Scanning P1 Left-to-Right (Skip {E, D, C, J})",
+          "textEn": "Scan P1 = A C D E B F G H J I → take A → skip C, D, E → take B, F, G, H → skip J → take I:",
+          "math": "Remaining from P1 in order: A B F G H I  ⇒  C2 = E D C J A B F G H I",
+          "latex": "C_2 = E\\,D\\,C\\,J\\,A\\,B\\,F\\,G\\,H\\,I"
+        }
+      ],
+      "finalAnswerEn": "C1 = A C D E J I H B F G,   C2 = E D C J A B F G H I",
+      "finalAnswerAr": "الابن الأول `C1 = A C D E J I H B F G` والابن الثاني `C2 = E D C J A B F G H I` (كل حرف يظهر مرة واحدة بالضبط).",
+      "explanationAr": {
+        "overview": "دي أهم طريقة للتزاوج في مسائل الترتيب مثل `TSP`: بتضمن 100% إن ولا مدينة تتكرر ولا مدينة تختفي.",
+        "steps": [
+          "انسخ أول `K = 4` حروف من `P1` كما هي في بداية `C1`، واشطب هذه الحروف الأربعة بالقلم الرصاص من `P2`.",
+          "الحروف الستة اللي فضلت في `P2` بنفس ترتيبها (`J I H B F G`) هي اللي بتكمّل بيها باقي `C1`!",
+          "كرّر نفس الخطوة بالعكس لتكوين `C2`."
+        ],
+        "examTip": "تأكد بعد الحل من عدّ الحروف (`10` حروف) ومراجعة إن كل حرف من `A` إلى `J` موجود مرة واحدة بس!"
+      }
+    },
+    {
+      "id": "ail6-p5",
+      "kind": "notebook",
+      "slideRef": "Lecture 06 · Slides 47–48",
+      "shortLabelAr": "التزاوج الترتيبي ثنائي النقطة",
+      "titleEn": "Problem 5: Two-Point Order Crossover (L = 10, K₁ = 4, K₂ = 7)",
+      "titleAr": "المسألة 5: التزاوج الترتيبي ذو النقطتين (Two-Point Order Crossover)",
+      "givenEn": "Order-coded parents (L = 10): P1 = A C D E | B F G | H J I and P2 = E D C J | I H B | A F G. Cut points are K₁ = 4 (after 4th gene) and K₂ = 7 (after 7th gene).",
+      "requiredEn": "Apply Two-Point Order Crossover (Slide 47–48 rule) to construct valid children C1 and C2.",
+      "formulas": [
+        {
+          "labelEn": "Two-Point Order Crossover Rule (Slide 47)",
+          "math": "1) Copy middle segment [K₁+1..K₂] into SAME exact slots;   2) Scan OTHER parent left-to-right to fill left slots [1..K₁] then right slots [K₂+1..L].",
+          "latex": "C_1[5..7] = P_1[5..7] = [B\\,F\\,G], \\qquad C_2[5..7] = P_2[5..7] = [I\\,H\\,B]",
+          "noteAr": "في السلايدز نملأ الفراغات اليسرى أولاً ثم اليمنى بترتيب ظهور العناصر غير المنسوخة في الأب الآخر من اليسار لليمين."
+        }
+      ],
+      "examSteps": [
+        {
+          "titleEn": "Step 1: Copy Middle Segments into Exact Positions (Slots 5, 6, 7)",
+          "textEn": "Preserve middle segments from each parent in place:",
+          "math": "C1 = _ _ _ _ | B F G | _ _ _   (Skip {B, F, G})\nC2 = _ _ _ _ | I H B | _ _ _   (Skip {I, H, B})",
+          "latex": "C_1 = [\\_\\;\\_\\;\\_\\;\\_\\mid B\\,F\\,G\\mid \\_\\;\\_\\;_], \\qquad C_2 = [\\_\\;\\_\\;\\_\\;\\_\\mid I\\,H\\,B\\mid \\_\\;\\_\\;_]"
+        },
+        {
+          "titleEn": "Step 2: Complete C1 by Scanning P2 Left-to-Right (Skip {B, F, G})",
+          "textEn": "Scan P2 = E D C J I H B A F G → remaining 7 genes in order are [E, D, C, J, I, H, A]. Put first 4 on left, last 3 on right:",
+          "math": "Left 4: E D C J   |   Middle: B F G   |   Right 3: I H A  ⇒  C1 = E D C J B F G I H A",
+          "latex": "C_1 = E\\,D\\,C\\,J\\,B\\,F\\,G\\,I\\,H\\,A"
+        },
+        {
+          "titleEn": "Step 3: Complete C2 by Scanning P1 Left-to-Right (Skip {I, H, B})",
+          "textEn": "Scan P1 = A C D E B F G H J I → remaining 7 genes in order are [A, C, D, E, F, G, J]. Put first 4 on left, last 3 on right:",
+          "math": "Left 4: A C D E   |   Middle: I H B   |   Right 3: F G J  ⇒  C2 = A C D E I H B F G J",
+          "latex": "C_2 = A\\,C\\,D\\,E\\,I\\,H\\,B\\,F\\,G\\,J"
+        }
+      ],
+      "finalAnswerEn": "C1 = E D C J B F G I H A,   C2 = A C D E I H B F G J",
+      "finalAnswerAr": "الابن الأول `C1 = E D C J B F G I H A` والابن الثاني `C2 = A C D E I H B F G J`.",
+      "explanationAr": {
+        "overview": "التزاوج الترتيبي ثنائي النقطة يحافظ على المقطع الأوسط من كل أب في نفس موضعه تماماً، ويكمّل الـ `7` خانات الفارغة (4 على اليسار + 3 على اليمين) من الأب الآخر بترتيب الظهور.",
+        "steps": [
+          "نزّل المقطع الأوسط (`B F G` في `C1`) في الخانات `5, 6, 7` بالضبط.",
+          "اشطب `B, F, G` من `P2` فيتبقى `E D C J I H A`.",
+          "ضع أول `4` حروف (`E D C J`) في الخانات اليسرى `1..4` وآخر `3` حروف (`I H A`) في الخانات اليمنى `8..10`."
+        ],
+        "examTip": "انتبه لفرق مهم: في شرح د. سامانتا (`Slide 48`) بنبدأ المسح في الأب الآخر من أول عنصر على اليسار (`Left-to-Right`) ونملأ اليسار ثم اليمين — التزم بنفس طريقة السلايد بالضبط!"
       }
     }
   ]

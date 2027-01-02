@@ -1642,6 +1642,8 @@
     } else if (mode === 'mock') {
       sectionLabel = 'Mock Exam · امتحان تجريبي';
       lectureLabel = '42 سؤال (30 MCQ + 12 Written)';
+    } else if (mode === 'summaryOnly') {
+      sectionLabel = 'التلخيص المنظّم';
     } else if (mode === 'pdfs') {
       sectionLabel = 'المحاضرات الأصلية PDF';
       lectureLabel = pdf ? `${pdf.labelAr || pdf.badgeEn}` : 'مكتبة ملفات PDF';
@@ -1756,8 +1758,13 @@
       ? last.questionIndex
       : null;
 
-    if (state.subjectMode[sid] === 'curriculum') {
+    if (state.subjectMode[sid] === 'curriculum' || state.subjectMode[sid] === 'summaryOnly') {
       prefetchSubject(sid);
+      if (state.subjectMode[sid] === 'summaryOnly') {
+        state.activeTab = 'summary';
+      } else if (subj.separateSummaryAndQuiz && state.activeTab === 'summary') {
+        state.activeTab = 'mcq';
+      }
       const lec = currentLecture();
       if (lec && Array.isArray(lec.mcqs) && state.pendingResumeQIdx !== null) {
         state.currentQuestionIndex = Math.max(0, Math.min(state.pendingResumeQIdx, Math.max(0, lec.mcqs.length - 1)));
@@ -2728,6 +2735,7 @@
       window.notifyAnalyticsSubjectChange();
     }
     closeSidebar(true);
+    if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
     pushNavHistory();
@@ -3224,16 +3232,27 @@
     el.lectureAnsweredSub.textContent = `تم حل ${s.answered} من ${s.total} · خطأ: ${s.wrong}`;
     el.lectureProgressFill.style.width = `${pct}%`;
 
-    // Configure tabs based on subject
+    // Configure tabs based on subject and workspace mode (supports separated summaryOnly vs quiz+problems)
+    const curMode = getSubjectMode(subj.id);
+    const isSummaryOnly = Boolean(subj.hasSummary && curMode === 'summaryOnly');
+    const isQuizOnlySplit = Boolean(subj.separateSummaryAndQuiz && curMode === 'curriculum');
+    if (el.workspaceLayout) {
+      el.workspaceLayout.classList.toggle('is-summary-only-workspace', isSummaryOnly);
+    }
+
     const probCount = Array.isArray(lec.problems) ? lec.problems.length : 0;
-    const showProblemsTab = Boolean(subj.hasProblems && probCount > 0);
-    const showFormulasTab = Boolean(subj.hasProblems);
-    el.tabSummary.classList.toggle('hidden', !subj.hasSummary);
+    const showSummaryTab = Boolean(subj.hasSummary && (!subj.separateSummaryAndQuiz || isSummaryOnly));
+    const showMcqTab = !isSummaryOnly;
+    const showProblemsTab = Boolean(!isSummaryOnly && subj.hasProblems && probCount > 0);
+    const showFormulasTab = Boolean(!isSummaryOnly && subj.hasProblems);
+
+    el.tabSummary.classList.toggle('hidden', !showSummaryTab);
+    el.tabMcq.classList.toggle('hidden', !showMcqTab);
     el.tabProblems.classList.toggle('hidden', !showProblemsTab);
     if (el.tabFormulas) {
       el.tabFormulas.classList.toggle('hidden', !showFormulasTab);
       if (showFormulasTab) {
-        const baseNum = subj.hasSummary ? 3 : 2;
+        const baseNum = showSummaryTab ? 3 : 2;
         if (el.tabFormulasNum) el.tabFormulasNum.textContent = String(showProblemsTab ? baseNum + 1 : baseNum);
         if (el.tabFormulasLabel) el.tabFormulasLabel.textContent = 'ملخص القوانين';
       }
@@ -3245,6 +3264,11 @@
         el.tabProblemsLabel.textContent = `مسائل المحاضرة بالحل والشرح (${probCount} مسائل)`;
       }
     }
+    if (isSummaryOnly) {
+      state.activeTab = 'summary';
+    } else if (isQuizOnlySplit && state.activeTab === 'summary') {
+      state.activeTab = 'mcq';
+    }
     if (!showProblemsTab && state.activeTab === 'problems') {
       state.activeTab = 'mcq';
     }
@@ -3252,7 +3276,7 @@
       state.activeTab = 'mcq';
     }
 
-    if (subj.hasSummary) {
+    if (showSummaryTab) {
       if (subj.summaryTabLabelAr) {
         el.tabSummaryLabel.textContent = subj.summaryTabLabelAr;
       } else {
@@ -3282,7 +3306,8 @@
       el.tabFormulas.setAttribute('aria-selected', String(state.activeTab === 'formulas'));
     }
 
-    el.retryWrongBtn.classList.toggle('hidden', s.wrong === 0);
+    el.retryWrongBtn.classList.toggle('hidden', isSummaryOnly || s.wrong === 0);
+    if (el.resetLectureBtn) el.resetLectureBtn.classList.toggle('hidden', isSummaryOnly);
 
     el.summarySection.classList.toggle('hidden', state.activeTab !== 'summary');
     el.mcqSection.classList.toggle('hidden', state.activeTab !== 'mcq');
@@ -4685,6 +4710,7 @@
     state.activeTab = 'problems';
     saveState(subj.id);
     closeSidebar(true);
+    if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
     pushNavHistory();
@@ -4795,7 +4821,8 @@
       const seq = ++navSeq;
       ensureSubjectLoaded(subj.id)
         .then(() => {
-          if (seq !== navSeq || state.subjectId !== subj.id || getSubjectMode(subj.id) !== 'curriculum') return;
+          const m = getSubjectMode(subj.id);
+          if (seq !== navSeq || state.subjectId !== subj.id || (m !== 'curriculum' && m !== 'summaryOnly')) return;
           const lec = currentLecture();
           if (lec && lec.mcqs) {
             if (state.pendingResumeQIdx !== null) {
@@ -4821,7 +4848,11 @@
 
     renderSidebar();
     renderLectureHeader();
-    if (state.activeTab === 'summary' && subj.hasSummary) {
+    const curMode = getSubjectMode(subj.id);
+    if (curMode === 'summaryOnly' && subj.hasSummary) {
+      state.activeTab = 'summary';
+      renderSummarySection();
+    } else if (state.activeTab === 'summary' && subj.hasSummary && !subj.separateSummaryAndQuiz) {
       renderSummarySection();
     } else if (state.activeTab === 'problems' && subj.hasProblems) {
       renderProblemsSection();
@@ -4902,11 +4933,11 @@
     params.set('s', snap.subjectId);
     const mode = snap.mode || (SUBJECTS[snap.subjectId].hasHub ? 'hub' : 'curriculum');
     params.set('m', mode);
-    if (mode === 'curriculum') {
+    if (mode === 'curriculum' || mode === 'summaryOnly') {
       const lIdx = Number(snap.lectureIndex || 0);
       if (lIdx > 0) params.set('l', String(lIdx));
       if (snap.activeTab) params.set('t', snap.activeTab);
-      if (snap.activeTab === 'mcq' && typeof snap.qIndex === 'number' && snap.qIndex > 0) {
+      if (mode === 'curriculum' && snap.activeTab === 'mcq' && typeof snap.qIndex === 'number' && snap.qIndex > 0) {
         params.set('q', String(snap.qIndex));
       }
     } else if (mode === 'pdfs' && typeof snap.pdfIndex === 'number' && snap.pdfIndex >= 0) {
@@ -4924,7 +4955,7 @@
       if (!sid || !SUBJECTS[sid]) return null;
       const subj = SUBJECTS[sid];
       const rawMode = params.get('m') || (subj.hasHub ? 'hub' : 'curriculum');
-      const allowedModes = ['hub', 'curriculum', 'pdfs', 'sheet', 'midterm', 'finalExam', 'practice', 'mock'];
+      const allowedModes = ['hub', 'curriculum', 'summaryOnly', 'pdfs', 'sheet', 'midterm', 'finalExam', 'practice', 'mock'];
       const mode = allowedModes.includes(rawMode) ? rawMode : (subj.hasHub ? 'hub' : 'curriculum');
       const lNum = parseInt(params.get('l') || '0', 10);
       const lectureIndex = Number.isInteger(lNum) && lNum >= 0 ? lNum : 0;
@@ -5089,8 +5120,13 @@
         state.typeFilter = 'all';
         state.filter = 'all';
 
-        if (mode === 'curriculum') {
+        if (mode === 'curriculum' || mode === 'summaryOnly') {
           prefetchSubject(sid);
+          if (mode === 'summaryOnly') {
+            state.activeTab = 'summary';
+          } else if (subj.separateSummaryAndQuiz && state.activeTab === 'summary') {
+            state.activeTab = 'mcq';
+          }
           const wantedQ = typeof snap.qIndex === 'number' && snap.qIndex >= 0 ? snap.qIndex : null;
           state.pendingResumeQIdx = wantedQ;
           const lec = currentLecture();
@@ -5243,13 +5279,14 @@
     navSeq++;
     state.subjectId = subjectId;
     state.subjectMode[subjectId] = mode;
-    if (mode === 'curriculum') {
+    if (mode === 'curriculum' || mode === 'summaryOnly') {
       prefetchSubject(subjectId);
-      state.activeTab = subj.defaultTab || 'mcq';
+      state.activeTab = mode === 'summaryOnly' ? 'summary' : (subj.separateSummaryAndQuiz ? 'mcq' : (subj.defaultTab || 'mcq'));
+      state.summaryFilter = 'all';
       state.typeFilter = 'all';
       state.filter = 'all';
       const lec = currentLecture();
-      if (lec) {
+      if (lec && mode === 'curriculum') {
         const ansMap = state.answers[subjectId] || {};
         const firstUnanswered = lec.mcqs.findIndex((q) => !ansMap[qKey(lec.number, q.num)]);
         state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
@@ -5265,6 +5302,7 @@
       ensureDlStudioLoaded(subjectId).catch(() => {});
     }
     closeSidebar(true);
+    if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
     pushNavHistory();
@@ -5295,8 +5333,15 @@
 
   function selectLecture(idx, tab) {
     const subj = currentSubject();
+    const curMode = getSubjectMode(subj.id);
     state.lectureIndex[subj.id] = idx;
-    state.activeTab = tab || subj.defaultTab || 'mcq';
+    if (curMode === 'summaryOnly') {
+      state.activeTab = 'summary';
+    } else if (subj.separateSummaryAndQuiz) {
+      state.activeTab = tab && tab !== 'summary' ? tab : 'mcq';
+    } else {
+      state.activeTab = tab || subj.defaultTab || 'mcq';
+    }
     state.summaryFilter = 'all';
     state.typeFilter = 'all';
     state.filter = 'all';
@@ -5306,6 +5351,7 @@
     state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
     saveState(subj.id);
     closeSidebar(true);
+    if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
     pushNavHistory();
@@ -5462,7 +5508,7 @@
       const target = e.target.closest('[data-enter-hub-mode]') || e.target.closest('[data-hub-mode]');
       if (!target || !state.subjectId) return;
       const mode = target.dataset.enterHubMode || target.dataset.hubMode;
-      if (mode === 'curriculum' || mode === 'pdfs' || mode === 'sheet' || mode === 'midterm' || mode === 'finalExam' || mode === 'practice' || mode === 'mock') {
+      if (mode === 'curriculum' || mode === 'summaryOnly' || mode === 'pdfs' || mode === 'sheet' || mode === 'midterm' || mode === 'finalExam' || mode === 'practice' || mode === 'mock') {
         setSubjectMode(state.subjectId, mode);
       }
     });
@@ -6291,8 +6337,20 @@
       }
     });
   }
-  el.summaryJumpQuizTop.addEventListener('click', () => switchTab('mcq'));
-  el.summaryGoQuizBtn.addEventListener('click', () => switchTab('mcq'));
+  function jumpFromSummaryToQuiz() {
+    const subj = currentSubject();
+    if (subj && getSubjectMode(subj.id) === 'summaryOnly') {
+      const keepIdx = state.lectureIndex[subj.id] || 0;
+      setSubjectMode(subj.id, 'curriculum');
+      state.lectureIndex[subj.id] = keepIdx;
+      state.activeTab = 'mcq';
+      renderAll();
+      return;
+    }
+    switchTab('mcq');
+  }
+  el.summaryJumpQuizTop.addEventListener('click', jumpFromSummaryToQuiz);
+  el.summaryGoQuizBtn.addEventListener('click', jumpFromSummaryToQuiz);
   el.goToNextAfterQuiz.addEventListener('click', handleAfterQuizAction);
   el.backToMcqBtn.addEventListener('click', () => switchTab('mcq'));
 
@@ -6589,7 +6647,7 @@
       return;
     }
 
-    const inWorkspace = Boolean(state.subjectId) && mode === 'curriculum';
+    const inWorkspace = Boolean(state.subjectId) && (mode === 'curriculum' || mode === 'summaryOnly');
     if (!inWorkspace || state.activeTab !== 'mcq' || state.viewMode !== 'single') return;
 
     const lec = currentLecture();
@@ -7961,11 +8019,81 @@
     syncQuranUI();
   }
 
+  function initTopbarAutoHide() {
+    const topbarEl = document.querySelector('.topbar');
+    if (!topbarEl) return;
+
+    let lastY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+    let accDelta = 0;
+    let lastDir = 0; // 1 = down, -1 = up
+    let ticking = false;
+    const TOP_ALWAYS_SHOW_Y = 32;
+    const HIDE_AFTER_Y = 72;
+    const DOWN_DELTA_TO_HIDE = 14;
+    const UP_DELTA_TO_SHOW = 8;
+
+    function isTopbarPinnedOpen() {
+      if (topbarEl.classList.contains('quran-menu-active')) return true;
+      const quranPlayer = document.getElementById('quranTopPlayer');
+      if (quranPlayer && quranPlayer.classList.contains('is-menu-open')) return true;
+      if (el.sidebar && el.sidebar.classList.contains('open')) return true;
+      if (document.body.classList.contains('rating-gate-locked')) return true;
+      return false;
+    }
+
+    function revealTopbar() {
+      document.body.classList.remove('topbar-hidden');
+      accDelta = 0;
+    }
+
+    window.__revealTopbarNow = revealTopbar;
+
+    function updateOnScroll() {
+      ticking = false;
+      const curY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      const diff = curY - lastY;
+      lastY = curY;
+
+      if (curY <= TOP_ALWAYS_SHOW_Y || isTopbarPinnedOpen()) {
+        revealTopbar();
+        return;
+      }
+      if (diff === 0) return;
+
+      const dir = diff > 0 ? 1 : -1;
+      if (dir !== lastDir) {
+        accDelta = 0;
+        lastDir = dir;
+      }
+      accDelta += diff;
+
+      if (dir === 1 && curY >= HIDE_AFTER_Y && accDelta >= DOWN_DELTA_TO_HIDE) {
+        document.body.classList.add('topbar-hidden');
+        accDelta = 0;
+      } else if (dir === -1 && accDelta <= -UP_DELTA_TO_SHOW) {
+        document.body.classList.remove('topbar-hidden');
+        accDelta = 0;
+      }
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateOnScroll);
+        }
+      },
+      { passive: true }
+    );
+  }
+
   updateMinyaPrayerUI();
   setInterval(updateMinyaPrayerUI, 1000);
   setInterval(updateLiveExamCountdowns, 1000);
   initSalawatTopNotice();
   initQuranTopPlayer();
+  initTopbarAutoHide();
   // Silent entry/refresh cache check (zero UI prompts, never interrupts active sessions)
-  syncLatestVersionSilently();
+  window.__MNU_VERSION_SYNC_PROMISE__ = syncLatestVersionSilently();
 })();

@@ -13,7 +13,7 @@
   'use strict';
 
   // App Version & Global Registries (kept external for strict no-unsafe-inline CSP)
-  window.APP_VERSION = '20270101-13';
+  window.APP_VERSION = '20270102-01';
 
   // Global Top-Center Quran MP3 Player (Multi-Reciter Scalable Playlist)
   // Reciter 1 (Default): Sheikh Said Al-Dabbah Al-Jazairi (Default: Surah At-Tawbah + Surahs 5-13)
@@ -426,7 +426,7 @@
       cardSubtitleAr: 'معمل الذكاء الاصطناعي · الحوسبة المرنة',
       shortLabelAr: 'معمل الذكاء الاصطناعي (AI Lab)',
       shortCode: 'AI Lab',
-      subtitleAr: '6 محاضرات · التلخيص + الشيت الأول + PDF وريكوردات',
+      subtitleAr: '6 محاضرات · التلخيص منفصل + 118 سؤال متوازن + 14 مسألة بالكشكول + الشيت + PDF',
       descAr: '',
       enterBtnAr: 'ادخل AI Lab ←',
       sidebarTitle: 'المحاضرات (1 – 6)',
@@ -436,7 +436,8 @@
       btnClass: 'btn-ailab',
       barClass: 'subject-bar-fill-ailab',
       hasSummary: true,
-      hasProblems: false,
+      hasProblems: true,
+      separateSummaryAndQuiz: true,
       hasPdfs: true,
       hasSheet: true,
       sheetBtnAr: '📝 الشيت الأول',
@@ -444,12 +445,13 @@
       sheetShortLabelAr: 'الشيت الأول',
       summaryTabLabelAr: 'ملخص المحاضرة كامل',
       summaryBadgeAr: 'ملخص المحاضرة الرسمي',
+      problemsTabTitleAr: 'مسائل وأمثلة المحاضرة بالكشكول',
       hasHub: true,
-      defaultTab: 'summary',
-      curriculumBtnAr: '📚 التلخيص والأسئلة',
-      extraMetaTags: ['الشيت الأول'],
+      defaultTab: 'mcq',
+      curriculumBtnAr: '📝 الأسئلة والمسائل',
+      extraMetaTags: ['14 مسألة بالكشكول', 'الشيت الأول'],
       needsKatex: true,
-      stats: { lectureCount: 6, mcqCount: 118, tfCount: 0, totalQuestions: 118, problemCount: 0 },
+      stats: { lectureCount: 6, mcqCount: 118, tfCount: 0, totalQuestions: 118, problemCount: 14 },
       scripts: [
         'data/ailab_lecture1.js',
         'data/ailab_lecture2.js',
@@ -464,28 +466,40 @@
         titleEn: 'AI Lab — Lecture Slides (6 PDFs)',
         titleAr: 'المحاضرات الستة والريكوردات الصوتية',
         backHubBtnAr: '⇄ شاشة اختيار AI Lab',
-        goCurriculumBtnAr: '📚 التلخيص والمنهج ←'
+        goCurriculumBtnAr: '📝 بنك الأسئلة والمسائل ←'
       },
       hub: {
         kickerAr: 'AI Lab · Soft Computing',
         kickerClass: 'ailab-kicker',
         titleAr: 'اختر القسم',
         descAr: '',
-        gridClass: 'hub-grid-3',
         cards: [
+          {
+            mode: 'summaryOnly',
+            cardClass: 'subject-card-ailab',
+            codeClass: 'subject-code-ailab',
+            btnClass: 'btn-ailab',
+            codeEn: 'Summaries · Lec 1 – 6',
+            pillText: '6 محاضرات كاملة',
+            titleEn: 'Organized Lecture Summaries',
+            titleAr: 'التلخيص المنظّم للمحاضرات',
+            descAr: 'تلخيص كامل للمحاضرات الستة مع زر شرح تفصيلي لكل توبك (منفصل تماماً عن الأسئلة).',
+            metaTags: ['6 محاضرات', 'شرح تفصيلي لكل توبك'],
+            btnAr: 'ادخل التلخيص ←'
+          },
           {
             mode: 'curriculum',
             cardClass: 'subject-card-ailab',
             codeClass: 'subject-code-ailab',
             btnClass: 'btn-ailab',
-            codeEn: 'Lectures 1 – 6',
+            codeEn: 'Q-Bank & Problems · Lec 1 – 6',
             showProgress: true,
-            titleEn: 'Curriculum & Q-Bank',
-            titleAr: 'التلخيص والأسئلة',
-            descAr: '6 محاضرات شاملة بزر شرح تفصيلي لكل توبك وبنك أسئلة.',
-            metaTags: ['6 محاضرات', '118 سؤال'],
+            titleEn: 'MCQ Bank & Notebook Problems',
+            titleAr: 'بنك الأسئلة والمسائل بالكشكول',
+            descAr: '118 سؤال اختياري متوازن بدون حرق للإجابة + تبويب المسائل والأمثلة للمحاضرات 3 إلى 6 من فوق.',
+            metaTags: ['6 محاضرات', '118 سؤال MCQ', '14 مسألة بالكشكول'],
             showQuestionCountTag: false,
-            btnAr: 'ادخل التلخيص والمنهج ←'
+            btnAr: 'ادخل الأسئلة والمسائل ←'
           },
           {
             mode: 'sheet',

@@ -2345,10 +2345,78 @@
           const db = req.result;
           const tx = db.transaction('flags', 'readwrite');
           tx.objectStore('flags').put(record, 'rated');
+          if (visitorId) tx.objectStore('flags').put(visitorId, 'vid');
           tx.oncomplete = () => { try { db.close(); } catch (_) {} };
         } catch (_) {}
       };
     } catch (_) {}
+  }
+
+  function idbVidRead() {
+    return new Promise((resolve) => {
+      try {
+        if (!window.indexedDB) { resolve(''); return; }
+        const req = indexedDB.open(PLATFORM_RATING_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('flags')) db.createObjectStore('flags');
+        };
+        req.onerror = () => resolve('');
+        req.onsuccess = () => {
+          try {
+            const db = req.result;
+            const tx = db.transaction('flags', 'readonly');
+            const g = tx.objectStore('flags').get('vid');
+            g.onsuccess = () => { try { db.close(); } catch (_) {} resolve(typeof g.result === 'string' ? g.result : ''); };
+            g.onerror = () => { try { db.close(); } catch (_) {} resolve(''); };
+          } catch (_) {
+            resolve('');
+          }
+        };
+      } catch (_) {
+        resolve('');
+      }
+    });
+  }
+
+  async function cacheStorageRatingRead() {
+    try {
+      if (!('caches' in window) || !window.caches || typeof window.caches.open !== 'function') return null;
+      const cache = await window.caches.open('mnu-rating-vault-v1');
+      const resp = await cache.match('/__mnu_rated_flag__');
+      if (!resp) return null;
+      const parsed = await resp.json();
+      if (parsed && Number(parsed.rating) >= 1 && Number(parsed.rating) <= 5) return parsed;
+    } catch (_) {}
+    return null;
+  }
+
+  function cacheStorageRatingWrite(record) {
+    try {
+      if (!('caches' in window) || !window.caches || typeof window.caches.open !== 'function') return;
+      window.caches.open('mnu-rating-vault-v1').then((cache) => {
+        const body = JSON.stringify({
+          rating: record.rating,
+          submittedAt: record.submittedAt || new Date().toISOString(),
+          vid: visitorId || '',
+          synced: record.synced !== false
+        });
+        cache.put('/__mnu_rated_flag__', new Response(body, { headers: { 'Content-Type': 'application/json' } })).catch(() => {});
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function hasExistingStudyProgressLocally() {
+    try {
+      if (localStorage.getItem('mnu_last_study_v1')) return true;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/_qbank_state_|mnu_midterm_state_|mnu_final_exam_last_|mnu_quran_/.test(k)) {
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
   }
 
   function loadSavedPlatformRating() {
@@ -2388,7 +2456,9 @@
       sessionStorage.setItem(PLATFORM_RATING_KEY, JSON.stringify(safeRec));
     } catch (_) {}
     writePersistentCookie(PLATFORM_RATING_COOKIE, String(ratingDigit), 400);
-    idbRatingWrite({ rating: ratingDigit, submittedAt: safeRec.submittedAt || new Date().toISOString(), synced: safeRec.synced !== false });
+    const idbPayload = { rating: ratingDigit, submittedAt: safeRec.submittedAt || new Date().toISOString(), synced: safeRec.synced !== false };
+    idbRatingWrite(idbPayload);
+    cacheStorageRatingWrite(idbPayload);
   }
 
   // Instant cross-tab sync: if the student submits a rating in Tab A, Tab B unlocks immediately!
@@ -2501,10 +2571,20 @@
         return;
       }
 
+      // Wait briefly for silent version sync so a fresh deploy redirect NEVER interrupts or re-triggers the rating gate!
+      if (window.__MNU_VERSION_SYNC_PROMISE__ && typeof window.__MNU_VERSION_SYNC_PROMISE__.then === 'function') {
+        try {
+          await Promise.race([
+            window.__MNU_VERSION_SYNC_PROMISE__,
+            new Promise((r) => setTimeout(r, 1400))
+          ]);
+        } catch (_) {}
+      }
+
       const saved = loadSavedPlatformRating();
       if (saved || ratingCompletedInMemory) {
         unlockRatingGateSafe();
-        // Mirror existing localStorage flag into cookie + IndexedDB + sessionStorage so it NEVER repeats!
+        // Mirror existing localStorage flag into cookie + IndexedDB + CacheStorage + sessionStorage so it NEVER repeats!
         if (saved) savePlatformRatingLocal(saved);
         if (saved && saved.synced === false) {
           setTimeout(() => retryUnsyncedRatingInBackground(saved), 2500);
@@ -2512,24 +2592,64 @@
         return;
       }
 
-      // Check IndexedDB backup BEFORE showing the modal
-      const idbSaved = await idbRatingRead();
-      if (idbSaved && Number(idbSaved.rating) >= 1 && Number(idbSaved.rating) <= 5) {
-        savePlatformRatingLocal(idbSaved);
+      // Check IndexedDB & CacheStorage backups in parallel BEFORE querying server or showing modal
+      const [idbSaved, cacheSaved, idbVid] = await Promise.all([
+        idbRatingRead(),
+        cacheStorageRatingRead(),
+        idbVidRead()
+      ]);
+      const localBackup = (idbSaved && Number(idbSaved.rating) >= 1 && Number(idbSaved.rating) <= 5)
+        ? idbSaved
+        : ((cacheSaved && Number(cacheSaved.rating) >= 1 && Number(cacheSaved.rating) <= 5) ? cacheSaved : null);
+      if (localBackup) {
+        savePlatformRatingLocal(localBackup);
         unlockRatingGateSafe();
         return;
       }
 
-      // Check Supabase server for this visitor_id BEFORE showing the modal (strict 1.8s timeout)
-      if (isConfigured() && visitorId) {
+      // Check Supabase server by visitor_id (plus recovered IDB vid & server-computed device_fp for in-app browsers)
+      const checkVid = (idbVid && idbVid.length >= 10 && /^[A-Za-z0-9_-]+$/.test(idbVid)) ? idbVid : visitorId;
+      if (isConfigured() && checkVid) {
+        let tz = '';
+        try { tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || ''; } catch (_) {}
+        const scrW = window.screen && window.screen.width ? window.screen.width : 0;
+        const scrH = window.screen && window.screen.height ? window.screen.height : 0;
+        const checkParams = {
+          p_visitor_id: checkVid,
+          p_os_family: osFamily,
+          p_device_type: deviceType,
+          p_screen_res: scrW && scrH ? `${scrW}x${scrH}` : '',
+          p_timezone: String(tz).slice(0, 64),
+          p_language: String((navigator && navigator.language) || '').slice(0, 32)
+        };
+        let serverCheckedOk = false;
         try {
-          const chk = await callRpcWithTimeout('check_visitor_rated_v1', { p_visitor_id: visitorId }, 1800);
-          if (chk && chk.ok && chk.rated === true) {
-            savePlatformRatingLocal({ rating: 5, submittedAt: new Date().toISOString(), synced: true, fromServer: true });
+          const chk = await callRpcWithTimeout('check_visitor_rated_v1', checkParams, 4500);
+          if (chk && chk.ok) {
+            serverCheckedOk = true;
+            if (chk.rated === true) {
+              savePlatformRatingLocal({ rating: 5, submittedAt: new Date().toISOString(), synced: true, fromServer: true });
+              unlockRatingGateSafe();
+              return;
+            }
+          }
+        } catch (_) {}
+
+        // If slow mobile network timed out for a returning student who already studied here, retry once cleanly instead of nagging
+        if (!serverCheckedOk && hasExistingStudyProgressLocally()) {
+          try {
+            const chk2 = await callRpcWithTimeout('check_visitor_rated_v1', checkParams, 4500);
+            if (chk2 && chk2.ok && chk2.rated === true) {
+              savePlatformRatingLocal({ rating: 5, submittedAt: new Date().toISOString(), synced: true, fromServer: true });
+              unlockRatingGateSafe();
+              return;
+            }
+          } catch (_) {
+            // Transient offline/timeout for an established student: skip showing on this load rather than double-prompting
             unlockRatingGateSafe();
             return;
           }
-        } catch (_) {}
+        }
       }
 
       // Re-check owner suspension or cross-tab completion that might have occurred during async checks

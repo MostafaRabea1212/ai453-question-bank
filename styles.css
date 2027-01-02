@@ -17431,3 +17431,44 @@ body.fe-exam-locked,
   color: var(--primary);
   border: 1px solid var(--primary);
 }
+
+
+/* ============================================================================
+   SMART AUTO-HIDE TOPBAR ON SCROLL (Desktop & Mobile)
+   Hides smoothly on scroll-down; reveals immediately on slight scroll-up or top
+   ============================================================================ */
+.topbar {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+body.topbar-hidden .topbar:not(.quran-menu-active):not(:has(.quran-top-player.is-menu-open)) {
+  transform: translateY(calc(-100% - 4px));
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+.fe-sticky-bar {
+  transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.topbar-hidden .fe-sticky-bar {
+  top: 8px;
+}
+
+@media (min-width: 961px) {
+  .sidebar {
+    transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.topbar-hidden .sidebar {
+    top: 0;
+    height: 100vh;
+  }
+}
+
+/* Pure Summary-Only Workspace (hides quiz score box & progress track for clean reading) */
+.layout.is-summary-only-workspace .lecture-score-box,
+.layout.is-summary-only-workspace .progress-track {
+  display: none !important;
+}

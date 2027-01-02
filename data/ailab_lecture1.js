@@ -303,10 +303,10 @@ window.AILAB_LECTURES.push({
       num: 1,
       questionEn: "According to the course Assessment Strategy in Lecture 1, what is the degree allocated to the Final Written Exam and how are the remaining 40 degrees distributed?",
       options: {
-        A: "50 degrees for the Final Written Exam, and 50 degrees split across Midterm and Project",
-        B: "60 degrees for the Final Written Exam, with 10 degrees each for Quizzes & Assignments, Midterm Exam, Project, and Oral Exam",
-        C: "70 degrees for the Final Written Exam, with 15 degrees for Midterm and 15 degrees for Project",
-        D: "60 degrees for the Final Written Exam, with 20 degrees for Midterm Exam and 20 degrees for Lab Assignments"
+        A: "50° Final Written; 25° Midterm; 15° Project; 10° Lab Quizzes",
+        B: "60° Final Written; 10° each for Quizzes, Midterm, Project, Oral",
+        C: "70° Final Written; 15° Midterm; 10° Project; 5° Oral Exam",
+        D: "60° Final Written; 20° Midterm; 10° Project; 10° Assignments"
       },
       answer: "B",
       hintAr: {
@@ -330,10 +330,10 @@ window.AILAB_LECTURES.push({
       num: 2,
       questionEn: "In Computer Science problem solving (Slide 5), what are the FOUR typical elements of a problem?",
       options: {
-        A: "Input, desired output (objective), constraints, and a success criterion",
+        A: "Input, objective, constraints, and success criterion",
         B: "Population, chromosome, crossover rate, and mutation rate",
-        C: "Hardware specification, compiler version, programming language, and execution time",
-        D: "Fuzzy rules, neural weights, swarm particles, and fitness function"
+        C: "Hardware spec, compiler version, language, and runtime",
+        D: "Fuzzy rules, neural weights, swarm particles, and fitness"
       },
       answer: "A",
       hintAr: {
@@ -357,10 +357,10 @@ window.AILAB_LECTURES.push({
       num: 3,
       questionEn: "According to Slide 5, when should the choice of an algorithm take place during problem solving?",
       options: {
-        A: "Before understanding the problem requirements to save development time",
-        B: "Only after evaluating the final result of a random implementation",
-        C: "It should follow problem analysis and formulation",
-        D: "It is fixed once and for all because all Computer Science problems use the same computational approach"
+        A: "Before analyzing requirements to save coding time",
+        B: "Only after testing a random initial implementation",
+        C: "Right after problem analysis and formulation",
+        D: "Fixed upfront since all CS problems share one method"
       },
       answer: "C",
       hintAr: {
@@ -384,10 +384,10 @@ window.AILAB_LECTURES.push({
       num: 4,
       questionEn: "In the Concept of Computing diagram (Slide 5), how are the input, output, and guiding mechanism labeled around the central Computing unit Y = f(x)?",
       options: {
-        A: "Input = Consequent, Output = Antecedent, Guiding mechanism = Fitness",
-        B: "Input = Antecedent, Output = Consequent, Guiding mechanism = Control action",
-        C: "Input = Phenotype, Output = Genotype, Guiding mechanism = Mutation",
-        D: "Input = Constraint, Output = Objective, Guiding mechanism = Exploration"
+        A: "Antecedent = Output, Consequent = Input, Control = Fitness",
+        B: "Input = Antecedent, Output = Consequent, Guide = Control action",
+        C: "Input = Phenotype, Output = Genotype, Guide = Mutation step",
+        D: "Input = Constraint, Output = Objective, Guide = Exploration"
       },
       answer: "B",
       hintAr: {
@@ -411,10 +411,10 @@ window.AILAB_LECTURES.push({
       num: 5,
       questionEn: "In the computing expression y = f(x) shown on Slide 5, what does the symbol f represent?",
       options: {
-        A: "A random noise variable added to the output",
-        B: "A hardware sensor reading physical inputs",
-        C: "A biological chromosome storing DNA genes",
-        D: "A mapping function, also called a formal method or an algorithm to solve a problem"
+        A: "A stochastic noise variable added to the final output",
+        B: "A physical hardware sensor sampling external inputs",
+        C: "A biological chromosome encoding hereditary DNA genes",
+        D: "A mapping function (formal method or algorithm)"
       },
       answer: "D",
       hintAr: {
@@ -465,10 +465,10 @@ window.AILAB_LECTURES.push({
       num: 7,
       questionEn: "How do Statistical methods differ from Machine Learning according to Slide 6 ('Different Perspectives for a Problem')?",
       options: {
-        A: "Statistical methods analyze patterns, variation, and uncertainty, whereas Machine Learning learns patterns from data",
-        B: "Statistical methods specify computational steps, whereas Machine Learning represents relationships explicitly",
-        C: "Statistical methods guarantee exact roots of polynomials, whereas Machine Learning sorts arrays",
-        D: "Both are identical terms for Hard Computing"
+        A: "Statistics analyzes uncertainty; ML learns from data",
+        B: "Statistics defines steps; ML writes explicit equations",
+        C: "Statistics solves polynomial roots; ML sorts numeric arrays",
+        D: "Both refer strictly to deterministic Hard Computing rules"
       },
       answer: "A",
       hintAr: {
@@ -519,10 +519,10 @@ window.AILAB_LECTURES.push({
       num: 9,
       questionEn: "According to LA Zade (LAZ), which set of THREE conditions defines a computing approach as 'Hard' computing?",
       options: {
-        A: "Approximate result, adaptive algorithm, and biologically inspired mechanism",
-        B: "Precise result is guaranteed, control action is unambiguous, and control action is formally defined with a mathematical model",
-        C: "No mathematical modeling required, tolerates uncertainty, and handles dynamic environments",
-        D: "Uses neural networks, fuzzy logic, and swarm particles simultaneously"
+        A: "Approximate results, adaptive behavior, and biological metaphors",
+        B: "Precise result, unambiguous control, and formal math model",
+        C: "No math model needed, tolerates noise, and adapts dynamically",
+        D: "Combines neural weights, fuzzy rules, and swarm optimization"
       },
       answer: "B",
       hintAr: {
@@ -546,10 +546,10 @@ window.AILAB_LECTURES.push({
       num: 10,
       questionEn: "Which of the following examples is specifically listed under 'Computational Geometry' problems as an example of Hard Computing on Slide 7?",
       options: {
-        A: "Medical diagnosis and weather forecasting",
-        B: "Handwritten character recognition and computer vision",
-        C: "Shortest tour in Graph theory and finding the closest pair of points",
-        D: "Ant colony behavior and particle swarming"
+        A: "Medical diagnosis models and regional weather forecasting",
+        B: "Handwritten character recognition and scene understanding",
+        C: "Shortest graph tour and closest pair of points",
+        D: "Ant colony foraging paths and particle swarm clustering"
       },
       answer: "C",
       hintAr: {
@@ -573,10 +573,10 @@ window.AILAB_LECTURES.push({
       num: 11,
       questionEn: "Which of the following is NOT listed among the three example categories of Hard Computing on Slide 7?",
       options: {
-        A: "Solving numerical problems (e.g., roots of polynomials, integration)",
-        B: "Searching and sorting techniques",
-        C: "Solving Computational Geometry problems",
-        D: "Pattern recognition and Machine Intelligence (MI)"
+        A: "Numerical root finding and definite integration",
+        B: "Array searching and deterministic sorting methods",
+        C: "Computational geometry and closest-pair problems",
+        D: "Pattern recognition and Machine Intelligence"
       },
       answer: "D",
       hintAr: {
@@ -600,10 +600,10 @@ window.AILAB_LECTURES.push({
       num: 12,
       questionEn: "Which of the following is a valid example from Slide 8 of complex application areas where obtaining the exact optimal solution efficiently may not always be possible?",
       options: {
-        A: "Medical diagnosis, handwritten character recognition, weather forecasting, and network optimization",
-        B: "Computing the exact integral of a linear function",
-        C: "Sorting an array of integers in ascending order",
-        D: "Finding the roots of a quadratic polynomial"
+        A: "Medical diagnosis, OCR, weather, and networks",
+        B: "Evaluating the exact definite integral of a linear curve",
+        C: "Sorting a finite integer array in ascending order",
+        D: "Computing the exact roots of a quadratic polynomial"
       },
       answer: "A",
       hintAr: {
@@ -627,10 +627,10 @@ window.AILAB_LECTURES.push({
       num: 13,
       questionEn: "What is the primary motivation behind Soft Computing as explained on Slide 8?",
       options: {
-        A: "Traditional exact methods are always faster but produce too many random results",
-        B: "Computers can no longer perform searching, sorting, or numerical integration",
-        C: "Soft Computing guarantees a 100% exact mathematical proof for every NP-hard problem",
-        D: "Traditional exact methods may be insufficient or computationally expensive for complex real-world problems, motivating approximate, adaptive, or more intelligent solutions"
+        A: "Exact solvers are fast yet inject excessive random variance",
+        B: "Modern computers struggle with sorting and numerical integration",
+        C: "Soft Computing guarantees exact proofs for every NP-hard task",
+        D: "Exact methods can be too costly, needing adaptive solutions"
       },
       answer: "D",
       hintAr: {
@@ -654,10 +654,10 @@ window.AILAB_LECTURES.push({
       num: 14,
       questionEn: "According to the formal definition on Slide 9, Soft Computing tolerates ________ to achieve ________ solutions to complex problems.",
       options: {
-        A: "imprecision, uncertainty, and approximation  /  tractable, robust, and useful",
-        B: "exact equations, fixed rules, and rigidity  /  slow, brittle, and theoretical",
-        C: "hardware failures, memory leaks, and syntax errors  /  compiled, binary, and static",
-        D: "unambiguous control actions and formal proofs  /  exact, unique, and deterministic"
+        A: "imprecision & uncertainty / tractable & robust",
+        B: "exact equations & fixed rules / slow & theoretical",
+        C: "hardware faults & syntax bugs / static & binary",
+        D: "unambiguous control & formal proofs / unique & exact"
       },
       answer: "A",
       hintAr: {
@@ -681,10 +681,10 @@ window.AILAB_LECTURES.push({
       num: 15,
       questionEn: "Which statement is TRUE about the four characteristics of Soft Computing listed on Slide 9?",
       options: {
-        A: "It strictly requires a complete mathematical model of problem solving",
-        B: "It always guarantees the exact optimal solution on every run",
-        C: "It does not require mathematical modeling, may not yield the precise solution, is adaptive to dynamic environments, and uses biologically inspired methodologies",
-        D: "Its algorithms are static and cannot adjust when the environment changes"
+        A: "Strictly requires a complete formal mathematical model upfront",
+        B: "Guarantees the unique global optimum on every single execution",
+        C: "Needs no math model, is adaptive, and bio-inspired",
+        D: "Uses fixed static rules unable to adapt to dynamic changes"
       },
       answer: "C",
       hintAr: {
@@ -709,10 +709,10 @@ window.AILAB_LECTURES.push({
       num: 16,
       questionEn: "Which of the following correctly lists biologically inspired methodologies cited in Slide 9 as part of Soft Computing's characteristics?",
       options: {
-        A: "Binary search trees, hash tables, and merge sort",
-        B: "Genetics, evolution, Ant's behaviors, particles swarming, and human nervous systems",
-        C: "Gaussian elimination, Simpson's integration rule, and Newton-Raphson method",
-        D: "Relational databases, SQL queries, and compiler optimization"
+        A: "Binary search trees, open-address hashing, and merge sort",
+        B: "Genetics, evolution, ants, swarms, and nervous systems",
+        C: "Gaussian elimination, Simpson rule, and Newton-Raphson",
+        D: "Relational algebra, SQL query plans, and compiler passes"
       },
       answer: "B",
       hintAr: {
@@ -737,10 +737,10 @@ window.AILAB_LECTURES.push({
       num: 17,
       questionEn: "What are the FOUR major approaches related to Soft Computing on Slide 10, and which TWO are highlighted as the main optimization focus of this AI Lab course?",
       options: {
-        A: "Numerical Integration, Sorting, Graph Theory, and Databases (focus: Sorting & Databases)",
-        B: "Compiler Design, Operating Systems, Fuzzy Logic, and Computer Vision (focus: Operating Systems & Vision)",
-        C: "Fuzzy Logic, Artificial Neural Networks, Evolutionary Computation (Optimization), and Swarm Intelligence (course focus: Evolutionary Computation & Swarm Intelligence)",
-        D: "Hard Computing, Linear Algebra, Statistics, and Artificial Neural Networks (focus: Hard Computing & Statistics)"
+        A: "Integration, Sorting, Graphs, Databases (focus: Sorting & DBs)",
+        B: "Compilers, OS, Fuzzy Logic, Vision (focus: OS & Vision)",
+        C: "Fuzzy, ANNs, Evolutionary, Swarm (focus: EC & Swarm)",
+        D: "Hard Computing, Algebra, Stats, ANNs (focus: Hard & Stats)"
       },
       answer: "C",
       hintAr: {
@@ -764,10 +764,10 @@ window.AILAB_LECTURES.push({
       num: 18,
       questionEn: "At a basic intuitive level (Agenda 11), what is the difference between Exploration and Exploitation in optimization algorithms like Genetic Algorithms and Swarm Intelligence?",
       options: {
-        A: "Exploration means stopping the algorithm early, while Exploitation means initializing random numbers",
-        B: "Exploration is used only in Hard Computing, while Exploitation is used only in sorting algorithms",
-        C: "Exploration guarantees an exact analytical solution, while Exploitation removes all constraints",
-        D: "Exploration searches broadly across new and diverse regions of the search space, while Exploitation refines and intensifies the search around promising solutions already found"
+        A: "Exploration stops search early; Exploitation picks random seeds",
+        B: "Exploration runs in Hard Computing; Exploitation sorts arrays",
+        C: "Exploration proves exact optima; Exploitation drops constraints",
+        D: "Exploration searches broadly; Exploitation refines good areas"
       },
       answer: "D",
       hintAr: {
