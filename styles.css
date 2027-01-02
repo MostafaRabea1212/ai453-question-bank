@@ -17472,3 +17472,188 @@ body.topbar-hidden .fe-sticky-bar {
 .layout.is-summary-only-workspace .progress-track {
   display: none !important;
 }
+
+/* ============================================================================
+   ULTRA-COMPACT MOBILE TOPBAR OVERRIDE (<= 640px)
+   Merges controls onto 1 clean row + slim Quran strip (~85px total vs ~190px!)
+   ============================================================================ */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 4px 8px 5px !important;
+    row-gap: 4px !important;
+    column-gap: 4px !important;
+    min-height: 0 !important;
+    flex-wrap: wrap !important;
+  }
+
+  .topbar-right {
+    order: 1;
+    flex: 0 0 auto !important;
+    gap: 4px !important;
+    min-width: 0;
+  }
+
+  .topbar-left {
+    order: 2;
+    flex: 1 1 auto !important;
+    justify-content: flex-end !important;
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
+    min-width: 0;
+  }
+
+  /* Hide redundant secondary mode pills in mobile topbar (already accessible in sidebar & Hub) so Row 1 NEVER wraps */
+  .topbar #pdfsModeToggleBtn,
+  .topbar #ailabModeToggleBtn {
+    display: none !important;
+  }
+
+  .topbar .icon-btn,
+  #menuToggle,
+  #appFullscreenBtn,
+  #themeToggle {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+  }
+
+  .topbar .icon-btn svg,
+  #menuToggle svg,
+  #appFullscreenBtn svg,
+  #themeToggle svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  #homeBrandBtn {
+    min-height: 30px !important;
+    padding: 0 2px !important;
+  }
+
+  body.in-subject #brandBadge,
+  #brandBadge {
+    font-size: 0.68rem !important;
+    padding: 3px 6px !important;
+    border-radius: 7px !important;
+  }
+
+  .brand-text h1 {
+    font-size: 0.78rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .brand-text p {
+    display: none !important;
+  }
+
+  #switchSubjectBtn,
+  #feedbackOpenBtn,
+  .feedback-trigger-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 6px !important;
+    font-size: 0.68rem !important;
+    border-radius: 8px !important;
+    gap: 3px !important;
+    white-space: nowrap !important;
+  }
+
+  #feedbackOpenBtn svg {
+    display: none !important;
+  }
+
+  .topbar-center {
+    order: 3;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    padding-top: 3px !important;
+    border-top: 1px dashed var(--rule) !important;
+  }
+
+  .quran-top-player {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 3px 6px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+  }
+
+  .quran-play-btn {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+  }
+
+  .quran-play-btn svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .quran-meta {
+    gap: 1px !important;
+    min-width: 0;
+  }
+
+  .quran-reciter-row {
+    padding: 0 6px !important;
+    line-height: 1.25 !important;
+  }
+
+  .quran-reciter-badge {
+    font-size: 0.64rem !important;
+  }
+
+  .quran-reciter-ar {
+    font-size: 0.78rem !important;
+  }
+
+  .quran-title-row {
+    gap: 4px !important;
+    line-height: 1.15 !important;
+  }
+
+  .quran-title-ar {
+    font-size: 0.66rem !important;
+  }
+
+  .quran-time-label {
+    font-size: 0.58rem !important;
+  }
+
+  .quran-seek-bar {
+    height: 3px !important;
+    margin-top: 1px !important;
+  }
+
+  .quran-seek-bar::-webkit-slider-thumb {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  .quran-restart-btn {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+  }
+
+  .quran-restart-btn svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .quran-surah-toggle-btn {
+    height: 24px !important;
+    padding: 0 6px 0 5px !important;
+    font-size: 0.65rem !important;
+    gap: 2px !important;
+    border-radius: 7px !important;
+  }
+
+  .quran-chevron-icon {
+    width: 12px !important;
+    height: 12px !important;
+  }
+}
