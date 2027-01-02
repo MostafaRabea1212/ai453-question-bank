@@ -18044,3 +18044,764 @@ body.topbar-hidden .fe-sticky-bar {
     height: calc(100vh - 50px);
   }
 }
+
+/* ============================================================================
+   PLATFORM-WIDE ULTRA-COMPACT HEADERS, BANNERS, TABS & TOOLBARS (MOBILE + PC)
+   Eliminates bloated hero cards so actual questions, problems, summaries &
+   study cards start immediately on screen across every page of the platform.
+   ============================================================================ */
+
+/* 1) Compact Global Spiritual & Minya Prayer Strip (Desktop + Mobile 1-Row) */
+.global-prayer-strip {
+  padding: 5px 18px 2px !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+  align-items: center !important;
+}
+
+.salawat-margin-note {
+  margin: 0 !important;
+  padding: 2px 6px !important;
+}
+
+.salawat-text {
+  font-size: 1.05rem !important;
+  line-height: 1.2 !important;
+}
+
+.salawat-swoosh {
+  width: 96px !important;
+  height: 8px !important;
+}
+
+.minya-prayer-pill {
+  padding: 4px 10px !important;
+  gap: 7px !important;
+  border-radius: 10px !important;
+}
+
+.minya-crescent {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.minya-crescent svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+.minya-prayer-headline {
+  font-size: 0.76rem !important;
+  line-height: 1.2 !important;
+}
+
+.minya-prayer-sub {
+  font-size: 0.66rem !important;
+  line-height: 1.15 !important;
+}
+
+/* 2) Compact Home & Subject Hub Heroes + Strips */
+.home-screen {
+  padding-top: 10px !important;
+  padding-bottom: 24px !important;
+}
+
+.home-hero {
+  padding: 2px 0 6px !important;
+  margin-bottom: 10px !important;
+}
+
+.home-hero .home-kicker {
+  font-size: 0.7rem !important;
+  padding: 2px 9px !important;
+  margin-bottom: 4px !important;
+}
+
+.home-hero h2 {
+  font-size: 1.28rem !important;
+  line-height: 1.25 !important;
+  margin-bottom: 3px !important;
+}
+
+.home-hero p {
+  font-size: 0.8rem !important;
+  line-height: 1.35 !important;
+  margin: 0 auto !important;
+}
+
+.hub-exam-timer {
+  margin-top: 6px !important;
+  padding: 4px 10px !important;
+  font-size: 0.76rem !important;
+}
+
+.continue-study-banner,
+.home-feedback-strip {
+  padding: 8px 13px !important;
+  margin-bottom: 10px !important;
+  border-radius: 10px !important;
+  gap: 8px !important;
+}
+
+.home-feedback-strip .btn-primary,
+.continue-resume-btn {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 0.76rem !important;
+  border-radius: 8px !important;
+}
+
+/* 3) Compact Workspace Main Area & Lecture Hero Card (PC + Mobile) */
+.main-content {
+  padding: 10px 18px 28px !important;
+}
+
+.lecture-hero {
+  padding: 9px 13px 10px !important;
+  margin-bottom: 10px !important;
+  border-radius: 10px !important;
+}
+
+.lecture-hero-top {
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+.lecture-hero-top > div:first-child {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.lecture-kicker {
+  display: inline-block !important;
+  max-width: 100% !important;
+  font-size: 0.69rem !important;
+  padding: 1px 8px !important;
+  margin-bottom: 3px !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.lecture-title-en {
+  font-size: 1.02rem !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+
+.lecture-title-ar {
+  font-size: 0.78rem !important;
+  line-height: 1.3 !important;
+  margin: 2px 0 0 !important;
+}
+
+/* Compact 1-Line Lecture Score Pill instead of bulky vertical box */
+.lecture-score-box {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 4px 10px !important;
+  min-width: 0 !important;
+  border-radius: 8px !important;
+}
+
+.score-ring-label {
+  font-size: 0.68rem !important;
+}
+
+.score-big {
+  font-size: 0.96rem !important;
+  line-height: 1.2 !important;
+}
+
+.score-sub {
+  font-size: 0.67rem !important;
+}
+
+.progress-track {
+  height: 4px !important;
+  margin: 7px 0 8px !important;
+}
+
+.lecture-controls {
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+.section-tabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+
+.section-tabs .tab-btn {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-height: 28px !important;
+  padding: 4px 10px !important;
+  font-size: 0.76rem !important;
+  gap: 5px !important;
+  border-radius: 8px !important;
+  line-height: 1.25 !important;
+}
+
+.tab-num {
+  width: 17px !important;
+  height: 17px !important;
+  font-size: 0.66rem !important;
+  flex-shrink: 0 !important;
+}
+
+.lecture-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: wrap !important;
+}
+
+.lecture-actions .btn-sm {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 0.72rem !important;
+  border-radius: 7px !important;
+  white-space: nowrap !important;
+}
+
+/* 4) Compact Problems Banner, Formulas Banner & Problems Quick Nav */
+.problems-intro-banner,
+.formulas-intro-banner {
+  padding: 8px 12px !important;
+  margin-bottom: 8px !important;
+  gap: 8px !important;
+  border-radius: 9px !important;
+}
+
+.problems-intro-banner > div:first-child,
+.formulas-intro-top > div:first-child {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.formulas-kicker {
+  font-size: 0.64rem !important;
+  padding: 1px 7px !important;
+  margin-bottom: 2px !important;
+}
+
+.problems-intro-banner h3,
+.formulas-intro-banner h3 {
+  font-size: 0.88rem !important;
+  line-height: 1.28 !important;
+  margin: 0 0 2px !important;
+}
+
+.problems-intro-banner p,
+.formulas-intro-banner p {
+  font-size: 0.73rem !important;
+  line-height: 1.35 !important;
+  margin: 0 !important;
+}
+
+.problems-banner-actions,
+.formulas-banner-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: wrap !important;
+}
+
+.problems-banner-actions button,
+.formulas-banner-actions button {
+  height: 27px !important;
+  min-height: 27px !important;
+  padding: 0 9px !important;
+  font-size: 0.72rem !important;
+  border-radius: 7px !important;
+  white-space: nowrap !important;
+}
+
+.problems-quick-nav,
+.formulas-lec-filter {
+  padding: 5px 8px !important;
+  gap: 5px !important;
+  margin-bottom: 9px !important;
+  border-radius: 8px !important;
+  background-image: none !important;
+}
+
+.formulas-lec-filter {
+  margin-top: 6px !important;
+  margin-bottom: 0 !important;
+  padding: 6px 0 0 !important;
+}
+
+.nb-jump-btn {
+  font-size: 0.72rem !important;
+  padding: 3px 8px !important;
+  line-height: 1.3 !important;
+  border-radius: 7px !important;
+}
+
+/* 5) Compact Shared Heroes: PDFs, Sheets, DL Studio, Midterm & Final Mock Exam */
+.pdfs-screen,
+.sheet-screen {
+  padding-top: 10px !important;
+  padding-bottom: 24px !important;
+}
+
+.pdfs-hero,
+.sheet-hero,
+.midterm-hero,
+.final-exam-hero {
+  padding: 9px 13px !important;
+  margin-bottom: 10px !important;
+  border-radius: 10px !important;
+}
+
+.sheet-hero-top {
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+.sheet-hero-top > div:first-child {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.sheet-hero-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+
+.sheet-hero-actions > button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 0.73rem !important;
+  border-radius: 7px !important;
+  width: auto !important;
+  flex: 0 1 auto !important;
+  white-space: nowrap !important;
+}
+
+.pdfs-hero-hint {
+  font-size: 0.74rem !important;
+  line-height: 1.35 !important;
+  margin: 5px 0 0 !important;
+}
+
+.sheet-parts-filter,
+.sheet-quick-nav,
+.midterm-toolbar-row {
+  margin-top: 7px !important;
+  padding-top: 7px !important;
+  gap: 5px !important;
+}
+
+.midterm-section-head,
+.fe-sec-banner {
+  padding: 7px 12px !important;
+  margin-bottom: 8px !important;
+  border-radius: 9px !important;
+}
+
+.midterm-section-title-en,
+.fe-sec-banner h3 {
+  font-size: 0.9rem !important;
+  margin: 0 0 2px !important;
+  line-height: 1.25 !important;
+}
+
+.midterm-section-title-ar,
+.fe-sec-banner p {
+  font-size: 0.74rem !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+}
+
+/* 6) Compact Toolbars, Question Map, Completion & CTA Banners, & Card Heads */
+.mcq-toolbar,
+.summary-toolbar {
+  padding: 3px 0 !important;
+  margin-bottom: 7px !important;
+  gap: 5px !important;
+}
+
+.mcq-toolbar .chip-btn,
+.summary-toolbar .chip-btn,
+.sheet-quick-nav .chip-btn,
+.sheet-parts-filter .chip-btn {
+  padding: 3px 8px !important;
+  font-size: 0.72rem !important;
+  border-radius: 7px !important;
+  min-height: 26px !important;
+}
+
+.question-map {
+  padding: 5px 8px !important;
+  gap: 4px !important;
+  margin-bottom: 8px !important;
+  border-radius: 8px !important;
+}
+
+.q-dot {
+  width: 26px !important;
+  height: 26px !important;
+  font-size: 0.7rem !important;
+  border-radius: 6px !important;
+}
+
+.completion-banner,
+.summary-bottom-cta,
+.dlb-controls-card,
+.dlb-progress-strip {
+  padding: 9px 12px !important;
+  margin-bottom: 9px !important;
+  border-radius: 9px !important;
+  gap: 8px !important;
+}
+
+.nb-sheet-header,
+.problem-header {
+  padding: 9px 14px !important;
+}
+
+/* 7) Ultra-Compact Mobile Overrides (<= 640px) — First Question/Problem Visible Immediately! */
+@media (max-width: 640px) {
+  .global-prayer-strip {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 3px 8px 2px !important;
+    gap: 6px !important;
+  }
+
+  .salawat-margin-note {
+    margin: 0 !important;
+    padding: 1px 4px !important;
+    flex: 0 0 auto !important;
+  }
+
+  .salawat-text {
+    font-size: 0.76rem !important;
+  }
+
+  .salawat-swoosh {
+    width: 64px !important;
+    height: 6px !important;
+  }
+
+  .minya-prayer-widget {
+    width: auto !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .minya-prayer-pill {
+    width: auto !important;
+    padding: 2px 7px !important;
+    gap: 5px !important;
+    border-radius: 8px !important;
+  }
+
+  .minya-crescent {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .minya-crescent svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .minya-prayer-headline {
+    font-size: 0.65rem !important;
+  }
+
+  .minya-prayer-sub {
+    font-size: 0.58rem !important;
+  }
+
+  .main-content,
+  .pdfs-screen,
+  .sheet-screen,
+  .home-screen {
+    padding: 6px 7px 24px !important;
+  }
+
+  .home-hero {
+    padding: 0 0 4px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .home-hero .home-kicker {
+    font-size: 0.6rem !important;
+    padding: 1px 7px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .home-hero h2 {
+    font-size: 0.92rem !important;
+    margin-bottom: 1px !important;
+  }
+
+  .continue-study-banner,
+  .home-feedback-strip {
+    padding: 6px 9px !important;
+    margin-bottom: 6px !important;
+    border-radius: 8px !important;
+  }
+
+  /* Ultra-Compact Mobile Lecture Hero (~140px instead of ~430px!) */
+  .lecture-hero {
+    padding: 7px 8px !important;
+    margin-bottom: 6px !important;
+    border-radius: 9px !important;
+  }
+
+  .lecture-hero-top {
+    gap: 4px !important;
+  }
+
+  .lecture-kicker {
+    display: block !important;
+    font-size: 0.61rem !important;
+    padding: 1px 6px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .lecture-title-en {
+    font-size: 0.82rem !important;
+    line-height: 1.22 !important;
+  }
+
+  .lecture-title-ar {
+    font-size: 0.68rem !important;
+    line-height: 1.22 !important;
+    margin-top: 1px !important;
+  }
+
+  .lecture-score-box {
+    width: 100% !important;
+    justify-content: space-between !important;
+    padding: 3px 8px !important;
+    gap: 4px !important;
+    border-radius: 7px !important;
+  }
+
+  .score-ring-label {
+    font-size: 0.62rem !important;
+  }
+
+  .score-big {
+    font-size: 0.84rem !important;
+  }
+
+  .score-sub {
+    font-size: 0.6rem !important;
+  }
+
+  .progress-track {
+    height: 3px !important;
+    margin: 5px 0 6px !important;
+  }
+
+  .lecture-controls {
+    gap: 4px !important;
+  }
+
+  .section-tabs {
+    width: 100% !important;
+    gap: 4px !important;
+  }
+
+  /* Side-by-side wrapping pills instead of 4 giant stacked full-width bars! */
+  .section-tabs .tab-btn {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 27px !important;
+    padding: 3px 7px !important;
+    font-size: 0.67rem !important;
+    gap: 4px !important;
+    border-radius: 7px !important;
+    justify-content: center !important;
+  }
+
+  .tab-num {
+    width: 15px !important;
+    height: 15px !important;
+    font-size: 0.6rem !important;
+  }
+
+  .lecture-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    gap: 4px !important;
+  }
+
+  .lecture-actions .btn-sm {
+    width: auto !important;
+    flex: 0 1 auto !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 7px !important;
+    font-size: 0.63rem !important;
+    border-radius: 6px !important;
+  }
+
+  /* Ultra-Compact Mobile Problems / Formulas Intro Banner (~76px instead of ~280px!) */
+  .problems-intro-banner,
+  .formulas-intro-banner {
+    padding: 6px 8px !important;
+    margin-bottom: 6px !important;
+    gap: 5px !important;
+    border-radius: 8px !important;
+  }
+
+  .problems-intro-banner h3,
+  .formulas-intro-banner h3 {
+    font-size: 0.77rem !important;
+    line-height: 1.24 !important;
+    margin: 0 0 1px !important;
+  }
+
+  .problems-intro-banner p,
+  .formulas-intro-banner p {
+    font-size: 0.64rem !important;
+    line-height: 1.3 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .problems-banner-actions,
+  .formulas-banner-actions {
+    width: 100% !important;
+    gap: 4px !important;
+  }
+
+  .problems-banner-actions button,
+  .formulas-banner-actions button {
+    flex: 1 1 auto !important;
+    height: 25px !important;
+    min-height: 25px !important;
+    padding: 0 6px !important;
+    font-size: 0.65rem !important;
+    border-radius: 6px !important;
+  }
+
+  /* Single-Row Scrollable Quick-Nav Chip Strip for Problems on Mobile (~34px tall!) */
+  .problems-quick-nav {
+    padding: 4px 6px !important;
+    gap: 4px !important;
+    margin-bottom: 6px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+
+  .problems-quick-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nb-jump-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 0.65rem !important;
+    padding: 3px 7px !important;
+    line-height: 1.25 !important;
+    border-radius: 6px !important;
+  }
+
+  /* Compact Shared Heroes (PDFs, Sheet, Midterm, DL Studio, Final Mock) on Mobile */
+  .pdfs-hero,
+  .sheet-hero,
+  .midterm-hero,
+  .final-exam-hero {
+    padding: 7px 8px !important;
+    margin-bottom: 6px !important;
+    border-radius: 9px !important;
+  }
+
+  .sheet-hero-actions {
+    width: 100% !important;
+    gap: 4px !important;
+  }
+
+  .sheet-hero-actions > button {
+    flex: 1 1 auto !important;
+    height: 25px !important;
+    min-height: 25px !important;
+    padding: 0 6px !important;
+    font-size: 0.64rem !important;
+    border-radius: 6px !important;
+  }
+
+  .pdfs-hero-hint {
+    font-size: 0.63rem !important;
+    line-height: 1.3 !important;
+    margin-top: 3px !important;
+  }
+
+  .midterm-section-head,
+  .fe-sec-banner {
+    padding: 6px 8px !important;
+    margin-bottom: 6px !important;
+    border-radius: 8px !important;
+  }
+
+  .midterm-section-title-en,
+  .fe-sec-banner h3 {
+    font-size: 0.78rem !important;
+  }
+
+  .midterm-section-title-ar,
+  .fe-sec-banner p {
+    font-size: 0.64rem !important;
+  }
+
+  .mcq-toolbar,
+  .summary-toolbar {
+    padding: 2px 0 !important;
+    margin-bottom: 5px !important;
+    gap: 4px !important;
+  }
+
+  .mcq-toolbar .chip-btn,
+  .summary-toolbar .chip-btn,
+  .sheet-quick-nav .chip-btn,
+  .sheet-parts-filter .chip-btn {
+    padding: 2px 6px !important;
+    font-size: 0.64rem !important;
+    min-height: 23px !important;
+    border-radius: 6px !important;
+  }
+
+  .question-map {
+    padding: 4px 6px !important;
+    gap: 3px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .q-dot {
+    width: 23px !important;
+    height: 23px !important;
+    font-size: 0.63rem !important;
+    border-radius: 5px !important;
+  }
+
+  .nb-sheet-header,
+  .problem-header {
+    padding: 7px 9px !important;
+  }
+}
