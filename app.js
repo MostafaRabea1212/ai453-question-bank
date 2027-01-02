@@ -675,6 +675,9 @@
   // DOM Elements
   const el = {
     menuToggle: document.getElementById('menuToggle'),
+    desktopSidebarToggleBtn: document.getElementById('desktopSidebarToggleBtn'),
+    desktopSidebarEdgeZone: document.getElementById('desktopSidebarEdgeZone'),
+    sidebarPinToggleBtn: document.getElementById('sidebarPinToggleBtn'),
     homeBrandBtn: document.getElementById('homeBrandBtn'),
     brandBadge: document.getElementById('brandBadge'),
     brandTitle: document.getElementById('brandTitle'),
@@ -2287,6 +2290,7 @@
     if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.add('hidden');
     if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
     if (el.ailabModeToggleBtn) el.ailabModeToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.add('hidden');
@@ -2396,6 +2400,7 @@
     if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.add('hidden');
     el.pdfsModeToggleBtn.classList.add('hidden');
     el.ailabModeToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
@@ -2612,6 +2617,7 @@
     el.pdfsScreen.classList.remove('hidden');
 
     el.menuToggle.classList.add('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
@@ -2735,6 +2741,7 @@
       window.notifyAnalyticsSubjectChange();
     }
     closeSidebar(true);
+    if (typeof window.__closeDesktopSidebarPeek === 'function') window.__closeDesktopSidebarPeek();
     if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
@@ -2824,6 +2831,7 @@
     el.dlStudioScreen.classList.toggle('is-drbelal-mock', isMock);
 
     el.menuToggle.classList.add('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
     if (el.pdfsModeToggleBtn) {
@@ -2915,6 +2923,7 @@
     el.ailabSheetScreen.classList.remove('hidden');
     el.workspaceLayout.classList.add('hidden');
     el.menuToggle.classList.add('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
 
@@ -3668,6 +3677,7 @@
     el.midtermScreen.classList.remove('hidden');
 
     el.menuToggle.classList.add('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
     if (el.pdfsModeToggleBtn) {
@@ -3784,6 +3794,7 @@
     el.finalExamScreen.classList.remove('hidden');
 
     el.menuToggle.classList.add('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.add('hidden');
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.add('hidden');
     if (el.pdfsModeToggleBtn) el.pdfsModeToggleBtn.classList.add('hidden');
@@ -4710,6 +4721,7 @@
     state.activeTab = 'problems';
     saveState(subj.id);
     closeSidebar(true);
+    if (typeof window.__closeDesktopSidebarPeek === 'function') window.__closeDesktopSidebarPeek();
     if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
@@ -4774,6 +4786,8 @@
     if (el.finalExamScreen) el.finalExamScreen.classList.add('hidden');
     el.workspaceLayout.classList.remove('hidden');
     el.menuToggle.classList.remove('hidden');
+    if (el.desktopSidebarToggleBtn) el.desktopSidebarToggleBtn.classList.remove('hidden');
+    if (typeof window.__syncDesktopSidebarNow === 'function') window.__syncDesktopSidebarNow();
     el.switchSubjectBtn.classList.remove('hidden');
     el.globalStatsWrap.classList.remove('hidden');
 
@@ -5302,6 +5316,7 @@
       ensureDlStudioLoaded(subjectId).catch(() => {});
     }
     closeSidebar(true);
+    if (typeof window.__closeDesktopSidebarPeek === 'function') window.__closeDesktopSidebarPeek();
     if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
@@ -5351,6 +5366,7 @@
     state.currentQuestionIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
     saveState(subj.id);
     closeSidebar(true);
+    if (typeof window.__closeDesktopSidebarPeek === 'function') window.__closeDesktopSidebarPeek();
     if (typeof window.__revealTopbarNow === 'function') window.__revealTopbarNow();
     renderAll();
     saveLastStudy();
@@ -8088,12 +8104,167 @@
     );
   }
 
+  // Notion / Arc Desktop Collapsible Right Sidebar + Far-Right 8px Edge Hover-Peek
+  // Starts collapsed by default on desktop (>= 961px); toggle button pins/unpins & persists choice
+  function initDesktopSidebarDrawer() {
+    if (!el.workspaceLayout || !el.sidebar) return;
+
+    const PIN_KEY = 'mnu_desktop_sidebar_pinned_v1';
+    const DESKTOP_MIN_W = 961;
+    const EDGE_PX = 8;
+    const OPEN_DELAY_MS = 120;
+    const CLOSE_DELAY_MS = 400;
+
+    let isPinned = false;
+    try {
+      isPinned = localStorage.getItem(PIN_KEY) === '1';
+    } catch (_) {}
+
+    let isPeeking = false;
+    let isPointerInsideSidebar = false;
+    let isPointerAtEdge = false;
+    let openTimer = null;
+    let closeTimer = null;
+
+    function isDesktopWorkspaceActive() {
+      return window.innerWidth >= DESKTOP_MIN_W && !el.workspaceLayout.classList.contains('hidden');
+    }
+
+    function clearTimers() {
+      if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    }
+
+    function applyClasses() {
+      const desktop = window.innerWidth >= DESKTOP_MIN_W;
+      const collapsed = desktop && !isPinned;
+      const peeking = collapsed && isPeeking;
+
+      el.workspaceLayout.classList.toggle('desktop-sidebar-collapsed', collapsed);
+      el.workspaceLayout.classList.toggle('desktop-sidebar-peeking', peeking);
+
+      [el.desktopSidebarToggleBtn, el.sidebarPinToggleBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.classList.toggle('is-pinned', isPinned);
+        btn.setAttribute('aria-pressed', String(isPinned));
+        btn.title = isPinned
+          ? 'إخفاء القائمة الجانبية (تفعيل الظهور بالماوس عند حافة اليمين)'
+          : 'تثبيت القائمة الجانبية بشكل دائم';
+      });
+    }
+
+    function scheduleOpenPeek() {
+      if (!isDesktopWorkspaceActive() || isPinned) return;
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+      if (isPeeking || openTimer) return;
+      openTimer = setTimeout(() => {
+        openTimer = null;
+        if (!isPinned && isDesktopWorkspaceActive() && (isPointerAtEdge || isPointerInsideSidebar)) {
+          isPeeking = true;
+          applyClasses();
+        }
+      }, OPEN_DELAY_MS);
+    }
+
+    function scheduleClosePeek() {
+      if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+      if (!isPeeking || isPinned) return;
+      if (closeTimer) clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        closeTimer = null;
+        if (!isPinned && !isPointerInsideSidebar && !isPointerAtEdge) {
+          isPeeking = false;
+          applyClasses();
+        }
+      }, CLOSE_DELAY_MS);
+    }
+
+    function closePeekImmediate() {
+      clearTimers();
+      isPeeking = false;
+      isPointerInsideSidebar = false;
+      isPointerAtEdge = false;
+      applyClasses();
+    }
+
+    function togglePinned() {
+      isPinned = !isPinned;
+      try { localStorage.setItem(PIN_KEY, isPinned ? '1' : '0'); } catch (_) {}
+      clearTimers();
+      isPeeking = false;
+      applyClasses();
+    }
+
+    window.__syncDesktopSidebarNow = () => {
+      if (!isDesktopWorkspaceActive()) {
+        clearTimers();
+        isPeeking = false;
+      }
+      applyClasses();
+    };
+    window.__closeDesktopSidebarPeek = () => {
+      if (!isPinned && isPeeking) closePeekImmediate();
+    };
+
+    if (el.desktopSidebarToggleBtn) {
+      el.desktopSidebarToggleBtn.addEventListener('click', togglePinned);
+    }
+    if (el.sidebarPinToggleBtn) {
+      el.sidebarPinToggleBtn.addEventListener('click', togglePinned);
+    }
+
+    if (el.desktopSidebarEdgeZone) {
+      el.desktopSidebarEdgeZone.addEventListener('mouseenter', () => {
+        isPointerAtEdge = true;
+        scheduleOpenPeek();
+      });
+      el.desktopSidebarEdgeZone.addEventListener('mouseleave', () => {
+        isPointerAtEdge = false;
+        if (!isPointerInsideSidebar) scheduleClosePeek();
+      });
+    }
+
+    el.sidebar.addEventListener('mouseenter', () => {
+      isPointerInsideSidebar = true;
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    });
+
+    el.sidebar.addEventListener('mouseleave', () => {
+      isPointerInsideSidebar = false;
+      if (!isPinned && !isPointerAtEdge) scheduleClosePeek();
+    });
+
+    // Global mousemove backup so pressing the cursor flush to the exact rightmost screen pixel always triggers cleanly
+    document.addEventListener('mousemove', (e) => {
+      if (!isDesktopWorkspaceActive() || isPinned) return;
+      const distFromRight = window.innerWidth - e.clientX;
+      if (distFromRight <= EDGE_PX) {
+        isPointerAtEdge = true;
+        scheduleOpenPeek();
+      } else if (isPointerAtEdge) {
+        isPointerAtEdge = false;
+        if (!isPointerInsideSidebar) scheduleClosePeek();
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth < DESKTOP_MIN_W) {
+        clearTimers();
+        isPeeking = false;
+      }
+      applyClasses();
+    }, { passive: true });
+
+    applyClasses();
+  }
+
   updateMinyaPrayerUI();
   setInterval(updateMinyaPrayerUI, 1000);
   setInterval(updateLiveExamCountdowns, 1000);
   initSalawatTopNotice();
   initQuranTopPlayer();
   initTopbarAutoHide();
+  initDesktopSidebarDrawer();
   // Silent entry/refresh cache check (zero UI prompts, never interrupts active sessions)
   window.__MNU_VERSION_SYNC_PROMISE__ = syncLatestVersionSilently();
 })();
