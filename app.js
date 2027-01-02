@@ -8027,10 +8027,10 @@
     let accDelta = 0;
     let lastDir = 0; // 1 = down, -1 = up
     let ticking = false;
-    const TOP_ALWAYS_SHOW_Y = 28;
-    const HIDE_AFTER_Y = 64;
-    const DOWN_DELTA_TO_HIDE = 18;
-    const UP_DELTA_TO_SHOW = 220;
+    const TOP_ALWAYS_SHOW_Y = 24;
+    const HIDE_AFTER_Y = 56;
+    const DOWN_DELTA_TO_HIDE = 16;
+    const UP_DELTA_TO_SHOW = 650;
 
     function isTopbarPinnedOpen() {
       if (topbarEl.classList.contains('quran-menu-active')) return true;
