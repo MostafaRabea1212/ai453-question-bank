@@ -1437,7 +1437,7 @@ window.AILAB_LECTURES.push({
           "titleEn": "Step 1: Copy Left Prefix (First K = 4 Elements)",
           "textEn": "Copy first 4 elements of P1 into C1, and first 4 of P2 into C2:",
           "math": "C1 starts with: A C D E _ _ _ _ _ _     (Copied set = {A, C, D, E})\nC2 starts with: E D C J _ _ _ _ _ _     (Copied set = {E, D, C, J})",
-          "latex": "C_1 = [A\\,C\\,D\\,E\\;\\_\\;\\_\\;\\_\\;\\_\\;\\_\\;\\_], \\qquad C_2 = [E\\,D\\,C\\,J\\;\\_\\;\\_\\;\\_\\;\\_\\;\\_\\;_]"
+          "latex": "C_1 = [A\\,C\\,D\\,E\\;\\square\\;\\square\\;\\square\\;\\square\\;\\square\\;\\square], \\qquad C_2 = [E\\,D\\,C\\,J\\;\\square\\;\\square\\;\\square\\;\\square\\;\\square\\;\\square]"
         },
         {
           "titleEn": "Step 2: Complete C1 by Scanning P2 Left-to-Right (Skip {A, C, D, E})",
@@ -1486,7 +1486,7 @@ window.AILAB_LECTURES.push({
           "titleEn": "Step 1: Copy Middle Segments into Exact Positions (Slots 5, 6, 7)",
           "textEn": "Preserve middle segments from each parent in place:",
           "math": "C1 = _ _ _ _ | B F G | _ _ _   (Skip {B, F, G})\nC2 = _ _ _ _ | I H B | _ _ _   (Skip {I, H, B})",
-          "latex": "C_1 = [\\_\\;\\_\\;\\_\\;\\_\\mid B\\,F\\,G\\mid \\_\\;\\_\\;_], \\qquad C_2 = [\\_\\;\\_\\;\\_\\;\\_\\mid I\\,H\\,B\\mid \\_\\;\\_\\;_]"
+          "latex": "C_1 = [\\square\\;\\square\\;\\square\\;\\square\\mid B\\,F\\,G\\mid \\square\\;\\square\\;\\square], \\qquad C_2 = [\\square\\;\\square\\;\\square\\;\\square\\mid I\\,H\\,B\\mid \\square\\;\\square\\;\\square]"
         },
         {
           "titleEn": "Step 2: Complete C1 by Scanning P2 Left-to-Right (Skip {B, F, G})",
